@@ -1785,6 +1785,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [copying, setCopying] = useState(false);
+  const [copyingInfo, setCopyingInfo] = useState(false); // 复制策略信息（最新回测结果 + 策略说明 + 回测随笔）中
   // 震荡测试：记录右上角勾选「隐藏」的股票代码集合（一次性，不持久化；打开抽屉/切换策略或日期时清空）
   const [hiddenCodes, setHiddenCodes] = useState(() => new Set());
   const [oscResult, setOscResult] = useState(null); // 震荡测试结果（不落后端缓存，退出/刷新即失效）
@@ -2432,6 +2433,130 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
       ? displayResult.currentHoldings
       : (displayResult.currentHolding ? [displayResult.currentHolding] : []);
 
+  // 复制策略信息：把当前策略的「最新回测结果 + 策略说明 + 回测随笔」拼成纯文本写入剪贴板
+  const handleCopyStrategyInfo = async () => {
+    if (copyingInfo) return;
+    setCopyingInfo(true);
+    try {
+      const label = STRATEGY_OPTIONS.find(o => o.value === strategy)?.label || strategy;
+      const notes = STRATEGY_SPECIFIC_NOTES[strategy];
+      const { buyRules, sellRules } = getStrategyRuleSets(strategy);
+      const pick = effectiveRange;
+      const startDate = pick[0].format('YYYYMMDD');
+      const endDate = pick[1].format('YYYYMMDD');
+
+      // 最新回测结果：优先用当前展示的结果，没有时按当前区间拉取后端缓存
+      let latest = displayResult;
+      if (!latest) {
+        try {
+          const r = await axios.get(`http://${local_ip}:3000/training_camp/backtest/cache`, {
+            params: { startDate, endDate, strategy },
+          });
+          if (r.data?.success && r.data.cached && r.data.result) latest = r.data.result;
+        } catch { /* 拉取失败时只复制策略说明与随笔 */ }
+      }
+
+      const plain = (t) => String(t ?? '').replace(/\*\*/g, '');
+      const lines = [];
+      lines.push('【策略信息】');
+      lines.push(`策略名称：${label}`);
+      lines.push(`策略 ID：${strategy}`);
+      if (notes?.group) lines.push(`策略分组：${notes.group}`);
+      lines.push('');
+
+      // 1) 最新回测结果（汇总指标 + 交易明细 + 期末持仓）
+      lines.push('【最新回测结果】');
+      if (latest) {
+        const sum = buildSummary(latest);
+        const isSingle = latest.type === 'single';
+        const rangeStart = latest.range?.startDate ? fmtDate(latest.range.startDate) : fmtDate(startDate);
+        const rangeEnd = latest.range?.endDate ? fmtDate(latest.range.endDate) : fmtDate(endDate);
+        lines.push(`回测区间：${rangeStart} ~ ${rangeEnd}`);
+        const mainReturn = isSingle ? sum.overallReturn : sum.avgReturn;
+        lines.push(`${isSingle ? '整体收益' : '平均单笔收益'}：${mainReturn != null ? fmtPct(mainReturn) : '--'}`);
+        lines.push(`胜率：${sum.winRate != null ? `${sum.winRate.toFixed(1)}%` : '--'}`);
+        lines.push(`平均回撤：${sum.avgDrawdown != null ? fmtPct(sum.avgDrawdown) : '--'}`);
+        lines.push(`单笔最大回撤：${sum.maxDrawdown != null ? fmtPct(sum.maxDrawdown) : '--'}`);
+        lines.push(`平均持仓：${sum.avgHoldingDays != null ? `${sum.avgHoldingDaysApprox ? '≈' : ''}${Number(sum.avgHoldingDays).toFixed(1)} 交易日` : '--'}`);
+        lines.push(`覆盖自选股：${sum.stockCount} 只`);
+        lines.push(`成交笔数：${sum.totalTrades} 笔（盈利 ${sum.winTrades} 笔）`);
+        lines.push(`期末仍持仓：${sum.holdingCount} 只`);
+
+        const tradeLine = (t, i) => {
+          const seg = [`${i + 1}. ${t.stockName || ''}(${t.code || ''})`];
+          seg.push(`买入 ${fmtDate(t.buyDate)} ${t.buyTime || ''} @${Number(t.buyPrice).toFixed(2)}（涨幅 ${fmtPct(t.buyChange)}）`);
+          seg.push(`卖出 ${fmtDate(t.sellDate)} ${t.sellTime || ''} @${Number(t.sellPrice).toFixed(2)}`);
+          seg.push(`收益 ${fmtPct(t.returnRate)}`);
+          if (t.rawReturnRate != null && t.weight != null && Number(t.weight) < 1) {
+            seg.push(`个股实际 ${fmtPct(t.rawReturnRate)}（按 ${Math.round(Number(t.weight) * 100)}% 仓位折算）`);
+          }
+          if (t.holdingDays != null) seg.push(`持仓 ${fmtHoldingDays(t)}`);
+          if (t.sellReason) seg.push(`卖出原因：${t.sellReason}`);
+          return seg.join(' ｜ ');
+        };
+        const trades = isSingle
+          ? (latest.trades || [])
+          : (latest.stocks || []).flatMap(s => s.trades || []);
+        lines.push('');
+        lines.push('交易明细：');
+        if (trades.length === 0) lines.push('（暂无已完结交易）');
+        else trades.forEach((t, i) => lines.push(tradeLine(t, i)));
+
+        const holdings = (latest.currentHoldings && latest.currentHoldings.length > 0)
+          ? latest.currentHoldings
+          : (latest.currentHolding ? [latest.currentHolding] : []);
+        if (holdings.length > 0) {
+          lines.push('');
+          lines.push('期末持仓（未卖出）：');
+          holdings.forEach((h, i) => {
+            const seg = [`${i + 1}. ${h.stockName || ''}(${h.code || ''})`];
+            seg.push(`买入 ${fmtDate(h.buyDate)} ${h.buyTime || ''} @${Number(h.buyPrice).toFixed(2)}`);
+            if (h.buyReturn != null) seg.push(`浮盈 ${fmtPct(h.buyReturn)}`);
+            lines.push(seg.join(' ｜ '));
+          });
+        }
+      } else {
+        lines.push('（当前区间暂无回测结果，请先运行回测）');
+      }
+      lines.push('');
+
+      // 2) 策略说明：专属说明 + 买入/卖出规则（与「策略说明」弹窗内容一致）
+      lines.push('【策略说明】');
+      if (notes?.bullets && notes.bullets.length > 0) {
+        lines.push('一、本策略专属说明');
+        notes.bullets.forEach((b, i) => {
+          const { title, lines: blines } = parseNoteBullet(b);
+          lines.push(`${i + 1}. ${plain(title)}`.trim());
+          blines.forEach(ln => lines.push(`   - ${plain(ln)}`));
+        });
+        lines.push('');
+      }
+      lines.push(`二、买入规则（${buyRules.length} 条）`);
+      buyRules.forEach((r, i) => lines.push(`${i + 1}. ${plain(r.title)}：${plain(r.desc)}`));
+      lines.push('');
+      lines.push(`三、卖出规则（${sellRules.length} 条）`);
+      sellRules.forEach((r, i) => lines.push(`${i + 1}. ${plain(r.title)}：${plain(r.desc)}`));
+      lines.push('');
+
+      // 3) 回测随笔：读取后端保存的 Markdown 原文
+      let noteContent = '';
+      try {
+        const nr = await axios.get(`http://${local_ip}:3000/training_camp/backtest/note`, { params: { strategyId: strategy } });
+        noteContent = String(nr.data?.content || '').trim();
+      } catch { /* 随笔获取失败不阻塞其它内容复制 */ }
+      lines.push('【回测随笔】');
+      lines.push(noteContent || '（暂无回测随笔）');
+
+      const ok = await copyToClipboard(lines.join('\n'));
+      if (ok) message.success('已复制策略信息（最新回测结果 + 策略说明 + 回测随笔）');
+      else message.error('复制失败，请重试');
+    } catch {
+      message.error('复制策略信息失败，请重试');
+    } finally {
+      setCopyingInfo(false);
+    }
+  };
+
   const progressPercent = progress && progress.total > 0
     ? Math.round((progress.current / progress.total) * 100)
     : 0;
@@ -2704,6 +2829,19 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
                 disabled={running}
               >
                 回测随笔
+              </Button>
+            </Tooltip>
+            <span className="bt-action-sep" />
+            {/* 复制策略信息：一键把当前策略的最新回测结果、策略说明与回测随笔复制到剪贴板 */}
+            <Tooltip title="复制当前策略的最新回测结果（汇总指标 + 交易明细 + 期末持仓）、策略说明（本策略专属说明 + 买入/卖出规则）与回测随笔全文到剪贴板">
+              <Button
+                type="text"
+                icon={<CopyOutlined />}
+                onClick={handleCopyStrategyInfo}
+                loading={copyingInfo}
+                disabled={running}
+              >
+                复制策略信息
               </Button>
             </Tooltip>
           </div>

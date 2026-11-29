@@ -4270,5 +4270,184 @@
       ],
       "baseTime": null
     }
+  },
+  {
+    "id": "202611271505",
+    "date": "2026-11-27",
+    "time": "15:05",
+    "createdAt": "2026-11-27 15:05:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "粮食",
+          "value": 0.64,
+          "delta": 0.57
+        },
+        {
+          "name": "MPO",
+          "value": 17.72,
+          "delta": 0.24
+        },
+        {
+          "name": "钨",
+          "value": 11.68,
+          "delta": 0.2
+        },
+        {
+          "name": "染料",
+          "value": 6.65,
+          "delta": 0.17
+        },
+        {
+          "name": "固态电池",
+          "value": 6.12,
+          "delta": 0.15
+        }
+      ],
+      "down": [
+        {
+          "name": "cpu",
+          "value": 14.58,
+          "delta": -0.2
+        },
+        {
+          "name": "功率半导体",
+          "value": 12.2,
+          "delta": -0.18
+        },
+        {
+          "name": "AI-EDA",
+          "value": 16.84,
+          "delta": -0.16
+        },
+        {
+          "name": "北美缺电",
+          "value": 8.49,
+          "delta": -0.15
+        },
+        {
+          "name": "字节 pico",
+          "value": 10.91,
+          "delta": -0.13
+        }
+      ],
+      "baseTime": "14:55"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "半导体概念",
+          "value": 370.43,
+          "delta": 13.95
+        },
+        {
+          "name": "机器人概念",
+          "value": 246.73,
+          "delta": 12.68
+        },
+        {
+          "name": "CPO概念",
+          "value": 310.7,
+          "delta": 10.21
+        },
+        {
+          "name": "光通信模块",
+          "value": 258.9,
+          "delta": 8.32
+        },
+        {
+          "name": "存储芯片",
+          "value": 233.57,
+          "delta": 8.06
+        }
+      ],
+      "down": [
+        {
+          "name": "银行Ⅱ",
+          "value": -35.51,
+          "delta": -0.63
+        },
+        {
+          "name": "跨境支付",
+          "value": -2.2,
+          "delta": -0.26
+        },
+        {
+          "name": "白酒",
+          "value": -4.53,
+          "delta": 0.06
+        },
+        {
+          "name": "第四代半导体",
+          "value": 1.35,
+          "delta": 0.18
+        },
+        {
+          "name": "培育钻石",
+          "value": 3.84,
+          "delta": 0.19
+        }
+      ],
+      "baseTime": "145109"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "国产算力",
+          "value": 26.47,
+          "delta": 2.6
+        },
+        {
+          "name": "半导体",
+          "value": 32.33,
+          "delta": 2.26
+        },
+        {
+          "name": "传媒",
+          "value": 10.23,
+          "delta": 1.13
+        },
+        {
+          "name": "存储芯片",
+          "value": 11.67,
+          "delta": 0.97
+        },
+        {
+          "name": "光通信",
+          "value": 16.33,
+          "delta": 0.92
+        }
+      ],
+      "down": [
+        {
+          "name": "消费",
+          "value": 10.71,
+          "delta": -0.72
+        },
+        {
+          "name": "医药",
+          "value": 11.79,
+          "delta": -0.67
+        },
+        {
+          "name": "锂电池",
+          "value": 12.63,
+          "delta": -0.42
+        },
+        {
+          "name": "军工",
+          "value": 8.06,
+          "delta": -0.3
+        },
+        {
+          "name": "油气",
+          "value": 1.66,
+          "delta": -0.27
+        }
+      ],
+      "baseTime": null
+    },
+    "instant": true
   }
 ]

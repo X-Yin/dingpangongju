@@ -1732,22 +1732,45 @@ export const MainFundContent = () => {
     return 120 + (totalMin - 13 * 60);
   }, []);
 
-  // 为单个板块构建清洗后的 1min 折线点（排序去重 + 孤立突刺平滑），分拆/合并两种视图共用
+  // 断网 / 行情接口拉取失败时，后端 pollBlockHistory 会把整帧 avgChange 记成 0
+  // （所有板块在同一时刻一起归零），在折线图上就是所有折线同时扎到 0% 再弹回的突刺。
+  // 这里先按时间维度识别这类「大面积归零」的脏帧，各板块构建折线点时整帧跳过。
+  // 判定：该帧有效板块数 >= 3 且 0 值占比 >= 50%（正常帧的 0 值占比只有个位数）。
+  const blockChangeBrokenTimes = useMemo(() => {
+    const broken = new Set();
+    (blockChangeSeriesData || []).forEach((frame) => {
+      if (!frame || !frame.time || !Array.isArray(frame.blockData)) return;
+      const values = frame.blockData
+        .map(item => Number(item && item.avgChange))
+        .filter(v => Number.isFinite(v));
+      if (values.length < 3) return;
+      const zeroCount = values.filter(v => v === 0).length;
+      if (zeroCount / values.length >= 0.5) broken.add(frame.time);
+    });
+    return broken;
+  }, [blockChangeSeriesData]);
+
+  // 为单个板块构建清洗后的 1min 折线点（排序去重 + 0 值平滑 + 孤立突刺平滑），分拆/合并两种视图共用
   const buildBlockChangePoints = useCallback((blockName) => {
     if (!blockChangeSeriesData.length) return [];
     const today = dayjs().format('YYYY-MM-DD');
     const rawPoints = [];
     blockChangeSeriesData.forEach(frame => {
+      // 整帧断网脏数据：对所有板块都不画
+      if (blockChangeBrokenTimes.has(frame.time)) return;
       const blockItem = (frame.blockData || []).find(b => b.blockName === blockName);
       if (!blockItem) return;
       const [hh, mm] = String(frame.time).split(':').map(Number);
       if (Number.isNaN(hh) || Number.isNaN(mm)) return;
       const tMin = toTradingMinuteFromHHmm(frame.time);
       if (tMin === null) return;
+      const value = Number(blockItem.avgChange);
+      // 该帧里这个板块自身没拿到数据（NaN）时同样跳过，不落在图上
+      if (!Number.isFinite(value)) return;
       rawPoints.push({
         tradingMinute: tMin,
         time: dayjs(`${today} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00`).unix(),
-        value: Number(blockItem.avgChange),
+        value,
         label: frame.time,
       });
     });
@@ -1760,6 +1783,28 @@ export const MainFundContent = () => {
       else dedup.push(p);
     }
 
+    // === 0 值平滑（断网 / 个别板块行情缺失造成的脏点） ===
+    // 板块涨幅极少精确等于 0.00%，所以严格等于 0 的点基本是脏数据，统一做平滑而不是画出来：
+    //   ① 前后都有正常点：用前后两个时间点涨幅的平均值替换
+    //   ② 0 值就是最新那一帧（没有后一个点）：直接沿用上一个时间点的涨幅
+    //   ③ 0 值出现在最前面（没有前一个点）：对称地沿用后一个时间点的涨幅
+    // 连续多帧为 0 时视为同一段，整段用同一个填充值，避免逐点取均值反而凹出一个坑。
+    const smoothed = dedup.map(p => ({ ...p }));
+    for (let i = 0; i < smoothed.length; i++) {
+      if (smoothed[i].value !== 0) continue;
+      let end = i;
+      while (end + 1 < smoothed.length && smoothed[end + 1].value === 0) end++;
+      const prev = smoothed[i - 1];
+      const next = smoothed[end + 1];
+      let fill = 0;
+      if (prev && next) fill = (prev.value + next.value) / 2;
+      else if (prev) fill = prev.value;
+      else if (next) fill = next.value;
+      fill = Number(fill.toFixed(2));
+      for (let k = i; k <= end; k++) smoothed[k] = { ...smoothed[k], value: fill };
+      i = end;
+    }
+
     // === 孤立突刺平滑（数据清洗兜底） ===
     // 后端理论上不会再往分时帧写 0 了，但历史数据里已存在的 v 形突刺需要前端拍平。
     // 只处理"单个点明显异常、前后邻居都正常"的场景：
@@ -1767,7 +1812,7 @@ export const MainFundContent = () => {
     //   ② 同时满足相对差 + 绝对差双重门限（避免正常连续波动被误杀）
     //   ③ 用前后邻居的**中位数**替换（中位数比均值抗脏点）
     // 门限经验值：相对差 150% + 绝对差 2%，适合 avgChange 这种通常在 -5~+8 范围的指标
-    const cleaned = [...dedup];
+    const cleaned = [...smoothed];
     const REL_THRESHOLD = 1.5;
     const ABS_THRESHOLD = 2.0;
     for (let i = 1; i < cleaned.length - 1; i++) {
@@ -1787,7 +1832,7 @@ export const MainFundContent = () => {
       }
     }
     return cleaned;
-  }, [blockChangeSeriesData, toTradingMinuteFromHHmm]);
+  }, [blockChangeSeriesData, blockChangeBrokenTimes, toTradingMinuteFromHHmm]);
 
   // 板块涨幅 Tab：为每个命中板块构建 1min 折线点 + 计算 latest 与 N 分钟前的涨升差值
   const blockChangePartitionData = useMemo(() => {

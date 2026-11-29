@@ -100,9 +100,17 @@ const getCachedCloses = (marketCode) => {
   return list;
 };
 
-const getLatestCachedClose = (marketCode) => {
+// 截止价：传 ymd 时取该日（含）之前最近一个有收盘价的交易日，不传则取最新
+const getLatestCachedClose = (marketCode, ymd) => {
   const list = getCachedCloses(marketCode);
-  return list.length ? list[list.length - 1] : null;
+  if (!list.length) return null;
+  const target = Number(ymd);
+  if (!Number.isFinite(target)) return list[list.length - 1];
+  let found = null;
+  list.forEach((row) => {
+    if (row.d <= target) found = row;
+  });
+  return found;
 };
 
 // 指定日期之前（不含）的最近一个有收盘价的交易日
@@ -127,14 +135,17 @@ const CACHE_TTL = 60 * 1000;
 
 // todayOverride：当日实时快照（同花顺 + 财联社），仅覆盖当天，历史快照仍读 lianbanSnapshot
 // opts.cycleDays / opts.emotionDays：可选，覆盖默认窗口（板块情绪周期 / 大盘&科技情绪）
+// opts.endDate：可选，截止交易日（YYYYMMDD），所有窗口 / 曲线均裁剪到该日及之前
 const buildSiweiLiti = (todayOverride = null, opts = {}) => {
   const cycleDays = Number.isFinite(Number(opts.cycleDays)) && Number(opts.cycleDays) > 0
     ? Number(opts.cycleDays) : CYCLE_DAYS;
   const emotionDays = Number.isFinite(Number(opts.emotionDays)) && Number(opts.emotionDays) > 0
     ? Number(opts.emotionDays) : EMOTION_DAYS;
+  const endDate = /^\d{8}$/.test(String(opts.endDate || '')) ? String(opts.endDate) : null;
   const todayYmd = dayjs().format('YYYYMMDD');
+  const limitYmd = endDate && endDate < todayYmd ? endDate : todayYmd;
   const overrideDate = todayOverride?.date ? String(todayOverride.date) : null;
-  const fileDates = getAvailableLianbanDates().filter((d) => d <= todayYmd); // 降序
+  const fileDates = getAvailableLianbanDates().filter((d) => d <= limitYmd); // 降序
   const allDates = overrideDate && !fileDates.includes(overrideDate)
     ? [overrideDate, ...fileDates].sort((a, b) => b.localeCompare(a))
     : fileDates;
@@ -359,9 +370,9 @@ const buildSiweiLiti = (todayOverride = null, opts = {}) => {
       const firstPriced = trail.find((t) => t.prevClose > 0 || t.price > 0);
       const prevClose = cachedPrev?.c
         || (firstPriced ? (firstPriced.prevClose > 0 ? firstPriced.prevClose : firstPriced.price) : null);
-      // 截止价：优先取本地日K缓存的最新收盘（更接近截止日）；否则取最后一次涨停日收盘
+      // 截止价：优先取本地日K缓存中截止日及之前的最新收盘；否则取最后一次涨停日收盘
       let endPrice = last.price > 0 ? last.price : null;
-      const cached = getLatestCachedClose(marketCode);
+      const cached = getLatestCachedClose(marketCode, latestSnapshotDate);
       if (cached && cached.d >= Number(last.ymd) && cached.c > 0) endPrice = cached.c;
       const gainPct = prevClose > 0 && endPrice > 0 ? ((endPrice / prevClose) - 1) * 100 : 0;
 
@@ -512,9 +523,11 @@ const buildSiweiLiti = (todayOverride = null, opts = {}) => {
   };
 };
 
-const getSiweiLitiAnalysis = async ({ force = false, todayOverride = null, cycleDays, emotionDays } = {}) => {
+const getSiweiLitiAnalysis = async ({ force = false, todayOverride = null, cycleDays, emotionDays, endDate } = {}) => {
+  const endYmd = /^\d{8}$/.test(String(endDate || '')) ? String(endDate) : null;
   const hasCustomWindow = (cycleDays !== undefined && Number(cycleDays) !== CYCLE_DAYS)
-    || (emotionDays !== undefined && Number(emotionDays) !== EMOTION_DAYS);
+    || (emotionDays !== undefined && Number(emotionDays) !== EMOTION_DAYS)
+    || Boolean(endYmd);
   // 自定义窗口不复用默认缓存，避免拿到窗口不一致的数据
   if (!todayOverride && !force && !hasCustomWindow && cache.data && Date.now() - cache.ts < CACHE_TTL) return cache.data;
   if (fetching) {
@@ -523,7 +536,7 @@ const getSiweiLitiAnalysis = async ({ force = false, todayOverride = null, cycle
     await fetching.catch(() => {});
   }
   fetching = (async () => {
-    const data = buildSiweiLiti(todayOverride, { cycleDays, emotionDays });
+    const data = buildSiweiLiti(todayOverride, { cycleDays, emotionDays, endDate: endYmd });
     if (!hasCustomWindow) cache = { ts: Date.now(), data };
     return data;
   })();

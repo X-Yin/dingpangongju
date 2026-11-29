@@ -13,11 +13,14 @@
 //   买点命中通知当日仅一次（WS 广播 + 飞书卡片）；每次诊断后（不只命中时）都广播候选池快照。
 //   本服务不挂策略模式门禁（2026-11-28 用户要求：启动即常驻扫描，快照无论是否触发都更新）；
 //   持仓已持有的股票在买点顺延链中直接跳过（excludeCodes）。
+//   2026-11-29 用户要求：非交易日 / 非盘中（早于 09:20、晚于 15:05、周末节假日）也用最近交易日
+//   生成「仅展示」候选快照（fallback=true，dayEvent 置空、不推送买点），保证候选列表一直有数据。
 // ============================================================
 const dayjs = require('dayjs');
 const { isTradingDay } = require('../utils/tradingDay');
 const { getStockPositions } = require('./stockPosition');
 const { getIceReboundBuySignal } = require('./buySellBacktest/engine/iceReboundFirstHitBacktest');
+const { getTrainingCampDates } = require('./trainingCamp');
 const wsServer = require('../wsServer');
 const feishuNotify = require('./feishuNotify');
 
@@ -28,6 +31,8 @@ const FLOAT_CAP_PCT = HIT_PCT + 3;       // 触发涨幅窗口上限（n + 3）
 const SCAN_START_MINUTE = 9 * 60 + 20;   // 09:20 起扫描（开盘前先刷一轮门禁/候选池快照）
 const SCAN_END_MINUTE = 15 * 60 + 5;     // 15:05 停止扫描
 const TICK_MS = 15 * 1000;               // 15s tick
+const FALLBACK_REFRESH_MS = 5 * 60 * 1000; // 非交易日/非盘中：最近交易日展示快照的刷新节流（5 分钟）
+const FALLBACK_LOOKBACK_DAYS = 5;        // 最近交易日快照最多向前回看 5 个可用日期
 const BUY_WINDOW_TEXT = '9:30-11:30';
 const RULES = { hitPct: HIT_PCT, floatCapPct: FLOAT_CAP_PCT, buyWindow: BUY_WINDOW_TEXT };
 
@@ -44,6 +49,7 @@ let lastFiredCode = null;      // 最近一次推送的候选 code
 let refireAllowed = false;     // 卖出检测通过：允许推送下一只（2026-11-28 用户要求：当日卖出后仍可继续买入）
 let prevHeldCodes = new Set(); // 上一轮诊断时的持仓快照（卖出检测用）
 let snapshot = null;           // 最近一次诊断快照（无论是否触发都更新）
+let fallbackAt = 0;            // 最近交易日展示快照的上次刷新时间（节流用）
 
 // 跨日重置：date 变化时清空推送状态与快照
 const ensureDayState = (dateStr) => {
@@ -58,6 +64,8 @@ const ensureDayState = (dateStr) => {
 };
 
 // 前端展示快照（无论是否触发都更新；pushing 恒为 true——走到诊断即代表实时推送在运行）
+// candidates 为「当前候选池中最新涨幅在 +5%~+8% 且个股总市值 ≥300 亿」的全部个股（2026-11-29 用户要求），
+// 由 getIceReboundBuySignal 独立于情绪门禁/时间门禁返回，门禁未过时列表照常展示
 const getDisplayData = () => ({
   date: snapshot?.date || dayjs().format('YYYYMMDD'),
   updatedAt: snapshot?.updatedAt || null,
@@ -73,6 +81,9 @@ const getDisplayData = () => ({
   notified: firedCodes.size > 0,
   fired: [...firedCodes],
   refireAllowed,
+  // 非交易日/非盘中：用最近交易日数据生成的展示快照（不产生买点、不推送通知）
+  fallback: snapshot?.fallback === true,
+  dataDate: snapshot?.dataDate || snapshot?.date || null,
   error: snapshot?.error || null,
   rules: RULES,
 });
@@ -94,53 +105,60 @@ const buildStockOf = (dayEvent) => ({
 // ============================================================
 // 单次诊断（供 tick 调用；验证脚本也可直接调用，不做时间窗 / 交易日 / 分钟粒度门控）
 // ============================================================
-const runDiagnosis = async (dateStr, minuteKey) => {
+const runDiagnosis = async (dateStr, minuteKey, { notify = true, fallback = false } = {}) => {
   // 卖出检测（2026-11-28 用户要求：当日卖出后仍可继续买入）：上一轮持仓中存在「已推送买点」的
   // 股票、本轮已不在持仓 → 视为已卖出，允许顺延推送下一只候选
   const heldCodes = (getStockPositions() || []).map((p) => p && p.code).filter(Boolean);
-  const heldSet = new Set(heldCodes);
-  for (const c of prevHeldCodes) {
-    if (firedCodes.has(c) && !heldSet.has(c)) {
-      refireAllowed = true;
-      console.log(`[冰点反弹] ${dateStr} 检测到已推送候选 ${c} 已不在持仓（卖出），允许顺延推送下一只`);
+  if (!fallback) {
+    const heldSet = new Set(heldCodes);
+    for (const c of prevHeldCodes) {
+      if (firedCodes.has(c) && !heldSet.has(c)) {
+        refireAllowed = true;
+        console.log(`[冰点反弹] ${dateStr} 检测到已推送候选 ${c} 已不在持仓（卖出），允许顺延推送下一只`);
+      }
     }
+    prevHeldCodes = heldSet;
   }
-  prevHeldCodes = heldSet;
-  // 买点候选排除：正持仓 + 当日已推送过的候选（每只当日仅推一次）
-  const excludeCodes = [...new Set([...heldCodes, ...firedCodes])];
-  const signal = await getIceReboundBuySignal({ dateStr, excludeCodes, strict: true });
+  // 买点候选排除：正持仓 + 当日已推送过的候选（每只当日仅推一次）；展示快照只排除持仓以标注状态
+  const excludeCodes = fallback ? heldCodes : [...new Set([...heldCodes, ...firedCodes])];
+  const signal = await getIceReboundBuySignal({ dateStr, excludeCodes, strict: !fallback });
 
   if (!signal || signal.success === false) {
     // 加载失败也更新快照（带 error 信息），前端可看到诊断时间与失败原因
     snapshot = {
       ...(snapshot || {}),
       date: dateStr,
+      dataDate: dateStr,
+      fallback,
       updatedAt: dayjs().format('YYYY-MM-DD HH:mm:ss'),
       minute: minuteKey,
       error: (signal && signal.message) || '买点信号诊断失败',
     };
     console.error(`[冰点反弹] ${dateStr} 买点信号诊断失败: ${snapshot.error}`);
     wsServer.broadcast({ type: 'ice_rebound_candidates', ts: Date.now(), open: true, data: getDisplayData() });
-    return;
+    return false;
   }
 
   snapshot = {
     date: dateStr,
+    dataDate: dateStr,
+    fallback,
     updatedAt: dayjs().format('YYYY-MM-DD HH:mm:ss'),
     minute: minuteKey,
     gateOpen: signal.gateOpen,
     gates: signal.gates,
     poolSize: signal.poolSize,
     potentialCount: signal.potentialCount,
-    dayEvent: signal.dayEvent,
+    // 展示快照不展示「今日信号」（避免把最近交易日的历史买点当成今日买点）
+    dayEvent: fallback ? null : signal.dayEvent,
     candidates: signal.candidates,
-    checks: signal.checks,
+    checks: fallback ? [] : signal.checks,
     error: null,
   };
 
   // 买点命中通知：每只候选当日仅推一次；检测到已推送候选被卖出（refireAllowed）后顺延推送下一只
-  // （2026-11-28 用户要求：当日卖出后仍可继续买入）
-  if (signal.dayEvent && (firedCodes.size === 0 || (refireAllowed && signal.dayEvent.code !== lastFiredCode))) {
+  // （2026-11-28 用户要求：当日卖出后仍可继续买入）；展示快照绝不推送
+  if (notify && !fallback && signal.dayEvent && (firedCodes.size === 0 || (refireAllowed && signal.dayEvent.code !== lastFiredCode))) {
     firedCodes.add(signal.dayEvent.code);
     lastFiredCode = signal.dayEvent.code;
     refireAllowed = false;
@@ -173,19 +191,51 @@ const runDiagnosis = async (dateStr, minuteKey) => {
 
   // 每次诊断后（不只命中时）广播候选池快照
   wsServer.broadcast({ type: 'ice_rebound_candidates', ts: Date.now(), open: true, data: getDisplayData() });
+  return true;
 };
 
 // ============================================================
-// 主循环（每 15s；仅交易日 09:20-15:05；买点诊断粒度 = 1 分钟，同一 minute 只诊断一次）
+// 非交易日/非盘中：用最近交易日数据生成展示快照（不产生买点、不推送通知）
+// 目的（2026-11-29 用户要求）：候选列表「一直都有展示」——周末/节假日/早盘前也能看到最近交易日的候选
+// ============================================================
+const refreshFallbackSnapshot = async () => {
+  const nowMs = Date.now();
+  if (nowMs - fallbackAt < FALLBACK_REFRESH_MS) return; // 5 分钟节流，避免反复重算
+  fallbackAt = nowMs;
+  const todayStr = dayjs().format('YYYYMMDD');
+  // getAvailableDates 返回倒序日期；过滤掉未来日期。交易日开盘前（<09:20）今日尚无回放数据，
+  // 直接跳过今日，用上一交易日生成展示快照，避免反复加载空数据
+  const now = new Date();
+  const minuteOfDay = now.getHours() * 60 + now.getMinutes();
+  const beforeScan = isTradingDay(now) && minuteOfDay < SCAN_START_MINUTE;
+  const dates = (getTrainingCampDates() || []).filter((d) => d <= todayStr && !(beforeScan && d === todayStr));
+  if (dates.length === 0) return;
+  // 已有该日有效快照（盘中/收盘后生成）→ 直接复用，不覆盖
+  if (snapshot && !snapshot.error && snapshot.date === dates[0]) return;
+  for (const d of dates.slice(0, FALLBACK_LOOKBACK_DAYS)) {
+    if (snapshot && !snapshot.error && snapshot.date === d) return;
+    // eslint-disable-next-line no-await-in-loop
+    const ok = await runDiagnosis(d, null, { notify: false, fallback: true });
+    if (ok) return;
+  }
+};
+
+// ============================================================
+// 主循环（每 15s；交易日 09:20-15:05 实时诊断；其余时间用最近交易日生成展示快照）
 // ============================================================
 const tick = async () => {
   if (running) return; // 上一 tick 未完成则跳过，防重入
   running = true;
   try {
     const now = new Date();
-    if (!isTradingDay(now)) return;
     const minuteOfDay = now.getHours() * 60 + now.getMinutes();
-    if (minuteOfDay < SCAN_START_MINUTE || minuteOfDay > SCAN_END_MINUTE) return;
+    const inScanWindow = isTradingDay(now)
+      && minuteOfDay >= SCAN_START_MINUTE && minuteOfDay <= SCAN_END_MINUTE;
+    if (!inScanWindow) {
+      // 非交易日 / 非盘中：只维护展示快照，保证候选列表一直有数据
+      await refreshFallbackSnapshot();
+      return;
+    }
 
     const dateStr = dayjs().format('YYYYMMDD');
     ensureDayState(dateStr);

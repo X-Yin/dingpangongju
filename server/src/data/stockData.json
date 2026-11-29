@@ -3066,5 +3066,25 @@
       }
     ],
     "isImportant": false
+  },
+  "sz301316": {
+    "stockName": "慧博云通",
+    "kline": [
+      {
+        "trade_date": 20261127,
+        "open_px": 33.99,
+        "high_px": 38.65,
+        "low_px": 33.88,
+        "close_px": 38.65,
+        "business_amount": 41731016,
+        "business_balance": 1538248900,
+        "change": 19.99,
+        "ma5_px": 31.21,
+        "ma10_px": 30.56,
+        "ma20_px": 30.58,
+        "change_diff": 0
+      }
+    ],
+    "isImportant": false
   }
 }

@@ -1185,7 +1185,7 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
     );
   }
 
-  // ==================== 冰点反弹 · 率先冲击5%：情绪门禁横幅 + 候选池单列（最多 20 条） ====================
+  // ==================== 冰点反弹 · 率先冲击5%：情绪门禁横幅 + 候选池单列（按涨幅/市值筛选，展示全部） ====================
   if (isIceRebound) {
     // minute(如 937) → '09:37'
     const irFmtMinute = (m) => {
@@ -1199,7 +1199,16 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
     const gates = irData?.gates || {};
     const gateOpen = irData?.gateOpen === true;
     const dayEvent = irData?.dayEvent || null;
-    const candidates = (irData?.candidates || []).slice(0, 20);
+    // 非交易日/非盘中：后端用最近交易日数据生成展示快照（fallback=true），列表照常展示
+    const isFallback = irData?.fallback === true;
+    const dataDate = irData?.dataDate;
+    const irDateText = (d) => {
+      const s = String(d || '');
+      return /^\d{8}$/.test(s) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : '--';
+    };
+    // 候选列表与门禁解耦：后端不受情绪门禁/时间门禁影响，始终按「首次（或最新）涨幅 +5%~+8% 且总市值 ≥300 亿」
+    // 返回当前候选池中的全部个股（2026-11-29 用户要求），前端不再截断条数
+    const candidates = irData?.candidates || [];
     return (
       <div className="ob-module ob-rank3-module">
         {irRefreshing && (
@@ -1243,11 +1252,12 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
             </button>
           </div>
         </div>
-        {/* 情绪门禁横幅：gateOpen 决定今日可出手 / 不买 */}
+        {/* 情绪门禁横幅：gateOpen 决定今日可出手 / 不买；门禁未过时候选列表仍照常展示 */}
         <div className={`ob-gainer-gate-note ${gateOpen ? 'both' : 'none'}`}>
+          {isFallback ? `非实时快照 · 最近交易日 ${irDateText(dataDate)} · ` : ''}
           {gateOpen
             ? `情绪冰点 · 今日可出手（前一日情绪 ${gates.prevTechEmotion ?? '--'}）`
-            : `情绪门禁未过 · 今日不买（前一日情绪 ${gates.prevTechEmotion ?? '--'}${gates.recentOver ? '；近两日出现过 ≥20' : ''}）`}
+            : `情绪门禁未过 · 今日不买（前一日情绪 ${gates.prevTechEmotion ?? '--'}${gates.recentOver ? '；近两日出现过 ≥20' : ''}）· 候选列表不受门禁影响`}
         </div>
         {dayEvent && (
           <div className="ob-ice-signal" title="今日已触发的买点信号">
@@ -1258,7 +1268,7 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
           <div className="ob-gainer-col">
             <div className="ob-gainer-col-head ob-gainer-col-head-between">
               <span className="ob-gainer-section-label">候选池 · {candidates.length}{irData?.poolSize != null ? ` / 池 ${irData.poolSize}` : ''}</span>
-              <span className="ob-total-tag">盘中涨幅率先冲击 5% 触发</span>
+              <span className="ob-total-tag">首次冲击 +5%~+8% · 总市值 ≥300 亿</span>
             </div>
             <div className="ob-gainer-head ob-gainer-head-ice">
               <span>#</span>
@@ -1271,7 +1281,7 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
             {loading ? (
               <div className="ob-empty-mini ob-gainer-empty"><Spin size="small" /></div>
             ) : candidates.length === 0 ? (
-              <div className="ob-empty-mini ob-gainer-empty">暂无冰点反弹候选</div>
+              <div className="ob-empty-mini ob-gainer-empty">暂无涨幅 / 市值符合条件的候选</div>
             ) : candidates.map((s, idx) => {
               // 当日买点信号股：状态列高亮「买点触发」；其余按顺延原因（skipReason）展示灰色 tag
               const isDayEvent = dayEvent != null && s.code === dayEvent.code;
@@ -1289,7 +1299,7 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
                     {irPct(s.pct)}
                   </span>
                   <span className="ob-ice-minute">{irFmtMinute(s.event?.minute)}</span>
-                  <span className="ob-gainer-resilience">--</span>
+                  <span className="ob-gainer-resilience">{s.stockCapYi != null ? `${s.stockCapYi}亿` : '--'}</span>
                   <span className="ob-ice-status-cell">
                     {isDayEvent ? (
                       <span className="ob-ice-status-tag hit">买点触发</span>

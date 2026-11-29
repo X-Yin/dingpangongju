@@ -531,6 +531,9 @@ const getDayTlineStrict = async (cache, code, dateNum) => {
 //   → 日K最高涨幅 ≥ 5% 预筛（缺失保守保留）→ 1 分钟分时首个达标（strict=true 实时拉取）
 //   → 事件按触发分钟升序逐个过滤顺延（涨幅窗口/涨停/触发时盘中情绪/个股总市值；excludeCodes 中的
 //   持仓股直接跳过顺延），第一个通过者即当日买点事件 dayEvent。
+// 候选列表（2026-11-29 用户要求）：与门禁/买点事件解耦，情绪门禁、时间门禁等前置检查未通过时
+//   也照常返回 candidates——「当日首次达到 n% 时涨幅在 [n%, n+3%]」或「最新涨幅在 [n%, n+3%]」，
+//   且个股总市值 ≥ 300 亿的全部个股。
 // 无并发保护（调用方负责）；不做任何通知/推送，仅返回判定结果
 // ============================================================
 const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first_hit_5', excludeCodes = [], strict = true } = {}) => {
@@ -572,6 +575,8 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
     && !(recentOver && recentOver.overheated === true);
 
   // 候选池：当日回放桶 ∩ 置顶板块成分 ∩ 自选股门禁（与回测完全一致）
+  // 同时记录「当日最新涨幅」与「首次达到 n% 的桶分钟」：候选列表（不受门禁影响）直接复用，
+  // 无需额外拉取 1 分钟分时
   const dayPool = new Map();
   for (const bucket of timeBuckets) {
     const minute = Number(bucket.minute);
@@ -579,15 +584,23 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
       if (!sc || !sc.code || EXCLUDED_CODES.has(sc.code)) continue;
       if (!codePinnedBlocks.has(sc.code)) continue; // 候选池 = 置顶板块成分股
       if (!passWatchlistGate(sc.code, dateStr, minute)) continue;
-      if (!dayPool.has(sc.code)) dayPool.set(sc.code, { name: sc.name || sc.code, changePct: null });
-      dayPool.get(sc.code).name = sc.name || sc.code;
-      if (sc.changePct != null) dayPool.get(sc.code).changePct = Number(sc.changePct);
+      if (!dayPool.has(sc.code)) {
+        dayPool.set(sc.code, { name: sc.name || sc.code, changePct: null, firstHitMinute: null, firstHitPct: null });
+      }
+      const rec = dayPool.get(sc.code);
+      rec.name = sc.name || sc.code;
+      if (sc.changePct == null || !Number.isFinite(Number(sc.changePct))) continue;
+      const chg = Number(sc.changePct);
+      rec.changePct = chg;
+      if (rec.firstHitMinute == null && chg >= hitPct) {
+        rec.firstHitMinute = minute;
+        rec.firstHitPct = chg;
+      }
     }
   }
 
   let dayEvent = null; // { code, name, event: { minute, px, pct }, stockCapYi, triggerEmo }
   let potentialCount = 0;
-  const candidates = []; // 全部已评估事件（带 skipReason 标注顺延原因；通过者带 isBuy: true）
   const skippedOverCap = [];
   const skippedLimitUp = [];
   const skippedStockCap = [];
@@ -621,34 +634,22 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
       // 触发先后排序（同分钟取涨幅更大者），逐个过滤顺延
       events.sort((a, b) => (a.event.minute - b.event.minute) || (b.event.pct - a.event.pct));
       for (const cand of events) {
-        const row = {
-          code: cand.code,
-          name: cand.name,
-          event: { minute: cand.event.minute, px: round2(cand.event.px), pct: round2(cand.event.pct) },
-        };
-        candidates.push(row);
         // ⓪ 已持仓排除（用户要求：正持仓不再作为买点候选，直接顺延下一只）
-        if (excludeSet.has(String(cand.code))) {
-          row.skipReason = '已持仓，跳过顺延';
-          continue;
-        }
+        if (excludeSet.has(String(cand.code))) continue;
         // ① 涨幅窗口：触发那一刻涨幅 > n+3（含开盘即超过）→ 整日不买，顺延下一只
         if (cand.event.pct > floatCapPct) {
           skippedOverCap.push({ code: cand.code, name: cand.name, pct: round2(cand.event.pct) });
-          row.skipReason = `触发涨幅超窗口（${gainText(cand.event.pct)} > +${floatCapPct}%）`;
           continue;
         }
         // ② 涨停过滤：触发分钟已涨停（涨停价买不进）→ 顺延下一只
         if (isLimitUpAtBuy(cand.code, cand.event.pct)) {
           skippedLimitUp.push({ code: cand.code, name: cand.name, pct: round2(cand.event.pct) });
-          row.skipReason = '触发时已涨停，买不进顺延';
           continue;
         }
         // ③ 触发时盘中科技情绪 ≥ 30：触发那一刻盘中情绪过热 → 顺延
         const triggerEmo = getTechEmotionAt(bucketEmoList, cand.event.minute);
         if (triggerEmo != null && triggerEmo >= TRIGGER_EMO_MAX) {
           skippedTriggerEmo.push({ code: cand.code, name: cand.name, emo: round2(triggerEmo), minute: cand.event.minute });
-          row.skipReason = `触发时盘中科技情绪过热（${round2(triggerEmo)} ≥ ${TRIGGER_EMO_MAX}）顺延`;
           continue;
         }
         // ④ 个股总市值 ≥ 300 亿（严格口径：市值不足或数据不足均顺延）
@@ -659,18 +660,57 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
             name: cand.name,
             reason: stockCapYi != null ? `总市值${stockCapYi}亿` : '市值数据不足',
           });
-          row.skipReason = stockCapYi != null
-            ? `个股总市值不足（${stockCapYi} 亿 < ${STOCK_MIN_TOTAL_MV_YI} 亿）顺延`
-            : '个股总市值数据不足，严格口径顺延';
           continue;
         }
         dayEvent = { ...cand, stockCapYi, triggerEmo };
-        row.stockCapYi = stockCapYi;
-        row.triggerEmo = triggerEmo;
-        row.isBuy = true; // 率先达标且通过全部过滤 → 当日买点事件
         break;
       }
     }
+  }
+
+  // ===== 展示候选列表（2026-11-29 用户要求）=====
+  // 情绪门禁 / 时间门禁等前置检查未通过时也照常展示候选列表；列表口径（与买点事件判定解耦）：
+  //   ① 当日「首次达到 +n% 时的涨幅」落在触发窗口 [+n%, +(n+3)%]（策略真正的涨幅条件，盘中冲过后
+  //      尾盘涨到涨停也保留在列表中 → 「一直都有展示」）；
+  //   ② 或当日最新涨幅仍在该窗口内（兼容实时口径）；
+  //   两种口径满足其一即可，且个股总市值 ≥ 300 亿。
+  const candidates = [];
+  const displayPool = [];
+  for (const [code, info] of dayPool) {
+    const pct = info.changePct;
+    const pctNum = pct == null || !Number.isFinite(Number(pct)) ? null : Number(pct);
+    const hitInWindow = info.firstHitMinute != null && info.firstHitPct != null && info.firstHitPct <= floatCapPct;
+    const curInWindow = pctNum != null && pctNum >= hitPct && pctNum <= floatCapPct;
+    if (!hitInWindow && !curInWindow) continue;
+    displayPool.push({ ...info, code, pct: pctNum });
+  }
+  if (displayPool.length > 0) {
+    try { await ensureBacktestValuation(displayPool.map((c) => c.code)); } catch (e) { /* 拉取失败按缺失处理 */ }
+    try { await ensureBarsForCodes(displayPool.map((c) => c.code)); } catch (e) { /* 拉取失败按缺失处理 */ }
+    for (const c of displayPool) {
+      const stockCapYi = stockTotalMvYiAt(c.code, dateStr);
+      if (stockCapYi == null || stockCapYi < STOCK_MIN_TOTAL_MV_YI) continue; // 个股总市值不达标不展示
+      const isBuy = dayEvent != null && dayEvent.code === c.code;
+      const event = isBuy
+        ? { minute: dayEvent.event.minute, pct: dayEvent.event.pct }
+        : (c.firstHitMinute != null ? { minute: c.firstHitMinute, pct: round2(c.firstHitPct) } : null);
+      candidates.push({
+        code: c.code,
+        name: c.name,
+        // 当日涨幅优先展示最新值；缺失时回退首次触发涨幅
+        pct: c.pct != null ? round2(c.pct) : (c.firstHitPct != null ? round2(c.firstHitPct) : null),
+        event,
+        stockCapYi,
+        isBuy,
+        ...(excludeSet.has(String(c.code)) ? { skipReason: '已持仓，跳过顺延' } : {}),
+      });
+    }
+    // 按「率先达到 +n% 的分钟」升序（同分钟按最新涨幅降序），无触发记录的排在最后
+    candidates.sort((a, b) => {
+      const ma = a.event?.minute ?? Number.MAX_SAFE_INTEGER;
+      const mb = b.event?.minute ?? Number.MAX_SAFE_INTEGER;
+      return (ma - mb) || ((b.pct ?? 0) - (a.pct ?? 0));
+    });
   }
 
   return {

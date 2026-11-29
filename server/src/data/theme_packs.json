@@ -6244,7 +6244,7 @@
         "btnBorderWidth": "0px",
         "btnFontFamily": "'Inter', sans-serif",
         "btnShadow": "none",
-        "tagBg": "#F7E085",
+        "tagBg": "rgb(46,46,44)",
         "tagColor": "#1F3041",
         "tagFontFamily": "'Inter', sans-serif",
         "tagBorderColor": "transparent",

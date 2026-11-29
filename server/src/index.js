@@ -1055,6 +1055,8 @@ app.get('/siwei_liti_analysis', async (req, res) => {
     const realtime = String(req.query.realtime || '') === '1';
     const cycleDays = req.query.cycleDays !== undefined ? Number(req.query.cycleDays) : undefined;
     const emotionDays = req.query.emotionDays !== undefined ? Number(req.query.emotionDays) : undefined;
+    // endDate：截止交易日（YYYYMMDD），页面「截止日期」选择器用，所有窗口裁剪到该日
+    const endDate = /^\d{8}$/.test(String(req.query.endDate || '')) ? String(req.query.endDate) : undefined;
     if (realtime) {
       if (siweiRealtimeCache.data && Date.now() - siweiRealtimeCache.ts < SIWEI_REALTIME_TTL) {
         return res.json(siweiRealtimeCache.data);
@@ -1071,7 +1073,7 @@ app.get('/siwei_liti_analysis', async (req, res) => {
       }
       return res.json(await siweiRealtimeJob);
     }
-    res.json(await getSiweiLitiAnalysis({ cycleDays, emotionDays }));
+    res.json(await getSiweiLitiAnalysis({ cycleDays, emotionDays, endDate }));
   } catch (error) {
     console.error('获取四维立体分析失败:', error);
     res.status(500).json({ message: error.message || '获取失败' });

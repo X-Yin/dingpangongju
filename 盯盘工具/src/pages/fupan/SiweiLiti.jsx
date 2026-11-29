@@ -205,7 +205,7 @@ const MiniLineChart = ({ series, lines, height = 170, color = '#67e8f9', priceFo
           color: '#fbbf24',
           shape: 'circle',
           size: 0.5,
-          text: `大盘 ${Math.round(Number(hotDates.get(String(d.time))))}°`,
+          text: `${Math.round(Number(hotDates.get(String(d.time))))}°`,
         }));
     };
 
@@ -503,6 +503,10 @@ const SiweiLiti = ({
   const [loading, setLoading] = useState(!initialData);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  // 截止交易日（YYYYMMDD）：空字符串表示最新交易日
+  const [cutoffDate, setCutoffDate] = useState('');
+  // 请求序号：切换截止日期时快速连点，只认最后一次请求的结果
+  const fetchSeqRef = useRef(0);
   const [selectedThemeKeys, setSelectedThemeKeys] = useState(() => (
     Array.isArray(initialSelection?.themeKeys) ? initialSelection.themeKeys : []
   ));
@@ -600,24 +604,33 @@ const SiweiLiti = ({
   const [sectorChartMode, setSectorChartMode] = useState('split');
 
   const fetchData = useCallback(async (manual = false) => {
+    const seq = fetchSeqRef.current + 1;
+    fetchSeqRef.current = seq;
     if (manual) setRefreshing(true); else setLoading(true);
     try {
+      const params = {};
+      if (realtime) params.realtime = 1;
+      if (cutoffDate) params.endDate = cutoffDate;
       const res = await axios.get(`${API_BASE}/siwei_liti_analysis`, {
-        params: realtime ? { realtime: 1 } : undefined,
+        params: Object.keys(params).length ? params : undefined,
         timeout: realtime ? 5 * 60 * 1000 : undefined,
       });
+      if (seq !== fetchSeqRef.current) return;
       setData(res.data || null);
       setError('');
       if (manual) message.success(realtime ? '实时数据已刷新' : '四维立体数据已刷新');
     } catch (e) {
+      if (seq !== fetchSeqRef.current) return;
       console.error('获取四维立体数据失败:', e);
       setError(e?.response?.data?.message || e.message || '获取失败');
       if (manual) message.error('刷新失败');
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (seq === fetchSeqRef.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
-  }, [realtime]);
+  }, [realtime, cutoffDate]);
 
   useEffect(() => { if (!initialData) fetchData(); }, [fetchData, initialData]);
 
@@ -911,6 +924,14 @@ const SiweiLiti = ({
   }, [ladderData]);
 
   const ladderDateSet = useMemo(() => new Set(ladderDates), [ladderDates]);
+
+  // 顶部截止日期：切换后整页数据按该交易日回溯，连板天梯同步到该日
+  const handleCutoffDateChange = useCallback((d) => {
+    if (!d) return;
+    const ymd = d.format('YYYYMMDD');
+    setCutoffDate(ymd);
+    if (ladderDateSet.has(ymd)) setLadderDate(ymd);
+  }, [ladderDateSet]);
   const ladderIndex = ladderDates.indexOf(ladderDate);
   const ladderTotal = ladderTiers.reduce((sum, tier) => sum + tier.stocks.length, 0);
   const ladderLianbanTotal = ladderTiers
@@ -960,8 +981,11 @@ const SiweiLiti = ({
     }
     setSectorLoading(true);
     try {
-      const startDate = dayjs().subtract(60, 'day').format('YYYY-MM-DD');
-      const endDate = dayjs().format('YYYY-MM-DD');
+      // 有截止日期时，板块占比 / 资金日线也裁剪到该日
+      const endDay = cutoffDate ? dayjs(formatDateFull(cutoffDate)) : dayjs();
+      const endDate = endDay.format('YYYY-MM-DD');
+      const startDate = endDay.subtract(60, 'day').format('YYYY-MM-DD');
+      const fundEnd = Number(cutoffDate || endDay.format('YYYYMMDD'));
       const [ratioRes, fundRes] = await Promise.all([
         axios.get(`${API_BASE}/block_category_ratio`, {
           params: { startDate, endDate, realtime: realtime ? 1 : 0 },
@@ -973,16 +997,25 @@ const SiweiLiti = ({
       const ratioAll = ratioRes.data || {};
       const byCat = {};
       sectorCats.forEach((name) => {
-        if (ratioAll[name]) byCat[name] = ratioAll[name];
+        if (ratioAll[name]) {
+          byCat[name] = ratioAll[name].filter((r) => Number(r?.date) <= fundEnd);
+        }
       });
-      setSectorData({ ratio: byCat, fund: fundRes.data || {} });
+      const fundAll = fundRes.data || {};
+      const fundByCat = {};
+      sectorCats.forEach((name) => {
+        if (fundAll[name]) {
+          fundByCat[name] = fundAll[name].filter((r) => Number(r?.date) <= fundEnd);
+        }
+      });
+      setSectorData({ ratio: byCat, fund: fundByCat });
     } catch (e) {
       console.error('获取板块日线数据失败:', e);
       message.error('获取板块日线数据失败');
     } finally {
       setSectorLoading(false);
     }
-  }, [sectorCats, realtime]);
+  }, [sectorCats, realtime, cutoffDate]);
 
   // 实时模式下等四维立体主数据（含当日实时快照 + 成交量占比）返回后再拉板块日线，
   // 保证资金/占比图也能带上刚刷新的当日实时点；普通复盘页仍独立加载，避免重复请求
@@ -1146,6 +1179,21 @@ const SiweiLiti = ({
             <span>四维立体 · 板块与情绪周期</span>
           </div>
           <div className="sl-hero-actions">
+            {!realtime && (
+              <div className="sl-hero-cutoff">
+                <span className="sl-hero-cutoff-label">截至</span>
+                <DatePicker
+                  className="sl-hero-date-picker"
+                  value={ymdToDayjs(cutoffDate || data?.latestSnapshotDate)}
+                  allowClear={false}
+                  placeholder="截止日期"
+                  format="YYYY-MM-DD"
+                  disabledDate={(current) => !current || !ladderDateSet.has(current.format('YYYYMMDD'))}
+                  onChange={handleCutoffDateChange}
+                  title="选择截止日期，页面数据按该交易日回溯（默认最新交易日）"
+                />
+              </div>
+            )}
             <span className="sl-total-tag">
               题材 {themes.length} 个
             </span>
