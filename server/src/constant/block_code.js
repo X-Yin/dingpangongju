@@ -2572,5 +2572,15 @@ exports.default = [
         "code": "sz300752",
         "name": "隆利科技",
         "tag": "中性"
+    },
+    {
+        "blockName": "华为",
+        "code": "sz301316",
+        "name": "慧博云通"
+    },
+    {
+        "blockName": "华为",
+        "code": "sz300990",
+        "name": "同飞股份"
     }
 ]

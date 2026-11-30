@@ -1,0 +1,3 @@
+{
+  "content": "Deepseek与昇腾950适配再提升，持续看好国产算力  Deepseek与昇腾950适配再提升。Deepseek在Github上更新了FlashMLA的最新优化成果，Deepseek在昇腾950NPU平台上的fusednorm+RoPE+attention+RoPE+cast融合算子，Prefill算力性能达到425TFlops（98.5%硬件极限，前值为95%），Decoding达到372TFlops（86.1%硬件极限，前值为83%）。  国产芯片完成大模型全流程训练27年可期。目前国产芯片参与大模型训练主要集中在后训练阶段（Agent强化学习还没有打通），预计27年q2后训练全部打通，27年底有望使用国产芯片完成大模型预训练。  持续看好国产算力赛道，建议关注昇腾链、寒武纪、海光信息、云天励飞等。\n"
+}

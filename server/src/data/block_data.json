@@ -1176,103 +1176,103 @@
       "name": "中芯国际",
       "blockName": "半导体",
       "code": "sh688981",
-      "change": 15.38
+      "change": 0
     },
     {
       "name": "华虹",
       "blockName": "半导体",
       "code": "sh688347",
-      "change": 20
+      "change": 0
     },
     {
       "name": "东芯股份",
       "blockName": "半导体",
       "code": "sh688110",
-      "change": 15.12
+      "change": 0
     },
     {
       "name": "芯原股份",
       "blockName": "半导体",
       "code": "sh688521",
-      "change": 20
+      "change": 0
     },
     {
       "name": "北方华创",
       "blockName": "半导体",
       "code": "sz002371",
-      "change": 10
+      "change": 0
     },
     {
       "name": "中微公司",
       "blockName": "半导体",
       "code": "sh688012",
-      "change": 20
+      "change": 0
     },
     {
       "name": "拓荆科技",
       "blockName": "半导体",
       "code": "sh688072",
-      "change": 20
+      "change": 0
     },
     {
       "name": "寒武纪",
       "blockName": "半导体",
       "code": "sh688256",
-      "change": 18.68
+      "change": 0
     },
     {
       "name": "长川科技",
       "blockName": "半导体",
       "code": "sz300604",
-      "change": 20
+      "change": 0
     },
     {
       "name": "华海清科",
       "blockName": "半导体",
       "code": "sh688120",
-      "change": 20
+      "change": 0
     },
     {
       "name": "中科飞测",
       "blockName": "半导体",
       "code": "sh688361",
-      "change": 20
+      "change": 0
     },
     {
       "name": "强一股份",
       "blockName": "半导体",
       "code": "sh688809",
-      "change": 20
+      "change": 0
     },
     {
       "name": "盛美上海",
       "blockName": "半导体",
       "code": "sh688082",
-      "change": 20
+      "change": 0
     },
     {
       "name": "华峰测控",
       "blockName": "半导体",
       "code": "sh688200",
-      "change": 20
+      "change": 0
     },
     {
       "name": "精测电子",
       "blockName": "半导体",
       "code": "sz300567",
-      "change": 20
+      "change": 0
     },
     {
       "name": "矽电股份",
       "blockName": "半导体",
       "code": "sz301629",
-      "change": 18.42
+      "change": 0
     },
     {
       "name": "胜科纳米",
       "blockName": "半导体",
       "code": "sh688757",
-      "change": 19.99
+      "change": 0
     }
   ],
   "cpu": [
@@ -2755,6 +2755,18 @@
       "blockName": "华为",
       "code": "sz000988",
       "change": 10.01
+    },
+    {
+      "name": "慧博云通",
+      "blockName": "华为",
+      "code": "sz301316",
+      "change": 19.99
+    },
+    {
+      "name": "同飞股份",
+      "blockName": "华为",
+      "code": "sz300990",
+      "change": 14.06
     }
   ],
   "光刻胶": [

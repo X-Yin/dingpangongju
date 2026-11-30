@@ -3086,5 +3086,29 @@
       }
     ],
     "isImportant": false
+  },
+  "sz301391": {
+    "stockName": "卡莱特",
+    "kline": [
+      {
+        "trade_date": 20261127,
+        "preclose_px": 57.33,
+        "close_px": 68.8,
+        "open_px": 57.78,
+        "high_px": 68.8,
+        "low_px": 56.9,
+        "ma5_px": 58.98,
+        "ma10_px": 52.03,
+        "ma20_px": 43.17,
+        "amp": 20.76,
+        "tr": 18.04,
+        "change_px": 11.47,
+        "change": 20.01,
+        "business_amount": 16748155,
+        "business_balance": 1038022874,
+        "change_diff": 0
+      }
+    ],
+    "isImportant": false
   }
 }

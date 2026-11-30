@@ -1,24 +1,24 @@
 {
-  "lastSyncedEndDate": "20261127",
+  "lastSyncedEndDate": "20261130",
   "lastRange": {
-    "startDate": "20260828",
-    "endDate": "20261127"
+    "startDate": "20260831",
+    "endDate": "20261130"
   },
-  "lastSyncedAt": "2026-11-27 00:40:11",
+  "lastSyncedAt": "2026-11-30 08:46:41",
   "lastHoldings": [
     {
-      "code": "sz300476",
-      "name": "胜宏科技",
-      "buyDate": "20261126",
-      "buyPrice": 128.5,
-      "buyTime": "10:15",
+      "code": "sz300394",
+      "name": "天孚通信",
+      "buyDate": "20261127",
+      "buyPrice": 138.75,
+      "buyTime": "10:40",
       "weight": 0.5
     }
   ],
-  "added": [
-    "胜宏科技(sz300476) 成本 128.50 买入日 2026-11-26"
+  "added": [],
+  "skipped": [
+    "天孚通信（同股票同买入日持仓已存在）"
   ],
-  "skipped": [],
   "attempts": 0,
-  "attemptsDate": "2026-11-27"
+  "attemptsDate": "2026-11-30"
 }

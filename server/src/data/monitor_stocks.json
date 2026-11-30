@@ -1482,5 +1482,16 @@
     "watchMarketCap": true,
     "watchPE": true,
     "addedAt": "2026-11-29 20:44:53"
+  },
+  {
+    "code": "sz301391",
+    "name": "卡莱特",
+    "isImportant": false,
+    "blockName": "华为",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-11-29 21:55:14"
   }
 ]

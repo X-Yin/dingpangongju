@@ -1,23 +1,16 @@
 {
   "strategyId": "highest_3d_gain_emoquick",
   "strategyName": "3日涨幅最大&三日情绪-30快进快出",
-  "computedAt": "2026-11-27 10:35:07",
-  "reason": "持仓变动重跑（持仓管理增删股票）",
+  "computedAt": "2026-11-30 08:46:41",
+  "reason": "每日首次启动回测",
   "range": {
-    "startDate": "20260828",
-    "endDate": "20261127"
+    "startDate": "20260831",
+    "endDate": "20261130"
   },
-  "tradeCount": 12,
+  "tradeCount": 13,
   "threshold": 30,
-  "consecutiveBelow": 3,
+  "consecutiveBelow": 5,
   "lastReturns": [
-    {
-      "code": "sh688082",
-      "name": "盛美上海",
-      "sellDate": "20260930",
-      "sellTime": "10:00",
-      "returnRate": 0.97
-    },
     {
       "code": "sh688120",
       "name": "华海清科",
@@ -33,13 +26,6 @@
       "returnRate": 3.6
     },
     {
-      "code": "sz002475",
-      "name": "立讯精密",
-      "sellDate": "20261026",
-      "sellTime": "10:10",
-      "returnRate": 2.85
-    },
-    {
       "code": "sh688025",
       "name": "杰普特",
       "sellDate": "20261029",
@@ -51,28 +37,28 @@
       "name": "金安国纪",
       "sellDate": "20261103",
       "sellTime": "09:32",
-      "returnRate": -3.19
+      "returnRate": -3.24
     },
     {
       "code": "sh688120",
       "name": "华海清科",
       "sellDate": "20261106",
-      "sellTime": "09:35",
-      "returnRate": 5.19
+      "sellTime": "09:30",
+      "returnRate": 5.54
     },
     {
       "code": "sh688120",
       "name": "华海清科",
       "sellDate": "20261106",
-      "sellTime": "09:35",
-      "returnRate": -0.6
+      "sellTime": "09:30",
+      "returnRate": -0.28
     },
     {
-      "code": "sz300502",
-      "name": "新易盛",
-      "sellDate": "20261112",
-      "sellTime": "14:00",
-      "returnRate": -0.48
+      "code": "sz300570",
+      "name": "太辰光",
+      "sellDate": "20261113",
+      "sellTime": "09:31",
+      "returnRate": -2
     },
     {
       "code": "sz002897",
@@ -80,6 +66,20 @@
       "sellDate": "20261118",
       "sellTime": "09:31",
       "returnRate": -1.4
+    },
+    {
+      "code": "sz300570",
+      "name": "太辰光",
+      "sellDate": "20261124",
+      "sellTime": "11:10",
+      "returnRate": 0.59
+    },
+    {
+      "code": "sz300476",
+      "name": "胜宏科技",
+      "sellDate": "20261127",
+      "sellTime": "09:33",
+      "returnRate": -1.9
     }
   ]
 }

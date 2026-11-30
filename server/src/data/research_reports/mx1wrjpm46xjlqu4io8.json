@@ -1,0 +1,3 @@
+{
+  "content": "**DeepSeek 在 11 月 26 日给 FlashMLA 提交代码，把昇腾 950 的稀疏注意力算子性能推到接近硬件上限**，同时提醒大家别把单算子跑分当成整网能力。\n\n### 这次更新了什么\n\n* 昇腾 950 上 Prefill 阶段跑到 <mark>425 TFLOPS</mark>，相当于硬件峰值的 98.5%；Decode 阶段是 372 TFLOPS、86.1%。FlashMLA 官方更新说明里也是这两个数，属于可核实的公开数据。\n* 昇腾侧五个底层组件（DeepGEMM、DeepEP、DeepSelect、FlashMLA、TileKernels）都配齐了，形成 “英伟达一套、昇腾一套” 的双栈，模型换卡时底层不用重写。\n* 950DT 上 BF16 GEMM 431 TFLOPS（峰值 432）、FP8 GEMM 861（峰值 865），MoE 的 Dispatch 也吃到了带宽上限的九成到九成五。\n"
+}
