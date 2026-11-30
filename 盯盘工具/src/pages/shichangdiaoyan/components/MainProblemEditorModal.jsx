@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Modal, Input, Button, message } from 'antd';
+import { Modal, Input, Button } from 'antd';
 import Vditor from 'vditor';
 import 'vditor/dist/index.css';
 import { VDITOR_CDN } from '../../../utils/vditorConfig';
+import toast from '../../../components/Toast';
 
 const MainProblemEditorModal = ({
     visible,
@@ -91,7 +92,7 @@ const MainProblemEditorModal = ({
 
     const handleSave = () => {
         if (!title.trim()) {
-            message.error('标题不能为空');
+            toast.error('标题不能为空');
             return;
         }
         onSave(editingId, title, content);

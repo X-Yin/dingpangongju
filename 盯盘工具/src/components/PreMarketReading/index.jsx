@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Typography, Card, Tag, Space, Divider, Alert, Image, Anchor, Row, Col, Tooltip, Button, message } from 'antd';
+import { Typography, Card, Tag, Space, Divider, Alert, Image, Anchor, Row, Col, Tooltip, Button } from 'antd';
 import { BookOutlined, InfoCircleOutlined, CheckCircleOutlined, WarningOutlined, BulbOutlined, UnorderedListOutlined, RiseOutlined, AlertOutlined, CopyOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import { local_ip } from '../../constant';
@@ -46,6 +46,7 @@ import chuangyebanzhi20260819 from '../../assets/创业板指-20260819.png';
 import guojifucai20260820 from '../../assets/20260820-国际复材.png'; 
 import dingtaigaoke20260820 from '../../assets/20260820-鼎泰高科.png';
 import './index.scss';
+import toast from '../Toast';
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -76,10 +77,10 @@ const PreMarketReading = () => {
 
       const jsonStr = JSON.stringify(result, null, 2);
       await navigator.clipboard.writeText(jsonStr);
-      message.success('数据已复制到粘贴板');
+      toast.success('数据已复制到粘贴板');
     } catch (error) {
       console.error('复制数据失败:', error);
-      message.error('复制数据失败，请重试');
+      toast.error('复制数据失败，请重试');
     } finally {
       setCopyLoading(false);
     }

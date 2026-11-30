@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useState, useMemo, useRef, useCallback } fr
 import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-import { Row, Col, Spin, Modal, message, Input, Button } from 'antd';
+import { Row, Col, Spin, Modal, Input, Button } from 'antd';
 import { ArrowUpOutlined, ArrowDownOutlined, LockOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { createChart, ColorType, LineStyle } from 'lightweight-charts';
@@ -42,6 +42,7 @@ import { buildPackVars, getThemePacks, setRemoteThemePacks } from './utils/theme
 import { hideStock, unhideStock, cleanExpiredHiddenStocks, filterHiddenStocks } from './utils/hiddenStocks';
 import { fetchAndCopyContext } from './utils/copyContext';
 import './index.scss';
+import toast from '../../components/Toast';
 
 // 市场盯盘页访问密码（前端写死，刷新页面后需重新输入）
 const DINGPAN_ACCESS_PASSWORD = '00000000000000000000';
@@ -476,7 +477,7 @@ const DingPan = () => {
                 watchMarketCap: newStockWatchMarketCap,
                 watchPE: newStockWatchPE
             });
-            message.success(`已添加 ${newStockName}${closeAfter ? '' : '，可继续添加下一只'}`);
+            toast.success(`已添加 ${newStockName}${closeAfter ? '' : '，可继续添加下一只'}`);
             setNewStockCode('');
             setNewStockName('');
             setNewStockBlockName('');
@@ -511,16 +512,16 @@ const DingPan = () => {
                 watchPE: newStockWatchPE
             });
             if (!res.data?.success) {
-                message.error(res.data?.message || '保存失败');
+                toast.error(res.data?.message || '保存失败');
                 return;
             }
-            message.success(`已更新 ${newStockName}`);
+            toast.success(`已更新 ${newStockName}`);
             setAddStockModalVisible(false);
             setEditingStockCode('');
             fetchData();
         } catch (error) {
             console.error('Edit stock failed:', error);
-            message.error('保存失败');
+            toast.error('保存失败');
         } finally {
             setAddingStock(false);
         }
@@ -601,14 +602,14 @@ const DingPan = () => {
         const nextMap = hideStock(tempHideStock.code, tempHideStock.stockName, days);
         setHiddenStockMap({ ...nextMap });
         setTempHideModalVisible(false);
-        message.success(`已暂时隐藏 ${tempHideStock.stockName || tempHideStock.code}，到期后自动恢复显示`);
+        toast.success(`已暂时隐藏 ${tempHideStock.stockName || tempHideStock.code}，到期后自动恢复显示`);
     };
 
     // 恢复显示被隐藏的股票
     const handleUnhideStock = (code) => {
         const nextMap = unhideStock(code);
         setHiddenStockMap({ ...nextMap });
-        message.success('已恢复显示');
+        toast.success('已恢复显示');
     };
 
     // 判断股票是否有匹配的利好研报
@@ -768,7 +769,7 @@ const DingPan = () => {
             setResearchMatchedReports(fullContentReports);
         } catch (error) {
             console.error('逻辑探查数据获取失败:', error);
-            message.error('获取逻辑探查数据失败');
+            toast.error('获取逻辑探查数据失败');
         } finally {
             setLogicExploreLoading(false);
         }
@@ -845,7 +846,7 @@ const DingPan = () => {
             change: stock.change,
             _ts: Date.now(),
         });
-        message.success(`已将 ${stock.stockName || stock.code} 加入叠加分时`);
+        toast.success(`已将 ${stock.stockName || stock.code} 加入叠加分时`);
         window.setTimeout(() => {
             overlayTimelineSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 80);
@@ -977,7 +978,7 @@ const DingPan = () => {
             setBuyPointDiagnosisData(response.data);
         } catch (error) {
             console.error('个股买点诊断失败:', error);
-            message.error('买点诊断失败，请稍后重试');
+            toast.error('买点诊断失败，请稍后重试');
         } finally {
             setBuyPointDiagnosisLoading(false);
         }
@@ -995,7 +996,7 @@ const DingPan = () => {
             setBuyPointDiagnosisData(response.data);
         } catch (error) {
             console.error('刷新买点诊断失败:', error);
-            message.error('刷新失败，请稍后重试');
+            toast.error('刷新失败，请稍后重试');
         } finally {
             setBuyPointDiagnosisLoading(false);
         }
@@ -1049,7 +1050,7 @@ const DingPan = () => {
                                 change: stock.change,
                                 _ts: Date.now(),
                             });
-                            message.success(`已将 ${stock.stockName || stock.code} 加入叠加分时`);
+                            toast.success(`已将 ${stock.stockName || stock.code} 加入叠加分时`);
                             window.setTimeout(() => {
                                 overlayTimelineSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                             }, 80);
@@ -1077,7 +1078,7 @@ const DingPan = () => {
                         change: stock.change,
                         _ts: Date.now(),
                     });
-                    message.success(`已将 ${stock.stockName || stock.code} 加入叠加分时`);
+                    toast.success(`已将 ${stock.stockName || stock.code} 加入叠加分时`);
                     localStorage.removeItem('dingpan_overlay_add_stock');
                     localStorage.removeItem('dingpan_overlay_add_stock_ts');
                 }
@@ -1618,10 +1619,10 @@ const DingPan = () => {
         try {
             await axios.post(`http://${local_ip}:3000/refresh_monitor_stock_data`);
             await fetchData();
-            message.success('自选股数据已刷新');
+            toast.success('自选股数据已刷新');
         } catch (error) {
             console.error('Refresh stock data failed:', error);
-            message.error('刷新失败，请稍后重试');
+            toast.error('刷新失败，请稍后重试');
         } finally {
             setRefreshingStockData(false);
         }
@@ -1633,10 +1634,10 @@ const DingPan = () => {
         try {
             await axios.post(`http://${local_ip}:3000/api/block/refresh`);
             await fetchData();
-            message.success('板块数据已强制刷新');
+            toast.success('板块数据已强制刷新');
         } catch (error) {
             console.error('Refresh block data failed:', error);
-            message.error('板块数据刷新失败，请稍后重试');
+            toast.error('板块数据刷新失败，请稍后重试');
         } finally {
             setRefreshingBlockData(false);
         }
@@ -1697,7 +1698,7 @@ const DingPan = () => {
             setEmotionCycleVisible(true);
         } catch (e) {
             console.error('情绪周期实时数据获取失败:', e);
-            message.error('情绪周期数据获取失败，请稍后重试');
+            toast.error('情绪周期数据获取失败，请稍后重试');
         } finally {
             clearInterval(emotionCycleTimerRef.current);
             emotionCycleTimerRef.current = null;
@@ -1787,7 +1788,7 @@ const DingPan = () => {
             setResearchReportsLoaded(true);
         } catch (error) {
             console.error('拉取近期研报失败:', error);
-            message.error('拉取近期研报失败');
+            toast.error('拉取近期研报失败');
         } finally {
             setResearchReportsLoading(false);
         }
@@ -2026,21 +2027,21 @@ const DingPan = () => {
         setCopyContextLoading(true);
         const msgKey = 'copy-context';
         try {
-            message.loading({ content: '正在拉取历史复盘与分时数据...', key: msgKey, duration: 0 });
+            toast.loading({ content: '正在拉取历史复盘与分时数据...', key: msgKey, duration: 0 });
             const { charCount, dateCount } = await fetchAndCopyContext({
                 historyData,
                 onProgress: (done, total) => {
-                    message.loading({ content: `正在拉取历史数据 ${done}/${total}...`, key: msgKey, duration: 0 });
+                    toast.loading({ content: `正在拉取历史数据 ${done}/${total}...`, key: msgKey, duration: 0 });
                 },
             });
-            message.success({
+            toast.success({
                 content: `已复制复盘上下文（${dateCount} 个历史日期，约 ${(charCount / 1024).toFixed(1)} KB），可直接粘贴给 AI`,
                 key: msgKey,
                 duration: 4,
             });
         } catch (e) {
             console.error('复制上下文失败:', e);
-            message.error({ content: '复制上下文失败：' + (e?.message || '未知错误'), key: msgKey, duration: 4 });
+            toast.error({ content: '复制上下文失败：' + (e?.message || '未知错误'), key: msgKey, duration: 4 });
         } finally {
             setCopyContextLoading(false);
         }

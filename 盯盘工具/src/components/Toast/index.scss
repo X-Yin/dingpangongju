@@ -1,0 +1,190 @@
+// ================================================================
+// 全局自定义 Toast · 极简高对比版
+// 背景色由全局配置 --toast-bg-color 驱动（默认亮橙 #FF7A1A）
+// 白色文字 + 白色图标；轻投影；入场丝滑下滑，退场轻快上浮
+// ================================================================
+
+.gt-toast-host {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+
+.gt-toast-slot {
+  max-width: 100%;
+  overflow: hidden;
+  transition:
+    height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    padding-bottom 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gt-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(560px, calc(100vw - 40px));
+  padding: 10px 18px 10px 14px;
+  border-radius: 999px;
+  pointer-events: auto;
+  background: var(--toast-bg-color, #FF7A1A);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  animation: gt-toast-in 0.4s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+  transition: box-shadow 0.25s ease;
+
+  &:hover {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+  }
+
+  &.is-leaving {
+    animation: gt-toast-out 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+    pointer-events: none;
+  }
+}
+
+.gt-toast__icon {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.22);
+  animation: gt-icon-in 0.4s cubic-bezier(0.22, 1.4, 0.36, 1) 0.06s both;
+
+  svg {
+    width: 13px;
+    height: 13px;
+    display: block;
+  }
+}
+
+.gt-toast__content {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.2px;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+  word-break: break-word;
+  animation: gt-content-in 0.3s ease 0.05s both;
+}
+
+.gt-toast__close {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease;
+
+  svg {
+    width: 10px;
+    height: 10px;
+  }
+
+  .gt-toast:hover & {
+    opacity: 1;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+  }
+}
+
+.gt-toast--loading .gt-toast__icon svg {
+  animation: gt-spin 0.8s linear infinite;
+}
+
+// ---------------------------------------------------------------- 动画
+
+@keyframes gt-toast-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes gt-toast-out {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+@keyframes gt-icon-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes gt-content-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes gt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gt-toast,
+  .gt-toast__icon,
+  .gt-toast__content {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .gt-toast-host {
+    top: 12px;
+    max-width: calc(100vw - 20px);
+  }
+
+  .gt-toast {
+    width: 100%;
+    padding: 10px 14px 10px 12px;
+  }
+}

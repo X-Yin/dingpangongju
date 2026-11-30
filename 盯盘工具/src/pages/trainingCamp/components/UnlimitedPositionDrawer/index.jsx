@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Drawer, Button, message, Progress, Tag, Empty, Alert, Select, Tooltip, Space } from 'antd';
+import { Drawer, Button, Progress, Tag, Empty, Alert, Select, Tooltip, Space } from 'antd';
 import { RiseOutlined, FallOutlined, ThunderboltOutlined, ReloadOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import { local_ip } from '../../../../constant';
 import StockKLineModal from '../../../../components/StockKLineModal';
+import toast from '../../../../components/Toast';
 
 // 无限仓位测试：在所选区间/策略下，不再因已有持仓占用仓位而放弃其他股票的买点——
 // 规定时间内满足策略要求的不同股票都会执行买入（该全仓的全仓、该半仓的半仓）；
@@ -83,7 +84,7 @@ const UnlimitedPositionDrawer = ({ open, onClose, strategy, dateRange, strategyN
           setRunning(false);
           if (s.status === 'done' && s.result) {
             setResult(s.result);
-            message.success('无限仓位测试完成');
+            toast.success('无限仓位测试完成');
           } else if (s.status === 'error') {
             setError(s.error || '无限仓位测试失败');
           } else {
@@ -98,13 +99,13 @@ const UnlimitedPositionDrawer = ({ open, onClose, strategy, dateRange, strategyN
 
   const handleRun = useCallback(async (force = false) => {
     if (!dateRange || !dateRange[0] || !dateRange[1]) {
-      message.warning('请选择回测日期范围');
+      toast.warning('请选择回测日期范围');
       return;
     }
     const startDate = dateRange[0].format('YYYYMMDD');
     const endDate = dateRange[1].format('YYYYMMDD');
     if (startDate > endDate) {
-      message.warning('开始日期不能晚于结束日期');
+      toast.warning('开始日期不能晚于结束日期');
       return;
     }
     lastRunKeyRef.current = rangeKey;
@@ -124,7 +125,7 @@ const UnlimitedPositionDrawer = ({ open, onClose, strategy, dateRange, strategyN
       } else if (r.data?.success && r.data.cached && r.data.result) {
         setResult(r.data.result);
         setRunning(false);
-        message.success('已加载无限仓位测试缓存结果');
+        toast.success('已加载无限仓位测试缓存结果');
       } else {
         setRunning(false);
         setError(r.data?.message || '创建无限仓位测试任务失败');

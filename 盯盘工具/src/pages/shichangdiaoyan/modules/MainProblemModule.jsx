@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Typography, List, Card, Spin, message, Button, Space, Modal } from 'antd';
+import { Typography, List, Card, Spin, Button, Space, Modal } from 'antd';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import { local_ip } from '../../../constant';
 import MainProblemEditorModal from '../components/MainProblemEditorModal';
 import './ModulesCommon.scss';
+import toast from '../../../components/Toast';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -24,7 +25,7 @@ const MainProblemModule = () => {
       }
     } catch (error) {
       console.error('Error fetching main problems:', error);
-      message.error('获取消息面列表失败');
+      toast.error('获取消息面列表失败');
     } finally {
       setLoading(false);
     }
@@ -37,12 +38,12 @@ const MainProblemModule = () => {
   const handleAddOrUpdateMainProblem = async (id, title, content) => {
     try {
       await axios.post(`http://${local_ip}:3000/update_main_problem`, { id, title, content });
-      message.success('消息面保存成功');
+      toast.success('消息面保存成功');
       fetchMainProblems();
       handleModalClose();
     } catch (error) {
       console.error('Error saving main problem:', error);
-      message.error('保存消息面失败');
+      toast.error('保存消息面失败');
     }
   };
 
@@ -72,21 +73,21 @@ const MainProblemModule = () => {
   const handleDelete = async (id) => {
     try {
       await axios.post(`http://${local_ip}:3000/del_main_problem`, { id });
-      message.success('删除成功');
+      toast.success('删除成功');
       fetchMainProblems();
     } catch (error) {
       console.error('Error deleting main problem:', error);
-      message.error('删除失败');
+      toast.error('删除失败');
     }
   };
 
   const updateMainProblemSequence = async (seqIds) => {
     try {
       await axios.post(`http://${local_ip}:3000/update_main_problem_seq`, { seq_ids: seqIds });
-      message.success('消息面顺序更新成功');
+      toast.success('消息面顺序更新成功');
     } catch (error) {
       console.error('Error updating main problem sequence:', error);
-      message.error('更新消息面顺序失败');
+      toast.error('更新消息面顺序失败');
     }
   };
 

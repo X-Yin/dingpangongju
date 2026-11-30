@@ -1,11 +1,12 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Modal, DatePicker, Button, Spin, Alert, Tag, Table, Input, List, Empty, message } from 'antd';
+import { Modal, DatePicker, Button, Spin, Alert, Tag, Table, Input, List, Empty } from 'antd';
 import { SearchOutlined, BarChartOutlined, CheckOutlined, CopyOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import { local_ip } from '../../constant';
 import ResilienceChart from './ResilienceChart';
 import { getThemeColor } from '../../utils/theme';
+import toast from '../../components/Toast';
 
 const { RangePicker } = DatePicker;
 
@@ -108,7 +109,7 @@ export default function SingleStockDiagnosisModal({ visible, onCancel, stocks })
 
     try {
       await navigator.clipboard.writeText(JSON.stringify(copyData, null, 2));
-      message.success('数据已复制到剪贴板');
+      toast.success('数据已复制到剪贴板');
     } catch (err) {
       const textArea = document.createElement('textarea');
       textArea.value = JSON.stringify(copyData, null, 2);
@@ -116,7 +117,7 @@ export default function SingleStockDiagnosisModal({ visible, onCancel, stocks })
       textArea.select();
       document.execCommand('copy');
       document.body.removeChild(textArea);
-      message.success('数据已复制到剪贴板');
+      toast.success('数据已复制到剪贴板');
     }
   };
 

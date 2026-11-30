@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Row, Col, message } from 'antd';
+import { Row, Col } from 'antd';
 import axios from 'axios';
 import { local_ip } from '../../../constant';
 import PersonalSuggestionEditor from '../components/PersonalSuggestionEditor';
 import './ModulesCommon.scss';
+import toast from '../../../components/Toast';
 
 const SuggestionModule = () => {
   const [globalSuggData, setGlobalSuggData] = useState('');
@@ -18,7 +19,7 @@ const SuggestionModule = () => {
       }
     } catch (error) {
       console.error('Error fetching data:', error);
-      message.error('获取数据失败');
+      toast.error('获取数据失败');
     }
   };
 
@@ -35,7 +36,7 @@ const SuggestionModule = () => {
         payload.tempSuggContent = content;
       }
       await axios.post(`http://${local_ip}:3000/update_personal_sugg`, payload);
-      message.success(`${type === 'globalSuggData' ? '全局市场观点' : '短期操作观点'}更新成功`);
+      toast.success(`${type === 'globalSuggData' ? '全局市场观点' : '短期操作观点'}更新成功`);
       if (type === 'globalSuggData') {
         setGlobalSuggData(content);
       } else if (type === 'tempSuggData') {
@@ -43,7 +44,7 @@ const SuggestionModule = () => {
       }
     } catch (error) {
       console.error('Error updating personal suggestion:', error);
-      message.error('更新个人观点失败');
+      toast.error('更新个人观点失败');
     }
   };
 

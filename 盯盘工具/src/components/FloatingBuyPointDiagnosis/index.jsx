@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Drawer, Empty, Button, Space, Spin, Modal, Tooltip, Segmented, message, Input } from 'antd';
+import { Drawer, Empty, Button, Space, Spin, Modal, Tooltip, Segmented, Input } from 'antd';
 import { ReloadOutlined, HistoryOutlined, CheckCircleFilled, CloseCircleFilled, StarFilled, InfoCircleOutlined, RobotOutlined, CopyOutlined, SnippetsOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -8,6 +8,7 @@ import { local_ip } from '../../constant';
 import { fetchAbnormalBasis, fetchIndexQuotes, getAbnormalWindowRows } from '../../utils/abnormalAlert';
 import { MODE_TECH_ATTACK, MODE_EXTREME_WIN, MODE_ATTACK_DEFENSE } from '../../utils/strategyMode';
 import './index.scss';
+import toast from '../Toast';
 
 const { TextArea } = Input;
 
@@ -172,7 +173,7 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
       }
     } catch (error) {
       console.error('Fetch AI context failed:', error);
-      message.error('获取AI上下文失败');
+      toast.error('获取AI上下文失败');
     } finally {
       setAiContextLoading(false);
     }
@@ -186,11 +187,11 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
       if (response.data?.success) {
         setAiResults(response.data.data);
       } else {
-        message.error(response.data?.message || 'AI选股失败');
+        toast.error(response.data?.message || 'AI选股失败');
       }
     } catch (error) {
       console.error('Fetch AI screen failed:', error);
-      message.error('AI选股失败');
+      toast.error('AI选股失败');
     } finally {
       setAiLoading(false);
     }
@@ -205,9 +206,9 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
     try {
       if (promptText) {
         await navigator.clipboard.writeText(promptText);
-        message.success('上下文已复制，可粘贴到豆包/千问等AI平台');
+        toast.success('上下文已复制，可粘贴到豆包/千问等AI平台');
       } else {
-        message.warning('上下文为空，请稍后重试');
+        toast.warning('上下文为空，请稍后重试');
       }
     } catch (error) {
       console.error('Copy failed:', error);
@@ -217,7 +218,7 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
       textarea.select();
       document.execCommand('copy');
       document.body.removeChild(textarea);
-      message.success('上下文已复制');
+      toast.success('上下文已复制');
     }
   }, [aiContext, fetchAiContext]);
 
@@ -228,7 +229,7 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
 
   const handlePasteConfirm = useCallback(() => {
     if (!pasteText.trim()) {
-      message.warning('请输入AI返回的JSON结果');
+      toast.warning('请输入AI返回的JSON结果');
       return;
     }
     try {
@@ -240,12 +241,12 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
         if (jsonMatch) {
           parsed = JSON.parse(jsonMatch[0]);
         } else {
-          message.error('JSON格式解析失败，请检查格式');
+          toast.error('JSON格式解析失败，请检查格式');
           return;
         }
       }
       if (!parsed.recommendations || !Array.isArray(parsed.recommendations)) {
-        message.error('JSON格式错误：缺少 recommendations 数组');
+        toast.error('JSON格式错误：缺少 recommendations 数组');
         return;
       }
       setAiResults({
@@ -256,10 +257,10 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
       });
       setPasteModalVisible(false);
       setPasteText('');
-      message.success(`成功导入 ${parsed.recommendations.length} 条推荐`);
+      toast.success(`成功导入 ${parsed.recommendations.length} 条推荐`);
     } catch (error) {
       console.error('Parse paste failed:', error);
-      message.error('JSON解析失败');
+      toast.error('JSON解析失败');
     }
   }, [pasteText]);
 

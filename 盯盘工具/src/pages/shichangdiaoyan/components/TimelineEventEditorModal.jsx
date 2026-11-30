@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Input, Button, Select, DatePicker, message } from 'antd';
+import { Modal, Input, Button, Select, DatePicker } from 'antd';
 import dayjs from 'dayjs';
+import toast from '../../../components/Toast';
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -37,15 +38,15 @@ const TimelineEventEditorModal = ({
 
     const handleSave = () => {
         if (!title.trim()) {
-            message.error('标题不能为空');
+            toast.error('标题不能为空');
             return;
         }
         if (!date) {
-            message.error('请选择日期');
+            toast.error('请选择日期');
             return;
         }
         if (!type) {
-            message.error('请选择事件类型');
+            toast.error('请选择事件类型');
             return;
         }
         

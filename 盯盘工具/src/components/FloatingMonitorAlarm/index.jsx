@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { Drawer, Empty, Button, Space, Spin, message } from 'antd';
+import { Drawer, Empty, Button, Space, Spin } from 'antd';
 import {
   BellOutlined,
   RobotOutlined,
@@ -19,6 +19,7 @@ import axios from 'axios';
 import { local_ip } from '../../constant';
 import { subscribeMonitorSnapshotPush, triggerInstantMonitor } from '../../utils/buyPointWs';
 import './index.scss';
+import toast from '../Toast';
 
 marked.setOptions({
   breaks: true,
@@ -292,9 +293,9 @@ const FloatingMonitorAlarm = () => {
     setInstantLoading(true);
     try {
       const res = await triggerInstantMonitor();
-      message.success(res.message || '即刻监控已触发，正在推送最新监控卡片');
+      toast.success(res.message || '即刻监控已触发，正在推送最新监控卡片');
     } catch (err) {
-      message.error(err.message || '即刻监控失败，请稍后重试');
+      toast.error(err.message || '即刻监控失败，请稍后重试');
     } finally {
       setInstantLoading(false);
     }
@@ -313,7 +314,7 @@ const FloatingMonitorAlarm = () => {
       setSnapshots((prev) => (append ? mergeSnapshots(prev, items) : mergeSnapshots([], items)));
     } catch (e) {
       console.error('获取监控快照失败:', e);
-      if (!append) message.error('获取监控快照失败');
+      if (!append) toast.error('获取监控快照失败');
     } finally {
       if (append) setLoadingMore(false);
       else setListLoading(false);
@@ -438,21 +439,21 @@ const FloatingMonitorAlarm = () => {
 
   const handleCopyAlarms = () => {
     if (snapshots.length === 0) {
-      message.warning('暂无监控数据可复制');
+      toast.warning('暂无监控数据可复制');
       return;
     }
 
     try {
       const copyText = `${snapshots.map(buildSnapshotText).join('\n\n')}\n\n根据以上监控数据，进行总结分析`;
       navigator.clipboard.writeText(copyText).then(() => {
-        message.success('监控数据及 AI 总结已复制到剪贴板');
+        toast.success('监控数据及 AI 总结已复制到剪贴板');
       }).catch((err) => {
         console.error('复制失败:', err);
-        message.error('复制失败，请手动选择复制');
+        toast.error('复制失败，请手动选择复制');
       });
     } catch (e) {
       console.error('处理失败:', e);
-      message.error('数据处理失败');
+      toast.error('数据处理失败');
     }
   };
 

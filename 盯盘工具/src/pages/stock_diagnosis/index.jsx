@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Table, Card, Typography, Spin, Input, Button, Modal, Space, message, Tag, Tabs } from 'antd';
+import { Table, Card, Typography, Spin, Input, Button, Modal, Space, Tag, Tabs } from 'antd';
 import { FundOutlined, SearchOutlined, RadarChartOutlined, ThunderboltOutlined, LineChartOutlined, RiseOutlined } from '@ant-design/icons';
 import { useSearchParams } from 'react-router-dom';
 import axios from 'axios';
@@ -17,6 +17,7 @@ import TrendDiagnosisTab from './TrendDiagnosisTab';
 import PremiumDiagnosisTab from './PremiumDiagnosisTab';
 import { getThemeColor } from '../../utils/theme';
 import './index.scss';
+import toast from '../../components/Toast';
 
 const { Title } = Typography;
 
@@ -107,7 +108,7 @@ const StockDiagnosis = () => {
 
   const handleBatchAddImportant = async (codes) => {
     if (!codes || !codes.length) {
-      message.warning('暂无转强股票可添加');
+      toast.warning('暂无转强股票可添加');
       return;
     }
     try {
@@ -116,17 +117,17 @@ const StockDiagnosis = () => {
       if (res.data?.success) {
         const { updatedCount, totalRequested } = res.data;
         if (updatedCount > 0) {
-          message.success(`已将 ${updatedCount} 只股票加入重点监控（共 ${totalRequested} 只）`);
+          toast.success(`已将 ${updatedCount} 只股票加入重点监控（共 ${totalRequested} 只）`);
         } else {
-          message.info('所有转强股票已在重点监控中，无需重复添加');
+          toast.info('所有转强股票已在重点监控中，无需重复添加');
         }
         await fetchStockData();
       } else {
-        message.error(res.data?.message || '添加重点失败');
+        toast.error(res.data?.message || '添加重点失败');
       }
     } catch (error) {
       console.error('批量添加重点失败:', error);
-      message.error('批量添加重点失败');
+      toast.error('批量添加重点失败');
     } finally {
       setBatchAddImportantLoading(false);
     }
@@ -169,7 +170,7 @@ const StockDiagnosis = () => {
     try {
       const res = await axios.post(`http://${local_ip}:3000/toggle_stock_important`, { code: record.code });
       if (!res.data?.success) {
-        message.error(res.data?.message || '加入重点监控失败');
+        toast.error(res.data?.message || '加入重点监控失败');
         return;
       }
 
@@ -189,10 +190,10 @@ const StockDiagnosis = () => {
       setStockList((prev) => prev.map((item) => (
         item.code === record.code ? { ...item, isImportant: nextImportant } : item
       )));
-      message.success(nextImportant ? '已加入重点监控' : '已取消重点监控');
+      toast.success(nextImportant ? '已加入重点监控' : '已取消重点监控');
     } catch (error) {
       console.error('切换重点监控失败:', error);
-      message.error('加入重点监控失败');
+      toast.error('加入重点监控失败');
     }
   };
 
@@ -241,7 +242,7 @@ const StockDiagnosis = () => {
   const handleConfirmResilienceSelect = () => {
     const picked = stockList.filter((item) => resilienceStocks.includes(item.code));
     if (!picked.length) {
-      message.warning('请至少选择一只股票');
+      toast.warning('请至少选择一只股票');
       return;
     }
     setResilienceDiagnosisOpen(false);
@@ -258,11 +259,11 @@ const StockDiagnosis = () => {
       if (res.data.success) {
         setResilienceResults(res.data.data);
       } else {
-        message.error(res.data.message || '诊断失败');
+        toast.error(res.data.message || '诊断失败');
       }
     } catch (error) {
       console.error('抗分歧诊断失败:', error);
-      message.error('诊断失败');
+      toast.error('诊断失败');
     } finally {
       setResilienceLoading(false);
     }
@@ -303,7 +304,7 @@ const StockDiagnosis = () => {
   const handleConfirmBatchSelect = () => {
     const picked = stockList.filter((item) => selectedRowKeys.includes(item.code));
     if (!picked.length) {
-      message.warning('请至少选择一只股票');
+      toast.warning('请至少选择一只股票');
       return;
     }
     setBatchStocks(picked);

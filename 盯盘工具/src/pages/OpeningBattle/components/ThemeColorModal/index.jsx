@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Modal, Input, InputNumber, Radio, Switch, Space, Typography, ColorPicker, Popconfirm, Button, message, Drawer } from 'antd';
+import { Modal, Input, InputNumber, Radio, Switch, Space, Typography, ColorPicker, Popconfirm, Button, Drawer } from 'antd';
 import { BgColorsOutlined, SkinOutlined, DeleteOutlined, PlusOutlined, CheckCircleOutlined, EditOutlined } from '@ant-design/icons';
 import { DEFAULT_THEME_COLOR, FONT_FAMILY_OPTIONS } from '../../utils/themeColor';
 import { THEME_PACKS } from '../../utils/themePacks';
 import './index.scss';
+import toast from '../../../../components/Toast';
 
 const { Text } = Typography;
 const { TextArea } = Input;
@@ -173,7 +174,7 @@ const ThemeColorModal = ({ open, onCancel, onOk, onPreview, value, packs, onAddP
         setAdding(true);
         try {
             await onAddPack(JSON.parse(addText));
-            message.success('主题包添加成功');
+            toast.success('主题包添加成功');
             setAddText('');
             setAddVisible(false);
         } catch (err) {
@@ -216,12 +217,12 @@ const ThemeColorModal = ({ open, onCancel, onOk, onPreview, value, packs, onAddP
         setSavingEdit(true);
         try {
             await onUpdatePack(editPackId, editTokens);
-            message.success('主题包颜色已保存');
+            toast.success('主题包颜色已保存');
             setEditVisible(false);
             // 后端已更新，释放预览覆盖，改用最新列表数据
             onPreviewPackData && onPreviewPackData(null);
         } catch (err) {
-            message.error(err?.response?.data?.message || err?.message || '保存主题包颜色失败');
+            toast.error(err?.response?.data?.message || err?.message || '保存主题包颜色失败');
         } finally {
             setSavingEdit(false);
         }
@@ -236,9 +237,9 @@ const ThemeColorModal = ({ open, onCancel, onOk, onPreview, value, packs, onAddP
                 updateField('pack', '');
                 onPreview && onPreview('');
             }
-            message.success('主题包已删除');
+            toast.success('主题包已删除');
         } catch (err) {
-            message.error(err?.response?.data?.message || err?.message || '删除主题包失败');
+            toast.error(err?.response?.data?.message || err?.message || '删除主题包失败');
         } finally {
             setDeletingId('');
         }

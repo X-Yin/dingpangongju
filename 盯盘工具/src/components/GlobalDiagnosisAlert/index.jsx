@@ -6,7 +6,7 @@
 //   抽屉（FloatingStockPosition）与页面内诊断卡片的数据展示不受影响，本组件只负责全局提醒。
 import { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
-import { Button, Modal, message } from 'antd';
+import { Button, Modal } from 'antd';
 import {
   ThunderboltOutlined,
   WarningOutlined,
@@ -28,6 +28,7 @@ import { createChart, ColorType, LineStyle, CrosshairMode } from 'lightweight-ch
 import { subscribeBuyPointPush, subscribeSellPointPush, subscribeIceDelayWaitPush, subscribeWashFusionBuyPush, subscribeIceReboundBuyPush, subscribeStrategySignalPush, subscribeEmotionResonancePush, subscribeBuyPointPreheatPush } from '../../utils/buyPointWs';
 import { isTradingDay } from '../../utils/tradingDay';
 import './index.scss';
+import toast from '../Toast';
 
 // 情绪游资-极致赔率（首板起爆 + 二板起爆）与冰点反弹-率先冲击5% 复用本组件的统一买点卡片，
 // 各走独立 WS 类型（wash_fusion_buy / ice_rebound_buy，不走策略模式 buy_point，避免串到页面内诊断）
@@ -772,7 +773,7 @@ const BuyAlertCard = ({ alert, onClose }) => {
   const currentChange = (s) => (s.priceChange != null ? s.priceChange : s.change);
 
   const handleConfirm = () => {
-    message.success('已确认买入，请按仓位执行下单');
+    toast.success('已确认买入，请按仓位执行下单');
     onClose();
   };
 
@@ -1062,10 +1063,10 @@ const StrategySignalCard = ({ alert, onClose }) => {
     setMarking(true);
     try {
       await axios.post(`http://${local_ip}:3000/strategy_signals/read_all`);
-      message.success('策略信号已全部标记为已读');
+      toast.success('策略信号已全部标记为已读');
       onClose();
     } catch (e) {
-      message.error(`标记已读失败：${e.message}`);
+      toast.error(`标记已读失败：${e.message}`);
     } finally {
       setMarking(false);
     }

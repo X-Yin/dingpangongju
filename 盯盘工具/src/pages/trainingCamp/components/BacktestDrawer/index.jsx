@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { Drawer, Button, DatePicker, message, Progress, Tag, Empty, Alert, Select, Tooltip, Checkbox, Modal, Tabs } from 'antd';
+import { Drawer, Button, DatePicker, Progress, Tag, Empty, Alert, Select, Tooltip, Checkbox, Modal, Tabs } from 'antd';
 import {
   CopyOutlined,
   StopOutlined,
@@ -25,6 +25,7 @@ import RandomSimTestModal from '../RandomSimTestModal';
 import UnlimitedPositionDrawer from '../UnlimitedPositionDrawer';
 import StockKLineModal from '../../../../components/StockKLineModal';
 import StrategyFlowDiagram, { getStrategyFlow, parseNoteBullet, splitBoldClauses } from './StrategyFlowDiagram';
+import toast from '../../../../components/Toast';
 
 // 回测最早支持日期（早于此日期无回放数据）
 const EARLIEST_DATE = '20260728';
@@ -1980,8 +1981,8 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
     const label = STRATEGY_OPTIONS.find(o => o.value === v)?.label;
     if (label) {
       const ok = await copyToClipboard(label);
-      if (ok) message.success('复制名称成功');
-      else message.warning('复制失败，请手动复制');
+      if (ok) toast.success('复制名称成功');
+      else toast.warning('复制失败，请手动复制');
     }
   };
 
@@ -2013,10 +2014,10 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
           if (s.status === 'done' && s.result) {
             if (opts.osc) {
               setOscResult(s.result); // 震荡测试结果单独存放，不覆盖缓存回测结果
-              message.success('震荡测试完成');
+              toast.success('震荡测试完成');
             } else {
               setResult(s.result);
-              message.success('回测完成');
+              toast.success('回测完成');
             }
           } else if (s.status === 'error') {
             setError(s.error || '回测失败');
@@ -2033,13 +2034,13 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
   const handleStart = async (force = false) => {
     const pick = effectiveRange;
     if (!pick || !pick[0] || !pick[1]) {
-      message.warning('请选择回测日期范围');
+      toast.warning('请选择回测日期范围');
       return;
     }
     const startDate = pick[0].format('YYYYMMDD');
     const endDate = pick[1].format('YYYYMMDD');
     if (startDate > endDate) {
-      message.warning('开始日期不能晚于结束日期');
+      toast.warning('开始日期不能晚于结束日期');
       return;
     }
     setResult(null);
@@ -2059,7 +2060,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
         setResult(r.data.result);
         setElapsedSec(r.data.elapsedSec != null ? r.data.elapsedSec : 0); // 缓存命中：近 0 耗时
         setRunning(false);
-        message.success('已加载缓存回测结果');
+        toast.success('已加载缓存回测结果');
       } else {
         setRunning(false);
         setError(r.data?.message || '创建回测任务失败');
@@ -2085,17 +2086,17 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
   const handleOscTest = async () => {
     const pick = effectiveRange;
     if (!pick || !pick[0] || !pick[1]) {
-      message.warning('请选择回测日期范围');
+      toast.warning('请选择回测日期范围');
       return;
     }
     const startDate = pick[0].format('YYYYMMDD');
     const endDate = pick[1].format('YYYYMMDD');
     if (startDate > endDate) {
-      message.warning('开始日期不能晚于结束日期');
+      toast.warning('开始日期不能晚于结束日期');
       return;
     }
     if (hiddenCodes.size === 0) {
-      message.warning('请先在回测记录右上角勾选「隐藏」需要排除的股票');
+      toast.warning('请先在回测记录右上角勾选「隐藏」需要排除的股票');
       return;
     }
     // 记录本次排除的股票展示文案（代码 + 名称，名称取自当前回测结果）
@@ -2152,11 +2153,11 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
           stopWorkerPolling();
           setWorkerRunning(false);
           if (s.status === 'done') {
-            message.success(isCategory ? `「${label}」分类回测完成，结果已刷新` : '全量回测完成，回测报告已重新生成');
+            toast.success(isCategory ? `「${label}」分类回测完成，结果已刷新` : '全量回测完成，回测报告已重新生成');
             // 用最新一次渲染的 checkCache，避免闭包里的旧 strategy/range 拉到旧策略缓存
             setTimeout(() => checkCacheRef.current?.(), 0); // 拉取重跑后的最新缓存结果
           } else {
-            message.error(isCategory ? `「${label}」分类回测失败，详情见服务端日志` : '全量回测失败，详情见服务端日志');
+            toast.error(isCategory ? `「${label}」分类回测失败，详情见服务端日志` : '全量回测失败，详情见服务端日志');
           }
         }
       } catch {
@@ -2175,19 +2176,19 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
   const handleRunCategory = async (cat) => {
     const first = firstStrategyInOptions(cat.ids);
     if (!first) {
-      message.warning(`「${cat.label}」下暂无可回测策略`);
+      toast.warning(`「${cat.label}」下暂无可回测策略`);
       return;
     }
     // 未手动选择日期范围时回退到默认范围，保证与「切换策略后」的生效范围口径一致
     const pick = range && range[0] && range[1] ? range : defaultRange;
     if (!pick || !pick[0] || !pick[1]) {
-      message.warning('请选择回测日期范围');
+      toast.warning('请选择回测日期范围');
       return;
     }
     const startDate = pick[0].format('YYYYMMDD');
     const endDate = pick[1].format('YYYYMMDD');
     if (startDate > endDate) {
-      message.warning('开始日期不能晚于结束日期');
+      toast.warning('开始日期不能晚于结束日期');
       return;
     }
     // 注意：handleStrategyChange 内部会清空 activeCategory（手动切换语义），
@@ -2203,12 +2204,12 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
         setWorkerRunning(true);
         setWorkerLog(`分类回测已启动：预热日K线 → 预构建回放数据 → 仅回测「${cat.label}」下 ${cat.ids.length} 个策略…`);
         startWorkerPolling({ mode: 'category', label: cat.label });
-        message.info(`已启动「${cat.label}」分类回测（${cat.ids.length} 个策略强制重跑）`);
+        toast.info(`已启动「${cat.label}」分类回测（${cat.ids.length} 个策略强制重跑）`);
       } else {
-        message.error(r.data?.message || '启动分类回测失败');
+        toast.error(r.data?.message || '启动分类回测失败');
       }
     } catch {
-      message.error('启动分类回测失败，请检查后端服务');
+      toast.error('启动分类回测失败，请检查后端服务');
     }
   };
 
@@ -2227,12 +2228,12 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
         const saved = Array.isArray(r.data.ids) ? r.data.ids : dailyEditSelected;
         setDailyIds(saved);
         setDailyEditOpen(false);
-        message.success(`已保存日常回测策略（${saved.length} 个）`);
+        toast.success(`已保存日常回测策略（${saved.length} 个）`);
       } else {
-        message.error(r.data?.message || '保存日常回测策略失败');
+        toast.error(r.data?.message || '保存日常回测策略失败');
       }
     } catch {
-      message.error('保存日常回测策略失败，请检查后端服务');
+      toast.error('保存日常回测策略失败，请检查后端服务');
     } finally {
       setDailySaving(false);
     }
@@ -2241,7 +2242,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
   // 点击「日常回测」Tag：只回测已保存的日常策略；未配置时提示并直接打开编辑弹窗
   const handleRunDaily = () => {
     if (dailyIds.length === 0) {
-      message.warning('请先点击「日常回测」右侧编辑图标选择策略');
+      toast.warning('请先点击「日常回测」右侧编辑图标选择策略');
       openDailyEdit();
       return;
     }
@@ -2252,13 +2253,13 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
   const handleRunAll = async () => {
     const pick = effectiveRange;
     if (!pick || !pick[0] || !pick[1]) {
-      message.warning('请选择回测日期范围');
+      toast.warning('请选择回测日期范围');
       return;
     }
     const startDate = pick[0].format('YYYYMMDD');
     const endDate = pick[1].format('YYYYMMDD');
     if (startDate > endDate) {
-      message.warning('开始日期不能晚于结束日期');
+      toast.warning('开始日期不能晚于结束日期');
       return;
     }
     try {
@@ -2269,12 +2270,12 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
         setWorkerRunning(true);
         setWorkerLog('全量回测已启动：清空回测缓存 → 预热日K线 → 预构建回放数据…');
         startWorkerPolling({ mode: 'all' });
-        message.info('全量回测已启动（全部策略强制重跑），完成后结果与报告自动刷新');
+        toast.info('全量回测已启动（全部策略强制重跑），完成后结果与报告自动刷新');
       } else {
-        message.error(r.data?.message || '启动全量回测失败');
+        toast.error(r.data?.message || '启动全量回测失败');
       }
     } catch {
-      message.error('启动全量回测失败，请检查后端服务');
+      toast.error('启动全量回测失败，请检查后端服务');
     }
   };
 
@@ -2396,9 +2397,9 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
       }, null, 2);
 
       await copyText(payload);
-      message.success(`已复制 ${strategies.length} 个策略的回测结果（含 ${codes.length} 只自选股 K 线、买点/卖点规则）`);
+      toast.success(`已复制 ${strategies.length} 个策略的回测结果（含 ${codes.length} 只自选股 K 线、买点/卖点规则）`);
     } catch {
-      message.error('复制失败，请重试或手动复制');
+      toast.error('复制失败，请重试或手动复制');
     } finally {
       setCopying(false);
     }
@@ -2548,10 +2549,10 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
       lines.push(noteContent || '（暂无回测随笔）');
 
       const ok = await copyToClipboard(lines.join('\n'));
-      if (ok) message.success('已复制策略信息（最新回测结果 + 策略说明 + 回测随笔）');
-      else message.error('复制失败，请重试');
+      if (ok) toast.success('已复制策略信息（最新回测结果 + 策略说明 + 回测随笔）');
+      else toast.error('复制失败，请重试');
     } catch {
-      message.error('复制策略信息失败，请重试');
+      toast.error('复制策略信息失败，请重试');
     } finally {
       setCopyingInfo(false);
     }

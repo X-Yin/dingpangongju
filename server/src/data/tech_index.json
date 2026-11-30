@@ -1542,10 +1542,10 @@
   },
   {
     "date": 20261130,
-    "changeSumResult": 37.98,
-    "baseEmotion": 37.98,
-    "pullbackPenalty": 0,
-    "avgChange": 5.64,
+    "changeSumResult": 38.4,
+    "baseEmotion": 45.13,
+    "pullbackPenalty": -33.64,
+    "avgChange": 6.86,
     "stockCount": 118,
     "algorithm": 2
   }

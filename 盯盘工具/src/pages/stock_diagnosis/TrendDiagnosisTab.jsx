@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Alert, Button, Card, Empty, Spin, Table, Tag, Space, message } from 'antd';
+import { Alert, Button, Card, Empty, Spin, Table, Tag, Space } from 'antd';
 import { ReloadOutlined, RiseOutlined, CopyOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import { local_ip } from '../../constant';
 import { getThemeColor } from '../../utils/theme';
+import toast from '../../components/Toast';
 
 /**
  * 复制文本到剪贴板（带降级方案，与 data_center 模块一致）
@@ -52,13 +53,13 @@ const TrendDiagnosisTab = ({ onStockClick }) => {
         setData(res.data.data || null);
       } else {
         setError(res.data?.message || '趋势诊断加载失败');
-        message.error(res.data?.message || '趋势诊断加载失败');
+        toast.error(res.data?.message || '趋势诊断加载失败');
       }
     } catch (err) {
       console.error('趋势诊断失败:', err);
       const msg = err?.response?.data?.message || err.message || '趋势诊断加载失败';
       setError(msg);
-      message.error(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -73,7 +74,7 @@ const TrendDiagnosisTab = ({ onStockClick }) => {
 
   const handleCopyContext = async () => {
     if (!filtered.length) {
-      message.warning('当前没有筛选结果可复制');
+      toast.warning('当前没有筛选结果可复制');
       return;
     }
     setCopying(true);
@@ -127,14 +128,14 @@ const TrendDiagnosisTab = ({ onStockClick }) => {
       const text = lines.join('\n');
       const ok = await copyToClipboard(text);
       if (ok) {
-        message.success(`已复制上下文（${filtered.length} 只股票 + ${totalReports} 篇研报）`);
+        toast.success(`已复制上下文（${filtered.length} 只股票 + ${totalReports} 篇研报）`);
       } else {
-        message.error('剪贴板不可用，请手动复制');
+        toast.error('剪贴板不可用，请手动复制');
       }
     } catch (err) {
       console.error('复制上下文失败:', err);
       const msg = err?.response?.data?.message || err.message || '复制上下文失败';
-      message.error(msg);
+      toast.error(msg);
     } finally {
       setCopying(false);
     }

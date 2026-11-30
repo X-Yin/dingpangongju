@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
-import {
-  Alert, Button, Card, DatePicker, Empty, Input, Modal, Spin, Table, Tag, Space, message,
-} from 'antd';
+import { Alert, Button, Card, DatePicker, Empty, Input, Modal, Spin, Table, Tag, Space } from 'antd';
 import {
   ExperimentOutlined, ReloadOutlined, SearchOutlined, ThunderboltOutlined,
 } from '@ant-design/icons';
@@ -9,6 +7,7 @@ import axios from 'axios';
 import dayjs from 'dayjs';
 import { local_ip } from '../../constant';
 import BacktestKLineChart from './BacktestKLineChart';
+import toast from '../../components/Toast';
 
 const { RangePicker } = DatePicker;
 
@@ -53,11 +52,11 @@ const BacktestDiagnosisTab = ({ onStockClick, preSelectedCode, preSelectedName, 
       if (res.data?.success) {
         setStockList(res.data.data || []);
       } else {
-        message.error(res.data?.message || '获取股票列表失败');
+        toast.error(res.data?.message || '获取股票列表失败');
       }
     } catch (err) {
       console.error('获取可选股票失败:', err);
-      message.error('获取可选股票失败');
+      toast.error('获取可选股票失败');
     } finally {
       setStockListLoading(false);
     }
@@ -124,7 +123,7 @@ const BacktestDiagnosisTab = ({ onStockClick, preSelectedCode, preSelectedName, 
 
   const handleConfirmSelect = () => {
     if (selectedRowKeys.length === 0) {
-      message.warning('请至少选择一只股票');
+      toast.warning('请至少选择一只股票');
       return;
     }
     setSelectModalOpen(false);
@@ -140,11 +139,11 @@ const BacktestDiagnosisTab = ({ onStockClick, preSelectedCode, preSelectedName, 
 
   const handleRunBacktest = async () => {
     if (selectedRowKeys.length === 0) {
-      message.warning('请先选择股票');
+      toast.warning('请先选择股票');
       return;
     }
     if (!dateRange || dateRange.length !== 2) {
-      message.warning('请选择回测日期范围');
+      toast.warning('请选择回测日期范围');
       return;
     }
 
@@ -162,16 +161,16 @@ const BacktestDiagnosisTab = ({ onStockClick, preSelectedCode, preSelectedName, 
 
       if (res.data?.success) {
         setBacktestResults(res.data.data || []);
-        message.success(`回测完成，共 ${res.data.data?.length || 0} 只股票`);
+        toast.success(`回测完成，共 ${res.data.data?.length || 0} 只股票`);
       } else {
         setBacktestError(res.data?.message || '回测失败');
-        message.error(res.data?.message || '回测失败');
+        toast.error(res.data?.message || '回测失败');
       }
     } catch (err) {
       console.error('回测失败:', err);
       const msg = err?.response?.data?.message || err.message || '回测失败';
       setBacktestError(msg);
-      message.error(msg);
+      toast.error(msg);
     } finally {
       setBacktesting(false);
     }

@@ -1,5 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
-import { Spin, Empty, Select, Switch as AntSwitch, Modal, Checkbox, message, Tooltip } from 'antd';
+import { Spin, Empty, Select, Switch as AntSwitch, Modal, Checkbox, Tooltip } from 'antd';
 import {
   RocketOutlined, RiseOutlined, FallOutlined, StockOutlined,
   CrownOutlined, RadarChartOutlined, WarningOutlined,
@@ -21,6 +21,7 @@ import ThemeColorModal from './components/ThemeColorModal';
 import { DEFAULT_THEME_COLOR, buildDiyVars, hasDiyFields } from './utils/themeColor';
 import { buildPackVars, getPackTone, getThemePacks, setRemoteThemePacks } from './utils/themePacks';
 import './index.scss';
+import toast from '../../components/Toast';
 
 // 首屏「旧数据秒开」：各诊断模块把最近一次结果写入 localStorage，页面重新挂载时先用缓存渲染，
 // 请求返回后覆盖；仅使用当日缓存，避免跨日展示过期榜单/诊断。
@@ -679,14 +680,14 @@ const MultiModeModal = ({ open, onClose, onSaved }) => {
 
   const handleSave = async () => {
     if (checked.length === 0) {
-      message.warning('请至少勾选一种模式');
+      toast.warning('请至少勾选一种模式');
       return;
     }
     setSaving(true);
     try {
       const list = setStrategyModes(checked); // 本地缓存 + 广播 + POST /set_strategy_modes 缓存到后端
       setStrategyMode(MODE_MULTI); // 下拉显示「多选模式」；后端多选列表已由上一行单独缓存
-      message.success(`多选模式已保存：同时诊断 ${list.length} 种模式（${list.map((m) => STRATEGY_MODE_OPTIONS.find((o) => o.value === m)?.label || m).join('、')}）`);
+      toast.success(`多选模式已保存：同时诊断 ${list.length} 种模式（${list.map((m) => STRATEGY_MODE_OPTIONS.find((o) => o.value === m)?.label || m).join('、')}）`);
       onSaved?.();
       onClose();
     } finally {
@@ -2298,7 +2299,7 @@ const SellPointDiagnosisCard = ({ themeVars, themeClass, themeTone }) => {
       if (typeof saved === 'boolean') setReminderEnabled(saved);
     } catch {
       setReminderEnabled(!checked);
-      message.error('卖点提醒开关保存失败');
+      toast.error('卖点提醒开关保存失败');
     } finally {
       setReminderSaving(false);
     }

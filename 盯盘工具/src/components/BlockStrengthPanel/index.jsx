@@ -4,7 +4,7 @@
 // 支持关键字搜索、板块多选、点击标题查看成分股列表（点击股票可打开通用 K 线图）
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
-import { Button, Card, Empty, Input, message, Modal, Select, Spin, Table, Tag, Tooltip } from 'antd';
+import { Button, Card, Empty, Input, Modal, Select, Spin, Table, Tag, Tooltip } from 'antd';
 import { ReloadOutlined, SearchOutlined, SyncOutlined } from '@ant-design/icons';
 import { Line } from 'react-chartjs-2';
 import {
@@ -20,6 +20,7 @@ import {
 import dayjs from 'dayjs';
 import { local_ip } from '../../constant';
 import StockKLineModal from '../StockKLineModal';
+import toast from '../Toast';
 
 ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement, ChartTooltip, Filler, Legend);
 
@@ -107,7 +108,7 @@ const BlockStrengthPanel = ({ mode = 'daily', showAll = false, groupByDelta = fa
         // 先让后端检查最新交易日的日线缓存：缺失时后端立即计算并写入，已有则直接返回
         const resp = await axios.get(`http://${local_ip}:3000/refresh_block_strength_daily`, { timeout: 5 * 60 * 1000 });
         if (resp.data?.refreshed) {
-          message.success(`已补算并写入 ${resp.data.date} 的板块强度数据`);
+          toast.success(`已补算并写入 ${resp.data.date} 的板块强度数据`);
         }
       } else {
         await axios.get(`http://${local_ip}:3000/refresh_block_strength_intraday`, { timeout: 5 * 60 * 1000 });

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { Spin, Empty, Switch as AntSwitch, Tooltip, Modal, Select, Tabs, Input, Button, message, Segmented, Dropdown } from 'antd';
+import { Spin, Empty, Switch as AntSwitch, Tooltip, Modal, Select, Tabs, Input, Button, Segmented, Dropdown } from 'antd';
 import { Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS, CategoryScale, LinearScale,
@@ -25,6 +25,7 @@ import { createChart, ColorType, LineStyle } from 'lightweight-charts';
 import StockKLineModal from '../../components/StockKLineModal';
 import StockHistoryAnalysisModal from '../../components/StockHistoryAnalysisModal';
 import './index.scss';
+import toast from '../../components/Toast';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, ChartTooltip, Filler, Legend);
 
@@ -435,20 +436,20 @@ const CustomThemeModal = ({ visible, onCancel, onSaved }) => {
 
   const handleSubmit = async () => {
     const trimmed = name.trim();
-    if (!trimmed) { message.warning('请输入题材名称'); return; }
+    if (!trimmed) { toast.warning('请输入题材名称'); return; }
     setSaving(true);
     try {
       const { stocks, failed } = await resolveStockLines(text);
       const res = await axios.post(`${API_BASE}/theme_custom/save_theme`, { name: trimmed, stocks });
       if (res.data?.success) {
-        message.success(`已新增自定义题材「${trimmed}」（${stocks.length} 只股票）${failed.length ? `，${failed.length} 个未解析：${failed.join('、')}` : ''}`);
+        toast.success(`已新增自定义题材「${trimmed}」（${stocks.length} 只股票）${failed.length ? `，${failed.length} 个未解析：${failed.join('、')}` : ''}`);
         await onSaved?.();
         onCancel?.();
       } else {
-        message.error(res.data?.message || '保存失败');
+        toast.error(res.data?.message || '保存失败');
       }
     } catch {
-      message.error('保存自定义题材失败');
+      toast.error('保存自定义题材失败');
     } finally {
       setSaving(false);
     }
@@ -537,10 +538,10 @@ const ThemeSettingsModal = ({ visible, onCancel, initialTheme, onOpenStockKline,
         });
         if (!res.data?.success) throw new Error(res.data?.message);
       }
-      message.success('已删除股票');
+      toast.success('已删除股票');
       await onSaved?.();
     } catch (e) {
-      message.error(e.message || '删除失败');
+      toast.error(e.message || '删除失败');
     } finally {
       setSaving(false);
     }
@@ -548,11 +549,11 @@ const ThemeSettingsModal = ({ visible, onCancel, initialTheme, onOpenStockKline,
 
   const handleAdd = async () => {
     const trimmed = text.trim();
-    if (!trimmed) { message.warning('请输入股票名称或代码'); return; }
+    if (!trimmed) { toast.warning('请输入股票名称或代码'); return; }
     setSaving(true);
     try {
       const { stocks: parsed, failed } = await resolveStockLines(trimmed);
-      if (parsed.length === 0) { message.warning('未解析到有效股票'); return; }
+      if (parsed.length === 0) { toast.warning('未解析到有效股票'); return; }
       if (isCustom) {
         const existing = new Set(currentStocks.map((s) => s.code));
         const next = [...currentStocks, ...parsed.filter((p) => !existing.has(p.code))];
@@ -573,11 +574,11 @@ const ThemeSettingsModal = ({ visible, onCancel, initialTheme, onOpenStockKline,
         });
         if (!res.data?.success) throw new Error(res.data?.message);
       }
-      message.success(`已添加 ${parsed.length} 只股票${failed.length ? `，${failed.length} 个未解析` : ''}`);
+      toast.success(`已添加 ${parsed.length} 只股票${failed.length ? `，${failed.length} 个未解析` : ''}`);
       setText('');
       await onSaved?.();
     } catch (e) {
-      message.error(e.message || '添加失败');
+      toast.error(e.message || '添加失败');
     } finally {
       setSaving(false);
     }
@@ -1429,10 +1430,10 @@ const ThemeMonitor = () => {
         try {
           const res = await axios.post(`http://${local_ip}:3000/theme_custom/delete_theme`, { id: chip.id });
           if (!res.data?.success) throw new Error(res.data?.message);
-          message.success(`已删除自定义题材「${chip.board}」`);
+          toast.success(`已删除自定义题材「${chip.board}」`);
           await reloadCustom();
         } catch (err) {
-          message.error(err.message || '删除失败');
+          toast.error(err.message || '删除失败');
         }
       },
     });

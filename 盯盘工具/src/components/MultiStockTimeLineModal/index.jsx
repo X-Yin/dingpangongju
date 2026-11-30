@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { Modal, Spin, Tag, Button, Input, Checkbox, Empty, Card, Popconfirm, Switch, message } from 'antd';
+import { Modal, Spin, Tag, Button, Input, Checkbox, Empty, Card, Popconfirm, Switch } from 'antd';
 import { LineChartOutlined, PlusOutlined, SearchOutlined, CloseOutlined, GroupOutlined, EditOutlined, DeleteOutlined, StarOutlined, ApiOutlined, CaretUpOutlined, CaretDownOutlined, ReloadOutlined, FullscreenOutlined, ZoomInOutlined, ZoomOutOutlined } from '@ant-design/icons';
 import { createChart, ColorType, LineStyle } from 'lightweight-charts';
 import dayjs from 'dayjs';
@@ -11,6 +11,7 @@ import { getThemeColor } from '../../utils/theme';
 import { calculateReplayResilience, ensureReplayMinuteTlineByDate, getReplayMinuteTlineByDate, subscribeMinuteTlineUpdate } from '../../utils/replayResilience';
 import BlockMoneyCurve from '../../pages/dingpan/components/BlockMoneyCurve';
 import './index.scss';
+import toast from '../Toast';
 
 const hexToRgba = (hex, alpha = 1) => {
   if (!hex || !hex.startsWith('#')) return hex;
@@ -228,7 +229,7 @@ const OverlayStockGroupModal = ({
 
   const handleSave = () => {
     if (!name.trim()) {
-      message.warning('请输入分组名称');
+      toast.warning('请输入分组名称');
       return;
     }
     const stocks = watchlist
@@ -716,25 +717,25 @@ const MultiStockTimeLineModal = ({
   const handleSaveGroup = useCallback(async (payload) => {
     try {
       await axios.post(`http://${local_ip}:3000/overlayStockGroup/save`, payload);
-      message.success('分组已保存');
+      toast.success('分组已保存');
       await fetchGroups();
     } catch (error) {
       console.error('保存分组失败:', error);
-      message.error('保存分组失败');
+      toast.error('保存分组失败');
     }
   }, [fetchGroups]);
 
   const handleDeleteGroup = useCallback(async (id) => {
     try {
       await axios.delete(`http://${local_ip}:3000/overlayStockGroup/delete?id=${id}`);
-      message.success('分组已删除');
+      toast.success('分组已删除');
       if (activeGroupIdRef.current === id) {
         selectGroup('basic');
       }
       await fetchGroups();
     } catch (error) {
       console.error('删除分组失败:', error);
-      message.error('删除分组失败');
+      toast.error('删除分组失败');
     }
   }, [fetchGroups, selectGroup]);
 

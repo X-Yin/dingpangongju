@@ -3,7 +3,7 @@ import axios from 'axios';
 import { createChart, ColorType, LineStyle } from 'lightweight-charts';
 import dayjs from 'dayjs';
 import { isAfterMarketClose } from '../../utils/tradingDay';
-import { Tabs, Switch as AntSwitch, Select, Spin, Button, Modal, message, Checkbox, Input, Tag } from 'antd';
+import { Tabs, Switch as AntSwitch, Select, Spin, Button, Modal, Checkbox, Input, Tag } from 'antd';
 import { RobotOutlined, CopyOutlined, ThunderboltOutlined, LineChartOutlined, AppstoreOutlined, PlusOutlined, SearchOutlined, CloseOutlined, ReloadOutlined } from '@ant-design/icons';
 import { marked } from 'marked';
 import { local_ip } from '../../constant';
@@ -13,6 +13,7 @@ import BlockStrengthPanel from '../../components/BlockStrengthPanel';
 import { subscribeBuyPointPush } from '../../utils/buyPointWs';
 import '../../components/FloatingBuyPointDiagnosis/index.scss';
 import './index.scss';
+import toast from '../../components/Toast';
 
 marked.setOptions({ breaks: true, gfm: true });
 
@@ -1476,7 +1477,7 @@ export const MainFundContent = () => {
       }
     } catch (err) {
       console.error('手动刷新板块资金失败:', err);
-      message.error('手动刷新板块资金失败');
+      toast.error('手动刷新板块资金失败');
     } finally {
       setBlockRealtimeRefreshing(false);
     }
@@ -1490,10 +1491,10 @@ export const MainFundContent = () => {
     try {
       await axios.post(`http://${local_ip}:3000/api/block/refresh`);
       await fetchBlockChangeTimeData();
-      message.success('板块涨幅已强制刷新');
+      toast.success('板块涨幅已强制刷新');
     } catch (err) {
       console.error('刷新板块涨幅失败:', err);
-      message.error('板块涨幅刷新失败，请稍后重试');
+      toast.error('板块涨幅刷新失败，请稍后重试');
     } finally {
       setBlockChangeRefreshing(false);
     }
@@ -2421,12 +2422,12 @@ export const MainFundContent = () => {
       );
       if (res.data?.success) {
         setAiSummaryResult(res.data.data);
-        message.success('AI 总结完成');
+        toast.success('AI 总结完成');
       } else {
-        message.error(res.data?.message || 'AI 总结失败');
+        toast.error(res.data?.message || 'AI 总结失败');
       }
     } catch (err) {
-      message.error('AI 总结失败: ' + (err.response?.data?.message || err.message));
+      toast.error('AI 总结失败: ' + (err.response?.data?.message || err.message));
     } finally {
       setAiSummaryLoading(false);
     }
@@ -2442,12 +2443,12 @@ export const MainFundContent = () => {
       );
       if (res.data?.success) {
         await navigator.clipboard.writeText(res.data.data.prompt);
-        message.success('上下文已复制，可粘贴到豆包/千问等 AI 平台');
+        toast.success('上下文已复制，可粘贴到豆包/千问等 AI 平台');
       } else {
-        message.error(res.data?.message || '拷贝上下文失败');
+        toast.error(res.data?.message || '拷贝上下文失败');
       }
     } catch (err) {
-      message.error('拷贝上下文失败: ' + (err.response?.data?.message || err.message));
+      toast.error('拷贝上下文失败: ' + (err.response?.data?.message || err.message));
     } finally {
       setAiContextLoading(false);
     }

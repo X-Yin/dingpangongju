@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Select, Button, Tag, message, Popconfirm } from 'antd';
+import { Select, Button, Tag, Popconfirm } from 'antd';
 import { CalendarOutlined, WalletOutlined, ApartmentOutlined, ReloadOutlined, SwapOutlined } from '@ant-design/icons';
 import TrainingCampGroupModal from '../TrainingCampGroupModal';
 import StockIndexCompareDrawer from '../StockIndexCompareDrawer';
+import toast from '../../../../components/Toast';
 
 const formatDateDisplay = (d) => {
   if (!d || d.length !== 8) return d;
@@ -20,7 +21,7 @@ const TopBar = ({ dates, groups, selectedDate, onDateChange, onGroupsChange, sim
     if (group.dates && group.dates.length > 0) {
       setAppliedGroup(group);
       onDateChange(group.dates[0]);
-      message.success(`已应用分组「${group.name}」，下拉列表仅显示该分组日期`);
+      toast.success(`已应用分组「${group.name}」，下拉列表仅显示该分组日期`);
       setGroupModalOpen(false);
     }
   };
@@ -28,7 +29,7 @@ const TopBar = ({ dates, groups, selectedDate, onDateChange, onGroupsChange, sim
   // 点击 x 还原：恢复全部日期
   const handleClearGroup = () => {
     setAppliedGroup(null);
-    message.info('已还原为全部日期');
+    toast.info('已还原为全部日期');
   };
 
   const selectOptions = appliedGroup && appliedGroup.dates && appliedGroup.dates.length > 0

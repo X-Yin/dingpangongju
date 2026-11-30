@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Card, Button, Timeline, message, Modal, Space, Tabs, Input, Select } from 'antd';
+import { Card, Button, Timeline, Modal, Space, Tabs, Input, Select } from 'antd';
 import { EditOutlined, DeleteOutlined, PlusOutlined, ClockCircleOutlined, PictureOutlined, BarChartOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import { local_ip } from '../../../constant';
@@ -7,6 +7,7 @@ import TimelineEventEditorModal from '../components/TimelineEventEditorModal';
 import CustomGantt from '../components/CustomGantt';
 import mermaid from 'mermaid';
 import './TimelineModule.scss';
+import toast from '../../../components/Toast';
 
 const TimelineModule = () => {
   const [timelineList, setTimelineList] = useState([]);
@@ -33,7 +34,7 @@ const TimelineModule = () => {
       setTimelineList(sortedData);
     } catch (error) {
       console.error('Error fetching timeline data:', error);
-      message.error('获取时间线数据失败');
+      toast.error('获取时间线数据失败');
     }
   };
 
@@ -52,13 +53,13 @@ const TimelineModule = () => {
       }
     } catch (error) {
       console.error('Error fetching long term rhythm projects:', error);
-      message.error('获取长期炒作节奏项目失败');
+      toast.error('获取长期炒作节奏项目失败');
     }
   };
 
   const handleCreateProject = async () => {
     if (!newProjectTitle.trim()) {
-      message.error('请输入项目标题');
+      toast.error('请输入项目标题');
       return;
     }
     try {
@@ -67,7 +68,7 @@ const TimelineModule = () => {
         description: newProjectDescription
       });
       const newProject = response.data.data;
-      message.success('项目创建成功');
+      toast.success('项目创建成功');
       setNewProjectTitle('');
       setNewProjectDescription('');
       setCreateProjectModalVisible(false);
@@ -76,7 +77,7 @@ const TimelineModule = () => {
       setCurrentProjectContent(newProject.content);
     } catch (error) {
       console.error('Error creating project:', error);
-      message.error('创建项目失败');
+      toast.error('创建项目失败');
     }
   };
 
@@ -86,11 +87,11 @@ const TimelineModule = () => {
         id,
         ...updates
       });
-      message.success('项目更新成功');
+      toast.success('项目更新成功');
       await fetchLongTermRhythmProjects();
     } catch (error) {
       console.error('Error updating project:', error);
-      message.error('更新项目失败');
+      toast.error('更新项目失败');
     }
   };
 
@@ -104,7 +105,7 @@ const TimelineModule = () => {
       onOk: async () => {
         try {
           await axios.post(`http://${local_ip}:3000/delete_long_term_rhythm_project`, { id });
-          message.success('项目删除成功');
+          toast.success('项目删除成功');
           if (selectedProjectId === id) {
             setSelectedProjectId(null);
             setCurrentProjectContent('');
@@ -112,7 +113,7 @@ const TimelineModule = () => {
           await fetchLongTermRhythmProjects();
         } catch (error) {
           console.error('Error deleting project:', error);
-          message.error('删除项目失败');
+          toast.error('删除项目失败');
         }
       }
     });
@@ -123,7 +124,7 @@ const TimelineModule = () => {
       return;
     }
     if (!editingProjectTitle.trim()) {
-      message.error('请输入项目标题');
+      toast.error('请输入项目标题');
       return;
     }
     handleUpdateProject(editingProject.id, { 
@@ -198,12 +199,12 @@ const TimelineModule = () => {
   const handleAddOrUpdateTimelineEvent = async (event) => {
     try {
       await axios.post(`http://${local_ip}:3000/update_timeline_event`, event);
-      message.success('时间线事件保存成功');
+      toast.success('时间线事件保存成功');
       fetchTimelineData();
       handleTimelineModalClose();
     } catch (error) {
       console.error('Error saving timeline event:', error);
-      message.error('保存时间线事件失败');
+      toast.error('保存时间线事件失败');
     }
   };
 
@@ -233,11 +234,11 @@ const TimelineModule = () => {
   const handleDeleteTimelineEvent = async (id) => {
     try {
       await axios.post(`http://${local_ip}:3000/delete_timeline_event`, { id });
-      message.success('删除成功');
+      toast.success('删除成功');
       fetchTimelineData();
     } catch (error) {
       console.error('Error deleting timeline event:', error);
-      message.error('删除失败');
+      toast.error('删除失败');
     }
   };
 

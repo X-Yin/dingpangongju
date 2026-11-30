@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Layout, Menu, Button, Input, Modal, message, Space, Dropdown, Typography, Tooltip, Checkbox, DatePicker } from 'antd';
+import { Layout, Menu, Button, Input, Modal, Space, Dropdown, Typography, Tooltip, Checkbox, DatePicker } from 'antd';
 import {
   FolderOutlined,
   FileTextOutlined,
@@ -23,6 +23,7 @@ import dayjs from 'dayjs';
 import { local_ip } from '../../../constant';
 import { getThemeColor } from '../../../utils/theme';
 import './ResearchReportModule.scss';
+import toast from '../../../components/Toast';
 
 const { Sider, Content } = Layout;
 const { Text } = Typography;
@@ -175,7 +176,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
             ids: selectedFolders
           });
 
-          message.success(`成功删除 ${selectedFolders.length} 个文件夹`);
+          toast.success(`成功删除 ${selectedFolders.length} 个文件夹`);
 
           if (selectedFolders.includes(selectedKey)) {
             setSelectedKey(null);
@@ -192,7 +193,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
           }, 100);
         } catch (error) {
           console.error('批量删除失败:', error);
-          message.error('批量删除失败');
+          toast.error('批量删除失败');
           isRefreshingRef.current = false;
         }
       },
@@ -272,7 +273,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       }
     } catch (error) {
       console.error('获取研报列表失败', error);
-      message.error('获取研报列表失败');
+      toast.error('获取研报列表失败');
     } finally {
       setLoading(false);
     }
@@ -300,7 +301,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
           content: ''
         });
         const newFolder = response.data.data;
-        message.success(`已自动创建当日文件夹: ${newFolder.name}`);
+        toast.success(`已自动创建当日文件夹: ${newFolder.name}`);
 
         const newTreeData = await loadReportsTreeEnsuring(newFolder.id);
         setTreeData(newTreeData);
@@ -324,7 +325,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       setTreeData(await loadReportsTree(true));
     } catch (error) {
       console.error('加载更多研报失败', error);
-      message.error('加载更多研报失败');
+      toast.error('加载更多研报失败');
     } finally {
       setLoading(false);
     }
@@ -453,7 +454,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       await axios.post(`http://${local_ip}:3000/toggle_research_report_important`, {
         id: item.id
       });
-      message.success(item.isImportant ? '已取消重点标记' : '已标记为重点');
+      toast.success(item.isImportant ? '已取消重点标记' : '已标记为重点');
 
       setTreeData(await loadReportsTree());
 
@@ -469,7 +470,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       }, 0);
     } catch (error) {
       console.error('标记重点失败:', error);
-      message.error('标记重点失败');
+      toast.error('标记重点失败');
       isRefreshingRef.current = false;
     }
   };
@@ -485,7 +486,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       await axios.post(`http://${local_ip}:3000/pin_research_report`, {
         id: item.id
       });
-      message.success(item.isPinned ? '已取消置顶' : '置顶成功');
+      toast.success(item.isPinned ? '已取消置顶' : '置顶成功');
 
       setTreeData(await loadReportsTree());
 
@@ -501,7 +502,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       }, 0);
     } catch (error) {
       console.error('置顶失败:', error);
-      message.error('置顶失败');
+      toast.error('置顶失败');
       isRefreshingRef.current = false;
     }
   };
@@ -515,7 +516,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       await axios.post(`http://${local_ip}:3000/toggle_research_report_hidden`, {
         id: item.id
       });
-      message.success(item.isHidden ? '已取消隐藏' : '已隐藏文件夹');
+      toast.success(item.isHidden ? '已取消隐藏' : '已隐藏文件夹');
 
       setTreeData(await loadReportsTree());
 
@@ -528,7 +529,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       }, 0);
     } catch (error) {
       console.error('隐藏/取消隐藏失败:', error);
-      message.error('操作失败');
+      toast.error('操作失败');
       isRefreshingRef.current = false;
     }
   };
@@ -784,7 +785,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
         }
       } catch (error) {
         console.error('获取研报内容失败', error);
-        message.error('获取研报内容失败');
+        toast.error('获取研报内容失败');
       }
     } else {
       setCurrentItem(item);
@@ -830,7 +831,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       });
 
       const newItem = response.data.data;
-      message.success(`已创建当日文件夹: ${folderName}`);
+      toast.success(`已创建当日文件夹: ${folderName}`);
 
       // 刷新数据并保持状态（若新建项不在当前分页窗口内，会补齐全量以保证能选中）
       const newTreeData = await loadReportsTreeEnsuring(newItem.id);
@@ -863,14 +864,14 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       }, 50);
     } catch (error) {
       console.error('创建当日文件夹失败', error);
-      message.error('创建当日文件夹失败');
+      toast.error('创建当日文件夹失败');
       isRefreshingRef.current = false;
     }
   };
 
   const confirmCreate = async () => {
     if (!newItemName.trim()) {
-      message.error('请输入名称');
+      toast.error('请输入名称');
       return;
     }
 
@@ -890,7 +891,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       });
 
       const newItem = response.data.data;
-      message.success('创建成功');
+      toast.success('创建成功');
       setCreateModalVisible(false);
 
       // 刷新数据（若新建项不在当前分页窗口内，会补齐全量以保证能选中）
@@ -931,7 +932,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       }, 50);
     } catch (error) {
       console.error('创建失败', error);
-      message.error('创建失败');
+      toast.error('创建失败');
       isRefreshingRef.current = false;
     }
   };
@@ -945,7 +946,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
 
   const confirmRename = async () => {
     if (!newItemName.trim()) {
-      message.error('请输入名称');
+      toast.error('请输入名称');
       return;
     }
 
@@ -965,7 +966,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
         id: targetId,
         name: newItemName
       });
-      message.success('重命名成功');
+      toast.success('重命名成功');
       setRenameModalVisible(false);
       await refreshAndKeepSelection();
       // 快捷新建研报：填写完标题后自动聚焦编辑器，便于直接开始写作
@@ -975,7 +976,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       }
     } catch (error) {
       console.error('重命名失败', error);
-      message.error('重命名失败');
+      toast.error('重命名失败');
     }
   };
 
@@ -999,7 +1000,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
           await axios.post(`http://${local_ip}:3000/delete_research_report`, {
             id: item.id
           });
-          message.success('删除成功');
+          toast.success('删除成功');
           if (selectedKey === item.id) {
             setSelectedKey(null);
             setCurrentItem(null);
@@ -1023,7 +1024,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
           }, 50);
         } catch (error) {
           console.error('删除失败', error);
-          message.error('删除失败');
+          toast.error('删除失败');
           isRefreshingRef.current = false;
         }
       }
@@ -1093,7 +1094,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
 
   const handleBatchCopy = async () => {
     if (!batchCopyRange || batchCopyRange.length !== 2) {
-      message.warning('请选择时间范围');
+      toast.warning('请选择时间范围');
       return;
     }
 
@@ -1113,7 +1114,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       });
 
       if (reportsInRange.length === 0) {
-        message.warning('该时间范围内没有研报');
+        toast.warning('该时间范围内没有研报');
         return;
       }
 
@@ -1162,11 +1163,11 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
-      message.success(`已下载 ${fullReports.length} 篇研报`);
+      toast.success(`已下载 ${fullReports.length} 篇研报`);
       setBatchCopyVisible(false);
     } catch (error) {
       console.error('批量导出失败:', error);
-      message.error('批量导出失败');
+      toast.error('批量导出失败');
     } finally {
       setBatchCopyLoading(false);
     }
@@ -1174,7 +1175,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
 
   const handleSave = async () => {
     if (!selectedKey || !currentItem || currentItem.type !== 'report') {
-      message.warning('请先选择一个研报');
+      toast.warning('请先选择一个研报');
       return;
     }
 
@@ -1185,12 +1186,12 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
         content: currentContent,
         name: currentItem.name
       });
-      message.success('保存成功');
+      toast.success('保存成功');
       setIsModified(false);
       await refreshAndKeepSelection();
     } catch (error) {
       console.error('保存失败', error);
-      message.error('保存失败');
+      toast.error('保存失败');
     }
   };
 
@@ -1270,7 +1271,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       }, 100);
     } catch (error) {
       console.error('快捷新建研报失败', error);
-      message.error('快捷新建研报失败');
+      toast.error('快捷新建研报失败');
       // 创建失败：关闭弹窗，并让等待中的重命名流程直接结束
       setRenameModalVisible(false);
       quickCreateReadyRef.current?.resolve(null);

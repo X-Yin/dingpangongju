@@ -1,11 +1,12 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { Tabs, Tree, Spin, message, Button, Input, Radio, Space, Card, Empty, Tag, InputNumber, Modal, Checkbox, DatePicker } from 'antd';
+import { Tabs, Tree, Spin, Button, Input, Radio, Space, Card, Empty, Tag, InputNumber, Modal, Checkbox, DatePicker } from 'antd';
 import { DatabaseOutlined, StockOutlined, CopyOutlined, SearchOutlined, FileTextOutlined, ReloadOutlined, CheckCircleOutlined, EditOutlined, FolderOutlined, EyeInvisibleOutlined, EyeOutlined, FireOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import { local_ip } from '../../constant';
 import { getThemeColor } from '../../utils/theme';
 import './index.scss';
+import toast from '../../components/Toast';
 
 const BASE_URL = `http://${local_ip}:3000`;
 
@@ -79,7 +80,7 @@ const DataFilesTab = () => {
       .then(res => {
         if (res.data?.success) setTree(res.data.data);
       })
-      .catch(err => message.error('获取文件列表失败: ' + (err.response?.data?.message || err.message)))
+      .catch(err => toast.error('获取文件列表失败: ' + (err.response?.data?.message || err.message)))
       .finally(() => setLoading(false));
   }, []);
 
@@ -111,7 +112,7 @@ const DataFilesTab = () => {
         setHiddenPaths(res.data.data || []);
       }
     } catch (err) {
-      message.error('操作失败: ' + (err.response?.data?.message || err.message));
+      toast.error('操作失败: ' + (err.response?.data?.message || err.message));
     }
   };
 
@@ -212,12 +213,12 @@ const DataFilesTab = () => {
       const res = await axios.post(`${BASE_URL}/data_center/alias`, { path: filePath, alias: aliasToSave });
       if (res.data?.success) {
         setAliases(res.data.data || {});
-        message.success(aliasToSave ? '已设置别名' : '已重置为原名');
+        toast.success(aliasToSave ? '已设置别名' : '已重置为原名');
       } else {
-        message.error(res.data?.message || '保存失败');
+        toast.error(res.data?.message || '保存失败');
       }
     } catch (err) {
-      message.error('保存别名失败: ' + (err.response?.data?.message || err.message));
+      toast.error('保存别名失败: ' + (err.response?.data?.message || err.message));
     }
     setRenameState({ visible: false, path: '', original: '', value: '' });
   };
@@ -230,10 +231,10 @@ const DataFilesTab = () => {
       if (res.data?.success) {
         setPreviewContent(res.data.data);
       } else {
-        message.error(res.data?.message || '读取失败');
+        toast.error(res.data?.message || '读取失败');
       }
     } catch (err) {
-      message.error('读取文件失败: ' + (err.response?.data?.message || err.message));
+      toast.error('读取文件失败: ' + (err.response?.data?.message || err.message));
     } finally {
       setPreviewLoading(false);
     }
@@ -241,7 +242,7 @@ const DataFilesTab = () => {
 
   const handleCopy = async () => {
     if (checkedFileKeys.length === 0) {
-      message.warning('请先选择要复制的文件');
+      toast.warning('请先选择要复制的文件');
       return;
     }
     setCopying(true);
@@ -264,15 +265,15 @@ const DataFilesTab = () => {
         const text = JSON.stringify(remapped, null, 2);
         const ok = await copyToClipboard(text);
         if (ok) {
-          message.success(`已复制 ${checkedFileKeys.length} 个文件内容到剪贴板`);
+          toast.success(`已复制 ${checkedFileKeys.length} 个文件内容到剪贴板`);
         } else {
-          message.error('复制失败，请手动复制');
+          toast.error('复制失败，请手动复制');
         }
       } else {
-        message.error(res.data?.message || '读取失败');
+        toast.error(res.data?.message || '读取失败');
       }
     } catch (err) {
-      message.error('复制失败: ' + (err.response?.data?.message || err.message));
+      toast.error('复制失败: ' + (err.response?.data?.message || err.message));
     } finally {
       setCopying(false);
     }
@@ -346,8 +347,8 @@ const DataFilesTab = () => {
                   const key = aliases[previewPath] || pathToDefaultKey(previewPath);
                   const text = JSON.stringify({ [key]: previewContent }, null, 2);
                   const ok = await copyToClipboard(text);
-                  if (ok) message.success('已复制到剪贴板');
-                  else message.error('复制失败');
+                  if (ok) toast.success('已复制到剪贴板');
+                  else toast.error('复制失败');
                 }}
               >
                 复制
@@ -410,7 +411,7 @@ const StocksDataTab = () => {
         const data = Array.isArray(res.data) ? res.data : [];
         setStocks(data);
       })
-      .catch(err => message.error('获取自选股列表失败: ' + (err.response?.data?.message || err.message)))
+      .catch(err => toast.error('获取自选股列表失败: ' + (err.response?.data?.message || err.message)))
       .finally(() => setLoading(false));
   }, []);
 
@@ -427,7 +428,7 @@ const StocksDataTab = () => {
 
   const handleCopy = async () => {
     if (selectedCodes.length === 0) {
-      message.warning('请先选择股票');
+      toast.warning('请先选择股票');
       return;
     }
     setCopying(true);
@@ -441,15 +442,15 @@ const StocksDataTab = () => {
         const text = JSON.stringify(res.data.data, null, 2);
         const ok = await copyToClipboard(text);
         if (ok) {
-          message.success(`已复制 ${selectedCodes.length} 只股票的${dataType === 'kline' ? '日K' : '分时'}数据到剪贴板`);
+          toast.success(`已复制 ${selectedCodes.length} 只股票的${dataType === 'kline' ? '日K' : '分时'}数据到剪贴板`);
         } else {
-          message.error('复制失败，请手动复制');
+          toast.error('复制失败，请手动复制');
         }
       } else {
-        message.error(res.data?.message || '获取失败');
+        toast.error(res.data?.message || '获取失败');
       }
     } catch (err) {
-      message.error('复制失败: ' + (err.response?.data?.message || err.message));
+      toast.error('复制失败: ' + (err.response?.data?.message || err.message));
     } finally {
       setCopying(false);
     }
@@ -554,7 +555,7 @@ const IndexesDataTab = () => {
 
   const handleCopy = async () => {
     if (selectedIndexes.length === 0) {
-      message.warning('请先选择指数');
+      toast.warning('请先选择指数');
       return;
     }
     setCopying(true);
@@ -568,15 +569,15 @@ const IndexesDataTab = () => {
         const text = JSON.stringify(res.data.data, null, 2);
         const ok = await copyToClipboard(text);
         if (ok) {
-          message.success(`已复制 ${selectedIndexes.length} 个指数的${dataType === 'kline' ? '日K' : '分时'}数据到剪贴板`);
+          toast.success(`已复制 ${selectedIndexes.length} 个指数的${dataType === 'kline' ? '日K' : '分时'}数据到剪贴板`);
         } else {
-          message.error('复制失败，请手动复制');
+          toast.error('复制失败，请手动复制');
         }
       } else {
-        message.error(res.data?.message || '获取失败');
+        toast.error(res.data?.message || '获取失败');
       }
     } catch (err) {
-      message.error('复制失败: ' + (err.response?.data?.message || err.message));
+      toast.error('复制失败: ' + (err.response?.data?.message || err.message));
     } finally {
       setCopying(false);
     }
@@ -680,7 +681,7 @@ const CrowdDataTab = () => {
       });
       setData(res.data ?? null);
     } catch (err) {
-      message.error('获取拥挤度数据失败: ' + (err.response?.data?.message || err.message));
+      toast.error('获取拥挤度数据失败: ' + (err.response?.data?.message || err.message));
       setData(null);
     } finally {
       setLoading(false);
@@ -691,15 +692,15 @@ const CrowdDataTab = () => {
 
   const handleCopy = async () => {
     if (data === null) {
-      message.warning('暂无数据可复制');
+      toast.warning('暂无数据可复制');
       return;
     }
     setCopying(true);
     try {
       const text = JSON.stringify({ [currentType.key]: data }, null, 2);
       const ok = await copyToClipboard(text);
-      if (ok) message.success('拥挤度数据已复制到剪贴板');
-      else message.error('复制失败，请手动复制');
+      if (ok) toast.success('拥挤度数据已复制到剪贴板');
+      else toast.error('复制失败，请手动复制');
     } finally {
       setCopying(false);
     }

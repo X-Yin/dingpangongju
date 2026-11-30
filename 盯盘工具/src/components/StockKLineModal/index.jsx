@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Modal, Typography, Space, Tag, Spin, Empty, Segmented, Button, message, Switch, List } from 'antd';
+import { Modal, Typography, Space, Tag, Spin, Empty, Segmented, Button, Switch, List } from 'antd';
 import { LineChartOutlined, BarChartOutlined, AreaChartOutlined, HistoryOutlined, RadarChartOutlined, StarOutlined, FileTextOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import dayjs from 'dayjs';
@@ -12,6 +12,7 @@ import StockTimeLineModal from '../StockTimeLineModal';
 import IntradayIntentChart from '../IntradayIntentChart';
 import IntradayResilienceChart from '../../pages/stock_diagnosis/IntradayResilienceChart';
 import { getThemeColor } from '../../utils/theme';
+import toast from '../Toast';
 
 const { Text } = Typography;
 
@@ -186,11 +187,11 @@ const StockKLineModal = ({
       if (res.data?.success) {
         setNewsData(res.data.data || []);
       } else {
-        message.error(res.data?.message || '获取个股新闻失败');
+        toast.error(res.data?.message || '获取个股新闻失败');
       }
     } catch (error) {
       console.error('Fetch stock news failed:', error);
-      message.error('获取个股新闻失败，请稍后重试');
+      toast.error('获取个股新闻失败，请稍后重试');
     } finally {
       setNewsLoading(false);
     }
@@ -207,7 +208,7 @@ const StockKLineModal = ({
   const handleAbnormalQuery = async () => {
     const c = String(code || '').toLowerCase();
     if (!/^(sh|sz)\d{6}$/.test(c)) {
-      message.warning('暂无该股异动基准数据');
+      toast.warning('暂无该股异动基准数据');
       return;
     }
     setAbnormalLoading(true);
@@ -219,13 +220,13 @@ const StockKLineModal = ({
       ]);
       const basis = basisData?.[c];
       if (!basis) {
-        message.warning('暂无该股异动基准数据');
+        toast.warning('暂无该股异动基准数据');
         return;
       }
       showAbnormalQuery({ name: displayName }, quoteRes?.data?.[c], basis, indexQuotes?.[basis.indexCode]);
     } catch (e) {
       console.error('异动查询失败:', e);
-      message.error('异动查询失败');
+      toast.error('异动查询失败');
     } finally {
       setAbnormalLoading(false);
     }
@@ -515,13 +516,13 @@ const StockKLineModal = ({
                   axios.post(`http://${local_ip}:3000/toggle_stock_important`, { code })
                     .then((res) => {
                       if (res.data.success) {
-                        message.success(`已将 ${stockInfo.name || code} 标记为重点股票`);
+                        toast.success(`已将 ${stockInfo.name || code} 标记为重点股票`);
                       } else {
-                        message.error('标记失败');
+                        toast.error('标记失败');
                       }
                     })
                     .catch(() => {
-                      message.error('标记失败，请稍后重试');
+                      toast.error('标记失败，请稍后重试');
                     });
                 }}
                 style={{ fontSize: '12px', padding: '2px 8px' }}

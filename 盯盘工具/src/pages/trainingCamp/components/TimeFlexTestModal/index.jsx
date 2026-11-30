@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { Drawer, Segmented, Button, Progress, Spin, Empty, Tag, message } from 'antd';
+import { Drawer, Segmented, Button, Progress, Spin, Empty, Tag } from 'antd';
 import { ReloadOutlined, SearchOutlined, SwapOutlined } from '@ant-design/icons';
 import { createChart, ColorType } from 'lightweight-charts';
 import { Line } from 'react-chartjs-2';
@@ -17,6 +17,7 @@ import dayjs from 'dayjs';
 import { local_ip } from '../../../../constant';
 import { StrategyCard } from '../BacktestReportModal';
 import StockKLineModal from '../../../../components/StockKLineModal';
+import toast from '../../../../components/Toast';
 
 ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement, ChartTooltip, Legend);
 
@@ -355,13 +356,13 @@ const TimeFlexTestModal = ({ open, onClose, strategy, endDate, startDate: maxSta
             }
             if (st.data?.status === 'error') break;
           }
-          message.error('回测超时');
+          toast.error('回测超时');
         } else {
-          message.error('未找到该窗口的回测结果');
+          toast.error('未找到该窗口的回测结果');
         }
       }
     } catch (e) {
-      message.error('拉取回测明细失败：' + (e.message || ''));
+      toast.error('拉取回测明细失败：' + (e.message || ''));
     } finally {
       setDetailLoading(false);
     }

@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "type": "single",
+  "strategy": {
+    "id": "mood_block_resonance",
+    "name": "情绪周期-板块共振大盘",
+    "desc": "5 分钟窗口内创业板指上涨 > 0.5%、主力资金净流入 > 10 亿、大盘成交量放大 > 50 亿同时满足时，从全部重点板块（成分股 ≥ 5 只）中选出该 5 分钟涨幅最大的板块，买入板块内该 5 分钟涨幅最大的股票（已涨停按涨幅排名顺延）；账户拆两份各半仓，第一份仅上午 11:30 前买入，第二份可上午或下午 13:00–14:00 买入，两份买入时点至少相隔半天；卖点与「情绪游资-极致胜率」顺周期腿一致"
+  },
+  "range": {
+    "startDate": "20260803",
+    "endDate": "20260831"
+  },
+  "skippedDates": [],
+  "seenStocks": [],
+  "trades": [],
+  "currentHolding": null,
+  "currentHoldings": [],
+  "summary": {
+    "tradeCount": 0,
+    "winCount": 0,
+    "winRate": null,
+    "avgDrawdown": null,
+    "maxDrawdown": null,
+    "overallReturn": 0,
+    "holding": false
+  },
+  "cacheVersion": 1,
+  "generatedAt": 1796022536922
+}

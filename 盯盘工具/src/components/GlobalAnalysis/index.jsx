@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
-import { Button, Spin, message, Modal, Checkbox } from 'antd';
+import { Button, Spin, Modal, Checkbox } from 'antd';
 import { ThunderboltOutlined, CopyOutlined, SelectOutlined } from '@ant-design/icons';
 import { marked } from 'marked';
 import dayjs from 'dayjs';
 import { local_ip } from '../../constant';
 import './index.scss';
+import toast from '../Toast';
 
 const questionText = `1. 当前大盘的整体情况，风格如何，主线是什么，退潮的是什么？
 2. 哪些板块的资金有明显异动？比如加速流出，流出放缓，加速流入，流入放缓，先流出后流入，先流入后流出等。
@@ -80,16 +81,16 @@ const GlobalAnalysis = () => {
     try {
       const dataRes = await fetch(`http://${local_ip}:3000/global_analysis_data`);
       if (!dataRes.ok) {
-        message.error('获取数据失败');
+        toast.error('获取数据失败');
         return;
       }
       const context = await dataRes.json();
       const text = `${JSON.stringify(context)}; 根据所传入的数据，分析一下相关行情，${questionText}`;
       await navigator.clipboard.writeText(text);
-      message.success('已复制到剪贴板');
+      toast.success('已复制到剪贴板');
     } catch (err) {
       console.error('获取提问数据失败:', err);
-      message.error('复制失败，请稍后重试');
+      toast.error('复制失败，请稍后重试');
     } finally {
       setCopyLoading(false);
     }
@@ -109,7 +110,7 @@ const GlobalAnalysis = () => {
     try {
       const res = await fetch(`http://${local_ip}:3000/global_analysis_data`);
       if (!res.ok) {
-        message.error('获取数据失败');
+        toast.error('获取数据失败');
         return;
       }
       const data = await res.json();
@@ -117,7 +118,7 @@ const GlobalAnalysis = () => {
       // setSelectedKeys(Object.keys(data));
     } catch (err) {
       console.error('获取上下文数据失败:', err);
-      message.error('获取数据失败');
+      toast.error('获取数据失败');
     } finally {
       setContextLoading(false);
     }
@@ -132,11 +133,11 @@ const GlobalAnalysis = () => {
     });
     try {
       await navigator.clipboard.writeText(JSON.stringify(selectedObj));
-      message.success('已复制到剪贴板');
+      toast.success('已复制到剪贴板');
       setContextModalVisible(false);
     } catch (err) {
       console.error('复制失败:', err);
-      message.error('复制失败');
+      toast.error('复制失败');
     }
   };
 

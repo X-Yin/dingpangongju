@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Layout, Menu, Button, Modal, ColorPicker, Select, message, Tooltip, Switch } from 'antd';
+import { Layout, Menu, Button, Modal, ColorPicker, Select, Tooltip, Switch } from 'antd';
 import { DesktopOutlined, AppstoreOutlined, MenuFoldOutlined, MenuUnfoldOutlined, BookOutlined, CoffeeOutlined, StockOutlined, AreaChartOutlined, FileTextOutlined, CalendarOutlined, BarChartOutlined, GlobalOutlined, BellOutlined, AlertOutlined, ThunderboltOutlined, BgColorsOutlined, CheckOutlined, WarningOutlined, MinusOutlined, HistoryOutlined, RobotOutlined, RocketOutlined, TrophyOutlined, FireOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import { local_ip } from './constant';
@@ -27,6 +27,7 @@ import MarketSurgeAlert from './components/MarketSurgeAlert';
 import dayjs from 'dayjs';
 import './App.scss';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import toast from './components/Toast';
 
 const { Sider, Content, Header } = Layout;
 
@@ -301,6 +302,20 @@ const THEME_GRADIENTS = [
 const THEME_STORAGE_KEY = 'dingpan_theme_color';
 const CUSTOM_COLOR_STORAGE_KEY = 'dingpan_custom_color';
 const DEFAULT_THEME_KEY = 'blue';
+
+// Toast 提示背景色：独立于主主题色，默认亮橙（年轻活力），支持青橙黄绿蓝靛紫
+const TOAST_BG_COLORS = [
+  { key: 'cyan', name: '青', hex: '#00B5C8' },
+  { key: 'orange', name: '橙', hex: '#FF7A1A' },
+  { key: 'yellow', name: '黄', hex: '#F5A300' },
+  { key: 'green', name: '绿', hex: '#00B94D' },
+  { key: 'blue', name: '蓝', hex: '#2F7BFF' },
+  { key: 'indigo', name: '靛', hex: '#4E5BFF' },
+  { key: 'purple', name: '紫', hex: '#9B5CFF' },
+];
+const TOAST_BG_STORAGE_KEY = 'dingpan_toast_bg_color';
+const DEFAULT_TOAST_BG_KEY = 'orange';
+const getToastBgByKey = (key) => TOAST_BG_COLORS.find((c) => c.key === key) || TOAST_BG_COLORS.find((c) => c.key === DEFAULT_TOAST_BG_KEY);
 
 const getThemeByKey = (key) => THEME_COLORS.find((t) => t.key === key) || THEME_COLORS[0];
 const getGradientByKey = (key) => THEME_GRADIENTS.find((g) => g.key === key);
@@ -586,6 +601,8 @@ function App() {
   const [timerId, setTimerId] = useState(null);
   const [themePickerVisible, setThemePickerVisible] = useState(false);
   const [currentTheme, setCurrentTheme] = useState(getInitialTheme);
+  // Toast 提示背景色（独立配置，默认亮橙）
+  const [toastBgColor, setToastBgColor] = useState(() => getToastBgByKey(localStorage.getItem(TOAST_BG_STORAGE_KEY)));
   const [customColor, setCustomColor] = useState(() => {
     try {
       const saved = localStorage.getItem(CUSTOM_COLOR_STORAGE_KEY);
@@ -612,6 +629,20 @@ function App() {
     // 通知 ThemeProvider 更新 AntD 主题
     window.dispatchEvent(new CustomEvent('theme-changed'));
   }, [currentTheme]);
+
+  // 应用 Toast 背景色 CSS 变量（即时生效，包括正在展示中的 toast）
+  useEffect(() => {
+    document.documentElement.style.setProperty('--toast-bg-color', toastBgColor.hex);
+    try {
+      localStorage.setItem(TOAST_BG_STORAGE_KEY, toastBgColor.key);
+    } catch (e) {
+      // ignore
+    }
+  }, [toastBgColor]);
+
+  const handleSelectToastBg = (color) => {
+    setToastBgColor(color);
+  };
 
   const handleSelectTheme = (theme) => {
     setCurrentTheme(theme);
@@ -818,14 +849,14 @@ function App() {
       if (res.data?.success) {
         setCurrentAIProvider(value);
         localStorage.setItem('ai_provider', value);
-        message.success(`已切换到 ${res.data.message?.replace('已切换到 ', '') || value}`);
+        toast.success(`已切换到 ${res.data.message?.replace('已切换到 ', '') || value}`);
       } else {
-        message.error(res.data?.message || '切换失败');
+        toast.error(res.data?.message || '切换失败');
       }
     } catch (err) {
       console.error('切换 AI 引擎失败:', err);
       const errMsg = err.response?.data?.message || err.message || '切换失败';
-      message.error(errMsg);
+      toast.error(errMsg);
       // 切换失败时回滚
       setCurrentAIProvider(prevProvider);
     } finally {
@@ -1458,11 +1489,11 @@ function App() {
         date: personalFeelingDate,
         records: personalFeelingRecords,
       });
-      message.success('感受记录已保存');
+      toast.success('感受记录已保存');
       setPersonalFeelingVisible(false);
     } catch (error) {
       console.error('保存个人感受失败:', error);
-      message.error('保存失败');
+      toast.error('保存失败');
     } finally {
       setPersonalFeelingSaving(false);
     }
@@ -2192,6 +2223,30 @@ function App() {
                 <div className="theme-picker-name">使用盯盘背景色</div>
               </div>
             </Tooltip>
+          </div>
+          <div className="theme-picker-divider">
+            <span className="theme-picker-divider-text">Toast 提示背景色</span>
+          </div>
+          <div className="theme-picker-grid">
+            {TOAST_BG_COLORS.map((color) => {
+              const isToastActive = toastBgColor.key === color.key;
+              return (
+                <Tooltip key={color.key} title={`Toast 提示背景色 · ${color.name}`}>
+                  <div
+                    className={`theme-picker-item${isToastActive ? ' theme-picker-item-active' : ''}`}
+                    onClick={() => handleSelectToastBg(color)}
+                  >
+                    <div
+                      className="theme-picker-swatch"
+                      style={{ background: color.hex }}
+                    >
+                      {isToastActive && <CheckOutlined className="theme-picker-check" />}
+                    </div>
+                    <div className="theme-picker-name">{color.name}</div>
+                  </div>
+                </Tooltip>
+              );
+            })}
           </div>
           <div className="theme-picker-divider">
             <span className="theme-picker-divider-text">自定义颜色</span>

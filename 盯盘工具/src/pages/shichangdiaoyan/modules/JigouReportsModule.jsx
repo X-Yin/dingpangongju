@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { List, Card, Typography, Spin, Empty, message, Badge, Tag, Button, Modal, Input, Switch, Space } from 'antd';
+import { List, Card, Typography, Spin, Empty, Badge, Tag, Button, Modal, Input, Switch, Space } from 'antd';
 import { BookOutlined, SyncOutlined, ClockCircleOutlined, ReloadOutlined, FileAddOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import { isAfterMarketClose } from '../../../utils/tradingDay';
@@ -8,6 +8,7 @@ import 'vditor/dist/index.css';
 import { VDITOR_CDN } from '../../../utils/vditorConfig';
 import { local_ip } from '../../../constant';
 import './JigouReportsModule.scss';
+import toast from '../../../components/Toast';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -98,7 +99,7 @@ const JigouReportsModule = () => {
       console.error('获取机构研报失败:', error);
       if (showError) {
         const errMsg = error.response?.data?.message || error.message;
-        message.error(isManual ? `刷新研报失败: ${errMsg}` : '获取机构研报失败');
+        toast.error(isManual ? `刷新研报失败: ${errMsg}` : '获取机构研报失败');
       }
     } finally {
       if (isInit) setLoading(false);
@@ -205,7 +206,7 @@ const JigouReportsModule = () => {
   // 保存：自动创建当日文件夹（如不存在），将研报写入该文件夹
   const handleSaveResearchReport = async () => {
     if (!addModalTitle.trim()) {
-      message.error('请输入标题');
+      toast.error('请输入标题');
       return;
     }
     try {
@@ -253,11 +254,11 @@ const JigouReportsModule = () => {
         });
       }
 
-      message.success('已添加到近期研报');
+      toast.success('已添加到近期研报');
       setAddModalVisible(false);
     } catch (error) {
       console.error('添加到近期研报失败:', error);
-      message.error('添加到近期研报失败');
+      toast.error('添加到近期研报失败');
     } finally {
       setAddModalSaving(false);
     }

@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
-import { Layout, Row, Col, Card, Button, Input, message, Spin, Empty, Tag, Space, Tooltip as AntTooltip, Popconfirm, Tabs } from 'antd';
+import { Layout, Row, Col, Card, Button, Input, Spin, Empty, Tag, Space, Tooltip as AntTooltip, Popconfirm, Tabs } from 'antd';
 import { FileTextOutlined, LineChartOutlined, SaveOutlined, DeleteOutlined, HistoryOutlined, ReloadOutlined, CalendarOutlined, EditOutlined, TagOutlined, GlobalOutlined, BarChartOutlined } from '@ant-design/icons';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -11,6 +11,7 @@ import dayjs from 'dayjs';
 import { local_ip } from '../../constant';
 import SiweiLiti from './SiweiLiti';
 import './index.scss';
+import toast from '../../components/Toast';
 
 const { Sider, Content } = Layout;
 
@@ -1230,7 +1231,7 @@ const Fupan = () => {
       }
     } catch (error) {
       console.error('获取指数K线数据失败:', error);
-      message.error('获取指数数据失败');
+      toast.error('获取指数数据失败');
     } finally {
       setLoading(false);
     }
@@ -1403,10 +1404,10 @@ const Fupan = () => {
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      message.success('量价分析数据已生成并下载');
+      toast.success('量价分析数据已生成并下载');
     } catch (error) {
       console.error('生成量价分析数据失败:', error);
-      message.error('生成量价分析数据失败，请检查后端服务');
+      toast.error('生成量价分析数据失败，请检查后端服务');
     } finally {
       setVpLoading(false);
     }
@@ -1414,11 +1415,11 @@ const Fupan = () => {
 
   const handleSave = async () => {
     if (!selectedDate) {
-      message.warning('请先点击K线选择日期');
+      toast.warning('请先点击K线选择日期');
       return;
     }
     if (!editorInstance.current) {
-      message.warning('编辑器尚未加载完成');
+      toast.warning('编辑器尚未加载完成');
       return;
     }
     
@@ -1438,7 +1439,7 @@ const Fupan = () => {
       });
       
       if (res.data.success) {
-        message.success('复盘笔记保存成功');
+        toast.success('复盘笔记保存成功');
         setCurrentNote(content);
         setCurrentTitle(res.data.title || title);
         setCurrentTag(tag);
@@ -1446,11 +1447,11 @@ const Fupan = () => {
         setIsContentModified(false);
         fetchNotesList();
       } else {
-        message.error('保存失败: ' + (res.data.error || '未知错误'));
+        toast.error('保存失败: ' + (res.data.error || '未知错误'));
       }
     } catch (error) {
       console.error('保存复盘笔记失败:', error);
-      message.error('保存失败，请重试');
+      toast.error('保存失败，请重试');
     } finally {
       setSaving(false);
     }
@@ -1460,7 +1461,7 @@ const Fupan = () => {
     try {
       const res = await axios.delete(`http://${local_ip}:3000/fupan/note?date=${date}`);
       if (res.data.success) {
-        message.success('删除成功');
+        toast.success('删除成功');
         fetchNotesList();
         if (date === selectedDate) {
           setCurrentNote('');
@@ -1474,7 +1475,7 @@ const Fupan = () => {
       }
     } catch (error) {
       console.error('删除复盘笔记失败:', error);
-      message.error('删除失败');
+      toast.error('删除失败');
     }
   };
 

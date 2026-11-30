@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Typography, Card, Calendar, Tag, Button, Form, Input, Select, Space, message, ConfigProvider, List, Divider, Row, Col, Modal, Alert } from 'antd';
+import { Typography, Card, Calendar, Tag, Button, Form, Input, Select, Space, ConfigProvider, List, Divider, Row, Col, Modal, Alert } from 'antd';
 import zhCN from 'antd/es/locale/zh_CN';
 import { FileTextOutlined, SaveOutlined, PlusOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
@@ -9,6 +9,7 @@ import 'dayjs/locale/zh-cn';
 import { local_ip } from '../../constant';
 import { getThemeColor } from '../../utils/theme';
 import './index.scss';
+import toast from '../Toast';
 
 // 设置 dayjs 语言为中文
 dayjs.locale('zh-cn');
@@ -120,7 +121,7 @@ const OperationRecord = () => {
         }
       } catch (error) {
         console.error('获取操作记录失败:', error);
-        message.error('获取操作记录失败');
+        toast.error('获取操作记录失败');
       } finally {
         setLoading(false);
       }
@@ -217,9 +218,9 @@ const OperationRecord = () => {
       setIsEditing(false);
       setConfirmModalVisible(false);
       setPendingSaveData(null);
-      message.success('保存成功！');
+      toast.success('保存成功！');
     } catch (error) {
-      message.error('保存失败：' + (error.message || '未知错误'));
+      toast.error('保存失败：' + (error.message || '未知错误'));
     }
   };
 
@@ -270,7 +271,7 @@ const OperationRecord = () => {
         await executeSave(saveData);
       }
     } catch (error) {
-      message.error('保存失败：' + (error.message || '未知错误'));
+      toast.error('保存失败：' + (error.message || '未知错误'));
     }
   };
 
@@ -328,9 +329,9 @@ const OperationRecord = () => {
         setCurrentRecordIndex(prev => prev - 1);
       }
       
-      message.success('删除并同步成功');
+      toast.success('删除并同步成功');
     } catch (error) {
-      message.error('删除同步失败');
+      toast.error('删除同步失败');
     }
   };
 

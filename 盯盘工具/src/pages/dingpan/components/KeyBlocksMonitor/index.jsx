@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import axios from 'axios';
-import { Card, Popover, Button, Modal, Input, Empty, Tooltip, message, Popconfirm } from 'antd';
+import { Card, Popover, Button, Modal, Input, Empty, Tooltip, Popconfirm } from 'antd';
 import { StarFilled, LineChartOutlined, ReloadOutlined, PlusOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons';
 import { local_ip } from '../../../../constant';
 import { titleStyle, borderStyle, numberStyle } from '../../utils/themeColor';
 import './index.scss';
+import toast from '../../../../components/Toast';
 
 const POLL_INTERVAL = 15 * 1000;
 
@@ -102,7 +103,7 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
             await fetchAll(true);
         } catch (e) {
             console.error('KeyBlocksMonitor 手动刷新失败:', e.message);
-            message.error('板块数据刷新失败，请稍后重试');
+            toast.error('板块数据刷新失败，请稍后重试');
         } finally {
             setRefreshing(false);
         }
@@ -149,7 +150,7 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
                     stockCount: 0,
                     allStocks: [],
                 }));
-                message.success(isKey ? `已将「${blockName}」设为重点板块` : `已取消「${blockName}」的重点标记`);
+                toast.success(isKey ? `已将「${blockName}」设为重点板块` : `已取消「${blockName}」的重点标记`);
             } else {
                 throw new Error(res.data?.message || '保存失败');
             }
@@ -157,7 +158,7 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
             // 回滚
             setKeyBlockNames(prevSet);
             setOrderedBlocks(prevOrdered);
-            message.error(`保存失败：${e.message}`);
+            toast.error(`保存失败：${e.message}`);
         } finally {
             setTogglingBlock(null);
         }

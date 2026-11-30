@@ -2,11 +2,12 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import Vditor from 'vditor';
 import 'vditor/dist/index.css';
 import { VDITOR_CDN } from '../../utils/vditorConfig';
-import { Button, message } from 'antd';
+import { Button } from 'antd';
 import { SaveOutlined, UnorderedListOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import { local_ip } from '../../constant';
 import './index.scss';
+import toast from '../Toast';
 
 const TodayPlan = ({ onModifiedChange }) => {
   const vditorRef = useRef(null);
@@ -215,10 +216,10 @@ const TodayPlan = ({ onModifiedChange }) => {
       setIsSaving(true);
       const content = vditorInstanceRef.current.getValue();
       await axios.post(`http://${local_ip}:3000/fupan/today_plan`, { content });
-      message.success('保存成功！');
+      toast.success('保存成功！');
       updateModified(false);
     } catch (error) {
-      message.error('保存失败：' + (error.message || '未知错误'));
+      toast.error('保存失败：' + (error.message || '未知错误'));
     } finally {
       setIsSaving(false);
     }

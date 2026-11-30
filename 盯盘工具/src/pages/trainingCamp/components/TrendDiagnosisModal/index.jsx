@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Modal, Button, Tabs, Tag, Empty, Spin, Alert, message } from 'antd';
+import { Modal, Button, Tabs, Tag, Empty, Spin, Alert } from 'antd';
 import {
   DownloadOutlined,
   LineChartOutlined,
@@ -12,6 +12,7 @@ import { local_ip } from '../../../../constant';
 import { StrategyCard } from '../BacktestReportModal';
 import MonthlyCurveTab from './MonthlyCurveTab';
 import StockKLineModal from '../../../../components/StockKLineModal';
+import toast from '../../../../components/Toast';
 
 const BASE = `http://${local_ip}:3000`;
 const fmtDate = (d) => (d ? `${d.substring(0, 4)}-${d.substring(4, 6)}-${d.substring(6, 8)}` : '--');
@@ -51,7 +52,7 @@ const TrendDiagnosisModal = ({ open, onClose }) => {
         if (s.status !== 'running') {
           stopPoll();
           setStatus(s.status);
-          if (s.status === 'done') message.success('策略趋势诊断完成');
+          if (s.status === 'done') toast.success('策略趋势诊断完成');
           else if (s.status === 'error') setError(s.error || '策略趋势诊断失败');
         } else {
           setStatus('running');
@@ -175,7 +176,7 @@ const TrendDiagnosisModal = ({ open, onClose }) => {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    message.success('已下载策略趋势诊断 JSON 文件');
+    toast.success('已下载策略趋势诊断 JSON 文件');
   };
 
   const running = status === 'running';

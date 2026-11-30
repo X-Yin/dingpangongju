@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
-import { Modal, Spin, Typography, Tag, Space, Empty, Button, message, Tooltip } from 'antd';
+import { Modal, Spin, Typography, Tag, Space, Empty, Button, Tooltip } from 'antd';
 import { ThunderboltOutlined, CopyOutlined } from '@ant-design/icons';
 import { marked } from 'marked';
 import axios from 'axios';
 import { local_ip } from '../../constant';
 import './index.scss';
+import toast from '../Toast';
 
 marked.setOptions({ breaks: true, gfm: true });
 
@@ -158,10 +159,10 @@ const BatchStockDiagnosisModal = ({ visible, onCancel, stocks = [] }) => {
     try {
       const text = `${PROMPT_TEXT}\n\nContext Data:\n${JSON.stringify(contextObj, null, 2)}`;
       await navigator.clipboard.writeText(text);
-      message.success('提问信息已复制到剪贴板');
+      toast.success('提问信息已复制到剪贴板');
     } catch (err) {
       console.error('复制失败:', err);
-      message.error('复制失败');
+      toast.error('复制失败');
     } finally {
       setCopyLoading(false);
     }

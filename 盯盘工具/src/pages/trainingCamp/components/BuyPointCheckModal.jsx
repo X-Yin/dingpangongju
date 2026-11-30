@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Modal, Button, Select, InputNumber, message } from 'antd';
+import { Modal, Button, Select, InputNumber } from 'antd';
 import { CheckCircleFilled, CloseCircleFilled, PlusOutlined, DeleteOutlined, WalletOutlined } from '@ant-design/icons';
 import '../../../components/FloatingBuyPointDiagnosis/index.scss';
+import toast from '../../../components/Toast';
 
 // 训练营回放：买点诊断命中弹窗，展示全部买点条件诊断卡片 + 增加模拟持仓模块
 const BuyPointCheckModal = ({ open, result, onClose, availableStocks = [], onAddPosition, positionCount = 0 }) => {
@@ -27,16 +28,16 @@ const BuyPointCheckModal = ({ open, result, onClose, availableStocks = [], onAdd
 
   const handleAddPosition = () => {
     if (!selectedCode) {
-      message.warning('请选择股票');
+      toast.warning('请选择股票');
       return;
     }
     if (!price || Number(price) <= 0) {
-      message.warning('请输入有效的买入价格');
+      toast.warning('请输入有效的买入价格');
       return;
     }
     const stock = (availableStocks || []).find(s => s.code === selectedCode);
     if (!stock) {
-      message.warning('未找到该股票');
+      toast.warning('未找到该股票');
       return;
     }
     const buyPrice = Number(Number(price).toFixed(2));
@@ -53,7 +54,7 @@ const BuyPointCheckModal = ({ open, result, onClose, availableStocks = [], onAdd
     setAddedList(prev => [...prev, { code: stock.code, stockName: stock.name || stock.code, buyPrice }]);
     setSelectedCode(null);
     setPrice(null);
-    message.success(`已加入模拟持仓：${stock.name}（买入价 ${buyPrice.toFixed(2)}）`);
+    toast.success(`已加入模拟持仓：${stock.name}（买入价 ${buyPrice.toFixed(2)}）`);
   };
 
   return (

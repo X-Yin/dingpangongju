@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Card, Empty, Popover, Spin, message } from 'antd';
+import { Button, Card, Empty, Popover, Spin } from 'antd';
 import { ReloadOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import dayjs from 'dayjs';
@@ -7,6 +7,7 @@ import { local_ip } from '../../../../constant';
 import { getThemeColor } from '../../../../utils/theme';
 import { isTradingDay } from '../../../../utils/tradingDay';
 import './index.scss';
+import toast from '../../../../components/Toast';
 
 const API_BASE = `http://${local_ip}:3000`;
 // 每 5 分钟轮询一次最新连板网数据
@@ -214,8 +215,8 @@ const SiweiLitePanel = ({ onStockClick, height }) => {
             }));
             setError(anySuccess ? '' : '数据获取失败');
             if (manual) {
-                if (anySuccess) message.success('连板网数据已刷新');
-                else message.error('刷新失败，请稍后重试');
+                if (anySuccess) toast.success('连板网数据已刷新');
+                else toast.error('刷新失败，请稍后重试');
             }
         } finally {
             inFlightRef.current = false;

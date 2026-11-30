@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Modal, Button, Input, Spin, Tooltip, Tag, message } from 'antd';
+import { Modal, Button, Input, Spin, Tooltip, Tag } from 'antd';
 import {
   FileTextOutlined,
   ThunderboltOutlined,
@@ -14,6 +14,7 @@ import dayjs from 'dayjs';
 import { local_ip } from '../../constant';
 import { getThemeColor } from '../../utils/theme';
 import './index.scss';
+import toast from '../Toast';
 
 marked.setOptions({ breaks: true, gfm: true });
 
@@ -234,7 +235,7 @@ const PersonalFeelingModal = ({
           return `${f.label}：${v}${f.suffix || ''}`;
         });
       if (parts.length === 0) {
-        message.warning('未获取到市场数据');
+        toast.warning('未获取到市场数据');
         return;
       }
       const line = parts.join('，');
@@ -243,7 +244,7 @@ const PersonalFeelingModal = ({
       onFeelingChange(record.time, `${prefix}${line}\n`);
     } catch (err) {
       console.error('自动填充市场数据失败:', err);
-      message.error('获取市场数据失败');
+      toast.error('获取市场数据失败');
     } finally {
       setFillingTime(null);
     }

@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Alert, Button, Card, Collapse, Empty, Radio, Space, Spin, Table, Tag, Typography, Tabs, message } from 'antd';
+import { Alert, Button, Card, Collapse, Empty, Radio, Space, Spin, Table, Tag, Typography, Tabs } from 'antd';
 import { LineChartOutlined, RadarChartOutlined, ReloadOutlined, RiseOutlined, BarChartOutlined, UnorderedListOutlined, StarOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import { isTradingDay } from '../../utils/tradingDay';
 import { local_ip } from '../../constant';
 import StockKLine from '../../components/StockKLine';
 import StockTimeLine from '../../components/StockTimeLine';
+import toast from '../../components/Toast';
 
 const { Text } = Typography;
 
@@ -641,13 +642,13 @@ const TechnicalDiagnosisTab = ({
                         axios.post(`http://${local_ip}:3000/toggle_stock_important`, { code: stock.code })
                           .then((res) => {
                             if (res.data.success) {
-                              message.success(`已将 ${stock.stockName || stock.code} 标记为重点股票`);
+                              toast.success(`已将 ${stock.stockName || stock.code} 标记为重点股票`);
                             } else {
-                              message.error('标记失败');
+                              toast.error('标记失败');
                             }
                           })
                           .catch(() => {
-                            message.error('标记失败，请稍后重试');
+                            toast.error('标记失败，请稍后重试');
                           });
                       }}
                       style={{ marginLeft: '8px', fontSize: '12px', padding: '2px 8px' }}

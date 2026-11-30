@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Modal, Button, Tag, Empty, Spin, Progress, Popover, Collapse, message, Alert, Tooltip } from 'antd';
+import { Modal, Button, Tag, Empty, Spin, Progress, Popover, Collapse, Alert, Tooltip } from 'antd';
 import {
   ReloadOutlined,
   HistoryOutlined,
@@ -10,6 +10,7 @@ import {
 import axios from 'axios';
 import { local_ip } from '../../../../constant';
 import StockKLineModal from '../../../../components/StockKLineModal';
+import toast from '../../../../components/Toast';
 
 const fmtDate = (d) => (d ? `${d.substring(0, 4)}-${d.substring(4, 6)}-${d.substring(6, 8)}` : '--');
 const fmtTime = (t) => t || '--';
@@ -408,7 +409,7 @@ const BacktestReportModal = ({ open, onClose }) => {
             setProgress(null);
             setReport(s.data.report);
             refreshHistory();
-            message.success('已重新生成最新回测报告');
+            toast.success('已重新生成最新回测报告');
           } else if (s.data.status === 'error') {
             stopPoll();
             setGenerating(false);

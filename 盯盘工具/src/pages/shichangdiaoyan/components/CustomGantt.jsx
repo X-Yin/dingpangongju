@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { Button, Modal, Form, Input, DatePicker, Select, Space, Tooltip, Empty, Popconfirm, message, Spin, Checkbox, Switch } from 'antd';
+import { Button, Modal, Form, Input, DatePicker, Select, Space, Tooltip, Empty, Popconfirm, Spin, Checkbox, Switch } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, HolderOutlined, CompressOutlined, ExpandOutlined, SortAscendingOutlined, SyncOutlined } from '@ant-design/icons';
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
@@ -8,6 +8,7 @@ import axios from 'axios';
 import { local_ip } from '../../../constant';
 import dayjs from 'dayjs';
 import './CustomGantt.scss';
+import toast from '../../../components/Toast';
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
@@ -140,7 +141,7 @@ const CustomGantt = ({
       setEvents(res.data || []);
     } catch (error) {
       console.error('获取甘特图数据失败:', error);
-      message.error('获取甘特图数据失败');
+      toast.error('获取甘特图数据失败');
     } finally {
       setLoading(false);
     }
@@ -153,7 +154,7 @@ const CustomGantt = ({
       });
     } catch (error) {
       console.error('保存甘特图数据失败:', error);
-      message.error('保存失败');
+      toast.error('保存失败');
       fetchGanttData();
     }
   };
@@ -204,7 +205,7 @@ const CustomGantt = ({
 
     setEvents(sortedEvents);
     saveGanttData(sortedEvents);
-    message.success('已按起始时间排序');
+    toast.success('已按起始时间排序');
   };
 
   const handleSyncFromMarketRhythm = async () => {
@@ -224,7 +225,7 @@ const CustomGantt = ({
       });
 
       if (filteredEvents.length === 0) {
-        message.info('最近 10 天内没有可同步的市场节奏数据');
+        toast.info('最近 10 天内没有可同步的市场节奏数据');
         return;
       }
 
@@ -234,17 +235,17 @@ const CustomGantt = ({
         .map(e => ({ ...e, id: Date.now() + Math.random() }));
 
       if (newItems.length === 0) {
-        message.info('所选数据已在列表中，无需同步');
+        toast.info('所选数据已在列表中，无需同步');
         return;
       }
 
       const mergedEvents = [...events, ...newItems];
       setEvents(mergedEvents);
       await saveGanttData(mergedEvents);
-      message.success(`成功同步 ${newItems.length} 条数据`);
+      toast.success(`成功同步 ${newItems.length} 条数据`);
     } catch (error) {
       console.error('同步失败:', error);
-      message.error('同步失败');
+      toast.error('同步失败');
     } finally {
       setLoading(false);
     }
@@ -266,7 +267,7 @@ const CustomGantt = ({
       });
 
       if (filteredEvents.length === 0) {
-        message.info('下个月月底之前没有可同步的时间线事件');
+        toast.info('下个月月底之前没有可同步的时间线事件');
         return;
       }
 
@@ -286,17 +287,17 @@ const CustomGantt = ({
         }));
 
       if (newItems.length === 0) {
-        message.info('所选数据已在列表中，无需同步');
+        toast.info('所选数据已在列表中，无需同步');
         return;
       }
 
       const mergedEvents = [...events, ...newItems];
       setEvents(mergedEvents);
       await saveGanttData(mergedEvents);
-      message.success(`成功同步 ${newItems.length} 条时间线事件`);
+      toast.success(`成功同步 ${newItems.length} 条时间线事件`);
     } catch (error) {
       console.error('同步时间线失败:', error);
-      message.error('同步时间线失败');
+      toast.error('同步时间线失败');
     } finally {
       setLoading(false);
     }

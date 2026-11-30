@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Card, Button, message, Tag, Space } from 'antd';
+import { Card, Button, Tag, Space } from 'antd';
 import Vditor from 'vditor';
 import 'vditor/dist/index.css';
 import { VDITOR_CDN } from '../../../utils/vditorConfig';
+import toast from '../../../components/Toast';
 
 const PersonalSuggestionEditor = ({
     title,
@@ -99,7 +100,7 @@ const PersonalSuggestionEditor = ({
             const currentContent = editorInstance.current.getValue();
             onSave(currentContent);
             setIsContentModified(false); // Reset modified status after saving
-            message.success(`${title}已保存`);
+            toast.success(`${title}已保存`);
         }
     };
 

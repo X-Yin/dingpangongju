@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { Row, Col, Spin, Empty, message, Card } from 'antd';
+import { Row, Col, Spin, Empty, Card } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
 import { createChart, ColorType, LineStyle } from 'lightweight-charts';
 import axios from 'axios';
@@ -22,6 +22,7 @@ import runBuyPointDiagnosis from './utils/buyPointChecks';
 import runSellPointDiagnosis from './utils/sellPointChecks';
 import { ensureReplayMinuteTlineByDate, subscribeMinuteTlineUpdate } from '../../utils/replayResilience';
 import './index.scss';
+import toast from '../../components/Toast';
 
 const SIM_POSITIONS_KEY = 'trainingCamp_simPositions';
 const SELECTED_DATE_KEY = 'trainingCamp_selectedDate';
@@ -98,7 +99,7 @@ const TrainingCamp = () => {
       const list = Array.isArray(r.data) ? r.data : [];
       setDates(list);
       if (list.length > 0) setSelectedDate(readSavedDate(list));
-    }).catch(() => message.error('获取可回放日期失败'));
+    }).catch(() => toast.error('获取可回放日期失败'));
     axios.get(`http://${local_ip}:3000/training_camp/groups`).then(r => setGroups(Array.isArray(r.data) ? r.data : [])).catch(() => {});
   }, []);
 
@@ -136,12 +137,12 @@ const TrainingCamp = () => {
     kcbSeriesRef.current = null;
     axios.get(`http://${local_ip}:3000/training_camp/data`, { params: { date: selectedDate } }).then(r => {
       if (r.data?.success === false) {
-        message.error(r.data.message || '加载回放数据失败');
+        toast.error(r.data.message || '加载回放数据失败');
         setCampData(null);
       } else if (r.data?.timeBuckets) {
         setCampData(r.data);
       }
-    }).catch(() => message.error('加载回放数据失败')).finally(() => setLoading(false));
+    }).catch(() => toast.error('加载回放数据失败')).finally(() => setLoading(false));
   }, [selectedDate]);
 
   useEffect(() => {
@@ -243,7 +244,7 @@ const TrainingCamp = () => {
     setSimPositions([]);
     simPositionsRef.current = [];
     try { localStorage.removeItem(SIM_POSITIONS_KEY); } catch (e) {}
-    message.success('模拟持仓已重置');
+    toast.success('模拟持仓已重置');
   }, []);
 
   // 一键重置：清空日期、时间桶进度、模拟持仓等所有缓存，并回到最新一天
@@ -258,7 +259,7 @@ const TrainingCamp = () => {
     restoreRef.current = false;
     seek(0);
     setSelectedDate(dates.length > 0 ? dates[0] : '');
-    message.success('已重置回放进度与模拟持仓，加载最新一天');
+    toast.success('已重置回放进度与模拟持仓，加载最新一天');
   }, [dates, seek]);
 
   // 成交量图刷新：点击后重新触发图表加载

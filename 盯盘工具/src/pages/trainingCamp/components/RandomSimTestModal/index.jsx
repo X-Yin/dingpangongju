@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { Drawer, Button, InputNumber, Progress, Empty, Tag, message, Spin, Alert } from 'antd';
+import { Drawer, Button, InputNumber, Progress, Empty, Tag, Spin, Alert } from 'antd';
 import { ExperimentOutlined, ReloadOutlined } from '@ant-design/icons';
 import { Line } from 'react-chartjs-2';
 import {
@@ -15,6 +15,7 @@ import axios from 'axios';
 import { local_ip } from '../../../../constant';
 import { StrategyCard } from '../BacktestReportModal';
 import StockKLineModal from '../../../../components/StockKLineModal';
+import toast from '../../../../components/Toast';
 
 ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement, ChartTooltip, Legend);
 
@@ -183,9 +184,9 @@ const RandomSimTestModal = ({ open, onClose, strategy, endDate, startDate: maxSt
     try {
       const r = await axios.get(`${BASE}/training_camp/backtest/random_sim/detail`, { params: { run: runIndex } });
       if (r.data?.success) setDetail(r.data);
-      else message.error(r.data?.message || '未找到该次回测结果');
+      else toast.error(r.data?.message || '未找到该次回测结果');
     } catch (e) {
-      message.error('拉取该次回测明细失败：' + (e.message || ''));
+      toast.error('拉取该次回测明细失败：' + (e.message || ''));
     } finally {
       setDetailLoading(false);
     }

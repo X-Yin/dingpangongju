@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { Drawer, Empty, Spin, Typography, Space, Switch, Button, message } from 'antd';
+import { Drawer, Empty, Spin, Typography, Space, Switch, Button } from 'antd';
 import { EyeOutlined, AreaChartOutlined, LineChartOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { createChart, ColorType, LineStyle } from 'lightweight-charts';
 import axios from 'axios';
@@ -9,6 +9,7 @@ import { local_ip } from '../../constant';
 import { getThemeColor } from '../../utils/theme';
 import { showAbnormalQuery, fetchAbnormalBasis, fetchIndexQuotes } from '../../utils/abnormalAlert';
 import './index.scss';
+import toast from '../Toast';
 
 const { Text } = Typography;
 
@@ -567,7 +568,7 @@ const FloatingStockViewer = () => {
     const handleAbnormalQuery = async () => {
         const code = String(stockCodeRef.current || '').toLowerCase();
         if (!/^(sh|sz)\d{6}$/.test(code)) {
-            message.warning('请先选择股票');
+            toast.warning('请先选择股票');
             return;
         }
         setAbnormalLoading(true);
@@ -579,13 +580,13 @@ const FloatingStockViewer = () => {
             ]);
             const basis = basisData?.[code];
             if (!basis) {
-                message.warning('暂无该股异动基准数据');
+                toast.warning('暂无该股异动基准数据');
                 return;
             }
             showAbnormalQuery({ name: stockName }, quoteRes?.data?.[code], basis, indexQuotes?.[basis.indexCode]);
         } catch (e) {
             console.error('异动查询失败:', e);
-            message.error('异动查询失败');
+            toast.error('异动查询失败');
         } finally {
             setAbnormalLoading(false);
         }

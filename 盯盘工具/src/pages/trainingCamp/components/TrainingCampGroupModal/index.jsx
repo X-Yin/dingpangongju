@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Modal, Button, Input, DatePicker, Tag, Empty, Popconfirm, message, Tooltip } from 'antd';
+import { Modal, Button, Input, DatePicker, Tag, Empty, Popconfirm, Tooltip } from 'antd';
 import {
   PlusOutlined, EditOutlined, DeleteOutlined, FolderOutlined, ArrowLeftOutlined, CheckCircleOutlined,
 } from '@ant-design/icons';
 import axios from 'axios';
 import { local_ip } from '../../../../constant';
 import './index.scss';
+import toast from '../../../../components/Toast';
 
 const { TextArea } = Input;
 
@@ -58,11 +59,11 @@ const TrainingCampGroupModal = ({
     if (!date) return;
     const dateStr = date.format('YYYYMMDD');
     if (!availableSet.has(dateStr)) {
-      message.warning('该日期无可回放数据，请选择可回放日期');
+      toast.warning('该日期无可回放数据，请选择可回放日期');
       return;
     }
     if (groupDates.some(d => d === dateStr)) {
-      message.warning('该日期已添加');
+      toast.warning('该日期已添加');
       return;
     }
     setGroupDates([...groupDates, dateStr]);
@@ -79,11 +80,11 @@ const TrainingCampGroupModal = ({
 
   const handleSave = async () => {
     if (!title.trim()) {
-      message.warning('请输入分组标题');
+      toast.warning('请输入分组标题');
       return;
     }
     if (groupDates.length === 0) {
-      message.warning('请至少选择一个日期');
+      toast.warning('请至少选择一个日期');
       return;
     }
     setSaving(true);
@@ -101,17 +102,17 @@ const TrainingCampGroupModal = ({
             ? groups.map(g => (g.id === saved.id ? saved : g))
             : [...groups, saved]
         );
-        message.success(formState?.id ? '分组已更新' : '分组已创建');
+        toast.success(formState?.id ? '分组已更新' : '分组已创建');
         setFormState(null);
         setTitle('');
         setDescription('');
         setGroupDates([]);
       } else {
-        message.error(res.data?.message || '保存失败');
+        toast.error(res.data?.message || '保存失败');
       }
     } catch (e) {
       console.error('保存分组失败:', e);
-      message.error('保存分组失败');
+      toast.error('保存分组失败');
     } finally {
       setSaving(false);
     }
@@ -121,16 +122,16 @@ const TrainingCampGroupModal = ({
     try {
       await axios.delete(`http://${local_ip}:3000/training_camp/groups/${id}`);
       onGroupsChange(groups.filter(g => g.id !== id));
-      message.success('分组已删除');
+      toast.success('分组已删除');
     } catch (e) {
       console.error('删除分组失败:', e);
-      message.error('删除分组失败');
+      toast.error('删除分组失败');
     }
   };
 
   const handleApply = (group) => {
     if (!group.dates || group.dates.length === 0) {
-      message.warning('该分组暂无日期');
+      toast.warning('该分组暂无日期');
       return;
     }
     onApplyGroup(group);

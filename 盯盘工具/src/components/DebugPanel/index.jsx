@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Drawer, Card, Button, Space, Typography, message, InputNumber } from 'antd';
+import { Drawer, Card, Button, Space, Typography, InputNumber } from 'antd';
 import {
   BugOutlined, SyncOutlined, CheckCircleFilled, WarningFilled, RocketOutlined, FallOutlined, ClockCircleOutlined,
   BulbOutlined, ThunderboltOutlined, BellOutlined,
@@ -7,6 +7,7 @@ import {
 import axios from 'axios';
 import { local_ip } from '../../constant';
 import { sendRaw, subscribeDebugWs } from '../../utils/buyPointWs';
+import toast from '../Toast';
 
 const { Text, Paragraph } = Typography;
 
@@ -51,7 +52,7 @@ const DebugPanel = () => {
       const n = Number(res.data?.data?.stayLimitMinutes);
       if (Number.isFinite(n) && n > 0) setStayLimitMinutes(n);
     } catch (e) {
-      message.error(`读取跳转设置失败：${e.message}`);
+      toast.error(`读取跳转设置失败：${e.message}`);
     } finally {
       setStayLimitLoading(false);
     }
@@ -66,21 +67,21 @@ const DebugPanel = () => {
   const saveStayLimit = async () => {
     const n = stayLimitMinutes;
     if (!Number.isFinite(n) || n < 1 || n > 120) {
-      message.error('停留上限需在 1 ~ 120 分钟之间');
+      toast.error('停留上限需在 1 ~ 120 分钟之间');
       return;
     }
     setStayLimitSaving(true);
     try {
       const res = await axios.post(`http://${local_ip}:3000/api/dingpan_settings`, { stayLimitMinutes: n });
       if (res.data?.success) {
-        message.success(`已保存：盯盘页停留 ${n} 分钟后自动跳转专注交易`);
+        toast.success(`已保存：盯盘页停留 ${n} 分钟后自动跳转专注交易`);
         // 通知盯盘页立即生效
         window.dispatchEvent(new CustomEvent('dingpan-stay-limit-changed'));
       } else {
-        message.error(res.data?.message || '保存失败');
+        toast.error(res.data?.message || '保存失败');
       }
     } catch (e) {
-      message.error(`保存请求失败：${e.response?.data?.message || e.message}`);
+      toast.error(`保存请求失败：${e.response?.data?.message || e.message}`);
     } finally {
       setStayLimitSaving(false);
     }
@@ -159,12 +160,12 @@ const DebugPanel = () => {
       const res = await axios.post(`http://${local_ip}:3000/debug/mock_${kind}_point`);
       const d = res.data;
       if (d?.success) {
-        message.success(`已模拟${kind === 'buy' ? '买点' : '卖点'}命中：${d.target?.name}（${d.target?.code}）`);
+        toast.success(`已模拟${kind === 'buy' ? '买点' : '卖点'}命中：${d.target?.name}（${d.target?.code}）`);
       } else {
-        message.error(d?.error || 'mock 触发失败');
+        toast.error(d?.error || 'mock 触发失败');
       }
     } catch (e) {
-      message.error(`mock 请求失败：${e.message}`);
+      toast.error(`mock 请求失败：${e.message}`);
     } finally {
       setLoading(false);
     }
@@ -178,12 +179,12 @@ const DebugPanel = () => {
       const res = await axios.post(`http://${local_ip}:3000/debug/mock_buy_point_provisional`);
       const d = res.data;
       if (d?.success) {
-        message.success('已模拟 10s 兜底命中卡片（不带候选股）', 4);
+        toast.success('已模拟 10s 兜底命中卡片（不带候选股）', 4);
       } else {
-        message.error(d?.error || 'mock 触发失败');
+        toast.error(d?.error || 'mock 触发失败');
       }
     } catch (e) {
-      message.error(`mock 请求失败：${e.message}`);
+      toast.error(`mock 请求失败：${e.message}`);
     } finally {
       setProvisionalMocking(false);
     }
@@ -196,12 +197,12 @@ const DebugPanel = () => {
       const res = await axios.post(`http://${local_ip}:3000/debug/mock_ice_delay`);
       const d = res.data;
       if (d?.success) {
-        message.success('已模拟冰点转折延时观察提示');
+        toast.success('已模拟冰点转折延时观察提示');
       } else {
-        message.error(d?.error || 'mock 触发失败');
+        toast.error(d?.error || 'mock 触发失败');
       }
     } catch (e) {
-      message.error(`mock 请求失败：${e.message}`);
+      toast.error(`mock 请求失败：${e.message}`);
     } finally {
       setIceMocking(false);
     }
@@ -216,12 +217,12 @@ const DebugPanel = () => {
       const res = await axios.post(`http://${local_ip}:3000/debug/mock_first_board_wash_${kind}`);
       const d = res.data;
       if (d?.success) {
-        message.success(`已模拟首板起爆${label}命中：${d.target?.name}（${d.target?.code}）`, 4);
+        toast.success(`已模拟首板起爆${label}命中：${d.target?.name}（${d.target?.code}）`, 4);
       } else {
-        message.error(d?.error || 'mock 触发失败');
+        toast.error(d?.error || 'mock 触发失败');
       }
     } catch (e) {
-      message.error(`mock 请求失败：${e.message}`);
+      toast.error(`mock 请求失败：${e.message}`);
     } finally {
       setFwbMocking(null);
     }
@@ -236,12 +237,12 @@ const DebugPanel = () => {
       const res = await axios.post(`http://${local_ip}:3000/debug/mock_second_board_wash_${kind}`);
       const d = res.data;
       if (d?.success) {
-        message.success(`已模拟二板起爆${label}命中：${d.target?.name}（${d.target?.code}）`, 4);
+        toast.success(`已模拟二板起爆${label}命中：${d.target?.name}（${d.target?.code}）`, 4);
       } else {
-        message.error(d?.error || 'mock 触发失败');
+        toast.error(d?.error || 'mock 触发失败');
       }
     } catch (e) {
-      message.error(`mock 请求失败：${e.message}`);
+      toast.error(`mock 请求失败：${e.message}`);
     } finally {
       setSbwMocking(null);
     }
@@ -256,12 +257,12 @@ const DebugPanel = () => {
       const res = await axios.post(`http://${local_ip}:3000/debug/mock_emotion_resonance`);
       const d = res.data;
       if (d?.success) {
-        message.success(`已模拟情绪共振：${(d.blocks || []).join('、')}`, 4);
+        toast.success(`已模拟情绪共振：${(d.blocks || []).join('、')}`, 4);
       } else {
-        message.error(d?.error || 'mock 触发失败');
+        toast.error(d?.error || 'mock 触发失败');
       }
     } catch (e) {
-      message.error(`mock 请求失败：${e.message}`);
+      toast.error(`mock 请求失败：${e.message}`);
     } finally {
       setResonanceMocking(false);
     }
@@ -276,12 +277,12 @@ const DebugPanel = () => {
       const res = await axios.post(`http://${local_ip}:3000/debug/mock_strategy_signal`);
       const d = res.data;
       if (d?.success) {
-        message.success(`已模拟策略命中：${d.target?.name}`, 4);
+        toast.success(`已模拟策略命中：${d.target?.name}`, 4);
       } else {
-        message.error(d?.error || 'mock 触发失败');
+        toast.error(d?.error || 'mock 触发失败');
       }
     } catch (e) {
-      message.error(`mock 请求失败：${e.message}`);
+      toast.error(`mock 请求失败：${e.message}`);
     } finally {
       setStrategySignalMocking(false);
     }
@@ -296,12 +297,12 @@ const DebugPanel = () => {
       const d = res.data;
       if (d?.success) {
         const label = kind === 'tech' ? '科技进攻' : kind === 'extreme_win' ? '极致胜率' : '极致赔率';
-        message.success(`已模拟${label}买点预热提醒`, 4);
+        toast.success(`已模拟${label}买点预热提醒`, 4);
       } else {
-        message.error(d?.error || 'mock 触发失败');
+        toast.error(d?.error || 'mock 触发失败');
       }
     } catch (e) {
-      message.error(`mock 请求失败：${e.message}`);
+      toast.error(`mock 请求失败：${e.message}`);
     } finally {
       setPreheatMocking(null);
     }
@@ -316,12 +317,12 @@ const DebugPanel = () => {
       const res = await axios.post(`http://${local_ip}:3000/debug/mock_monitor_snapshot`);
       const d = res.data;
       if (d?.success) {
-        message.success(`已模拟 ${d.data?.time || ''} 监控卡片`, 4);
+        toast.success(`已模拟 ${d.data?.time || ''} 监控卡片`, 4);
       } else {
-        message.error(d?.error || 'mock 触发失败');
+        toast.error(d?.error || 'mock 触发失败');
       }
     } catch (e) {
-      message.error(`mock 请求失败：${e.message}`);
+      toast.error(`mock 请求失败：${e.message}`);
     } finally {
       setMonitorSnapshotMocking(false);
     }
@@ -337,12 +338,12 @@ const DebugPanel = () => {
       const res = await axios.post(`http://${local_ip}:3000/debug/mock_ice_rebound_${kind}`);
       const d = res.data;
       if (d?.success) {
-        message.success(`已模拟冰点反弹${label}命中：${d.target?.name}（${d.target?.code}）`, 4);
+        toast.success(`已模拟冰点反弹${label}命中：${d.target?.name}（${d.target?.code}）`, 4);
       } else {
-        message.error(d?.error || 'mock 触发失败');
+        toast.error(d?.error || 'mock 触发失败');
       }
     } catch (e) {
-      message.error(`mock 请求失败：${e.message}`);
+      toast.error(`mock 请求失败：${e.message}`);
     } finally {
       setIrMocking(null);
     }
@@ -546,10 +547,10 @@ const DebugPanel = () => {
                 type="primary"
                 onClick={() => {
                   const n = willpowerInterval;
-                  if (n < 1 || n > 60) { message.error('间隔需在 1 ~ 60 分钟之间'); return; }
+                  if (n < 1 || n > 60) { toast.error('间隔需在 1 ~ 60 分钟之间'); return; }
                   localStorage.setItem('willpower_interval_min', String(n));
                   window.dispatchEvent(new CustomEvent('willpower-interval-changed'));
-                  message.success(`已保存：每 ${n} 分钟弹出一次`);
+                  toast.success(`已保存：每 ${n} 分钟弹出一次`);
                 }}
               >
                 保存设置

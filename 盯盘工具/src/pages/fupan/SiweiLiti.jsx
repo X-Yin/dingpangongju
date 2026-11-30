@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { DatePicker, Empty, Spin, Tooltip, message, Select } from 'antd';
+import { DatePicker, Empty, Spin, Tooltip, Select } from 'antd';
 import {
   ReloadOutlined, LineChartOutlined, ThunderboltOutlined, FundOutlined, BarChartOutlined,
   SwapOutlined, FileTextOutlined, TrophyOutlined, LeftOutlined, RightOutlined, AppstoreOutlined,
@@ -10,6 +10,7 @@ import { createChart, ColorType, LineStyle, CrosshairMode } from 'lightweight-ch
 import { local_ip } from '../../constant';
 import StockKLineModal from '../../components/StockKLineModal';
 import './SiweiLiti.scss';
+import toast from '../../components/Toast';
 
 const API_BASE = `http://${local_ip}:3000`;
 
@@ -618,12 +619,12 @@ const SiweiLiti = ({
       if (seq !== fetchSeqRef.current) return;
       setData(res.data || null);
       setError('');
-      if (manual) message.success(realtime ? '实时数据已刷新' : '四维立体数据已刷新');
+      if (manual) toast.success(realtime ? '实时数据已刷新' : '四维立体数据已刷新');
     } catch (e) {
       if (seq !== fetchSeqRef.current) return;
       console.error('获取四维立体数据失败:', e);
       setError(e?.response?.data?.message || e.message || '获取失败');
-      if (manual) message.error('刷新失败');
+      if (manual) toast.error('刷新失败');
     } finally {
       if (seq === fetchSeqRef.current) {
         setLoading(false);
@@ -693,7 +694,7 @@ const SiweiLiti = ({
     const key = boardKeyOf(boardName);
     const theme = themes.find((t) => t.key === key || t.board === boardName);
     if (!theme) {
-      message.warning(`板块股票中没有「${boardName}」`);
+      toast.warning(`板块股票中没有「${boardName}」`);
       return;
     }
     setStockThemeKeys((prev) => {
@@ -1011,7 +1012,7 @@ const SiweiLiti = ({
       setSectorData({ ratio: byCat, fund: fundByCat });
     } catch (e) {
       console.error('获取板块日线数据失败:', e);
-      message.error('获取板块日线数据失败');
+      toast.error('获取板块日线数据失败');
     } finally {
       setSectorLoading(false);
     }
@@ -1146,7 +1147,7 @@ const SiweiLiti = ({
   const handleExportCycleAnalysis = () => {
     const text = buildCycleAnalysisText();
     if (!text) {
-      message.warning('暂无数据，无法生成周期分析文件');
+      toast.warning('暂无数据，无法生成周期分析文件');
       return;
     }
     // \ufeff BOM 保证 Windows 记事本打开不乱码
@@ -1159,7 +1160,7 @@ const SiweiLiti = ({
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    message.success('周期分析文件已生成');
+    toast.success('周期分析文件已生成');
   };
 
   return (

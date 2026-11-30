@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import {
-  Alert, Button, Card, Empty, Spin, Table, Tag, Space, message, DatePicker,
-} from 'antd';
+import { Alert, Button, Card, Empty, Spin, Table, Tag, Space, DatePicker } from 'antd';
 import { ReloadOutlined, ThunderboltOutlined, StarOutlined, CheckCircleFilled, CloseCircleFilled } from '@ant-design/icons';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import { local_ip } from '../../constant';
 import StockKLineModal from '../../components/StockKLineModal';
+import toast from '../../components/Toast';
 
 /**
  * 即时诊断 Tab
@@ -40,13 +39,13 @@ const RealtimeDiagnosisTab = () => {
       } else {
         const msg = res.data?.message || '诊断失败';
         setError(msg);
-        message.error(msg);
+        toast.error(msg);
       }
     } catch (err) {
       console.error('即时买点诊断失败:', err);
       const msg = err?.response?.data?.message || err.message || '诊断失败';
       setError(msg);
-      message.error(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }

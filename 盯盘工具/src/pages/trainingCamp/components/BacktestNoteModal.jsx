@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Button, message, Tag, Spin } from 'antd';
+import { Modal, Button, Tag, Spin } from 'antd';
 import { EditOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import Vditor from 'vditor';
 import 'vditor/dist/index.css';
 import { VDITOR_CDN } from '../../../utils/vditorConfig';
 import { local_ip } from '../../../constant';
+import toast from '../../../components/Toast';
 
 // 回测随笔弹窗：每个策略独立一篇富文本（Markdown）笔记，
 // 打开时从后端读取上次内容回显，点「保存」写回后端（data/backtest_notes.json）
@@ -53,7 +54,7 @@ const BacktestNoteModal = ({ open, strategyId, strategyLabel, onClose }) => {
         })
         .catch(() => {
           if (!cancelled) {
-            message.error('获取回测随笔失败');
+            toast.error('获取回测随笔失败');
             setLoading(false);
           }
         });
@@ -75,10 +76,10 @@ const BacktestNoteModal = ({ open, strategyId, strategyLabel, onClose }) => {
     axios.post(`http://${local_ip}:3000/training_camp/backtest/note`, { strategyId, content })
       .then(r => {
         setUpdatedAt(r.data?.updatedAt || new Date().toISOString());
-        message.success('回测随笔已保存');
+        toast.success('回测随笔已保存');
         onClose?.();
       })
-      .catch(() => message.error('保存回测随笔失败'))
+      .catch(() => toast.error('保存回测随笔失败'))
       .finally(() => setSaving(false));
   };
 

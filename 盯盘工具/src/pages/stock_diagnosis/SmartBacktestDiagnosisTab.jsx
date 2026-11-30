@@ -1,13 +1,12 @@
 import { useState, useEffect } from 'react';
-import {
-  Alert, Button, Card, DatePicker, Empty, Radio, Spin, Table, Tag, Space, message, Modal,
-} from 'antd';
+import { Alert, Button, Card, DatePicker, Empty, Radio, Spin, Table, Tag, Space, Modal } from 'antd';
 import { ThunderboltOutlined, ExperimentOutlined, FileTextOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { local_ip } from '../../constant';
+import toast from '../../components/Toast';
 
 const { RangePicker } = DatePicker;
 
@@ -51,11 +50,11 @@ const SmartBacktestDiagnosisTab = ({ onStockClick }) => {
 
   const handleRunBacktest = async () => {
     if (!selectedStrategy) {
-      message.warning('请选择一个策略');
+      toast.warning('请选择一个策略');
       return;
     }
     if (!dateRange || dateRange.length !== 2) {
-      message.warning('请选择回测日期范围');
+      toast.warning('请选择回测日期范围');
       return;
     }
 
@@ -73,16 +72,16 @@ const SmartBacktestDiagnosisTab = ({ onStockClick }) => {
 
       if (res.data?.success) {
         setBacktestResults(res.data.data);
-        message.success(`回测完成，共 ${res.data.data?.dates?.length || 0} 个日期组`);
+        toast.success(`回测完成，共 ${res.data.data?.dates?.length || 0} 个日期组`);
       } else {
         setBacktestError(res.data?.message || '回测失败');
-        message.error(res.data?.message || '回测失败');
+        toast.error(res.data?.message || '回测失败');
       }
     } catch (err) {
       console.error('智能回测失败:', err);
       const msg = err?.response?.data?.message || err.message || '回测失败';
       setBacktestError(msg);
-      message.error(msg);
+      toast.error(msg);
     } finally {
       setBacktesting(false);
     }

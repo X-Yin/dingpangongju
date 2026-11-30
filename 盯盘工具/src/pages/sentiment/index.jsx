@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useMemo } from 'react';
-import { Card, Typography, Spin, Alert, Row, Col, Divider, Button, message, Tag, Tabs, DatePicker, Table, Collapse, Radio, Modal, Space } from 'antd';
+import { Card, Typography, Spin, Alert, Row, Col, Divider, Button, Tag, Tabs, DatePicker, Table, Collapse, Radio, Modal, Space } from 'antd';
 import { CoffeeOutlined, LineChartOutlined, AreaChartOutlined, ReloadOutlined, AppstoreOutlined, CloseOutlined, BarChartOutlined, DownloadOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -12,6 +12,7 @@ import { getThemeColor } from '../../utils/theme';
 import StockKLineModal from '../../components/StockKLineModal';
 import CustomKLineChart, { calcAvgSlope } from '../../components/CustomKLineChart';
 import './index.scss';
+import toast from '../../components/Toast';
 
 const { Title, Text } = Typography;
 
@@ -296,7 +297,7 @@ const Sentiment = () => {
     setUpdating(true);
     try {
       await axios.post(`http://${local_ip}:3000/update_emotion_data`);
-      message.success('今日情绪数据更新成功');
+      toast.success('今日情绪数据更新成功');
 
       // 更新后检查当日分时是否达到冰点（<= -39），若是则标记 hasIce
       try {
@@ -316,7 +317,7 @@ const Sentiment = () => {
       fetchData();
     } catch (err) {
       console.error('Update emotion data failed:', err);
-      message.error('更新数据失败，请重试');
+      toast.error('更新数据失败，请重试');
     } finally {
       setUpdating(false);
     }
@@ -344,10 +345,10 @@ const Sentiment = () => {
       const data = res.data.data || [];
       data.sort((a, b) => b.tradeDate - a.tradeDate);
       setEmotionCycleData(data);
-      message.success('情绪周期数据已刷新');
+      toast.success('情绪周期数据已刷新');
     } catch (err) {
       console.error('Refresh emotion cycle failed:', err);
-      message.error('刷新失败，请重试');
+      toast.error('刷新失败，请重试');
     } finally {
       setEmotionCycleLoading(false);
     }
@@ -394,7 +395,7 @@ const Sentiment = () => {
     const [start, end] = lianbanRange;
     const dates = lianbanSeries.map((d) => d.date).filter((d) => d >= start && d <= end);
     if (!dates.length) {
-      message.warning('该时间范围内暂无连板题材数据');
+      toast.warning('该时间范围内暂无连板题材数据');
       return;
     }
     setLianbanDownloading(true);
@@ -427,10 +428,10 @@ const Sentiment = () => {
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      message.success(`已下载 ${validDays.length} 个交易日的连板题材数据`);
+      toast.success(`已下载 ${validDays.length} 个交易日的连板题材数据`);
     } catch (e) {
       console.error('下载连板题材数据失败:', e);
-      message.error('下载失败，请稍后重试');
+      toast.error('下载失败，请稍后重试');
     } finally {
       setLianbanDownloading(false);
     }
@@ -439,7 +440,7 @@ const Sentiment = () => {
   // 按当前所选时间范围刷新连板快照：后端仅补齐缺失日期（已存在的跳过），完成后重新拉取序列
   const handleRefreshLianban = async () => {
     if (!lianbanRange) {
-      message.warning('请先选择时间范围');
+      toast.warning('请先选择时间范围');
       return;
     }
     const [start, end] = lianbanRange;
@@ -450,19 +451,19 @@ const Sentiment = () => {
       if (refreshed.length > 0) {
         lianbanDayCacheRef.current = {}; // 失效日缓存，题材面板与下载重新拉取最新数据
         await fetchLianbanSeries();
-        message.success(
+        toast.success(
           `已刷新 ${refreshed.length} 个交易日` +
           (skipped.length ? `，${skipped.length} 个已存在跳过` : '') +
           (failed.length ? `，${failed.length} 个获取失败` : '')
         );
       } else if (failed.length > 0) {
-        message.error(`刷新失败：${failed.length} 个交易日未获取到数据`);
+        toast.error(`刷新失败：${failed.length} 个交易日未获取到数据`);
       } else {
-        message.info('该时间范围内数据已是最新，无需刷新');
+        toast.info('该时间范围内数据已是最新，无需刷新');
       }
     } catch (err) {
       console.error('Refresh lianban snapshot failed:', err);
-      message.error('刷新失败，请重试');
+      toast.error('刷新失败，请重试');
     } finally {
       setLianbanRefreshing(false);
     }
@@ -1539,10 +1540,10 @@ const Sentiment = () => {
                               }
                             }
 
-                            message.success('科技情绪分时数据已刷新');
+                            toast.success('科技情绪分时数据已刷新');
                           } catch (err) {
                             console.error('Refresh tech emotion intraday failed:', err);
-                            message.error('刷新失败，请重试');
+                            toast.error('刷新失败，请重试');
                           }
                         }}
                         size="small"

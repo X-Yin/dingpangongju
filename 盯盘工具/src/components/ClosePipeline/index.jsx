@@ -1,10 +1,11 @@
 import { useState, useEffect, Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Modal, message } from 'antd';
+import { Button, Modal } from 'antd';
 import { CheckOutlined, CloseOutlined, ClockCircleOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import './index.scss';
 import { isTradingDay } from '../../utils/tradingDay';
+import toast from '../Toast';
 
 const STORAGE_KEY = 'dingpan_close_pipeline';
 // 15:01 触发（收盘后）
@@ -77,7 +78,7 @@ const ClosePipeline = () => {
       const fresh = { date: today, index: 0, done: false };
       writeState(fresh);
       setPipeline(fresh);
-      message.info('收盘流水线已启动，正在进入【拥挤度计算】');
+      toast.info('收盘流水线已启动，正在进入【拥挤度计算】');
       navigate(PIPELINE_NODES[0].path);
     };
 
@@ -95,7 +96,7 @@ const ClosePipeline = () => {
       // 全部完成：仅保留当日完成标记（避免重复触发与无限写入），流水线消失
       writeState({ date: pipeline.date, index: PIPELINE_NODES.length - 1, done: true });
       setPipeline(null);
-      message.success('收盘流水线已全部完成');
+      toast.success('收盘流水线已全部完成');
       return;
     }
     const next = { date: pipeline.date, index: nextIndex, done: false };

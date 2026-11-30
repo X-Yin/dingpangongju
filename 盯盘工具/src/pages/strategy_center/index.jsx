@@ -1,22 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import {
-  Card,
-  Select,
-  Button,
-  Checkbox,
-  Space,
-  Tag,
-  Spin,
-  message,
-  Empty,
-  Statistic,
-  Row,
-  Col,
-  Tooltip,
-  Modal,
-  Input,
-  Tabs,
-} from 'antd';
+import { Card, Select, Button, Checkbox, Space, Tag, Spin, Empty, Statistic, Row, Col, Tooltip, Modal, Input, Tabs } from 'antd';
 import {
   PlayCircleOutlined,
   HistoryOutlined,
@@ -37,6 +20,7 @@ import { local_ip } from '../../constant';
 import AiDiagnosisResult from '../../components/AiDiagnosisResult';
 import DataCenter from '../data_center/index.jsx';
 import './index.scss';
+import toast from '../../components/Toast';
 
 marked.setOptions({ breaks: true, gfm: true });
 
@@ -431,7 +415,7 @@ const StrategyCenter = () => {
       }
     } catch (error) {
       console.error('获取可回测日期失败:', error);
-      message.error('获取可回测日期失败');
+      toast.error('获取可回测日期失败');
     }
   }, []);
 
@@ -442,7 +426,7 @@ const StrategyCenter = () => {
       setSelectedStrategies((res.data || []).map(s => s.id));
     } catch (error) {
       console.error('获取策略列表失败:', error);
-      message.error('获取策略列表失败');
+      toast.error('获取策略列表失败');
     }
   }, []);
 
@@ -484,11 +468,11 @@ const StrategyCenter = () => {
 
   const runBacktest = async () => {
     if (!selectedDate) {
-      message.warning('请选择回测日期');
+      toast.warning('请选择回测日期');
       return;
     }
     if (selectedStrategies.length === 0) {
-      message.warning('请至少选择一个策略');
+      toast.warning('请至少选择一个策略');
       return;
     }
 
@@ -502,15 +486,15 @@ const StrategyCenter = () => {
       });
 
       if (res.data.success === false) {
-        message.warning(res.data.message || '回测失败');
+        toast.warning(res.data.message || '回测失败');
         setBacktestResult(null);
       } else {
         setBacktestResult(res.data);
-        message.success(`回测完成，共命中 ${res.data.totalSignalCount} 次信号`);
+        toast.success(`回测完成，共命中 ${res.data.totalSignalCount} 次信号`);
       }
     } catch (error) {
       console.error('回测失败:', error);
-      message.error(error.response?.data?.message || '回测执行失败');
+      toast.error(error.response?.data?.message || '回测执行失败');
       setBacktestResult(null);
     } finally {
       setLoading(false);
@@ -520,11 +504,11 @@ const StrategyCenter = () => {
   // AI 诊断回测
   const runAiDiagnosis = async () => {
     if (!selectedDate) {
-      message.warning('请选择回测日期');
+      toast.warning('请选择回测日期');
       return;
     }
     if (selectedStrategies.length === 0) {
-      message.warning('请至少选择一个策略');
+      toast.warning('请至少选择一个策略');
       return;
     }
     setAiLoading(true);
@@ -536,15 +520,15 @@ const StrategyCenter = () => {
         { timeout: 300000 }
       );
       if (res.data?.success === false) {
-        message.warning(res.data.message || 'AI 诊断失败');
+        toast.warning(res.data.message || 'AI 诊断失败');
         setAiDiagnosisResult(null);
       } else if (res.data?.success) {
         setAiDiagnosisResult(res.data.data);
-        message.success(`AI 独立诊断完成（${res.data.data.dateDisplay}）`);
+        toast.success(`AI 独立诊断完成（${res.data.data.dateDisplay}）`);
       }
     } catch (error) {
       console.error('AI 诊断失败:', error);
-      message.error('AI 诊断失败: ' + (error.response?.data?.message || error.message));
+      toast.error('AI 诊断失败: ' + (error.response?.data?.message || error.message));
       setAiDiagnosisResult(null);
     } finally {
       setAiLoading(false);
@@ -554,11 +538,11 @@ const StrategyCenter = () => {
   // 拷贝上下文
   const handleCopyContext = async () => {
     if (!selectedDate) {
-      message.warning('请选择回测日期');
+      toast.warning('请选择回测日期');
       return;
     }
     if (selectedStrategies.length === 0) {
-      message.warning('请至少选择一个策略');
+      toast.warning('请至少选择一个策略');
       return;
     }
     setContextLoading(true);
@@ -571,12 +555,12 @@ const StrategyCenter = () => {
       if (res.data?.success) {
         storedContextRef.current = res.data.data;
         await navigator.clipboard.writeText(res.data.data.prompt);
-        message.success('上下文已复制到剪贴板，可粘贴到智谱对话');
+        toast.success('上下文已复制到剪贴板，可粘贴到智谱对话');
       } else {
-        message.error(res.data?.message || '获取上下文失败');
+        toast.error(res.data?.message || '获取上下文失败');
       }
     } catch (error) {
-      message.error('获取上下文失败: ' + (error.response?.data?.message || error.message));
+      toast.error('获取上下文失败: ' + (error.response?.data?.message || error.message));
     } finally {
       setContextLoading(false);
     }
@@ -585,7 +569,7 @@ const StrategyCenter = () => {
   // 粘贴结果
   const handleOpenPaste = () => {
     if (!storedContextRef.current) {
-      message.warning('请先拷贝上下文');
+      toast.warning('请先拷贝上下文');
       return;
     }
     setPasteValue('');
@@ -597,12 +581,12 @@ const StrategyCenter = () => {
     try {
       parsed = JSON.parse(pasteValue);
     } catch (e) {
-      message.error('JSON 解析失败: ' + e.message);
+      toast.error('JSON 解析失败: ' + e.message);
       return;
     }
     const ctx = storedContextRef.current;
     if (!ctx) {
-      message.error('上下文已失效，请重新拷贝');
+      toast.error('上下文已失效，请重新拷贝');
       return;
     }
     setAiDiagnosisResult({
@@ -616,13 +600,13 @@ const StrategyCenter = () => {
       model: 'zhipu-manual',
     });
     setPasteModalOpen(false);
-    message.success('已应用粘贴的诊断结果');
+    toast.success('已应用粘贴的诊断结果');
   };
 
   // 历史探查
   const handleHistoryExplore = async () => {
     if (!historyQuestion.trim()) {
-      message.warning('请输入要分析的问题');
+      toast.warning('请输入要分析的问题');
       return;
     }
     setHistoryLoading(true);
@@ -635,12 +619,12 @@ const StrategyCenter = () => {
       );
       if (res.data?.success) {
         setHistoryResult(res.data.data);
-        message.success('历史探查完成');
+        toast.success('历史探查完成');
       } else {
-        message.error(res.data?.message || '历史探查失败');
+        toast.error(res.data?.message || '历史探查失败');
       }
     } catch (e) {
-      message.error('历史探查失败: ' + (e.response?.data?.message || e.message));
+      toast.error('历史探查失败: ' + (e.response?.data?.message || e.message));
     } finally {
       setHistoryLoading(false);
     }
@@ -648,7 +632,7 @@ const StrategyCenter = () => {
 
   const handleCopyHistoryContext = async () => {
     if (!historyQuestion.trim()) {
-      message.warning('请输入要分析的问题');
+      toast.warning('请输入要分析的问题');
       return;
     }
     setHistoryContextLoading(true);
@@ -660,12 +644,12 @@ const StrategyCenter = () => {
       );
       if (res.data?.success) {
         await navigator.clipboard.writeText(res.data.data.prompt);
-        message.success(`上下文已复制（${res.data.data.daysCount} 天分时数据），可粘贴到豆包/千问等平台`);
+        toast.success(`上下文已复制（${res.data.data.daysCount} 天分时数据），可粘贴到豆包/千问等平台`);
       } else {
-        message.error(res.data?.message || '获取上下文失败');
+        toast.error(res.data?.message || '获取上下文失败');
       }
     } catch (e) {
-      message.error('获取上下文失败: ' + (e.response?.data?.message || e.message));
+      toast.error('获取上下文失败: ' + (e.response?.data?.message || e.message));
     } finally {
       setHistoryContextLoading(false);
     }

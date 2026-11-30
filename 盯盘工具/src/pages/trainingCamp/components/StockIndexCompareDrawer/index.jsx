@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
-import { Drawer, Select, Tag, Empty, Spin, message } from 'antd';
+import { Drawer, Select, Tag, Empty, Spin } from 'antd';
 import { SwapOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import { local_ip } from '../../../../constant';
 import StockKLine from '../../../../components/StockKLine';
+import toast from '../../../../components/Toast';
 
 // 两个对照指数（与回放页口径一致：创业板指数 sz399006 / 科创指数 sh000688）
 const INDEX_DEFS = [
@@ -35,7 +36,7 @@ const StockIndexCompareDrawer = ({ open, onClose, stockOptions = [] }) => {
         if (cancelled) return;
         setIndexData(r.data?.data || {});
       } catch {
-        if (!cancelled) message.error('获取指数K线数据失败');
+        if (!cancelled) toast.error('获取指数K线数据失败');
       } finally {
         if (!cancelled) setIndexLoading(false);
       }
@@ -65,7 +66,7 @@ const StockIndexCompareDrawer = ({ open, onClose, stockOptions = [] }) => {
         setStockData({ ...klineCacheRef.current });
       } catch {
         if (cancelled) return;
-        message.error('获取个股K线数据失败');
+        toast.error('获取个股K线数据失败');
         // 失败的股票缓存为空数组，避免死循环重试
         missing.forEach(code => {
           klineCacheRef.current[code] = [];

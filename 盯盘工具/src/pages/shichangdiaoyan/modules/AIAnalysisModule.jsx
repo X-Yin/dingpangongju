@@ -1,11 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, Card, Spin, message, Empty, Space, Tooltip, Input } from 'antd';
+import { Button, Card, Spin, Empty, Space, Tooltip, Input } from 'antd';
 import { ThunderboltOutlined, CopyOutlined, HistoryOutlined, EditOutlined, SaveOutlined, CloseOutlined } from '@ant-design/icons';
 import { marked } from 'marked';
 import axios from 'axios';
 import { local_ip } from '../../../constant';
 import dayjs from 'dayjs';
 import './AIAnalysisModule.scss';
+import toast from '../../../components/Toast';
 
 // 配置 marked
 marked.setOptions({
@@ -48,10 +49,10 @@ const AIAnalysisModule = () => {
       setContent(editContent);
       setLastUpdateTime(res.data.updatedAt);
       setIsEditing(false);
-      message.success('保存成功');
+      toast.success('保存成功');
     } catch (error) {
       console.error('保存失败:', error);
-      message.error('保存失败');
+      toast.error('保存失败');
     } finally {
       setSaveLoading(false);
     }
@@ -114,9 +115,9 @@ Context Data:
 ${JSON.stringify(context, null, 2)}`;
 
       await navigator.clipboard.writeText(question);
-      message.success('提问数据已复制到剪贴板');
+      toast.success('提问数据已复制到剪贴板');
     } catch (error) {
-      message.error(error.message || '复制失败');
+      toast.error(error.message || '复制失败');
     } finally {
       setCopyLoading(false);
     }

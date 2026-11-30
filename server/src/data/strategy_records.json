@@ -1,111 +1,21 @@
 [
   {
-    "id": "69fd5016c2758573",
-    "time": "2026-11-30 09:30:02",
-    "read": false,
-    "strategyId": "high_open_max_half_position",
-    "title": "⚠️ 高开最多半仓",
-    "description": "9:30 开盘 科创50高开 +0.51%（>0.5%）。\n大A惯例高开容易低走，此时如果开盘想要加仓，最多只能买单半仓，分摊到两个个股身上就是各自1/4仓位。最后等到收盘的时候再视情况是否要把剩下的仓位加上。",
-    "severity": "high",
-    "isBullish": false
-  },
-  {
-    "id": "5d7463f4a9f6d4c8",
-    "time": "2026-11-30 09:34:03",
-    "read": false,
-    "strategyId": "prev_day_tail_rally",
-    "title": "⚠️ 前一日尾盘拉升，今日低开大概率下跌",
-    "description": "前一日（20261127）创业板指：14:00后最低2398.36→收盘2443.96，拉升1.90%；科创50：14:00后最低1319.81→收盘1346.25，拉升2.00%。今日竞价低开-0.06%（开盘价2442.59 < 前日收盘2443.96），当日大概率低开低走大阴线，情况不对要赶快清仓！",
-    "severity": "high",
-    "isBullish": false
-  },
-  {
-    "id": "2bae501a72c70e3e",
-    "time": "2026-11-30 09:35:03",
-    "read": false,
+    "id": "57f7e6d7fc666bc4",
+    "time": "2026-11-30 14:23:20",
+    "read": true,
     "strategyId": "volume_price_surge",
     "title": "✅ 量价齐升",
-    "description": "成交量放大 <strong>1489亿</strong>（≥100亿），资金净流入4.1→50.5亿（≥10亿，流入增加），创业板5分钟上涨0.48%。量价资金三者共振，多方占优。",
+    "description": "成交量放大 <strong>103亿</strong>（≥100亿），资金净流入267.0→301.1亿（≥10亿，流入增加），创业板5分钟上涨4.49%。量价资金三者共振，多方占优。",
     "severity": "medium",
     "isBullish": true
   },
   {
-    "id": "728897fcedbffaaf",
-    "time": "2026-11-30 09:35:03",
-    "read": false,
-    "strategyId": "opening_net_inflow",
-    "title": "✅ 开盘资金未明显流出-市场或有回暖",
-    "description": "开盘 5min 资金净流入 <strong>+46.4亿</strong>，按照历史规律，当天大概率大盘会回暖，可以适当出手。",
-    "severity": "medium",
-    "isBullish": true
-  },
-  {
-    "id": "53e0a744f2388508",
-    "time": "2026-11-30 09:41:06",
-    "read": false,
-    "strategyId": "outflow_fake_rally",
-    "title": "⚠️ 资金流出但指数上涨-诱多信号",
-    "description": "主力资金净流出扩大（-1.5亿 → -12.2亿），但创业板/科创板指数仍在上涨，可能是诱多信号，注意风险。",
-    "severity": "high",
-    "isBullish": false
-  },
-  {
-    "id": "9b64fa8ef0792c15",
-    "time": "2026-11-30 09:45:09",
-    "read": false,
-    "strategyId": "panic_outflow",
-    "title": "🚨 恐慌盘出逃",
-    "description": "成交量较约15分钟前放大 <strong>3211亿</strong>（≥100亿），主力资金净流出加速（50.5→-56.1亿），净流出≥10亿。放量+资金出逃，恐慌盘涌出。",
-    "severity": "high",
-    "isBullish": false
-  },
-  {
-    "id": "b11172aec7bceb4c",
-    "time": "2026-11-30 09:50:12",
-    "read": false,
-    "strategyId": "overnight_crisis_escape",
-    "title": "⚠️ 隔夜危机跑路-冲高清仓机会",
-    "description": "隔夜危机背景下，开盘科技股直线拉升，但主力资金持续净流出，量价背离，是冲高清仓的机会。<br/>• 主力资金净流入 <strong>-72.6亿</strong>（净流出）<br/>• 科技分时情绪 -17.6 → 13.1（上升 30.6）<br/>• 本提醒每 10 分钟重复一次直至 11:00；若 5 分钟内主力净流入 ≥20亿 且成交量增加 ≥100亿（资金回流）则暂停，之后连续 10 分钟成交量持续萎缩则恢复提醒<br/>• 当前为科技股虚拉、主力资金出货，建议冲高清仓避险",
-    "severity": "high",
-    "isBullish": false
-  },
-  {
-    "id": "b828b0ffa9eb841d",
-    "time": "2026-11-30 10:08:19",
-    "read": false,
-    "strategyId": "panic_outflow",
-    "title": "🚨 恐慌盘出逃",
-    "description": "成交量较约15分钟前放大 <strong>832亿</strong>（≥100亿），主力资金净流出加速（-13.2→-17.6亿），净流出≥10亿。放量+资金出逃，恐慌盘涌出。",
-    "severity": "high",
-    "isBullish": false
-  },
-  {
-    "id": "ff38f4f6d2693106",
-    "time": "2026-11-30 10:28:33",
-    "read": false,
-    "strategyId": "panic_outflow",
-    "title": "🚨 恐慌盘出逃",
-    "description": "成交量较约15分钟前放大 <strong>415亿</strong>（≥100亿），主力资金净流出加速（-28.0→-33.4亿），净流出≥10亿。放量+资金出逃，恐慌盘涌出。",
-    "severity": "high",
-    "isBullish": false
-  },
-  {
-    "id": "42748860dec1b51d",
-    "time": "2026-11-30 11:07:18",
-    "read": false,
+    "id": "6c196eae44acf3ad",
+    "time": "2026-11-30 14:57:43",
+    "read": true,
     "strategyId": "volume_price_surge",
     "title": "✅ 量价齐升",
-    "description": "成交量放大 <strong>110亿</strong>（≥100亿），资金净流入-3.7→14.9亿（≥10亿，流入增加），创业板5分钟上涨1.04%。量价资金三者共振，多方占优。",
-    "severity": "medium",
-    "isBullish": true
-  },
-  {
-    "id": "334e1559fce4480b",
-    "time": "2026-11-30 11:28:03",
-    "read": false,
-    "strategyId": "volume_price_surge",
-    "title": "✅ 量价齐升",
-    "description": "成交量放大 <strong>178亿</strong>（≥100亿），资金净流入118.2→163.5亿（≥10亿，流入增加），创业板5分钟上涨2.39%。量价资金三者共振，多方占优。",
+    "description": "成交量放大 <strong>149亿</strong>（≥100亿），资金净流入371.1→386.0亿（≥10亿，流入增加），创业板5分钟上涨3.92%。量价资金三者共振，多方占优。",
     "severity": "medium",
     "isBullish": true
   }

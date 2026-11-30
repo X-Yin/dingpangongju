@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { Modal, Typography, List, Tag, Button, Space, message } from 'antd';
+import { Modal, Typography, List, Tag, Button, Space } from 'antd';
 import { Bar, getElementsAtEvent } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
+import toast from './Toast';
 
 ChartJS.register(
   CategoryScale,
@@ -151,7 +152,7 @@ const BlockRankingModal = ({ visible, onCancel, blocks, onStockClick }) => {
   const handleReplay = useCallback(() => {
     const lastBlocks = lastBlocksSnapshot;
     if (!lastBlocks || lastBlocks.length === 0) {
-      message.info('暂无上次数据可回放');
+      toast.info('暂无上次数据可回放');
       return;
     }
 

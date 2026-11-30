@@ -1,9 +1,6 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import {
-  Tabs, Button, Card, Tag, Modal, Input, Form, message,
-  Spin, Empty, Typography, InputNumber, Alert, Divider, Tooltip, Select
-} from 'antd';
+import { Tabs, Button, Card, Tag, Modal, Input, Form, Spin, Empty, Typography, InputNumber, Alert, Divider, Tooltip, Select } from 'antd';
 import {
   AppstoreOutlined, CopyOutlined, ThunderboltOutlined, PlusOutlined,
   EditOutlined, DeleteOutlined, ReloadOutlined, RobotOutlined,
@@ -20,6 +17,7 @@ import BlockMoneyChange from '../../components/BlockMoneyChange';
 import StockKLineModal from '../../components/StockKLineModal';
 import StockSearchInput from '../../components/StockSearchInput';
 import './index.scss';
+import toast from '../../components/Toast';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -287,16 +285,16 @@ const BlockConfigPanel = () => {
         // 强制刷新：先调用后端刷新 API，等待所有数据更新完成
         const refreshRes = await axios.post(`http://${local_ip}:3000/api/block/refresh`);
         if (!refreshRes.data?.success) {
-          message.warning('刷新完成，但部分数据可能未更新');
+          toast.warning('刷新完成，但部分数据可能未更新');
         } else {
-          message.success(`刷新成功！共更新 ${refreshRes.data.totalBlocks} 个板块`);
+          toast.success(`刷新成功！共更新 ${refreshRes.data.totalBlocks} 个板块`);
         }
       }
       // 然后加载最新数据
       const res = await axios.get(`http://${local_ip}:3000/block`);
       setBlocks(res.data || []);
     } catch (err) {
-      message.error('获取板块数据失败: ' + (err.response?.data?.message || err.message));
+      toast.error('获取板块数据失败: ' + (err.response?.data?.message || err.message));
     } finally {
       setLoading(false);
     }
@@ -335,12 +333,12 @@ const BlockConfigPanel = () => {
       });
       if (res.data?.success) {
         setKeyBlocks(res.data.data);
-        message.success(willAdd ? `已将「${blockName}」设为重点板块` : `已从重点板块移除「${blockName}」`);
+        toast.success(willAdd ? `已将「${blockName}」设为重点板块` : `已从重点板块移除「${blockName}」`);
       } else {
-        message.error(res.data?.message || '保存失败');
+        toast.error(res.data?.message || '保存失败');
       }
     } catch (err) {
-      message.error('操作失败: ' + (err.response?.data?.message || err.message));
+      toast.error('操作失败: ' + (err.response?.data?.message || err.message));
     } finally {
       setTogglingKeyBlock(null);
     }
@@ -352,15 +350,15 @@ const BlockConfigPanel = () => {
     try {
       const refreshRes = await axios.post(`http://${local_ip}:3000/api/block/refresh`, { blockName });
       if (!refreshRes.data?.success) {
-        message.warning(refreshRes.data?.message || `「${blockName}」刷新失败`);
+        toast.warning(refreshRes.data?.message || `「${blockName}」刷新失败`);
         return;
       }
       // 只重新读取板块数据，不触发整页 loading
       const res = await axios.get(`http://${local_ip}:3000/block`);
       setBlocks(res.data || []);
-      message.success(`「${blockName}」涨幅已刷新`);
+      toast.success(`「${blockName}」涨幅已刷新`);
     } catch (err) {
-      message.error('刷新失败: ' + (err.response?.data?.message || err.message));
+      toast.error('刷新失败: ' + (err.response?.data?.message || err.message));
     } finally {
       setRefreshingBlocks(prev => ({ ...prev, [blockName]: false }));
     }
@@ -400,7 +398,7 @@ const BlockConfigPanel = () => {
       batchText.split(/[,，、\s]+/).map(t => t.trim()).filter(Boolean)
     )];
     if (!tokens.length) {
-      message.warning('请先在文本框中输入股票名称');
+      toast.warning('请先在文本框中输入股票名称');
       return;
     }
     setBatchParsing(true);
@@ -426,10 +424,10 @@ const BlockConfigPanel = () => {
     if (resolved.length) {
       setPickStocks(prev => [...prev.filter(s => s.name || s.code), ...resolved]);
       setBatchText('');
-      message.success(`已解析并添加 ${resolved.length} 只股票`);
+      toast.success(`已解析并添加 ${resolved.length} 只股票`);
     }
     if (failed.length) {
-      message.warning(`以下 ${failed.length} 个未匹配到股票：${failed.join('、')}`);
+      toast.warning(`以下 ${failed.length} 个未匹配到股票：${failed.join('、')}`);
     }
   };
 
@@ -476,7 +474,7 @@ const BlockConfigPanel = () => {
         tag: values.tag || '', // 空串 = 清除 tag
       });
       if (res.data?.success) {
-        message.success('板块更新成功');
+        toast.success('板块更新成功');
         setBlockEditOpen(false);
         // 改名后同步折叠展开态的 key，保持当前板块继续展开
         if (values.blockName !== blockEditing.blockName) {
@@ -484,11 +482,11 @@ const BlockConfigPanel = () => {
         }
         fetchBlocks();
       } else {
-        message.error(res.data?.message || '操作失败');
+        toast.error(res.data?.message || '操作失败');
       }
     } catch (err) {
       if (err.errorFields) return; // 表单校验错误
-      message.error('操作失败: ' + (err.response?.data?.message || err.message));
+      toast.error('操作失败: ' + (err.response?.data?.message || err.message));
     }
   };
 
@@ -517,13 +515,13 @@ const BlockConfigPanel = () => {
             block: { code: stock.code, blockName },
           });
           if (res.data?.success) {
-            message.success('删除成功');
+            toast.success('删除成功');
             fetchBlocks();
           } else {
-            message.error(res.data?.message || '删除失败');
+            toast.error(res.data?.message || '删除失败');
           }
         } catch (err) {
-          message.error('删除失败: ' + (err.response?.data?.message || err.message));
+          toast.error('删除失败: ' + (err.response?.data?.message || err.message));
         }
       },
     });
@@ -543,13 +541,13 @@ const BlockConfigPanel = () => {
             blockName,
           });
           if (res.data?.success) {
-            message.success('删除板块成功');
+            toast.success('删除板块成功');
             fetchBlocks();
           } else {
-            message.error(res.data?.message || '删除失败');
+            toast.error(res.data?.message || '删除失败');
           }
         } catch (err) {
-          message.error('删除失败: ' + (err.response?.data?.message || err.message));
+          toast.error('删除失败: ' + (err.response?.data?.message || err.message));
         }
       },
     });
@@ -567,7 +565,7 @@ const BlockConfigPanel = () => {
       } else if (modalMode === 'block') {
         // 未完成搜索选择的行不提交，避免写入缺 code 的股票
         if (pickStocks.some(s => !s.code || !s.name)) {
-          message.warning('请为每只已添加的股票完成搜索选择');
+          toast.warning('请为每只已添加的股票完成搜索选择');
           return;
         }
         action = 'addBlock';
@@ -585,7 +583,7 @@ const BlockConfigPanel = () => {
         // 支持一次添加多只股票；未完成搜索选择的行不提交，避免写入缺 code 的股票
         if (!pickStocks.length) return;
         if (pickStocks.some(s => !s.code || !s.name)) {
-          message.warning('请为每只已添加的股票完成搜索选择');
+          toast.warning('请为每只已添加的股票完成搜索选择');
           return;
         }
         // 后端 add 为单只接口，逐只提交
@@ -602,10 +600,10 @@ const BlockConfigPanel = () => {
           }
         }
         if (failCount) {
-          message.error(`${failCount} / ${pickStocks.length} 只股票添加失败`);
+          toast.error(`${failCount} / ${pickStocks.length} 只股票添加失败`);
           return;
         }
-        message.success(pickStocks.length > 1 ? `已添加 ${pickStocks.length} 只股票` : '添加成功');
+        toast.success(pickStocks.length > 1 ? `已添加 ${pickStocks.length} 只股票` : '添加成功');
         setModalOpen(false);
         form.resetFields();
         fetchBlocks();
@@ -616,16 +614,16 @@ const BlockConfigPanel = () => {
         ...payload,
       });
       if (res.data?.success) {
-        message.success(messageText);
+        toast.success(messageText);
         setModalOpen(false);
         form.resetFields();
         fetchBlocks();
       } else {
-        message.error(res.data?.message || '操作失败');
+        toast.error(res.data?.message || '操作失败');
       }
     } catch (err) {
       if (err.errorFields) return; // 表单校验错误
-      message.error('操作失败: ' + (err.response?.data?.message || err.message));
+      toast.error('操作失败: ' + (err.response?.data?.message || err.message));
     }
   };
 
@@ -1050,12 +1048,12 @@ const BlockAiPanel = () => {
         storedContextRef.current = res.data;
         setContextInfo(res.data);
         await navigator.clipboard.writeText(res.data.prompt);
-        message.success('上下文已复制到剪贴板，可粘贴到智谱/豆包等对话');
+        toast.success('上下文已复制到剪贴板，可粘贴到智谱/豆包等对话');
       } else {
-        message.error(res.data?.message || '获取上下文失败');
+        toast.error(res.data?.message || '获取上下文失败');
       }
     } catch (err) {
-      message.error('获取上下文失败: ' + (err.response?.data?.message || err.message));
+      toast.error('获取上下文失败: ' + (err.response?.data?.message || err.message));
     } finally {
       setContextLoading(false);
     }
@@ -1073,10 +1071,10 @@ const BlockAiPanel = () => {
       if (res.data?.success) {
         setAnalysis(res.data.analysis);
       } else {
-        message.error(res.data?.message || 'AI 分析失败');
+        toast.error(res.data?.message || 'AI 分析失败');
       }
     } catch (err) {
-      message.error('AI 分析失败: ' + (err.response?.data?.message || err.message));
+      toast.error('AI 分析失败: ' + (err.response?.data?.message || err.message));
     } finally {
       setAiLoading(false);
     }

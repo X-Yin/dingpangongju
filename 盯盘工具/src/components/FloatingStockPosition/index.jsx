@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Button, Spin, message, Tooltip, Tag, Drawer, InputNumber, Select, Modal, DatePicker } from 'antd';
+import { Button, Spin, Tooltip, Tag, Drawer, InputNumber, Select, Modal, DatePicker } from 'antd';
 import { PlusOutlined, DeleteOutlined, FolderOpenOutlined, WarningOutlined, RadarChartOutlined, CheckCircleOutlined, CloseCircleOutlined, ThunderboltOutlined, ExperimentOutlined, ReloadOutlined, ClockCircleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -12,6 +12,7 @@ import BuyPointDiagnosisDrawer from '../FloatingBuyPointDiagnosis';
 import { useStrategyMode } from '../../utils/strategyMode';
 import { subscribeSellPointPush } from '../../utils/buyPointWs';
 import './index.scss';
+import toast from '../Toast';
 
 // 首屏缓存：FloatingStockPosition 是全页最先展示的组件，刷新时持仓列表/涨幅/量能差先用
 // 当日 localStorage 缓存秒出，接口返回后覆盖。仅当日缓存，避免跨日展示过期数据。
@@ -179,14 +180,14 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
     try {
       const res = await axios.post(`http://${local_ip}:3000/update_stock_position_weight`, { id: stock.id, weight });
       if (res.data.success) {
-        message.success(`${stock.name} 仓位已更新为 ${weight}%`);
+        toast.success(`${stock.name} 仓位已更新为 ${weight}%`);
       } else {
-        message.warning(res.data.message || '更新失败');
+        toast.warning(res.data.message || '更新失败');
         setWeightInputs((prevMap) => ({ ...prevMap, [key]: prev }));
       }
     } catch (error) {
       console.error('更新仓位失败:', error);
-      message.error('更新失败');
+      toast.error('更新失败');
       setWeightInputs((prevMap) => ({ ...prevMap, [key]: prev }));
     } finally {
       setWeightUpdating((prevMap) => {
@@ -208,13 +209,13 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
     try {
       const res = await axios.post(`http://${local_ip}:3000/update_stock_position_sell_strategy`, { id: stock.id, sellStrategy });
       if (res.data.success) {
-        message.success(`${stock.name} 卖点策略已设为${SELL_STRATEGY_LABELS[sellStrategy] || '跟随模式'}`);
+        toast.success(`${stock.name} 卖点策略已设为${SELL_STRATEGY_LABELS[sellStrategy] || '跟随模式'}`);
       } else {
-        message.warning(res.data.message || '更新失败');
+        toast.warning(res.data.message || '更新失败');
       }
     } catch (error) {
       console.error('更新卖点策略失败:', error);
-      message.error('更新失败');
+      toast.error('更新失败');
     } finally {
       setSellStrategyUpdating((prevMap) => {
         const next = { ...prevMap };
@@ -249,15 +250,15 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
         buyTime: buyTimeValue.format('HH:mm'),
       });
       if (res.data?.success) {
-        message.success(`${buyTimeModal.name} 买入时间已更新为 ${buyTimeValue.format('YYYY-MM-DD HH:mm')}`);
+        toast.success(`${buyTimeModal.name} 买入时间已更新为 ${buyTimeValue.format('YYYY-MM-DD HH:mm')}`);
         setBuyTimeModal(null);
         await fetchPositions();
       } else {
-        message.warning(res.data?.message || '更新失败');
+        toast.warning(res.data?.message || '更新失败');
       }
     } catch (error) {
       console.error('更新买入时间失败:', error);
-      message.error(error.response?.data?.message || '更新失败');
+      toast.error(error.response?.data?.message || '更新失败');
     } finally {
       setBuyTimeSaving(false);
     }
@@ -411,7 +412,7 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
   const fetchAllSellDiagnosis = async () => {
     const currentPositions = positionsRef.current;
     if (currentPositions.length === 0) {
-      message.warning('暂无持仓股票');
+      toast.warning('暂无持仓股票');
       return;
     }
     const todayStr = dayjs().format('YYYY-MM-DD');
@@ -425,7 +426,7 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
       setSellDrawerResults(sortSellResults(results));
     } catch (error) {
       console.error('卖点诊断失败:', error);
-      message.error('卖点诊断失败');
+      toast.error('卖点诊断失败');
     } finally {
       setSellDrawerLoading(false);
     }
@@ -564,7 +565,7 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
 
   const handleAdd = async () => {
     if (!newStock) {
-      message.warning('请选择一只股票');
+      toast.warning('请选择一只股票');
       return;
     }
     try {
@@ -575,17 +576,17 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
         weight: 50,
       });
       if (res.data.success) {
-        message.success('添加成功');
+        toast.success('添加成功');
         autoRecordOperation('buy', newStock.stockName, newStock.code);
         setNewStock(null);
         setAdding(false);
         await fetchPositions();
       } else {
-        message.warning(res.data.message || '添加失败');
+        toast.warning(res.data.message || '添加失败');
       }
     } catch (error) {
       console.error('添加失败:', error);
-      message.error('添加失败');
+      toast.error('添加失败');
     } finally {
       setSubmitting(false);
     }
@@ -647,16 +648,16 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
     try {
       const res = await axios.post(`http://${local_ip}:3000/delete_stock_position`, { id });
       if (res.data.success) {
-        message.success(`已删除 ${name}`);
+        toast.success(`已删除 ${name}`);
         autoRecordOperation('sell', name, code);
         await fetchPositions();
         checkOutflowAndWarn();
       } else {
-        message.warning(res.data.message || '删除失败，未找到该持仓');
+        toast.warning(res.data.message || '删除失败，未找到该持仓');
       }
     } catch (error) {
       console.error('删除失败:', error);
-      message.error('删除失败');
+      toast.error('删除失败');
     }
   };
 
@@ -668,7 +669,7 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
     const num = raw !== undefined && raw !== null && raw !== '' ? Number(raw) : null;
     // 无效输入或数值未变化：本地输入值恢复为后端存储的成本价
     if (num === null || !Number.isFinite(num) || num <= 0) {
-      if (num !== null) message.warning('请输入有效的成本价');
+      if (num !== null) toast.warning('请输入有效的成本价');
       setCostInputs((prevInputs) => ({ ...prevInputs, [key]: prev }));
       return;
     }
@@ -682,15 +683,15 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
         costPrice: num,
       });
       if (res.data.success) {
-        message.success(`${stock.name} 成本线已更新`);
+        toast.success(`${stock.name} 成本线已更新`);
         setCostInputs((prevInputs) => ({ ...prevInputs, [key]: num }));
       } else {
-        message.warning(res.data.message || '更新失败');
+        toast.warning(res.data.message || '更新失败');
         setCostInputs((prevInputs) => ({ ...prevInputs, [key]: prev }));
       }
     } catch (error) {
       console.error('更新成本价失败:', error);
-      message.error('更新失败');
+      toast.error('更新失败');
       setCostInputs((prevInputs) => ({ ...prevInputs, [key]: prev }));
     } finally {
       await fetchPositions();
