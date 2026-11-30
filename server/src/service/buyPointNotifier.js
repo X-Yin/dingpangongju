@@ -170,9 +170,27 @@ const buildTechBuyStocks = async () => {
   const pickStocks = candidate
     ? [{ ...toRow(candidate), isCandidate: true, isTechPick: true }]
     : [];
+  // 候选评估明细（供买点诊断日志排查「命中但无候选」）：门禁通过情况、榜单逐股排除原因、K线缺失数。
+  // 2026-11-30 排查发现：命中时点候选股（如长芯博创）在页面榜上有资格，但诊断路径却报无候选，
+  // 且旧日志只记泛化原因、无法定位根因，故补记本明细
+  const debug = {
+    pickCode: d.pickCode || null,
+    cybGatePassed: cybPassed,
+    starGatePassed: starPassed,
+    dataMissingCount: d.dataMissingCount != null ? d.dataMissingCount : null,
+    board: merged.slice(0, 10).map((s) => ({
+      name: s.stockName,
+      code: s.code,
+      change3d: s.change3d != null ? s.change3d : null,
+      resilienceScore: s.resilienceScore != null ? s.resilienceScore : null,
+      isCandidate: !!s.isCandidate,
+      excludeReason: s.excludeReason || '',
+    })),
+  };
   return {
     pickStocks,
     feishuStocks,
+    debug,
     stockEmptyReason: pickStocks.length > 0
       ? null
       : '3 日涨幅榜当前没有满足买点资格的个股（估值禁买 / 昨日一字板 / 3日涨幅超过上限 / 涨停 / 抗分歧不足）',

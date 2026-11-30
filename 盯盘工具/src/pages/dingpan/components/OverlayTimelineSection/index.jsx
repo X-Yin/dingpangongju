@@ -12,6 +12,7 @@ const OverlayTimelineSection = ({ overlayInlineAddStock, onStockClick, sectionRe
             hideIndexTags
             includeDefaultIndex={false}
             compactHeader
+            enableFundCurve
             onBatchPanelChange={onBatchPanelChange}
         />
     </div>

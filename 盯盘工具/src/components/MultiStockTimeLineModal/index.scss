@@ -86,6 +86,26 @@
       background: #e6f4ff;
     }
   }
+
+  /* 资金曲线开关（位于坐标轴放大按钮左侧）：打开后卡片体切换为板块资金趋势折线图 */
+  .ant-card-head .mtlm-fund-curve-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    .mtlm-fund-curve-switch-label {
+      font-size: 12px;
+      color: #64748b;
+      white-space: nowrap;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    &.active .mtlm-fund-curve-switch-label {
+      color: #1677ff;
+      font-weight: 600;
+    }
+  }
 }
 
 /* 折叠 tag 区域时撑高分时图：需覆盖 .mtlm-embedded-card .mtlm-chart-inner 的 height:100%!important */

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { Modal, Spin, Tag, Button, Input, Checkbox, Empty, Card, Popconfirm, message } from 'antd';
+import { Modal, Spin, Tag, Button, Input, Checkbox, Empty, Card, Popconfirm, Switch, message } from 'antd';
 import { LineChartOutlined, PlusOutlined, SearchOutlined, CloseOutlined, GroupOutlined, EditOutlined, DeleteOutlined, StarOutlined, ApiOutlined, CaretUpOutlined, CaretDownOutlined, ReloadOutlined, FullscreenOutlined, ZoomInOutlined, ZoomOutOutlined } from '@ant-design/icons';
 import { createChart, ColorType, LineStyle } from 'lightweight-charts';
 import dayjs from 'dayjs';
@@ -9,6 +9,7 @@ import axios from 'axios';
 import { local_ip } from '../../constant';
 import { getThemeColor } from '../../utils/theme';
 import { calculateReplayResilience, ensureReplayMinuteTlineByDate, getReplayMinuteTlineByDate, subscribeMinuteTlineUpdate } from '../../utils/replayResilience';
+import BlockMoneyCurve from '../../pages/dingpan/components/BlockMoneyCurve';
 import './index.scss';
 
 const hexToRgba = (hex, alpha = 1) => {
@@ -492,6 +493,7 @@ const MultiStockTimeLineModal = ({
   includeDefaultIndex = true,
   compactHeader = false,
   onBatchPanelChange,
+  enableFundCurve = false,
 }) => {
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false); // 手动刷新蒙层
@@ -570,6 +572,20 @@ const MultiStockTimeLineModal = ({
   const [axisZoomIn, setAxisZoomIn] = useState(Boolean(Number(localStorage.getItem('die_jia_fen_shi_guan_cha_axis_zoomin'))));
   const axisZoomInRef = useRef(axisZoomIn); // 供图表增量更新路径读取（避免闭包捕获旧值）
   useEffect(() => { axisZoomInRef.current = axisZoomIn; }, [axisZoomIn]);
+
+  // 资金曲线开关（仅盯盘页叠加分时观察启用）：打开后卡片体切换为板块资金趋势折线图（默认板块），
+  // 刷新按钮改为刷新实时板块资金数据；每次打开开关都会重新挂载图表并自动拉取最新数据
+  const [fundCurveOn, setFundCurveOn] = useState(() => enableFundCurve && Boolean(Number(localStorage.getItem('die_jia_fen_shi_guan_cha_fund_curve'))));
+  const fundCurveRef = useRef(null);
+  const [fundCurveRefreshing, setFundCurveRefreshing] = useState(false);
+  const handleFundCurveToggle = (on) => {
+    setFundCurveOn(on);
+    localStorage.setItem('die_jia_fen_shi_guan_cha_fund_curve', Number(on));
+    // 切回股票分时图时容器节点已随 renderBody 重建，强制重建图表以恢复右侧坐标轴
+    if (!on) {
+      setChartReloadVersion((v) => v + 1);
+    }
+  };
 
   // 悬浮 tag 时高亮对应股票曲线，其他曲线虚化
   const applyHoverHighlight = useCallback((code) => {
@@ -1820,7 +1836,7 @@ const MultiStockTimeLineModal = ({
       styles={{ body: { height: 'calc(90vh - 56px)', padding: 12, overflow: 'hidden' } }}
     >
       <div className="mtlm-fullscreen-body">
-        {fullscreenOpen && renderBody(true)}
+        {fullscreenOpen && (fundCurveOn ? <BlockMoneyCurve onRefreshingChange={setFundCurveRefreshing} /> : renderBody(true))}
       </div>
     </Modal>
   );
@@ -1938,6 +1954,15 @@ const MultiStockTimeLineModal = ({
                 <span style={{ fontSize: 13, color: 'red', fontWeight: 'bold' }}>&nbsp;{desc}</span>
               </span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                {enableFundCurve && (
+                  <div
+                    className={`mtlm-fund-curve-switch${fundCurveOn ? ' active' : ''}`}
+                    title="打开后展示板块资金趋势折线图（默认板块），刷新按钮将改为刷新实时板块资金数据"
+                  >
+                    <Switch size="small" checked={fundCurveOn} onChange={handleFundCurveToggle} />
+                    <span className="mtlm-fund-curve-switch-label">资金曲线</span>
+                  </div>
+                )}
                 <Button
                   icon={axisZoomIn ? <ZoomOutOutlined /> : <ZoomInOutlined />}
                   title={axisZoomIn
@@ -1960,9 +1985,16 @@ const MultiStockTimeLineModal = ({
                   className="mtlm-fullscreen-btn"
                 />
                 <Button
-                  icon={<ReloadOutlined spin={timelineRefreshing} />}
-                  title="刷新全部叠加分时数据"
-                  onClick={handleRefresh}
+                  icon={<ReloadOutlined spin={fundCurveOn ? fundCurveRefreshing : timelineRefreshing} />}
+                  title={fundCurveOn ? '刷新实时板块资金数据' : '刷新全部叠加分时数据'}
+                  onClick={() => {
+                    if (fundCurveOn) {
+                      // 资金曲线模式下：刷新实时的板块资金数据
+                      fundCurveRef.current?.refresh();
+                    } else {
+                      handleRefresh();
+                    }
+                  }}
                   className="mtlm-refresh-btn"
                 />
                 {renderTagsToggle()}
@@ -1984,8 +2016,11 @@ const MultiStockTimeLineModal = ({
         >
           {fullscreenOpen ? (
             <div className="mtlm-fullscreen-placeholder">
-              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="分时图已在放大弹窗中显示，关闭弹窗后恢复" />
+              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={fundCurveOn ? '板块资金图已在放大弹窗中显示，关闭弹窗后恢复' : '分时图已在放大弹窗中显示，关闭弹窗后恢复'} />
             </div>
+          ) : fundCurveOn ? (
+            // 资金曲线模式：卡片体切换为板块资金趋势折线图（重新挂载即自动拉取最新数据）
+            <BlockMoneyCurve ref={fundCurveRef} onRefreshingChange={setFundCurveRefreshing} />
           ) : renderBody()}
         </Card>
         {renderGroupModal()}

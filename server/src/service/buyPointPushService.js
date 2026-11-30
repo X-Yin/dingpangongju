@@ -21,7 +21,7 @@ const strategyModeState = require('./strategyModeState');
 const wsServer = require('../wsServer');
 const { notifyBuyPointFeishu, buildTechBuyStocks } = require('./buyPointNotifier');
 const { getBuyPointChecks } = require('./buySellDiagnose');
-const { getExtremeWinBuyPointChecks, MODE_EXTREME_WIN, MODE_ATTACK_DEFENSE, ATTACK_DEFENSE_BUY_CUTOFF_MINUTE } = require('./hotMoneyExtremeWin');
+const { getExtremeWinBuyPointChecks, MODE_EXTREME_WIN, MODE_ATTACK_DEFENSE, ATTACK_DEFENSE_BUY_CUTOFF_MINUTE, clearLiveTlineCache, clearTodayTlineCache } = require('./hotMoneyExtremeWin');
 const iceDelayBuy = require('./iceDelayBuy');
 const buyPointPreheat = require('./buyPointPreheat');
 const { logBuy } = require('./diagnosisLog');
@@ -154,11 +154,28 @@ const isModeDue = (mode, now) => {
 };
 
 // 同一轮诊断内产出「科技进攻」可买个股（命中才调用，避免无命中时做全量榜单计算）
+// 2026-11-30 修复：诊断路径此前不复用页面 /top_gainers_by_market 的「先清分时缓存再重算」口径，
+//   复用了 stale/不完整的分时缓存时会把本应合格的候选（抗分歧缺失）误判掉，命中时卡片总显示无候选；
+//   现在与页面端点同口径：首轮无候选 → 清 live/today 分时缓存后重算一次；并把候选评估明细带回供日志记录
 const fetchTechStocks = async (techData) => {
   if (!techData || techData.allPassed !== true) return { result: null, stocks: [], reason: null };
-  try {
+  const attempt = async () => {
     const result = await buildTechBuyStocks();
     return { result, stocks: result.pickStocks || [], reason: result.stockEmptyReason || null };
+  };
+  try {
+    let out = await attempt();
+    if (out.stocks.length === 0) {
+      try {
+        clearLiveTlineCache();
+        clearTodayTlineCache();
+      } catch (e) {
+        console.error('科技进攻候选重算前清理分时缓存失败:', e.message);
+      }
+      out = await attempt();
+      if (out.result) out.result.retriedAfterCacheClear = true;
+    }
+    return out;
   } catch (e) {
     console.error('获取科技进攻买点标的失败:', e.message);
     return { result: null, stocks: [], reason: `获取科技进攻标的失败：${e.message}` };
@@ -466,6 +483,8 @@ const tickMode = async (mode, now) => {
       reverseChecks: payloadData.reverseChecks,
       stocks: displayStocks,
       stockEmptyReason,
+      // 科技进攻候选评估明细（2026-11-30 新增）：命中但无候选时可在日志里定位根因
+      candidateDebug: techStockResult && techStockResult.debug ? { ...techStockResult.debug, retriedAfterCacheClear: !!techStockResult.retriedAfterCacheClear } : null,
       durationMs: Date.now() - startedAt,
     });
 

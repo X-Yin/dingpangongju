@@ -10,13 +10,23 @@
     "sellStrategy": "ice_rebound"
   },
   {
-    "id": "sz300394_1795746644011_0kiy",
-    "code": "sz300394",
-    "name": "天孚通信",
-    "buyDate": "2026-11-27",
-    "buyTime": "10:30",
+    "id": "sh688629_1796002286239_0abd",
+    "code": "sh688629",
+    "name": "华丰科技",
+    "buyDate": "2026-11-30",
+    "buyTime": "09:31",
     "weight": 50,
-    "costPrice": 135,
+    "costPrice": 119.4,
     "sellStrategy": "ice_rebound"
+  },
+  {
+    "id": "sh688585_1796006902682_dqqt",
+    "code": "sh688585",
+    "name": "上纬新材",
+    "buyDate": "2026-11-30",
+    "buyTime": "10:48",
+    "weight": 50,
+    "costPrice": 207.6,
+    "sellStrategy": "extreme_win_pro"
   }
 ]

@@ -1,23 +1,16 @@
 {
   "strategyId": "highest_3d_gain_emoquick",
   "strategyName": "3日涨幅最大&三日情绪-30快进快出",
-  "computedAt": "2026-11-30 08:46:41",
-  "reason": "每日首次启动回测",
+  "computedAt": "2026-11-30 10:52:23",
+  "reason": "持仓变动重跑（持仓管理增删股票）",
   "range": {
     "startDate": "20260831",
     "endDate": "20261130"
   },
-  "tradeCount": 13,
-  "threshold": 30,
-  "consecutiveBelow": 5,
+  "tradeCount": 14,
+  "threshold": 20,
+  "consecutiveBelow": 0,
   "lastReturns": [
-    {
-      "code": "sh688120",
-      "name": "华海清科",
-      "sellDate": "20261019",
-      "sellTime": "09:31",
-      "returnRate": -1.56
-    },
     {
       "code": "sz001309",
       "name": "德明利",
@@ -80,6 +73,13 @@
       "sellDate": "20261127",
       "sellTime": "09:33",
       "returnRate": -1.9
+    },
+    {
+      "code": "sz300394",
+      "name": "天孚通信",
+      "sellDate": "20261130",
+      "sellTime": "09:45",
+      "returnRate": 3.33
     }
   ]
 }

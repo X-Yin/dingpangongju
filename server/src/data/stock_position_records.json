@@ -1,5 +1,38 @@
 [
   {
+    "id": "1796006902683_mwfkoh",
+    "type": "buy",
+    "code": "sh688585",
+    "name": "上纬新材",
+    "date": "2026-11-30",
+    "time": "10:48:22",
+    "detail": "新增持仓：上纬新材（sh688585）",
+    "pipelineStage": 0,
+    "createdAt": "2026-11-30T02:48:22.683Z"
+  },
+  {
+    "id": "1796002286240_fckj86",
+    "type": "buy",
+    "code": "sh688629",
+    "name": "华丰科技",
+    "date": "2026-11-30",
+    "time": "09:31:26",
+    "detail": "新增持仓：华丰科技（sh688629）",
+    "pipelineStage": 0,
+    "createdAt": "2026-11-30T01:31:26.240Z"
+  },
+  {
+    "id": "1796002278103_yszch5",
+    "type": "delete",
+    "code": "sz300394",
+    "name": "天孚通信",
+    "date": "2026-11-30",
+    "time": "09:31:18",
+    "detail": "删除持仓：天孚通信（sz300394）",
+    "pipelineStage": null,
+    "createdAt": "2026-11-30T01:31:18.103Z"
+  },
+  {
     "id": "1795746644012_2anovt",
     "type": "buy",
     "code": "sz300394",

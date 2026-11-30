@@ -96,9 +96,9 @@ const writeLine = (type, payload) => {
 };
 
 // 买点诊断日志
-//   payload: { mode, bucket, hit, sources, checks, reverseChecks, stocks, stockEmptyReason, durationMs, error, note }
+//   payload: { mode, bucket, hit, sources, checks, reverseChecks, stocks, stockEmptyReason, candidateDebug, durationMs, error, note }
 const logBuy = (payload = {}) => {
-  const { checks, techChecks, reverseChecks, stocks, ...rest } = payload;
+  const { checks, techChecks, reverseChecks, stocks, candidateDebug, ...rest } = payload;
   writeLine('buy', {
     mode: rest.mode || null,
     bucket: rest.bucket != null ? rest.bucket : null,
@@ -107,6 +107,26 @@ const logBuy = (payload = {}) => {
     stockCount: Array.isArray(stocks) ? stocks.length : 0,
     stocks: summarizeStocks(stocks),
     stockEmptyReason: clip(rest.stockEmptyReason, 500),
+    // 候选评估明细：门禁 / 榜单逐股排除原因 / K线缺失数（科技进攻命中但无候选时排查用）
+    candidateDebug: candidateDebug
+      ? {
+          pickCode: candidateDebug.pickCode || null,
+          cybGatePassed: !!candidateDebug.cybGatePassed,
+          starGatePassed: !!candidateDebug.starGatePassed,
+          dataMissingCount: candidateDebug.dataMissingCount != null ? candidateDebug.dataMissingCount : null,
+          retriedAfterCacheClear: !!candidateDebug.retriedAfterCacheClear,
+          board: Array.isArray(candidateDebug.board)
+            ? candidateDebug.board.map((s) => ({
+              name: s && s.name,
+              code: s && s.code,
+              change3d: s && s.change3d != null ? s.change3d : null,
+              resilienceScore: s && s.resilienceScore != null ? s.resilienceScore : null,
+              isCandidate: !!(s && s.isCandidate),
+              excludeReason: clip(s && s.excludeReason, 60),
+            }))
+            : [],
+        }
+      : null,
     checks: summarizeChecks(checks),
     techChecks: summarizeChecks(techChecks),
     reverseChecks: summarizeChecks(reverseChecks),

@@ -1,5 +1,40 @@
 [
   {
+    "date": "2026-11-30",
+    "operations": [
+      {
+        "id": "1796002278110_m1r4",
+        "action": "sell",
+        "stockName": "天孚通信",
+        "stockCode": "sz300394",
+        "position": "",
+        "time": "09:31"
+      },
+      {
+        "id": "1796002286244_uwla",
+        "action": "buy",
+        "stockName": "华丰科技",
+        "stockCode": "sh688629",
+        "position": "",
+        "time": "09:31"
+      },
+      {
+        "id": "1796006902689_0fr3",
+        "action": "buy",
+        "stockName": "上纬新材",
+        "stockCode": "sh688585",
+        "position": "",
+        "time": "10:48"
+      }
+    ],
+    "totalReturn": null,
+    "principleViolated": false,
+    "score": null,
+    "review": "",
+    "createdAt": "2026-11-30T01:31:21.423Z",
+    "updatedAt": "2026-11-30T02:48:33.633Z"
+  },
+  {
     "date": "2026-11-27",
     "operations": [
       {
