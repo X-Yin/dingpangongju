@@ -57,7 +57,7 @@ const JigouReportsModule = () => {
     let cancelled = false;
     (async () => {
       try {
-        const res = await axios.get(`http://${local_ip}:3000/get_jigou_reports_new`);
+        const res = await axios.get(`/get_jigou_reports_new`);
         if (cancelled) return;
         const ids = new Set((res.data?.newReports || []).map((r) => r.id));
         setNewIds(ids);
@@ -65,7 +65,7 @@ const JigouReportsModule = () => {
         // 拉取失败不影响主流程
       }
       // 确认查看，清空后端 pending 列表
-      axios.post(`http://${local_ip}:3000/ack_jigou_reports_new`).catch(() => {});
+      axios.post(`/ack_jigou_reports_new`).catch(() => {});
     })();
     return () => {
       cancelled = true;
@@ -82,8 +82,8 @@ const JigouReportsModule = () => {
       if (isManual) setRefreshing(true);
       // 手动刷新调用 POST 接口触发 puppeteer 重新抓取，其余调用 GET 读缓存
       const res = isManual
-        ? await axios.post(`http://${local_ip}:3000/refresh_jigou_reports`)
-        : await axios.get(`http://${local_ip}:3000/get_jigou_reports`);
+        ? await axios.post(`/refresh_jigou_reports`)
+        : await axios.get(`/get_jigou_reports`);
       if (res.data && Array.isArray(res.data.reports)) {
         // 过滤掉标题包含"电话会音频"的项，并去除正文中的 <e xxx> 标签
         const filtered = res.data.reports
@@ -220,7 +220,7 @@ const JigouReportsModule = () => {
       const folderName = `${year}${month}${day}`;
 
       // 查询当前研报树，确认当日文件夹是否存在
-      const treeResponse = await axios.get(`http://${local_ip}:3000/get_research_reports`);
+      const treeResponse = await axios.get(`/get_research_reports`);
       const treeData = treeResponse.data || [];
       let todayFolder = treeData.find(
         (it) => it.type === 'folder' && it.name === folderName
@@ -229,7 +229,7 @@ const JigouReportsModule = () => {
       // 不存在则创建当日文件夹
       if (!todayFolder) {
         const createFolderRes = await axios.post(
-          `http://${local_ip}:3000/create_research_report`,
+          `/create_research_report`,
           { parentId: null, name: folderName, type: 'folder', content: '' }
         );
         todayFolder = createFolderRes.data.data;
@@ -242,14 +242,14 @@ const JigouReportsModule = () => {
 
       // 在当日文件夹下创建研报
       const createReportRes = await axios.post(
-        `http://${local_ip}:3000/create_research_report`,
+        `/create_research_report`,
         { parentId: todayFolder.id, name: addModalTitle, type: 'report', content }
       );
       const newReport = createReportRes.data.data;
 
       // 若勾选"标记为重点"，调用切换接口（新建默认 isImportant=false，切换后为 true）
       if (addModalImportant) {
-        await axios.post(`http://${local_ip}:3000/toggle_research_report_important`, {
+        await axios.post(`/toggle_research_report_important`, {
           id: newReport.id
         });
       }

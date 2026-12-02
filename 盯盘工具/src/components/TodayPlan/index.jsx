@@ -102,86 +102,16 @@ const TodayPlan = ({ onModifiedChange }) => {
   );
 
   // 初始化 Vditor
+  // 注意：本组件挂在 antd Modal 内，Modal 打开动画期间容器宽度可能为 0，
+  // 此时创建 Vditor 会以 0 尺寸渲染导致编辑器一片空白（竞态，时有时无）。
+  // 因此用 requestAnimationFrame 等容器完成布局（宽度 > 0）后再初始化。
   useEffect(() => {
-    if (!vditorRef.current) return;
-
-    vditorInstanceRef.current = new Vditor(vditorRef.current, {
-      cdn: VDITOR_CDN,
-      height: 600,
-      mode: 'wysiwyg',
-      theme: 'classic',
-      placeholder: '请输入今日交易计划...',
-      cache: {
-        enable: false,
-      },
-      toolbar: [
-        'emoji',
-        'headings',
-        'bold',
-        'italic',
-        'strike',
-        'link',
-        '|',
-        'list',
-        'ordered-list',
-        'check',
-        'outdent',
-        'indent',
-        '|',
-        'quote',
-        'line',
-        'code',
-        'inline-code',
-        '|',
-        'upload',
-        'record',
-        'table',
-        '|',
-        'undo',
-        'redo',
-      ],
-      upload: {
-        accept: 'image/*',
-        handler: () => {},
-      },
-      input: () => {
-        // 程序化 setValue 期间不标记为已修改
-        if (!settingValueRef.current) {
-          updateModified(true);
-        }
-        debouncedUpdateToc();
-      },
-      after: () => {
-        // 绑定滚动监听，实时更新目录高亮项
-        const wysiwyg = getWysiwygEl();
-        if (wysiwyg) {
-          let scrollTimer = null;
-          wysiwyg.addEventListener('scroll', () => {
-            if (scrollTimer) clearTimeout(scrollTimer);
-            scrollTimer = setTimeout(() => {
-              const elements = headingElementsRef.current;
-              if (elements.length === 0) return;
-              const containerTop = wysiwyg.getBoundingClientRect().top;
-              let activeIdx = -1;
-              for (let i = 0; i < elements.length; i++) {
-                const rect = elements[i].element.getBoundingClientRect();
-                if (rect.top - containerTop <= 5) {
-                  activeIdx = i;
-                } else {
-                  break;
-                }
-              }
-              setActiveHeadingIdx(activeIdx);
-            }, 100);
-          });
-        }
-        loadPlanContent();
-      },
-    });
+    let cancelled = false;
+    let rafId = null;
 
     const loadPlanContent = async () => {
       try {
-        const res = await axios.get(`http://${local_ip}:3000/fupan/today_plan`);
+        const res = await axios.get(`/fupan/today_plan`);
         const content = res.data?.data?.content || '';
         // 后端为空时，兼容迁移一次旧的 localStorage 内容
         const migrated = content || localStorage.getItem('today_plan_content') || '';
@@ -194,10 +124,100 @@ const TodayPlan = ({ onModifiedChange }) => {
         updateToc();
       } catch (error) {
         console.error('加载今日计划失败:', error);
+        toast.error('加载今日计划失败：' + (error.message || '未知错误'));
       }
     };
 
+    const createEditor = () => {
+      if (cancelled || !vditorRef.current) return true;
+      // 容器尚未完成布局（Modal 动画未结束），下一帧再试
+      if (vditorRef.current.clientWidth <= 0) return false;
+
+      vditorInstanceRef.current = new Vditor(vditorRef.current, {
+        cdn: VDITOR_CDN,
+        height: 600,
+        mode: 'wysiwyg',
+        theme: 'classic',
+        placeholder: '请输入今日交易计划...',
+        cache: {
+          enable: false,
+        },
+        toolbar: [
+          'emoji',
+          'headings',
+          'bold',
+          'italic',
+          'strike',
+          'link',
+          '|',
+          'list',
+          'ordered-list',
+          'check',
+          'outdent',
+          'indent',
+          '|',
+          'quote',
+          'line',
+          'code',
+          'inline-code',
+          '|',
+          'upload',
+          'record',
+          'table',
+          '|',
+          'undo',
+          'redo',
+        ],
+        upload: {
+          accept: 'image/*',
+          handler: () => {},
+        },
+        input: () => {
+          // 程序化 setValue 期间不标记为已修改
+          if (!settingValueRef.current) {
+            updateModified(true);
+          }
+          debouncedUpdateToc();
+        },
+        after: () => {
+          // 绑定滚动监听，实时更新目录高亮项
+          const wysiwyg = getWysiwygEl();
+          if (wysiwyg) {
+            let scrollTimer = null;
+            wysiwyg.addEventListener('scroll', () => {
+              if (scrollTimer) clearTimeout(scrollTimer);
+              scrollTimer = setTimeout(() => {
+                const elements = headingElementsRef.current;
+                if (elements.length === 0) return;
+                const containerTop = wysiwyg.getBoundingClientRect().top;
+                let activeIdx = -1;
+                for (let i = 0; i < elements.length; i++) {
+                  const rect = elements[i].element.getBoundingClientRect();
+                  if (rect.top - containerTop <= 5) {
+                    activeIdx = i;
+                  } else {
+                    break;
+                  }
+                }
+                setActiveHeadingIdx(activeIdx);
+              }, 100);
+            });
+          }
+          loadPlanContent();
+        },
+      });
+      return true;
+    };
+
+    const tryInit = () => {
+      if (createEditor()) return;
+      rafId = requestAnimationFrame(tryInit);
+    };
+    tryInit();
+
     return () => {
+      cancelled = true;
+      if (rafId) cancelAnimationFrame(rafId);
       if (tocUpdateTimerRef.current) {
         clearTimeout(tocUpdateTimerRef.current);
       }
@@ -215,7 +235,7 @@ const TodayPlan = ({ onModifiedChange }) => {
     try {
       setIsSaving(true);
       const content = vditorInstanceRef.current.getValue();
-      await axios.post(`http://${local_ip}:3000/fupan/today_plan`, { content });
+      await axios.post(`/fupan/today_plan`, { content });
       toast.success('保存成功！');
       updateModified(false);
     } catch (error) {

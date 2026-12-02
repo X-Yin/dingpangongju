@@ -114,7 +114,7 @@ const FloatingLongErBo = () => {
     setLoading(true);
     try {
       // force=true：后端绕开缓存强制重算强度分/差劲分
-      const res = await axios.post(`http://${local_ip}:3000/hot_money_leader_list`, { limit: 50, force });
+      const res = await axios.post(`/hot_money_leader_list`, { limit: 50, force });
       const d = res.data?.data;
       const list = Array.isArray(d?.stocks) ? d.stocks : [];
       const reverse = d?.reverse;

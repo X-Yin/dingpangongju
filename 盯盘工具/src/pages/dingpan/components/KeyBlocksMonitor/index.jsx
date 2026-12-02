@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import axios from 'axios';
 import { Card, Popover, Button, Modal, Input, Empty, Tooltip, Popconfirm } from 'antd';
 import { StarFilled, LineChartOutlined, ReloadOutlined, PlusOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons';
@@ -8,6 +8,13 @@ import './index.scss';
 import toast from '../../../../components/Toast';
 
 const POLL_INTERVAL = 15 * 1000;
+
+// 国产算力 / 海外算力：标题栏 tag 取各自成分板块涨幅的平均值
+const DOMESTIC_COMPUTE_BLOCKS = ['华为', '先进封装', '光刻机', '光刻胶', '功率半导体', '国产超节点', '半导体', '存储', 'cpu'];
+const OVERSEAS_COMPUTE_BLOCKS = ['ccl', 'MLCC', '液冷', '电子布', 'PPE 树脂', '光纤', '铜箔', 'MPO', '光通信', 'pcb', '磷化铟'];
+
+// 板块名统一口径：忽略大小写与空格（如 "PPE树脂" / "PPE 树脂"、"CCL" / "ccl"）
+const normalizeBlockName = (name) => String(name || '').replace(/\s+/g, '').toLowerCase();
 
 // 自治组件：自己轮询重点板块列表 + 实时板块数据。
 // 展示样式与「自定义板块涨幅前十」（BlockRankingCards）完全一致：
@@ -34,7 +41,7 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
         try {
             let names = [];
             try {
-                const r1 = await axios.get(`http://${local_ip}:3000/api/key_blocks`);
+                const r1 = await axios.get(`/api/key_blocks`);
                 names = Array.isArray(r1.data?.data) ? r1.data.data : [];
             } catch (e) {
                 console.error('KeyBlocksMonitor 拉重点板块失败:', e.message);
@@ -43,7 +50,7 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
 
             let blocks = [];
             try {
-                const r2 = await axios.get(`http://${local_ip}:3000/block`);
+                const r2 = await axios.get(`/block`);
                 blocks = Array.isArray(r2.data) ? r2.data : [];
             } catch (e) {
                 console.error('KeyBlocksMonitor 拉板块数据失败:', e.message);
@@ -99,7 +106,7 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
     const handleManualRefresh = async () => {
         setRefreshing(true);
         try {
-            await axios.post(`http://${local_ip}:3000/api/block/refresh`);
+            await axios.post(`/api/block/refresh`);
             await fetchAll(true);
         } catch (e) {
             console.error('KeyBlocksMonitor 手动刷新失败:', e.message);
@@ -135,7 +142,7 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
         setOrderedBlocks(nextOrdered);
 
         try {
-            const res = await axios.post(`http://${local_ip}:3000/api/key_blocks`, {
+            const res = await axios.post(`/api/key_blocks`, {
                 action: isKey ? 'add' : 'remove',
                 blockName,
             });
@@ -198,6 +205,73 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
         return `${num > 0 ? '+' : ''}${num.toFixed(2)}%`;
     };
 
+    // 国产/海外算力 tag：hover 展示该组板块涨幅排名，点击固定展开，点板块名跳转重点板块页
+    const renderComputeTag = (key, label, group) => {
+        const hasValue = Number.isFinite(group.avg);
+        const cls = !hasValue ? 'neutral' : group.avg >= 0 ? 'up' : 'down';
+        const opened = computePopover === key;
+        const content = (
+            <div className="kb-compute-pop">
+                {group.list.length === 0 ? (
+                    <div className="kb-compute-pop-empty">暂无板块数据</div>
+                ) : (
+                    group.list.map((item) => (
+                        <div
+                            key={item.blockName}
+                            className="kb-compute-pop-item"
+                            onClick={() => {
+                                setComputePopover(null);
+                                setComputePinned(null);
+                                onBlockClick && onBlockClick(item.blockName);
+                            }}
+                        >
+                            <span className="kb-compute-pop-name">{item.blockName}</span>
+                            <span className={`kb-compute-pop-value ${item.avgChange >= 0 ? 'up' : 'down'}`}>
+                                {pct(item.avgChange)}
+                            </span>
+                        </div>
+                    ))
+                )}
+            </div>
+        );
+        return (
+            <Popover
+                key={key}
+                trigger="hover"
+                open={opened}
+                onOpenChange={() => {}}
+                placement="bottomLeft"
+                overlayClassName="kb-compute-popover"
+                title={(
+                    <span className="kb-compute-pop-title">
+                        {`${label}算力 · 平均 ${hasValue ? pct(group.avg) : '--'}`}
+                    </span>
+                )}
+                content={content}
+            >
+                <span
+                    className={`kb-compute-tag ${cls}`}
+                    onMouseEnter={() => setComputePopover(key)}
+                    onMouseLeave={() => {
+                        if (computePinned !== key) setComputePopover(null);
+                    }}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        if (computePinned === key) {
+                            setComputePinned(null);
+                            setComputePopover(null);
+                        } else {
+                            setComputePinned(key);
+                            setComputePopover(key);
+                        }
+                    }}
+                >
+                    {label}:{hasValue ? pct(group.avg) : '--'}
+                </span>
+            </Popover>
+        );
+    };
+
     // 搜索过滤后的全部板块列表：重点优先，非重点按名称排序
     const filteredBlocks = useMemo(() => {
         const kw = (searchKeyword || '').trim().toLowerCase();
@@ -217,6 +291,43 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
         () => orderedBlocks.slice().sort((a, b) => (Number(b.avgChange) || 0) - (Number(a.avgChange) || 0)),
         [orderedBlocks]
     );
+
+    // 国产/海外算力平均涨幅：跟随每次板块数据刷新（allBlocks 变化）自动重算
+    // 同时给出各自成分板块的涨幅降序列表（供 tag 悬浮/点击弹层展示）
+    const computeGroups = useMemo(() => {
+        const blockMap = new Map(allBlocks.map((b) => [normalizeBlockName(b.blockName), b]));
+        const collect = (names) => names
+            .map((n) => blockMap.get(normalizeBlockName(n)))
+            .filter(Boolean)
+            .map((b) => ({ blockName: b.blockName, avgChange: Number(b.avgChange) || 0 }))
+            .sort((a, b) => b.avgChange - a.avgChange);
+        const avgOf = (list) => (list.length === 0
+            ? null
+            : list.reduce((acc, item) => acc + item.avgChange, 0) / list.length);
+        const domesticList = collect(DOMESTIC_COMPUTE_BLOCKS);
+        const overseasList = collect(OVERSEAS_COMPUTE_BLOCKS);
+        return {
+            domestic: { list: domesticList, avg: avgOf(domesticList) },
+            overseas: { list: overseasList, avg: avgOf(overseasList) },
+        };
+    }, [allBlocks]);
+
+    // tag 弹层：hover 即打开，点击固定展开，点击外部收起
+    const [computePopover, setComputePopover] = useState(null); // 'domestic' | 'overseas' | null
+    const [computePinned, setComputePinned] = useState(null);
+    const computePopoverElRef = useRef(null);
+
+    useEffect(() => {
+        if (!computePopover) return undefined;
+        const handleOutside = (e) => {
+            if (computePopoverElRef.current?.contains(e.target)) return;
+            if (e.target.closest && e.target.closest('.ant-popover')) return;
+            setComputePopover(null);
+            setComputePinned(null);
+        };
+        document.addEventListener('mousedown', handleOutside);
+        return () => document.removeEventListener('mousedown', handleOutside);
+    }, [computePopover]);
 
     const renderBlockStockPopover = (b) => (
         <div className="kb-pop-body">
@@ -264,7 +375,15 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
     return (
         <>
             <Card
-                title={<><StarFilled style={{ color: '#f59e0b', marginRight: 8, userSelect: 'none' }} /> 重点板块</>}
+                title={
+                    <div className="kb-card-title">
+                        <StarFilled style={{ color: '#f59e0b', marginRight: 8, userSelect: 'none' }} /> 重点板块
+                        <span className="kb-compute-tags" ref={computePopoverElRef}>
+                            {renderComputeTag('domestic', '国产', computeGroups.domestic)}
+                            {renderComputeTag('overseas', '海外', computeGroups.overseas)}
+                        </span>
+                    </div>
+                }
                 className="monitor-card key-blocks-card compact-head-card"
                 variant="borderless"
                 bodyStyle={{ padding: '0 14px 12px 14px !important' }}

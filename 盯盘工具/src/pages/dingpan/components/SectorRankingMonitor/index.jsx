@@ -8,7 +8,7 @@ import { isTradingDay } from '../../../../utils/tradingDay';
 import { titleStyle, borderStyle, numberStyle } from '../../utils/themeColor';
 import './index.scss';
 
-const API_BASE = `http://${local_ip}:3000/api/ak`;
+const API_BASE = `/api/ak`;
 // 板块行情轮询间隔（仅交易时段内轮询）
 const POLL_INTERVAL = 60 * 1000;
 // 涨幅榜/跌幅榜各展示的数量

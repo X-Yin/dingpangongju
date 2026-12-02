@@ -30,7 +30,7 @@ const RealtimeDiagnosisTab = () => {
     setResult(null);
     try {
       const dateStr = targetDate ? targetDate.format('YYYYMMDD') : null;
-      const res = await axios.post(`http://${local_ip}:3000/diagnose_realtime_buy_points`, {
+      const res = await axios.post(`/diagnose_realtime_buy_points`, {
         targetDate: dateStr,
         refresh: refresh ? 1 : 0,
       });

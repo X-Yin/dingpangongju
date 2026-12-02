@@ -48,7 +48,7 @@ const MainForceCostModal = ({ visible, data, onClose }) => {
       setResult(null);
       try {
         // 1) 板块内总市值最大的股票
-        const capRes = await axios.get(`http://${local_ip}:3000/block_max_cap_stock`, {
+        const capRes = await axios.get(`/block_max_cap_stock`, {
           params: { blockCode, name: block },
           timeout: 15000,
         });
@@ -57,7 +57,7 @@ const MainForceCostModal = ({ visible, data, onClose }) => {
           throw new Error(capRes.data?.message || '未找到板块内最大市值股票');
         }
         // 2) 该股日 K（数据从新到旧）
-        const kRes = await axios.get(`http://${local_ip}:3000/stock_data`, {
+        const kRes = await axios.get(`/stock_data`, {
           params: { code: stock.code },
           timeout: 20000,
         });

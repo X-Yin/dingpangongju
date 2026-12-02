@@ -9,7 +9,7 @@ import { isTradingDay } from '../../../../utils/tradingDay';
 import './index.scss';
 import toast from '../../../../components/Toast';
 
-const API_BASE = `http://${local_ip}:3000`;
+const API_BASE = ``;
 // 每 5 分钟轮询一次最新连板网数据
 const POLL_INTERVAL = 5 * 60 * 1000;
 const CHART_DAYS = 10;
@@ -50,7 +50,8 @@ const shouldUseRealtime = () => {
     return hm >= 905 && hm < 1505;
 };
 
-// realtime 接口失败时，把当日实时情绪温度并入历史序列，保证折线仍能展示今天
+// 把当日实时快照情绪温度并入历史序列：分析结果缺当天（如退回非实时分析）或实时接口失败时，
+// 保证折线仍能展示今天；同一日期以实时快照为准覆盖
 const mergeTodayTemperature = (series, day) => {
     const base = Array.isArray(series) ? series.filter(Boolean) : [];
     const date = day?.date ? String(day.date) : '';
@@ -183,9 +184,19 @@ const SiweiLitePanel = ({ onStockClick, height }) => {
             ]);
             if (!mountedRef.current) return;
 
-            const analysis = analysisRes.status === 'fulfilled' ? analysisRes.value?.data : null;
+            const analysisRaw = analysisRes.status === 'fulfilled' ? analysisRes.value?.data : null;
             let day = dayRes.status === 'fulfilled' ? dayRes.value?.data : null;
             const selection = selectionRes.status === 'fulfilled' ? selectionRes.value?.data : null;
+
+            // 实时分析失败/为空时退回非实时分析（读落盘快照，快且数据完整），避免折线只剩当天一条
+            let analysis = analysisRaw;
+            if (realtime && (!analysis || !Array.isArray(analysis.marketTemperature) || !analysis.marketTemperature.length)) {
+                analysis = await axios.get(`${API_BASE}/siwei_liti_analysis`, {
+                    params: { emotionDays: CHART_DAYS },
+                    timeout: 60 * 1000,
+                }).then((res) => res.data || null).catch(() => null);
+                if (!mountedRef.current) return;
+            }
 
             // 非交易日 / 开盘前：today 没有连板快照，改用四维立体返回的最新快照日期
             const latestDate = analysis?.latestSnapshotDate ? String(analysis.latestSnapshotDate) : '';
@@ -200,9 +211,13 @@ const SiweiLitePanel = ({ onStockClick, height }) => {
             const anySuccess = Boolean(analysis || day || selection);
 
             setState((prev) => ({
-                temperature: Array.isArray(analysis?.marketTemperature) && analysis.marketTemperature.length
-                    ? analysis.marketTemperature.slice(-CHART_DAYS)
-                    : mergeTodayTemperature(prev.temperature, day),
+                // 温度序列：分析结果为基础，缺当天时并入实时快照情绪温度（退回非实时分析时序列止于昨日，需补今天）
+                temperature: mergeTodayTemperature(
+                    Array.isArray(analysis?.marketTemperature) && analysis.marketTemperature.length
+                        ? analysis.marketTemperature.slice(-CHART_DAYS)
+                        : prev.temperature,
+                    day,
+                ),
                 themes: Array.isArray(analysis?.themes) && analysis.themes.length
                     ? analysis.themes
                     : prev.themes,

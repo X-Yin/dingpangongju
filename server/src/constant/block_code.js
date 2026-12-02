@@ -2582,5 +2582,30 @@ exports.default = [
         "blockName": "华为",
         "code": "sz300990",
         "name": "同飞股份"
+    },
+    {
+        "blockName": "光刻机",
+        "code": "sh688138",
+        "name": "清溢光电"
+    },
+    {
+        "blockName": "光刻机",
+        "code": "sh688401",
+        "name": "路维光电"
+    },
+    {
+        "blockName": "光刻机",
+        "code": "sh688721",
+        "name": "龙图光罩"
+    },
+    {
+        "blockName": "光刻机",
+        "code": "sh605588",
+        "name": "冠石科技"
+    },
+    {
+        "blockName": "光刻机",
+        "code": "sh688503",
+        "name": "聚和材料"
     }
 ]

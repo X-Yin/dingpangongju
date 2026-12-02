@@ -44,7 +44,7 @@ const ClassifySection = ({ onBlockClick }) => {
   const fetchClassify = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await axios.get(`http://${local_ip}:3000/classify_sector_blocks_daily`);
+      const res = await axios.get(`/classify_sector_blocks_daily`);
       setClassifyData(res.data || null);
       if (res.data?.dailyResults?.[0]?.date) {
         setSelectedDate(res.data.dailyResults[0].date);
@@ -256,7 +256,11 @@ const BlockConfigPanel = () => {
   const [blockForm] = Form.useForm();
   const [klineModalVisible, setKlineModalVisible] = useState(false);
   const [selectedStock, setSelectedStock] = useState(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  // 搜索框默认取 URL 里的 blockName（从盯盘页点击板块跳转进来时自动填入）
+  const [searchQuery, setSearchQuery] = useState(() => {
+    const params = new URLSearchParams(location.search);
+    return params.get('blockName') || '';
+  });
   const [sortBy, setSortBy] = useState('change'); // 'change' | 'name'
   const [sortOrder, setSortOrder] = useState('desc'); // 'asc' | 'desc'
   // 各板块独立刷新状态：key 为板块名
@@ -277,13 +281,21 @@ const BlockConfigPanel = () => {
     return bn ? [bn] : [];
   });
 
+  // 已在页面内时再次跳转（URL 变化）也同步搜索框与展开项
+  useEffect(() => {
+    const bn = new URLSearchParams(location.search).get('blockName');
+    if (!bn) return;
+    setSearchQuery(bn);
+    setExpandedKeys([bn]);
+  }, [location.search]);
+
   // 拉取实时板块数据（含股票涨跌幅）
   const fetchBlocks = useCallback(async (forceRefresh = false) => {
     setLoading(true);
     try {
       if (forceRefresh) {
         // 强制刷新：先调用后端刷新 API，等待所有数据更新完成
-        const refreshRes = await axios.post(`http://${local_ip}:3000/api/block/refresh`);
+        const refreshRes = await axios.post(`/api/block/refresh`);
         if (!refreshRes.data?.success) {
           toast.warning('刷新完成，但部分数据可能未更新');
         } else {
@@ -291,7 +303,7 @@ const BlockConfigPanel = () => {
         }
       }
       // 然后加载最新数据
-      const res = await axios.get(`http://${local_ip}:3000/block`);
+      const res = await axios.get(`/block`);
       setBlocks(res.data || []);
     } catch (err) {
       toast.error('获取板块数据失败: ' + (err.response?.data?.message || err.message));
@@ -309,7 +321,7 @@ const BlockConfigPanel = () => {
     let alive = true;
     (async () => {
       try {
-        const res = await axios.get(`http://${local_ip}:3000/api/key_blocks`);
+        const res = await axios.get(`/api/key_blocks`);
         if (!alive) return;
         setKeyBlocks(Array.isArray(res.data?.data) ? res.data.data : []);
       } catch (err) {
@@ -327,7 +339,7 @@ const BlockConfigPanel = () => {
     try {
       const curSet = new Set(Array.isArray(keyBlocks) ? keyBlocks : []);
       const willAdd = !curSet.has(blockName);
-      const res = await axios.post(`http://${local_ip}:3000/api/key_blocks`, {
+      const res = await axios.post(`/api/key_blocks`, {
         action: willAdd ? 'add' : 'remove',
         blockName,
       });
@@ -348,13 +360,13 @@ const BlockConfigPanel = () => {
   const refreshSingleBlock = useCallback(async (blockName) => {
     setRefreshingBlocks(prev => ({ ...prev, [blockName]: true }));
     try {
-      const refreshRes = await axios.post(`http://${local_ip}:3000/api/block/refresh`, { blockName });
+      const refreshRes = await axios.post(`/api/block/refresh`, { blockName });
       if (!refreshRes.data?.success) {
         toast.warning(refreshRes.data?.message || `「${blockName}」刷新失败`);
         return;
       }
       // 只重新读取板块数据，不触发整页 loading
-      const res = await axios.get(`http://${local_ip}:3000/block`);
+      const res = await axios.get(`/block`);
       setBlocks(res.data || []);
       toast.success(`「${blockName}」涨幅已刷新`);
     } catch (err) {
@@ -407,7 +419,7 @@ const BlockConfigPanel = () => {
     const existCodes = new Set(pickStocks.filter(s => s.code).map(s => s.code));
     for (const token of tokens) {
       try {
-        const { data } = await axios.get(`http://${local_ip}:3000/search_stock`, { params: { query: token } });
+        const { data } = await axios.get(`/search_stock`, { params: { query: token } });
         const first = data?.data?.[0];
         if (first?.code) {
           if (existCodes.has(first.code)) continue; // 与已有行 / 本批重复的跳过
@@ -467,7 +479,7 @@ const BlockConfigPanel = () => {
   const handleBlockEditSubmit = async () => {
     try {
       const values = await blockForm.validateFields();
-      const res = await axios.post(`http://${local_ip}:3000/api/blocks_config`, {
+      const res = await axios.post(`/api/blocks_config`, {
         action: 'updateBlock',
         blockName: blockEditing.blockName,
         newBlockName: values.blockName,
@@ -510,7 +522,7 @@ const BlockConfigPanel = () => {
       cancelText: '取消',
       onOk: async () => {
         try {
-          const res = await axios.post(`http://${local_ip}:3000/api/blocks_config`, {
+          const res = await axios.post(`/api/blocks_config`, {
             action: 'delete',
             block: { code: stock.code, blockName },
           });
@@ -536,7 +548,7 @@ const BlockConfigPanel = () => {
       cancelText: '取消',
       onOk: async () => {
         try {
-          const res = await axios.post(`http://${local_ip}:3000/api/blocks_config`, {
+          const res = await axios.post(`/api/blocks_config`, {
             action: 'deleteByName',
             blockName,
           });
@@ -590,7 +602,7 @@ const BlockConfigPanel = () => {
         let failCount = 0;
         for (const s of pickStocks) {
           try {
-            const r = await axios.post(`http://${local_ip}:3000/api/blocks_config`, {
+            const r = await axios.post(`/api/blocks_config`, {
               action: 'add',
               block: { blockName: values.blockName, code: s.code, name: s.name },
             });
@@ -609,7 +621,7 @@ const BlockConfigPanel = () => {
         fetchBlocks();
         return;
       }
-      const res = await axios.post(`http://${local_ip}:3000/api/blocks_config`, {
+      const res = await axios.post(`/api/blocks_config`, {
         action,
         ...payload,
       });
@@ -1040,7 +1052,7 @@ const BlockAiPanel = () => {
     setContextLoading(true);
     try {
       const res = await axios.post(
-        `http://${local_ip}:3000/api/block_ai_context`,
+        `/api/block_ai_context`,
         { days },
         { timeout: 120000 }
       );
@@ -1064,7 +1076,7 @@ const BlockAiPanel = () => {
     setAnalysis('');
     try {
       const res = await axios.post(
-        `http://${local_ip}:3000/api/block_ai_analysis`,
+        `/api/block_ai_analysis`,
         { days },
         { timeout: 300000 }
       );

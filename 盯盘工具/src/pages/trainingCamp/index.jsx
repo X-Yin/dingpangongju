@@ -95,12 +95,12 @@ const TrainingCamp = () => {
   const kcbSeriesRef = useRef(null);
 
   useEffect(() => {
-    axios.get(`http://${local_ip}:3000/training_camp/dates`).then(r => {
+    axios.get(`/training_camp/dates`).then(r => {
       const list = Array.isArray(r.data) ? r.data : [];
       setDates(list);
       if (list.length > 0) setSelectedDate(readSavedDate(list));
     }).catch(() => toast.error('获取可回放日期失败'));
-    axios.get(`http://${local_ip}:3000/training_camp/groups`).then(r => setGroups(Array.isArray(r.data) ? r.data : [])).catch(() => {});
+    axios.get(`/training_camp/groups`).then(r => setGroups(Array.isArray(r.data) ? r.data : [])).catch(() => {});
   }, []);
 
   // 读取上次缓存的日期：若仍在可选日期列表内则恢复，否则回退到最新一天
@@ -135,7 +135,7 @@ const TrainingCamp = () => {
     volumeSeriesRef.current = null;
     cybSeriesRef.current = null;
     kcbSeriesRef.current = null;
-    axios.get(`http://${local_ip}:3000/training_camp/data`, { params: { date: selectedDate } }).then(r => {
+    axios.get(`/training_camp/data`, { params: { date: selectedDate } }).then(r => {
       if (r.data?.success === false) {
         toast.error(r.data.message || '加载回放数据失败');
         setCampData(null);

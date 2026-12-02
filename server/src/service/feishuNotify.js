@@ -483,7 +483,7 @@ function buildIceReboundBuyCard({ buyStocks, timestamp, triggerTime, prevTechEmo
           { is_short: true, text: { tag: "lark_md", content: `触发涨幅：${fmtPct(s.change)}` } },
           { is_short: true, text: { tag: "lark_md", content: `买价（1分钟回溯）：${fmtNum(s.price)}` } },
           { is_short: true, text: { tag: "lark_md", content: `个股总市值：${s.stockCapYi != null ? `${fmtNum(s.stockCapYi)} 亿` : '--'}` } },
-          { is_short: true, text: { tag: "lark_md", content: `前一日科技情绪：${prevTechEmotion != null ? Number(prevTechEmotion).toFixed(2) : '--'}（≤ -20 冰点）` } },
+          { is_short: true, text: { tag: "lark_md", content: `昨日科技情绪：${prevTechEmotion != null ? Number(prevTechEmotion).toFixed(2) : '--'}（门禁满足其一：≤ -20 冰点；或近三日依次递减且 < -20）` } },
           { is_short: true, text: { tag: "lark_md", content: `买点时段：9:30-11:30（仅上午）` } },
         ],
       });

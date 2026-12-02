@@ -452,7 +452,7 @@ const BlockMoneyChange = ({ defaultTab = 'intraday' }) => {
 
     const fetchTimeData = async () => {
         try {
-            const response = await axios.get(`http://${local_ip}:3000/get_block_money_change_time`);
+            const response = await axios.get(`/get_block_money_change_time`);
             if (response.data && Array.isArray(response.data)) {
                 const filtered = filterTradingTime(response.data);
                 setTimeSeriesData(filtered);
@@ -476,7 +476,7 @@ const BlockMoneyChange = ({ defaultTab = 'intraday' }) => {
     // 拉取按天维度的板块资金历史，每 5 分钟刷新一次
     const fetchDayHistory = async () => {
         try {
-            const response = await axios.get(`http://${local_ip}:3000/get_block_money_change_day_history`);
+            const response = await axios.get(`/get_block_money_change_day_history`);
             if (response.data && Array.isArray(response.data)) {
                 setDayHistory(response.data);
             }
@@ -510,8 +510,8 @@ const BlockMoneyChange = ({ defaultTab = 'intraday' }) => {
     try {
       setDayAmountLoading(true);
       const [amountRes, changeRes] = await Promise.all([
-        axios.get(`http://${local_ip}:3000/get_block_money_day_history`),
-        axios.get(`http://${local_ip}:3000/block_day_history`),
+        axios.get(`/get_block_money_day_history`),
+        axios.get(`/block_day_history`),
       ]);
 
       const sortedAmountData = [...amountRes.data].sort((a, b) => a.date.localeCompare(b.date));
@@ -537,7 +537,7 @@ const BlockMoneyChange = ({ defaultTab = 'intraday' }) => {
   const refreshDayAmountData = async () => {
     try {
       setDayAmountRefreshing(true);
-      await axios.get(`http://${local_ip}:3000/update_block_money_day_history`);
+      await axios.get(`/update_block_money_day_history`);
       await fetchDayAmountData();
     } catch (err) {
       console.error('Refresh day amount data failed:', err);
@@ -954,8 +954,8 @@ const BlockMoneyChange = ({ defaultTab = 'intraday' }) => {
       setDayAmountDiagnosisModalVisible(true);
 
       const [changeDataRes, amountDataRes] = await Promise.all([
-        axios.get(`http://${local_ip}:3000/block_day_history`),
-        axios.get(`http://${local_ip}:3000/get_block_money_day_history`),
+        axios.get(`/block_day_history`),
+        axios.get(`/get_block_money_day_history`),
       ]);
 
       const changeData = changeDataRes.data;
@@ -1067,7 +1067,7 @@ const BlockMoneyChange = ({ defaultTab = 'intraday' }) => {
     try {
       const startDate = dateRange[0].format('YYYY-MM-DD');
       const endDate = dateRange[1].format('YYYY-MM-DD');
-      const response = await axios.get(`http://${local_ip}:3000/get_rzrq_data`, {
+      const response = await axios.get(`/get_rzrq_data`, {
         params: { startDate, endDate },
       });
       if (response.data && Array.isArray(response.data)) {
@@ -1239,7 +1239,7 @@ const BlockMoneyChange = ({ defaultTab = 'intraday' }) => {
     try {
       const startDate = crowdDateRange[0].format('YYYY-MM-DD');
       const endDate = crowdDateRange[1].format('YYYY-MM-DD');
-      const response = await axios.get(`http://${local_ip}:3000/tech_block_ratio`, {
+      const response = await axios.get(`/tech_block_ratio`, {
         params: { startDate, endDate },
       });
       setTechRatioData(Array.isArray(response.data) ? response.data : []);
@@ -1255,7 +1255,7 @@ const BlockMoneyChange = ({ defaultTab = 'intraday' }) => {
     try {
       const startDate = crowdDateRange[0].format('YYYY-MM-DD');
       const endDate = crowdDateRange[1].format('YYYY-MM-DD');
-      const response = await axios.get(`http://${local_ip}:3000/tech_block_crowd`, {
+      const response = await axios.get(`/tech_block_crowd`, {
         params: { startDate, endDate },
       });
       if (response.data && Array.isArray(response.data)) {
@@ -1275,7 +1275,7 @@ const BlockMoneyChange = ({ defaultTab = 'intraday' }) => {
     if (isRefreshing) return;
     setIsRefreshing(true);
     try {
-      await axios.get(`http://${local_ip}:3000/refresh_tech_block_crowd`, { timeout: 10000 });
+      await axios.get(`/refresh_tech_block_crowd`, { timeout: 10000 });
       await Promise.all([fetchCrowdData(), fetchTechRatioData()]);
     } catch (error) {
       console.error('Refresh tech_block_crowd data failed:', error);
@@ -1605,7 +1605,7 @@ const BlockMoneyChange = ({ defaultTab = 'intraday' }) => {
     try {
       const startDate = crowdDateRange[0].format('YYYY-MM-DD');
       const endDate = crowdDateRange[1].format('YYYY-MM-DD');
-      const response = await axios.get(`http://${local_ip}:3000/block_category_ratio`, {
+      const response = await axios.get(`/block_category_ratio`, {
         params: { startDate, endDate },
       });
       setCategoryRatioData(response.data || {});
@@ -1621,8 +1621,8 @@ const BlockMoneyChange = ({ defaultTab = 'intraday' }) => {
     setCategoryRefreshingName(name || '__all__');
     try {
       const url = name
-        ? `http://${local_ip}:3000/refresh_block_category_ratio?category=${encodeURIComponent(name)}`
-        : `http://${local_ip}:3000/refresh_block_category_ratio`;
+        ? `/refresh_block_category_ratio?category=${encodeURIComponent(name)}`
+        : `/refresh_block_category_ratio`;
       await axios.get(url, { timeout: 10000 });
       await fetchCategoryRatioData();
     } catch (error) {
@@ -1639,7 +1639,7 @@ const BlockMoneyChange = ({ defaultTab = 'intraday' }) => {
     if (isRefreshingAll || categoryRefreshingName) return;
     setIsRefreshingAll(true);
     try {
-      await axios.get(`http://${local_ip}:3000/refresh_block_volume_ratio`, { timeout: 10000 });
+      await axios.get(`/refresh_block_volume_ratio`, { timeout: 10000 });
       await Promise.all([fetchCrowdData(), fetchTechRatioData(), fetchCategoryRatioData()]);
     } catch (error) {
       console.error('Refresh all crowd data failed:', error);
@@ -1658,7 +1658,7 @@ const BlockMoneyChange = ({ defaultTab = 'intraday' }) => {
     setStockError(null);
     setStockLoading(true);
     try {
-      const resp = await axios.get(`http://${local_ip}:3000/block_volume_ratio_stocks`, {
+      const resp = await axios.get(`/block_volume_ratio_stocks`, {
         params: { name },
         timeout: 60 * 1000,
       });

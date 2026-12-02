@@ -1548,5 +1548,23 @@
     "avgChange": 6.86,
     "stockCount": 118,
     "algorithm": 2
+  },
+  {
+    "date": 20261201,
+    "changeSumResult": -29.68,
+    "baseEmotion": -13.37,
+    "pullbackPenalty": -81.53,
+    "avgChange": -2.39,
+    "stockCount": 118,
+    "algorithm": 2
+  },
+  {
+    "date": 20261202,
+    "changeSumResult": 5.99,
+    "baseEmotion": 16.48,
+    "pullbackPenalty": -52.45,
+    "avgChange": 2.41,
+    "stockCount": 120,
+    "algorithm": 2
   }
 ]

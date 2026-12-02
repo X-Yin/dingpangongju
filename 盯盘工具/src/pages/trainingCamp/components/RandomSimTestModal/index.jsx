@@ -19,7 +19,7 @@ import toast from '../../../../components/Toast';
 
 ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement, ChartTooltip, Legend);
 
-const BASE = `http://${local_ip}:3000`;
+const BASE = ``;
 const fmtDate = (d) => (d ? `${d.substring(0, 4)}-${d.substring(4, 6)}-${d.substring(6, 8)}` : '--');
 const fmtPct = (v) => {
   if (v == null || !Number.isFinite(Number(v))) return '--';

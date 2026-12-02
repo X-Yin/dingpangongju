@@ -408,7 +408,7 @@ const StrategyCenter = () => {
 
   const fetchAvailableDates = useCallback(async () => {
     try {
-      const res = await axios.get(`http://${local_ip}:3000/backtest/dates`);
+      const res = await axios.get(`/backtest/dates`);
       setAvailableDates(res.data || []);
       if (res.data && res.data.length > 0) {
         setSelectedDate(res.data[0]);
@@ -421,7 +421,7 @@ const StrategyCenter = () => {
 
   const fetchStrategies = useCallback(async () => {
     try {
-      const res = await axios.get(`http://${local_ip}:3000/backtest/strategies`);
+      const res = await axios.get(`/backtest/strategies`);
       setStrategies(res.data || []);
       setSelectedStrategies((res.data || []).map(s => s.id));
     } catch (error) {
@@ -432,7 +432,7 @@ const StrategyCenter = () => {
 
   const fetchIndexes = useCallback(async () => {
     try {
-      const res = await axios.get(`http://${local_ip}:3000/ai_prediction/indexes`);
+      const res = await axios.get(`/ai_prediction/indexes`);
       if (res.data?.success) {
         setIndexes(res.data.data || []);
       }
@@ -478,7 +478,7 @@ const StrategyCenter = () => {
 
     setLoading(true);
     try {
-      const res = await axios.get(`http://${local_ip}:3000/backtest/run`, {
+      const res = await axios.get(`/backtest/run`, {
         params: {
           date: selectedDate,
           strategies: selectedStrategies.join(','),
@@ -515,7 +515,7 @@ const StrategyCenter = () => {
     setAiDiagnosisResult(null);
     try {
       const res = await axios.post(
-        `http://${local_ip}:3000/backtest/ai_run`,
+        `/backtest/ai_run`,
         { date: selectedDate, strategies: selectedStrategies },
         { timeout: 300000 }
       );
@@ -548,7 +548,7 @@ const StrategyCenter = () => {
     setContextLoading(true);
     try {
       const res = await axios.post(
-        `http://${local_ip}:3000/backtest/get_context`,
+        `/backtest/get_context`,
         { date: selectedDate, strategies: selectedStrategies },
         { timeout: 120000 }
       );
@@ -613,7 +613,7 @@ const StrategyCenter = () => {
     setHistoryResult(null);
     try {
       const res = await axios.post(
-        `http://${local_ip}:3000/ai_prediction/history_explore`,
+        `/ai_prediction/history_explore`,
         { indexCode, userQuestion: historyQuestion },
         { timeout: 300000 }
       );
@@ -638,7 +638,7 @@ const StrategyCenter = () => {
     setHistoryContextLoading(true);
     try {
       const res = await axios.post(
-        `http://${local_ip}:3000/ai_prediction/history_explore_context`,
+        `/ai_prediction/history_explore_context`,
         { indexCode, userQuestion: historyQuestion },
         { timeout: 300000 }
       );

@@ -172,7 +172,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
         try {
           isRefreshingRef.current = true;
 
-          await axios.post(`http://${local_ip}:3000/delete_research_reports`, {
+          await axios.post(`/delete_research_reports`, {
             ids: selectedFolders
           });
 
@@ -236,7 +236,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
 
   // 按当前分页窗口拉取研报树，返回顶层项数组（各增删改后的刷新共用）
   const loadReportsTree = async (forceFull = false) => {
-    const response = await axios.get(`http://${local_ip}:3000/get_research_reports`, {
+    const response = await axios.get(`/get_research_reports`, {
       params: forceFull ? { offset: 0 } : buildPageParams(0)
     });
     const items = Array.isArray(response.data?.items)
@@ -294,7 +294,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
         if (findTodayFolderPath(items)) return;
 
         isRefreshingRef.current = true;
-        const response = await axios.post(`http://${local_ip}:3000/create_research_report`, {
+        const response = await axios.post(`/create_research_report`, {
           parentId: null,
           name: dayjs().format('YYYYMMDD'),
           type: 'folder',
@@ -451,7 +451,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       // 标记正在刷新
       isRefreshingRef.current = true;
 
-      await axios.post(`http://${local_ip}:3000/toggle_research_report_important`, {
+      await axios.post(`/toggle_research_report_important`, {
         id: item.id
       });
       toast.success(item.isImportant ? '已取消重点标记' : '已标记为重点');
@@ -483,7 +483,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       // 标记正在刷新
       isRefreshingRef.current = true;
 
-      await axios.post(`http://${local_ip}:3000/pin_research_report`, {
+      await axios.post(`/pin_research_report`, {
         id: item.id
       });
       toast.success(item.isPinned ? '已取消置顶' : '置顶成功');
@@ -513,7 +513,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
     try {
       isRefreshingRef.current = true;
 
-      await axios.post(`http://${local_ip}:3000/toggle_research_report_hidden`, {
+      await axios.post(`/toggle_research_report_hidden`, {
         id: item.id
       });
       toast.success(item.isHidden ? '已取消隐藏' : '已隐藏文件夹');
@@ -771,7 +771,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
     if (item && item.type === 'report') {
       // 研报需要单独获取完整内容
       try {
-        const response = await axios.get(`http://${local_ip}:3000/get_research_report`, {
+        const response = await axios.get(`/get_research_report`, {
           params: { id: key }
         });
         const fullReport = response.data;
@@ -823,7 +823,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
 
     try {
       isRefreshingRef.current = true;
-      const response = await axios.post(`http://${local_ip}:3000/create_research_report`, {
+      const response = await axios.post(`/create_research_report`, {
         parentId: null,
         name: folderName,
         type: 'folder',
@@ -883,7 +883,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       // 标记正在刷新，防止菜单自动收起
       isRefreshingRef.current = true;
 
-      const response = await axios.post(`http://${local_ip}:3000/create_research_report`, {
+      const response = await axios.post(`/create_research_report`, {
         parentId: parentIdToKeep,
         name: newItemName,
         type: newItemType,
@@ -962,7 +962,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       }
       renameTargetIdRef.current = null;
 
-      await axios.post(`http://${local_ip}:3000/update_research_report`, {
+      await axios.post(`/update_research_report`, {
         id: targetId,
         name: newItemName
       });
@@ -997,7 +997,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
           // 标记正在刷新
           isRefreshingRef.current = true;
 
-          await axios.post(`http://${local_ip}:3000/delete_research_report`, {
+          await axios.post(`/delete_research_report`, {
             id: item.id
           });
           toast.success('删除成功');
@@ -1052,7 +1052,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
           if (updatedItem?.type === 'report') {
             // 研报需要重新获取完整内容
             try {
-              const reportResponse = await axios.get(`http://${local_ip}:3000/get_research_report`, {
+              const reportResponse = await axios.get(`/get_research_report`, {
                 params: { id: selectedKey }
               });
               setCurrentItem(reportResponse.data);
@@ -1126,7 +1126,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
         const batchResults = await Promise.all(
           batch.map(async (report) => {
             try {
-              const response = await axios.get(`http://${local_ip}:3000/get_research_report`, {
+              const response = await axios.get(`/get_research_report`, {
                 params: { id: report.id }
               });
               return { ...report, content: removeMarkdownFirstLine(response.data?.content || '') };
@@ -1181,7 +1181,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
 
     try {
       // 确保使用当前项的 id 而不是 selectedKey
-      await axios.post(`http://${local_ip}:3000/update_research_report`, {
+      await axios.post(`/update_research_report`, {
         id: currentItem.id,
         content: currentContent,
         name: currentItem.name
@@ -1237,7 +1237,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       let dateFolderId = todayPath ? todayPath[todayPath.length - 1] : null;
 
       if (!dateFolderId) {
-        const folderResponse = await axios.post(`http://${local_ip}:3000/create_research_report`, {
+        const folderResponse = await axios.post(`/create_research_report`, {
           parentId: null,
           name: dayjs().format('YYYYMMDD'),
           type: 'folder',
@@ -1248,7 +1248,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
 
       isRefreshingRef.current = true;
 
-      const response = await axios.post(`http://${local_ip}:3000/create_research_report`, {
+      const response = await axios.post(`/create_research_report`, {
         parentId: dateFolderId,
         name: QUICK_NEW_REPORT_NAME,
         type: 'report',

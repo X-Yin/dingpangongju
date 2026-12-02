@@ -123,7 +123,7 @@ const PersonalFeelingModal = ({
       // 先拉取全局分析数据作为 AI 上下文
       let context = null;
       try {
-        const dataRes = await fetch(`http://${local_ip}:3000/global_analysis_data`, {
+        const dataRes = await fetch(`/global_analysis_data`, {
           signal: controller.signal,
         });
         if (dataRes.ok) {
@@ -134,7 +134,7 @@ const PersonalFeelingModal = ({
         console.warn('获取全局分析数据失败，将不带上下文分析:', e);
       }
 
-      const response = await fetch(`http://${local_ip}:3000/api/zhipu_chat`, {
+      const response = await fetch(`/api/zhipu_chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -198,7 +198,7 @@ const PersonalFeelingModal = ({
     setFundResult(null);
     try {
       const res = await axios.post(
-        `http://${local_ip}:3000/main_fund/ai_summary`,
+        `/main_fund/ai_summary`,
         {},
         { timeout: 300000 }
       );
@@ -225,7 +225,7 @@ const PersonalFeelingModal = ({
     if (fillingTime) return;
     setFillingTime(record.time);
     try {
-      const res = await axios.get(`http://${local_ip}:3000/fupan/market_snapshot`);
+      const res = await axios.get(`/fupan/market_snapshot`);
       const snap = res.data?.data || {};
       const parts = SNAPSHOT_FIELDS
         .filter(f => !isFieldEmpty(snap[f.key]))

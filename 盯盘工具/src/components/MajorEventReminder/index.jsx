@@ -23,8 +23,8 @@ const MajorEventReminder = () => {
       setLoading(true);
       try {
         const [marketRes, recentOpRes] = await Promise.all([
-          axios.get(`http://${local_ip}:3000/get_market_rhythm_gantt`),
-          axios.get(`http://${local_ip}:3000/get_recent_operation_gantt`),
+          axios.get(`/get_market_rhythm_gantt`),
+          axios.get(`/get_recent_operation_gantt`),
         ]);
         const marketEvents = Array.isArray(marketRes.data) ? marketRes.data : [];
         const recentOpEvents = Array.isArray(recentOpRes.data) ? recentOpRes.data : [];

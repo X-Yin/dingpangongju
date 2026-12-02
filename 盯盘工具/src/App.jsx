@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Layout, Menu, Button, Modal, ColorPicker, Select, Tooltip, Switch } from 'antd';
-import { DesktopOutlined, AppstoreOutlined, MenuFoldOutlined, MenuUnfoldOutlined, BookOutlined, CoffeeOutlined, StockOutlined, AreaChartOutlined, FileTextOutlined, CalendarOutlined, BarChartOutlined, GlobalOutlined, BellOutlined, AlertOutlined, ThunderboltOutlined, BgColorsOutlined, CheckOutlined, WarningOutlined, MinusOutlined, HistoryOutlined, RobotOutlined, RocketOutlined, TrophyOutlined, FireOutlined } from '@ant-design/icons';
+import { DesktopOutlined, AppstoreOutlined, MenuFoldOutlined, MenuUnfoldOutlined, BookOutlined, CoffeeOutlined, StockOutlined, AreaChartOutlined, FileTextOutlined, CalendarOutlined, BarChartOutlined, GlobalOutlined, BellOutlined, AlertOutlined, ThunderboltOutlined, BgColorsOutlined, CheckOutlined, WarningOutlined, HistoryOutlined, RobotOutlined, RocketOutlined, TrophyOutlined, FireOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import { local_ip } from './constant';
 import { getThemeColor } from './utils/theme';
@@ -24,6 +24,7 @@ import ClosePipeline from './components/ClosePipeline';
 import GlobalDiagnosisAlert from './components/GlobalDiagnosisAlert';
 import BlockStrengthAlert from './components/BlockStrengthAlert';
 import MarketSurgeAlert from './components/MarketSurgeAlert';
+import PeriodThinkingReminder from './components/PeriodThinkingReminder';
 import dayjs from 'dayjs';
 import './App.scss';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -698,11 +699,6 @@ function App() {
   // 意志力锻炼弹窗：交易日每 5 分钟整点弹出，展示 15s 后自动关闭
   const [willpowerModalVisible, setWillpowerModalVisible] = useState(false);
 
-  // 删除持仓股资金净流出警示弹窗
-  const [outflowWarningVisible, setOutflowWarningVisible] = useState(false);
-  const [outflowWarningMinimized, setOutflowWarningMinimized] = useState(false);
-  const [countdownSeconds, setCountdownSeconds] = useState(1200);
-
   // 买点屏蔽通知（2026-10-19 新增）：快进快出强卖当日禁买——当日其余买点前置条件全部通过、
   // 仅被「快进快出强卖当日禁买」规则拦截时，后端经 WS 推送 buy_point_blocked（open:true 实时弹窗）
   const [buyPointBlockedInfo, setBuyPointBlockedInfo] = useState(null);
@@ -713,53 +709,6 @@ function App() {
       }
     });
     return unsubscribe;
-  }, []);
-  const countdownTimerRef = useRef(null);
-
-  const handleOutflowDetected = () => {
-    if (countdownTimerRef.current) {
-      clearInterval(countdownTimerRef.current);
-    }
-    setCountdownSeconds(1200);
-    setOutflowWarningMinimized(false);
-    setOutflowWarningVisible(true);
-
-    countdownTimerRef.current = setInterval(() => {
-      setCountdownSeconds((prev) => {
-        if (prev <= 1) {
-          clearInterval(countdownTimerRef.current);
-          countdownTimerRef.current = null;
-          setOutflowWarningVisible(false);
-          setOutflowWarningMinimized(false);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-  };
-
-  const stopOutflowWarning = () => {
-    if (countdownTimerRef.current) {
-      clearInterval(countdownTimerRef.current);
-      countdownTimerRef.current = null;
-    }
-    setOutflowWarningVisible(false);
-    setOutflowWarningMinimized(false);
-  };
-
-  const formatCountdown = (seconds) => {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  };
-
-  useEffect(() => {
-    return () => {
-      if (countdownTimerRef.current) {
-        clearInterval(countdownTimerRef.current);
-        countdownTimerRef.current = null;
-      }
-    };
   }, []);
 
   // 9:40推荐购买弹窗
@@ -822,7 +771,7 @@ function App() {
   useEffect(() => {
     const fetchAIProvider = async () => {
       try {
-        const res = await axios.get(`http://${local_ip}:3000/ai_provider`);
+        const res = await axios.get(`/ai_provider`);
         if (res.data?.success) {
           setCurrentAIProvider(res.data.current);
           setAiProviders(res.data.providers || []);
@@ -845,7 +794,7 @@ function App() {
     setAIProviderLoading(true);
     const prevProvider = currentAIProvider;
     try {
-      const res = await axios.post(`http://${local_ip}:3000/ai_provider`, { provider: value });
+      const res = await axios.post(`/ai_provider`, { provider: value });
       if (res.data?.success) {
         setCurrentAIProvider(value);
         localStorage.setItem('ai_provider', value);
@@ -868,7 +817,7 @@ function App() {
   useEffect(() => {
     const fetchMainMoney = async () => {
       try {
-        const response = await axios.get(`http://${local_ip}:3000/dapan_data`);
+        const response = await axios.get(`/dapan_data`);
         const mainMoney = parseFloat(response.data.mainMoney) || 0;
         const now = Date.now();
 
@@ -912,7 +861,7 @@ function App() {
     const fetchEtfTline = async () => {
       if (isAfterMarketClose()) return; // 非交易日 / 未开盘 / 已收盘不请求不判定
       try {
-        const response = await axios.get(`http://${local_ip}:3000/get_stock_tline`, { params: { code: ETF_TLINE_CODE } });
+        const response = await axios.get(`/get_stock_tline`, { params: { code: ETF_TLINE_CODE } });
         const line = Array.isArray(response.data?.line) ? response.data.line : [];
         const pts = line
           .filter(p => p && p.minute != null && p.business_balance != null && Number.isFinite(Number(p.business_balance)))
@@ -1046,8 +995,8 @@ function App() {
         }
 
         const [techEmotionRes, highChangeStocksRes] = await Promise.all([
-          axios.get(`http://${local_ip}:3000/emotion_data`),
-          axios.get(`http://${local_ip}:3000/kaipan_high_change_stocks`)
+          axios.get(`/emotion_data`),
+          axios.get(`/kaipan_high_change_stocks`)
         ]);
 
         const techIndexData = techEmotionRes.data?.techIndexData || [];
@@ -1153,7 +1102,7 @@ function App() {
 
         // 1) 优先后端 /browser_memory（macOS top 命令拿 Chrome Heap 真实 RSS）
         try {
-          const res = await axios.get(`http://${local_ip}:3000/browser_memory`, { timeout: 2000 });
+          const res = await axios.get(`/browser_memory`, { timeout: 2000 });
           if (res.data?.success && res.data.largestMB != null) {
             totalMB = res.data.largestMB;
             source = 'top';
@@ -1407,7 +1356,7 @@ function App() {
         // 弹窗未打开，从后端加载已有记录
         let existing = [];
         try {
-          const res = await axios.get(`http://${local_ip}:3000/fupan/personal_feelings?date=${todayStr}`);
+          const res = await axios.get(`/fupan/personal_feelings?date=${todayStr}`);
           existing = res.data?.data?.records || [];
         } catch (err) {
           console.error('加载个人感受记录失败:', err);
@@ -1485,7 +1434,7 @@ function App() {
     if (!personalFeelingDate) return;
     setPersonalFeelingSaving(true);
     try {
-      await axios.post(`http://${local_ip}:3000/fupan/personal_feelings`, {
+      await axios.post(`/fupan/personal_feelings`, {
         date: personalFeelingDate,
         records: personalFeelingRecords,
       });
@@ -1504,7 +1453,7 @@ function App() {
     const todayStr = dayjs().format('YYYYMMDD');
     let existing = [];
     try {
-      const res = await axios.get(`http://${local_ip}:3000/fupan/personal_feelings?date=${todayStr}`);
+      const res = await axios.get(`/fupan/personal_feelings?date=${todayStr}`);
       existing = res.data?.data?.records || [];
     } catch (err) {
       console.error('加载个人感受记录失败:', err);
@@ -1881,13 +1830,15 @@ function App() {
         </div>
       </Modal>
 
-      {location.pathname !== '/training_camp' && <FloatingStockPosition onOutflowDetected={handleOutflowDetected} />}
+      {location.pathname !== '/training_camp' && <FloatingStockPosition />}
       {/* 全局买点 / 卖点诊断弹窗卡片：后端命中推送 open:true 时右下角弹出，全页面生效 */}
       <GlobalDiagnosisAlert />
       {/* 板块强度突破 30 分全局提示：每 1 分钟轮询强度分时数据 */}
       <BlockStrengthAlert />
       {/* 大盘放量 + 创业板/科创板 1 分钟急拉 全局弹窗：实时并行重算 20 个重点板块涨幅 */}
       <MarketSurgeAlert />
+      {/* 周期思考提醒：每个交易日 14:30（Debug 可改）弹出，思考当下周期与是否提前拿先手 */}
+      <PeriodThinkingReminder />
       {/* 龙二波：情绪游资-极致胜率候选监控，命中「强度−差劲 ≥ 30」自动弹抽屉提示 */}
       {/* 专注交易（/opening_battle）下同样展示右侧悬浮组件（龙二波 / 监控 / 策略，2026-11-14 用户要求） */}
       {location.pathname !== '/training_camp' && <FloatingLongErBo />}
@@ -1932,49 +1883,6 @@ function App() {
             </div>
             <div className="willpower-modal-tip">点击页面任意处或按空格键关闭</div>
           </div>
-        </div>
-      )}
-
-      {/* 删除持仓股资金净流出警示弹窗 */}
-      {outflowWarningVisible && (
-        <div
-          className={`outflow-warning-popup ${outflowWarningMinimized ? 'minimized' : ''}`}
-        >
-          {outflowWarningMinimized ? (
-            <div
-              className="outflow-warning-minimized"
-              onClick={() => setOutflowWarningMinimized(false)}
-            >
-              <WarningOutlined className="outflow-warning-minimized-icon" />
-              <span className="outflow-warning-minimized-text">资金净流出</span>
-              <span className="outflow-warning-minimized-countdown">{formatCountdown(countdownSeconds)}</span>
-            </div>
-          ) : (
-            <div className="outflow-warning-full">
-              <div className="outflow-warning-header">
-                <WarningOutlined className="outflow-warning-header-icon" />
-                <span className="outflow-warning-title">资金净流出警示</span>
-                <MinusOutlined
-                  className="outflow-warning-minimize-btn"
-                  onClick={() => setOutflowWarningMinimized(true)}
-                />
-              </div>
-              <div className="outflow-warning-body">
-                <div className="outflow-warning-message">
-                  当前资金正在净流出，不要因为部分个股冲高就新开仓股票，请耐心等待 <strong>20min</strong> 之后再做判断。
-                </div>
-              </div>
-              <div className="outflow-warning-countdown-row">
-                <span className="outflow-warning-countdown-label">倒计时</span>
-                <span className="outflow-warning-countdown-value">{formatCountdown(countdownSeconds)}</span>
-              </div>
-              <div className="outflow-warning-footer">
-                <Button size="small" onClick={stopOutflowWarning}>
-                  我知道了
-                </Button>
-              </div>
-            </div>
-          )}
         </div>
       )}
 

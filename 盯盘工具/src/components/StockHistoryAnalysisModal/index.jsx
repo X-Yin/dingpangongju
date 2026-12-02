@@ -51,7 +51,7 @@ const StockHistoryAnalysisModal = ({ visible, onCancel }) => {
     setLoading(true);
     setError('');
     try {
-      const { data: res } = await axios.get(`http://${local_ip}:3000/stock_history_analysis`, {
+      const { data: res } = await axios.get(`/stock_history_analysis`, {
         params: {
           code: c,
           startDate: r[0].format('YYYYMMDD'),

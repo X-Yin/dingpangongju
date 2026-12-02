@@ -35,7 +35,7 @@ const VolumeStatistics = () => {
 
   const fetchData = async () => {
     try {
-      const response = await axios.get(`http://${local_ip}:3000/amount_history`);
+      const response = await axios.get(`/amount_history`);
       setData(response.data);
       setLastUpdated(dayjs().format('HH:mm:ss'));
       setError(null);
@@ -50,7 +50,7 @@ const VolumeStatistics = () => {
   // 拉取按天维度的历史数据
   const fetchDayHistory = async () => {
     try {
-      const response = await axios.get(`http://${local_ip}:3000/amount_day_history`);
+      const response = await axios.get(`/amount_day_history`);
       setDayHistory(response?.data?.filter(i => i.mainMoney !== undefined) || []);
     } catch (err) {
       console.error('Fetch day history failed:', err);
@@ -60,7 +60,7 @@ const VolumeStatistics = () => {
   // 拉取指数K线数据
   const fetchIndexKlineData = async () => {
     try {
-      const response = await axios.get(`http://${local_ip}:3000/get_index_kline_data`);
+      const response = await axios.get(`/get_index_kline_data`);
       setIndexKlineData(response.data || null);
     } catch (err) {
       console.error('Fetch index kline data failed:', err);

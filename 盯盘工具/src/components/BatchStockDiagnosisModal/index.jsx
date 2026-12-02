@@ -41,7 +41,7 @@ const BatchStockDiagnosisModal = ({ visible, onCancel, stocks = [] }) => {
       // 并行获取所有个股分时数据
       const stockRequests = stocks.map((s) =>
         axios
-          .get(`http://${local_ip}:3000/stock_tline_data`, { params: { code: s.code } })
+          .get(`/stock_tline_data`, { params: { code: s.code } })
           .then((res) => ({
             stock: s,
             line: res.data?.line || [],
@@ -61,7 +61,7 @@ const BatchStockDiagnosisModal = ({ visible, onCancel, stocks = [] }) => {
       const indexResults = await Promise.all(
         indexCodes.map((code) =>
           axios
-            .get(`http://${local_ip}:3000/stock_tline_data`, { params: { code } })
+            .get(`/stock_tline_data`, { params: { code } })
             .then((res) => ({ code, line: res.data?.line || [] }))
         )
       );
@@ -101,7 +101,7 @@ const BatchStockDiagnosisModal = ({ visible, onCancel, stocks = [] }) => {
     abortRef.current = controller;
 
     try {
-      const response = await fetch(`http://${local_ip}:3000/api/zhipu_chat`, {
+      const response = await fetch(`/api/zhipu_chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content: PROMPT_TEXT, context: contextObj }),

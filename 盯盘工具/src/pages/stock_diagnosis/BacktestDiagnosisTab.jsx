@@ -48,7 +48,7 @@ const BacktestDiagnosisTab = ({ onStockClick, preSelectedCode, preSelectedName, 
   const fetchStockList = async () => {
     setStockListLoading(true);
     try {
-      const res = await axios.get(`http://${local_ip}:3000/buy_sell_selectable_stocks`);
+      const res = await axios.get(`/buy_sell_selectable_stocks`);
       if (res.data?.success) {
         setStockList(res.data.data || []);
       } else {
@@ -153,7 +153,7 @@ const BacktestDiagnosisTab = ({ onStockClick, preSelectedCode, preSelectedName, 
 
     try {
       const [start, end] = dateRange;
-      const res = await axios.post(`http://${local_ip}:3000/backtest_buy_sell`, {
+      const res = await axios.post(`/backtest_buy_sell`, {
         stockCodes: selectedRowKeys,
         startDate: start.format('YYYY-MM-DD'),
         endDate: end.format('YYYY-MM-DD'),

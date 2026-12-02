@@ -74,7 +74,7 @@ export default function SingleStockDiagnosisModal({ visible, onCancel, stocks })
       const startDate = dateRange[0].format('YYYY-MM-DD');
       const endDate = dateRange[1].format('YYYY-MM-DD');
 
-      const res = await axios.post(`http://${local_ip}:3000/diagnose_single_stock_resilience`, {
+      const res = await axios.post(`/diagnose_single_stock_resilience`, {
         code: selectedStock.code,
         startDate,
         endDate,

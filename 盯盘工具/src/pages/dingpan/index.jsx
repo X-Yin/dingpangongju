@@ -120,7 +120,7 @@ const DingPan = () => {
     // 用 ref 存当前上限，修改设置后无需重置本页停留计时
     const stayLimitMsRef = useRef(60 * 1000);
     const fetchStayLimit = useCallback(() => {
-        axios.get(`http://${local_ip}:3000/api/dingpan_settings`)
+        axios.get(`/api/dingpan_settings`)
             .then((res) => {
                 const n = Number(res.data?.data?.stayLimitMinutes);
                 if (Number.isFinite(n) && n > 0) stayLimitMsRef.current = n * 60 * 1000;
@@ -384,7 +384,7 @@ const DingPan = () => {
     // 从后端加载主题包列表；失败时保留当前列表（首次加载失败则使用本地静态列表）
     const loadThemePacks = async () => {
         try {
-            const res = await axios.get(`http://${local_ip}:3000/theme_packs/list`);
+            const res = await axios.get(`/theme_packs/list`);
             if (res.data?.success) applyThemePacks(res.data.data);
         } catch (error) {
             console.error('加载主题包列表失败:', error);
@@ -399,7 +399,7 @@ const DingPan = () => {
 
     // 新增主题包：后端校验 JSON 结构，成功后刷新列表
     const handleAddThemePack = async (pack) => {
-        const res = await axios.post(`http://${local_ip}:3000/theme_packs/add`, { pack });
+        const res = await axios.post(`/theme_packs/add`, { pack });
         if (!res.data?.success) throw new Error(res.data?.message || '新增主题包失败');
         applyThemePacks(res.data.data);
         return res.data.data;
@@ -407,7 +407,7 @@ const DingPan = () => {
 
     // 更新主题包（编辑颜色后保存）：后端按 token 合并，成功后刷新列表
     const handleUpdateThemePack = async (id, tokens) => {
-        const res = await axios.post(`http://${local_ip}:3000/theme_packs/update`, { id, pack: { tokens } });
+        const res = await axios.post(`/theme_packs/update`, { id, pack: { tokens } });
         if (!res.data?.success) throw new Error(res.data?.message || '更新主题包失败');
         applyThemePacks(res.data.data);
         return res.data.data;
@@ -415,7 +415,7 @@ const DingPan = () => {
 
     // 删除主题包；若删除的是当前生效主题，则回退到默认主题
     const handleDeleteThemePack = async (id) => {
-        const res = await axios.post(`http://${local_ip}:3000/theme_packs/delete`, { id });
+        const res = await axios.post(`/theme_packs/delete`, { id });
         if (!res.data?.success) throw new Error(res.data?.message || '删除主题包失败');
         applyThemePacks(res.data.data);
         setThemeColor(prev => (prev.pack === id ? { ...prev, pack: '' } : prev));
@@ -469,7 +469,7 @@ const DingPan = () => {
         }
         setAddingStock(true);
         try {
-            await axios.post(`http://${local_ip}:3000/add_monitor_stock`, {
+            await axios.post(`/add_monitor_stock`, {
                 code: newStockCode,
                 name: newStockName,
                 blockName: newStockBlockName || 'xxx',
@@ -502,7 +502,7 @@ const DingPan = () => {
         }
         setAddingStock(true);
         try {
-            const res = await axios.post(`http://${local_ip}:3000/update_monitor_stock`, {
+            const res = await axios.post(`/update_monitor_stock`, {
                 originalCode: editingStockCode,
                 code: newStockCode,
                 name: newStockName,
@@ -535,7 +535,7 @@ const DingPan = () => {
             content: '确定要将该股票从自选股监控中移除吗？',
             onOk: async () => {
                 try {
-                    await axios.post(`http://${local_ip}:3000/delete_monitor_stock`, { code });
+                    await axios.post(`/delete_monitor_stock`, { code });
                     fetchData();
                 } catch (error) {
                     console.error('Delete stock failed:', error);
@@ -548,7 +548,7 @@ const DingPan = () => {
     const handleToggleImportant = async (e, code) => {
         e.stopPropagation();
         try {
-            await axios.post(`http://${local_ip}:3000/toggle_stock_important`, { code });
+            await axios.post(`/toggle_stock_important`, { code });
             fetchData();
         } catch (error) {
             console.error('Toggle important failed:', error);
@@ -558,7 +558,7 @@ const DingPan = () => {
     // 切换置顶
     const handleToggleStockTop = async (stock) => {
         try {
-            await axios.post(`http://${local_ip}:3000/toggle_stock_top`, { code: stock.code });
+            await axios.post(`/toggle_stock_top`, { code: stock.code });
             fetchData();
         } catch (error) {
             console.error('Toggle top failed:', error);
@@ -578,7 +578,7 @@ const DingPan = () => {
             return;
         }
         try {
-            await axios.post(`http://${local_ip}:3000/update_monitor_stock_name`, {
+            await axios.post(`/update_monitor_stock_name`, {
                 code: renameStockCode,
                 name: renameStockName.trim()
             });
@@ -702,7 +702,7 @@ const DingPan = () => {
             setJigouMatchedReports(jigouMatched);
 
             // 2. 获取市场调研所有研报，扫描标题和内容
-            const researchResponse = await axios.get(`http://${local_ip}:3000/get_research_reports`);
+            const researchResponse = await axios.get(`/get_research_reports`);
             const researchTree = researchResponse.data || [];
             const allReports = collectAllResearchReports(researchTree);
 
@@ -715,7 +715,7 @@ const DingPan = () => {
                 const batchResults = await Promise.all(
                     batch.map(async (report) => {
                         try {
-                            const contentResponse = await axios.get(`http://${local_ip}:3000/get_research_report`, {
+                            const contentResponse = await axios.get(`/get_research_report`, {
                                 params: { id: report.id }
                             });
                             const content = contentResponse.data?.content || '';
@@ -971,7 +971,7 @@ const DingPan = () => {
         setBuyPointDiagnosisData(null);
         setBuyPointDiagnosisLoading(true);
         try {
-            const response = await axios.post(`http://${local_ip}:3000/buy_point_single_stock_diagnosis`, {
+            const response = await axios.post(`/buy_point_single_stock_diagnosis`, {
                 code: stock.code,
                 refresh: 1,
             });
@@ -989,7 +989,7 @@ const DingPan = () => {
         if (!buyPointDiagnosisStock?.code) return;
         setBuyPointDiagnosisLoading(true);
         try {
-            const response = await axios.post(`http://${local_ip}:3000/buy_point_single_stock_diagnosis`, {
+            const response = await axios.post(`/buy_point_single_stock_diagnosis`, {
                 code: buyPointDiagnosisStock.code,
                 refresh: 1,
             });
@@ -1172,7 +1172,7 @@ const DingPan = () => {
         const seq = ++watchlistRemoteSeqRef.current;
         const timer = window.setTimeout(async () => {
             try {
-                const res = await axios.get(`http://${local_ip}:3000/search_stock`, { params: { query: rawQuery } });
+                const res = await axios.get(`/search_stock`, { params: { query: rawQuery } });
                 if (seq !== watchlistRemoteSeqRef.current) return;
                 const remoteList = (res.data && res.data.data) || [];
                 const watchlistCodeSet = new Set((Array.isArray(visibleAllStockData) ? visibleAllStockData : []).map(s => s.code));
@@ -1543,7 +1543,7 @@ const DingPan = () => {
 
     const fetchData = async () => {
         try {
-            const response = await axios.get(`http://${local_ip}:3000/notice_data`);
+            const response = await axios.get(`/notice_data`);
             const newData = response.data;
 
             // 为自选股数据注入上一次的涨幅信息
@@ -1617,7 +1617,7 @@ const DingPan = () => {
     const handleRefreshStockData = async () => {
         setRefreshingStockData(true);
         try {
-            await axios.post(`http://${local_ip}:3000/refresh_monitor_stock_data`);
+            await axios.post(`/refresh_monitor_stock_data`);
             await fetchData();
             toast.success('自选股数据已刷新');
         } catch (error) {
@@ -1632,7 +1632,7 @@ const DingPan = () => {
     const handleRefreshBlockData = async () => {
         setRefreshingBlockData(true);
         try {
-            await axios.post(`http://${local_ip}:3000/api/block/refresh`);
+            await axios.post(`/api/block/refresh`);
             await fetchData();
             toast.success('板块数据已强制刷新');
         } catch (error) {
@@ -1655,7 +1655,7 @@ const DingPan = () => {
         emotionCycleTimerRef.current = setInterval(() => {
             setEmotionCycleLoadingSeconds(Math.floor((Date.now() - startedAt) / 100) / 10);
         }, 100);
-        const base = `http://${local_ip}:3000`;
+        const base = ``;
         try {
             const [analysisRes, selectionRes, namesRes] = await Promise.all([
                 axios.get(`${base}/siwei_liti_analysis`, { params: { realtime: 1 }, timeout: 0 }),
@@ -1711,7 +1711,7 @@ const DingPan = () => {
 
     const fetchEmotionData = async () => {
         try {
-            const response = await axios.get(`http://${local_ip}:3000/emotion_data`);
+            const response = await axios.get(`/emotion_data`);
             if (response.data && response.data.techIndexData) {
                 setTechIndexData(response.data.techIndexData);
             }
@@ -1723,7 +1723,7 @@ const DingPan = () => {
     // 获取自选股主力资金净流入：10:00 前每 10s 轮询，10:00 后每 1min 轮询，收盘/周末停止
     const fetchWatchlistMainFund = async () => {
         try {
-            const response = await axios.get(`http://${local_ip}:3000/get_watchlist_main_fund`);
+            const response = await axios.get(`/get_watchlist_main_fund`);
             const list = response.data || [];
             const map = {};
             list.forEach(item => {
@@ -1740,7 +1740,7 @@ const DingPan = () => {
 
     const fetchJigouReports = async () => {
         try {
-            const response = await axios.get(`http://${local_ip}:3000/get_jigou_reports`);
+            const response = await axios.get(`/get_jigou_reports`);
             if (response.data && response.data.reports) {
                 setJigouReports(response.data.reports);
             }
@@ -1754,7 +1754,7 @@ const DingPan = () => {
         if (researchReportsLoading || researchReportsLoaded) return;
         setResearchReportsLoading(true);
         try {
-            const researchResponse = await axios.get(`http://${local_ip}:3000/get_research_reports`);
+            const researchResponse = await axios.get(`/get_research_reports`);
             const researchTree = researchResponse.data || [];
             const allReports = collectAllResearchReports(researchTree);
 
@@ -1773,7 +1773,7 @@ const DingPan = () => {
                 const batchResults = await Promise.all(
                     batch.map(async (report) => {
                         try {
-                            const contentResponse = await axios.get(`http://${local_ip}:3000/get_research_report`, {
+                            const contentResponse = await axios.get(`/get_research_report`, {
                                 params: { id: report.id }
                             });
                             return { ...report, content: contentResponse.data?.content || '' };
@@ -1816,7 +1816,7 @@ const DingPan = () => {
 
     const fetchAmountData = async () => {
         try {
-            const response = await axios.get(`http://${local_ip}:3000/dapan_data`);
+            const response = await axios.get(`/dapan_data`);
             const dapanData = response.data;
             const amountInfo = { mainMoney: dapanData.mainMoney, amountChangeDiff: dapanData.amountChangeDiff };
             const indexQuote = dapanData.index_quote || [];
@@ -2016,7 +2016,7 @@ const DingPan = () => {
 
     const fetchHistoryData = async () => {
         try {
-            const response = await axios.get(`http://${local_ip}:3000/amount_history`);
+            const response = await axios.get(`/amount_history`);
             setHistoryData(filterTradingSessionHistoryData(response.data));
         } catch (err) {
             console.error('Fetch history data failed:', err);
@@ -2049,7 +2049,7 @@ const DingPan = () => {
 
     const fetchBlockHistory = async () => {
         try {
-            const response = await axios.get(`http://${local_ip}:3000/block_history`);
+            const response = await axios.get(`/block_history`);
             const newData = response.data;
 
             // 对比上一次的数据，检测异动
@@ -2151,6 +2151,7 @@ const DingPan = () => {
     const cybOverlaySeriesRef = useRef(null);   // 主力资金图上叠加的创业板分时（紫色虚线）
     const kcbOverlaySeriesRef = useRef(null);   // 主力资金图上叠加的科创板分时（橙色虚线）
     const indexOverlayRef = useRef({ cyb: [], kcb: [] }); // 今日指数分时 {time, value} 序列
+    const indexScaleRangeRef = useRef(null);    // 指数叠加线纵轴范围：最低涨幅-1% ~ 最高涨幅+1%
 
     const buildIndexOverlayData = (tline) => {
         if (!tline || !Array.isArray(tline.line)) return [];
@@ -2178,17 +2179,37 @@ const DingPan = () => {
         return deduped;
     };
 
+    // 指数叠加线纵轴：最大值 = 两条线当日最高涨幅 + 1%，最小值 = 最低涨幅 - 1%
+    const computeIndexScaleRange = () => {
+        const all = [...(indexOverlayRef.current.cyb || []), ...(indexOverlayRef.current.kcb || [])];
+        let min = Infinity;
+        let max = -Infinity;
+        all.forEach(({ value }) => {
+            if (!Number.isFinite(value)) return;
+            if (value < min) min = value;
+            if (value > max) max = value;
+        });
+        if (!Number.isFinite(min) || !Number.isFinite(max)) return null;
+        return { min: min - 1, max: max + 1 };
+    };
+
+    const refreshIndexOverlay = () => {
+        indexScaleRangeRef.current = computeIndexScaleRange();
+        const { cyb, kcb } = indexOverlayRef.current;
+        cybOverlaySeriesRef.current?.setData(cyb || []);
+        kcbOverlaySeriesRef.current?.setData(kcb || []);
+    };
+
     const fetchIndexOverlay = async () => {
         try {
-            const res = await axios.get(`http://${local_ip}:3000/fupan/index_tline?date=${dayjs().format('YYYYMMDD')}`);
+            const res = await axios.get(`/fupan/index_tline?date=${dayjs().format('YYYYMMDD')}`);
             const data = res.data?.data;
             if (!data) return;
             indexOverlayRef.current = {
                 cyb: buildIndexOverlayData(data.chuangyeban),
                 kcb: buildIndexOverlayData(data.kechuangban),
             };
-            cybOverlaySeriesRef.current?.setData(indexOverlayRef.current.cyb);
-            kcbOverlaySeriesRef.current?.setData(indexOverlayRef.current.kcb);
+            refreshIndexOverlay();
         } catch (e) {
             // 忽略指数分时获取失败
         }
@@ -2212,12 +2233,19 @@ const DingPan = () => {
         mainMoneySeriesRef.current = series;
 
         // 叠加创业板分时（紫色虚线）与科创板分时（橙色虚线），共用顶部独立价格刻度
+        // 纵轴固定为 [最低涨幅-1%, 最高涨幅+1%]，并占满整幅高度，放大两条线的波动
+        // 注意：lightweight-charts 的 PriceRange 字段为 minValue / maxValue
+        const indexAutoscaleProvider = () => {
+            const range = indexScaleRangeRef.current;
+            return range ? { priceRange: { minValue: range.min, maxValue: range.max } } : null;
+        };
         cybOverlaySeriesRef.current = chart.addLineSeries({
             color: '#722ed1',
             lineWidth: 2,
             lineStyle: LineStyle.Dashed,
             priceScaleId: 'index',
             priceFormat: { type: 'price', precision: 2, minMove: 0.01 },
+            autoscaleInfoProvider: indexAutoscaleProvider,
         });
         kcbOverlaySeriesRef.current = chart.addLineSeries({
             color: '#fa8c16',
@@ -2225,10 +2253,10 @@ const DingPan = () => {
             lineStyle: LineStyle.Dashed,
             priceScaleId: 'index',
             priceFormat: { type: 'price', precision: 2, minMove: 0.01 },
+            autoscaleInfoProvider: indexAutoscaleProvider,
         });
-        chart.priceScale('index').applyOptions({ scaleMargins: { top: 0.7, bottom: 0.05 } });
-        cybOverlaySeriesRef.current.setData(indexOverlayRef.current.cyb);
-        kcbOverlaySeriesRef.current.setData(indexOverlayRef.current.kcb);
+        chart.priceScale('index').applyOptions({ scaleMargins: { top: 0.04, bottom: 0.04 } });
+        refreshIndexOverlay();
 
         const today = dayjs().format('YYYY-MM-DD');
         const aggregatedData = aggregateData(data, 'mainMoney');
@@ -2299,8 +2327,7 @@ const DingPan = () => {
         });
 
         mainMoneySeriesRef.current.setData(chartData);
-        cybOverlaySeriesRef.current?.setData(indexOverlayRef.current.cyb);
-        kcbOverlaySeriesRef.current?.setData(indexOverlayRef.current.kcb);
+        refreshIndexOverlay();
         if (mainMoneyChartRef.current) {
             mainMoneyChartRef.current.timeScale().fitContent();
         }

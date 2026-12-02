@@ -89,7 +89,7 @@ const TrainingCampGroupModal = ({
     }
     setSaving(true);
     try {
-      const res = await axios.post(`http://${local_ip}:3000/training_camp/groups`, {
+      const res = await axios.post(`/training_camp/groups`, {
         id: formState?.id || undefined,
         name: title.trim(),
         description,
@@ -120,7 +120,7 @@ const TrainingCampGroupModal = ({
 
   const handleDelete = async (id) => {
     try {
-      await axios.delete(`http://${local_ip}:3000/training_camp/groups/${id}`);
+      await axios.delete(`/training_camp/groups/${id}`);
       onGroupsChange(groups.filter(g => g.id !== id));
       toast.success('分组已删除');
     } catch (e) {

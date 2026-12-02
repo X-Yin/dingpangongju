@@ -27,7 +27,7 @@ const TimelineModule = () => {
 
   const fetchTimelineData = async () => {
     try {
-      const response = await axios.get(`http://${local_ip}:3000/get_timeline`);
+      const response = await axios.get(`/get_timeline`);
       const sortedData = [...(response.data || [])].sort((a, b) =>
         new Date(a.date) - new Date(b.date)
       );
@@ -40,7 +40,7 @@ const TimelineModule = () => {
 
   const fetchLongTermRhythmProjects = async () => {
     try {
-      const response = await axios.get(`http://${local_ip}:3000/get_long_term_rhythm_projects`);
+      const response = await axios.get(`/get_long_term_rhythm_projects`);
       const projects = response.data || [];
       setLongTermRhythmProjects(projects);
       if (projects.length > 0) {
@@ -63,7 +63,7 @@ const TimelineModule = () => {
       return;
     }
     try {
-      const response = await axios.post(`http://${local_ip}:3000/create_long_term_rhythm_project`, {
+      const response = await axios.post(`/create_long_term_rhythm_project`, {
         title: newProjectTitle,
         description: newProjectDescription
       });
@@ -83,7 +83,7 @@ const TimelineModule = () => {
 
   const handleUpdateProject = async (id, updates) => {
     try {
-      await axios.post(`http://${local_ip}:3000/update_long_term_rhythm_project`, {
+      await axios.post(`/update_long_term_rhythm_project`, {
         id,
         ...updates
       });
@@ -104,7 +104,7 @@ const TimelineModule = () => {
       cancelText: '取消',
       onOk: async () => {
         try {
-          await axios.post(`http://${local_ip}:3000/delete_long_term_rhythm_project`, { id });
+          await axios.post(`/delete_long_term_rhythm_project`, { id });
           toast.success('项目删除成功');
           if (selectedProjectId === id) {
             setSelectedProjectId(null);
@@ -198,7 +198,7 @@ const TimelineModule = () => {
 
   const handleAddOrUpdateTimelineEvent = async (event) => {
     try {
-      await axios.post(`http://${local_ip}:3000/update_timeline_event`, event);
+      await axios.post(`/update_timeline_event`, event);
       toast.success('时间线事件保存成功');
       fetchTimelineData();
       handleTimelineModalClose();
@@ -233,7 +233,7 @@ const TimelineModule = () => {
 
   const handleDeleteTimelineEvent = async (id) => {
     try {
-      await axios.post(`http://${local_ip}:3000/delete_timeline_event`, { id });
+      await axios.post(`/delete_timeline_event`, { id });
       toast.success('删除成功');
       fetchTimelineData();
     } catch (error) {
@@ -349,9 +349,9 @@ const TimelineModule = () => {
         <div>
           <CustomGantt 
             title="近期操作方案"
-            fetchUrl={`http://${local_ip}:3000/get_recent_operation_gantt`}
-            saveUrl={`http://${local_ip}:3000/update_recent_operation_gantt`}
-            syncTimelineUrl={`http://${local_ip}:3000/get_timeline`}
+            fetchUrl={`/get_recent_operation_gantt`}
+            saveUrl={`/update_recent_operation_gantt`}
+            syncTimelineUrl={`/get_timeline`}
           />
         </div>
       ),

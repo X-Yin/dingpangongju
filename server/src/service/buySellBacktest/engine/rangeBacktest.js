@@ -115,8 +115,9 @@ const runRangeBacktestInner = async (startDate, endDate, strategyId = 'highest_g
   if (STRATEGIES[strategyId]?.moodWeeklyMode === true) {
     return runEmotionWeeklyBacktest(startDate, endDate, strategyId, onProgress, options);
   }
-  // 冰点反弹-率先冲击n%（2026-11-28 用户新增）走独立引擎：前一交易日科技情绪指数 ≤ -20（冰点）次日出手，
-  // 全量自选科技股中谁第一个盘中涨幅达到 +n% 就买谁（全仓单持仓）；卖点 = 快进快出系列的通用卖点
+  // 冰点反弹-率先冲击n%（2026-11-28 用户新增）走独立引擎：近三日科技情绪依次递减（T-3 > T-2 > T-1，
+  // 2026-12-02 用户改）且昨日 < -20（冰点）今日回暖出手，置顶板块成分股中谁第一个盘中涨幅达到 +n% 就买谁
+  // （全仓单持仓）；卖点 = 快进快出系列的通用卖点
   if (STRATEGIES[strategyId]?.iceReboundFirstHitMode === true) {
     return runIceReboundFirstHitBacktest(startDate, endDate, strategyId, onProgress, options);
   }

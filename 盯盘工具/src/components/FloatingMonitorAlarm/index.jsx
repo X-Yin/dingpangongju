@@ -305,7 +305,7 @@ const FloatingMonitorAlarm = () => {
     if (append) setLoadingMore(true);
     else setListLoading(true);
     try {
-      const res = await axios.get(`http://${local_ip}:3000/monitor_snapshots`, {
+      const res = await axios.get(`/monitor_snapshots`, {
         params: { limit: PAGE_SIZE, offset },
       });
       const items = Array.isArray(res.data?.items) ? res.data.items : [];
@@ -388,7 +388,7 @@ const FloatingMonitorAlarm = () => {
         volume: { up: s.volume?.up || [], down: s.volume?.down || [] },
       }));
 
-      const response = await fetch(`http://${local_ip}:3000/api/zhipu_chat`, {
+      const response = await fetch(`/api/zhipu_chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

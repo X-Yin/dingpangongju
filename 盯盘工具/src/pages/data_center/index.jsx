@@ -8,7 +8,7 @@ import { getThemeColor } from '../../utils/theme';
 import './index.scss';
 import toast from '../../components/Toast';
 
-const BASE_URL = `http://${local_ip}:3000`;
+const BASE_URL = ``;
 
 // 从路径生成默认 key（不含扩展名）
 const pathToDefaultKey = (p) => {

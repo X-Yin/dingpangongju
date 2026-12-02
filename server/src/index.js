@@ -3554,7 +3554,12 @@ app.post('/add_stock_position', async (req, res) => {
   try {
     const { code, name, weight } = req.body;
     const result = addStockPosition(code, name, weight);
-    res.json({ message: result.success ? '添加成功' : (result.message || '添加失败'), success: result.success });
+    res.json({
+      message: result.success ? '添加成功' : (result.message || '添加失败'),
+      success: result.success,
+      // 回传新建持仓，前端可立即插入列表展示（无需等含外部资金接口的 /get_stock_position）
+      position: result.position || null,
+    });
   } catch (error) {
     console.error('添加失败:', error);
     res.status(500).json({ message: '添加失败' });

@@ -31,7 +31,7 @@ const fmtReportTime = (t) => {
   return d.toLocaleString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' });
 };
 
-const BASE = `http://${local_ip}:3000`;
+const BASE = ``;
 
 // 重点板块仓位模式标签：进攻=全仓 / 防御=创业板情绪低迷期半仓（收益率按半仓折算进概览）
 const KEY_BLOCK_MODE_META = {

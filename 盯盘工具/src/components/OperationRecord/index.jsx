@@ -103,7 +103,7 @@ const OperationRecord = () => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        const response = await axios.get(`http://${local_ip}:3000/get_op_record`);
+        const response = await axios.get(`/get_op_record`);
         // 将接口数据转换为本地结构
         const recordsMap = {};
         if (Array.isArray(response.data)) {
@@ -204,7 +204,7 @@ const OperationRecord = () => {
       };
 
       // 调用API
-      await axios.post(`http://${local_ip}:3000/update_op_record`, requestData);
+      await axios.post(`/update_op_record`, requestData);
 
       // 更新本地状态，只保留有记录的日期
       const cleanedRecords = {};
@@ -305,7 +305,7 @@ const OperationRecord = () => {
         }))
         .sort((a, b) => a.date.localeCompare(b.date));
 
-      await axios.post(`http://${local_ip}:3000/update_op_record`, { record: allRecordsForAPI });
+      await axios.post(`/update_op_record`, { record: allRecordsForAPI });
 
       // 更新本地数据，只保留有记录的日期
       const cleanedRecords = {};

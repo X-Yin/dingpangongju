@@ -272,7 +272,7 @@ const Sentiment = () => {
   // 首屏优先加载情绪数据，板块分类分析延后加载
   const fetchData = async () => {
     try {
-      const emotionRes = await axios.get(`http://${local_ip}:3000/emotion_data`);
+      const emotionRes = await axios.get(`/emotion_data`);
       setData(emotionRes.data.emotionData || []);
       setIndexKlineData(emotionRes.data.indexKlineData || null);
       setTechIndexData(emotionRes.data.techIndexData || []);
@@ -284,7 +284,7 @@ const Sentiment = () => {
     // 首屏数据就绪后，再加载板块分类分析（页面底部，非首屏）
     // setClassifyLoading(true);
     // try {
-    //   const classifyRes = await axios.get(`http://${local_ip}:3000/classify_sector_blocks_daily`);
+    //   const classifyRes = await axios.get(`/classify_sector_blocks_daily`);
     //   setClassifyData(classifyRes.data || null);
     // } catch (err) {
     //   console.error('Fetch classify data failed:', err);
@@ -296,19 +296,19 @@ const Sentiment = () => {
   const handleUpdateEmotion = async () => {
     setUpdating(true);
     try {
-      await axios.post(`http://${local_ip}:3000/update_emotion_data`);
+      await axios.post(`/update_emotion_data`);
       toast.success('今日情绪数据更新成功');
 
       // 更新后检查当日分时是否达到冰点（<= -39），若是则标记 hasIce
       try {
-        const intraRes = await axios.get(`http://${local_ip}:3000/tech_emotion_intraday`);
+        const intraRes = await axios.get(`/tech_emotion_intraday`);
         const today = dayjs().format('YYYYMMDD');
         const todayData = intraRes.data?.data?.[today] || [];
         const hasIce = todayData.some(item =>
           item.value !== null && item.value !== undefined && !isNaN(item.value) && Number(item.value) <= -39
         );
         if (hasIce) {
-          await axios.post(`http://${local_ip}:3000/mark_tech_index_ice`);
+          await axios.post(`/mark_tech_index_ice`);
         }
       } catch (e) {
         console.error('更新后检查冰点失败:', e);
@@ -326,7 +326,7 @@ const Sentiment = () => {
   const fetchEmotionCycle = async () => {
     setEmotionCycleLoading(true);
     try {
-      const res = await axios.get(`http://${local_ip}:3000/market_emotion_cycle`);
+      const res = await axios.get(`/market_emotion_cycle`);
       const data = res.data || [];
       data.sort((a, b) => b.tradeDate - a.tradeDate);
       setEmotionCycleData(data);
@@ -341,7 +341,7 @@ const Sentiment = () => {
   const refreshEmotionCycle = async () => {
     setEmotionCycleLoading(true);
     try {
-      const res = await axios.post(`http://${local_ip}:3000/refresh_market_emotion_cycle`);
+      const res = await axios.post(`/refresh_market_emotion_cycle`);
       const data = res.data.data || [];
       data.sort((a, b) => b.tradeDate - a.tradeDate);
       setEmotionCycleData(data);
@@ -362,7 +362,7 @@ const Sentiment = () => {
   // 拉取连板情绪序列（全部连板快照的每日情绪摘要）
   const fetchLianbanSeries = async () => {
     try {
-      const res = await axios.get(`http://${local_ip}:3000/lianban_sentiment_series`);
+      const res = await axios.get(`/lianban_sentiment_series`);
       setLianbanSeries(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.error('Fetch lianban sentiment series failed:', err);
@@ -403,7 +403,7 @@ const Sentiment = () => {
       const days = await Promise.all(dates.map(async (d) => {
         if (lianbanDayCacheRef.current[d]) return lianbanDayCacheRef.current[d];
         try {
-          const res = await axios.get(`http://${local_ip}:3000/lianban_day`, { params: { date: d } });
+          const res = await axios.get(`/lianban_day`, { params: { date: d } });
           lianbanDayCacheRef.current[d] = res.data;
           return res.data;
         } catch (e) {
@@ -446,7 +446,7 @@ const Sentiment = () => {
     const [start, end] = lianbanRange;
     setLianbanRefreshing(true);
     try {
-      const res = await axios.post(`http://${local_ip}:3000/refresh_lianban_snapshot`, { start, end });
+      const res = await axios.post(`/refresh_lianban_snapshot`, { start, end });
       const { refreshed = [], skipped = [], failed = [] } = res.data || {};
       if (refreshed.length > 0) {
         lianbanDayCacheRef.current = {}; // 失效日缓存，题材面板与下载重新拉取最新数据
@@ -527,7 +527,7 @@ const Sentiment = () => {
     Promise.all(windowDates.map(async (d) => {
       if (lianbanDayCacheRef.current[d]) return lianbanDayCacheRef.current[d];
       try {
-        const res = await axios.get(`http://${local_ip}:3000/lianban_day`, { params: { date: d } });
+        const res = await axios.get(`/lianban_day`, { params: { date: d } });
         lianbanDayCacheRef.current[d] = res.data;
         return res.data;
       } catch (e) {
@@ -571,7 +571,7 @@ const Sentiment = () => {
   useEffect(() => {
     const fetchIntraday = async () => {
       try {
-        const res = await axios.get(`http://${local_ip}:3000/tech_emotion_intraday`);
+        const res = await axios.get(`/tech_emotion_intraday`);
         const today = dayjs().format('YYYYMMDD');
         const todayData = res.data?.data?.[today] || [];
         setTechIntradayData(todayData);
@@ -582,7 +582,7 @@ const Sentiment = () => {
         );
         if (hasIce) {
           try {
-            await axios.post(`http://${local_ip}:3000/mark_tech_index_ice`);
+            await axios.post(`/mark_tech_index_ice`);
           } catch (e) {
             console.error('标记冰点失败:', e);
           }
@@ -594,7 +594,7 @@ const Sentiment = () => {
 
     const fetch5Day = async () => {
       try {
-        const res = await axios.get(`http://${local_ip}:3000/tech_emotion_intraday_5day`);
+        const res = await axios.get(`/tech_emotion_intraday_5day`);
         setTechIntraday5DayData(res.data?.data || {});
       } catch (err) {
         console.error('Fetch tech emotion intraday 5day failed:', err);
@@ -1519,10 +1519,10 @@ const Sentiment = () => {
                         icon={<ReloadOutlined />}
                         onClick={async () => {
                           try {
-                            await axios.post(`http://${local_ip}:3000/update_emotion_data`);
+                            await axios.post(`/update_emotion_data`);
                             const [resToday, res5Day] = await Promise.all([
-                              axios.get(`http://${local_ip}:3000/tech_emotion_intraday`),
-                              axios.get(`http://${local_ip}:3000/tech_emotion_intraday_5day`),
+                              axios.get(`/tech_emotion_intraday`),
+                              axios.get(`/tech_emotion_intraday_5day`),
                             ]);
                             const today = dayjs().format('YYYYMMDD');
                             const todayData = resToday.data?.data?.[today] || [];
@@ -1534,7 +1534,7 @@ const Sentiment = () => {
                             );
                             if (hasIce) {
                               try {
-                                await axios.post(`http://${local_ip}:3000/mark_tech_index_ice`);
+                                await axios.post(`/mark_tech_index_ice`);
                               } catch (e) {
                                 console.error('标记冰点失败:', e);
                               }

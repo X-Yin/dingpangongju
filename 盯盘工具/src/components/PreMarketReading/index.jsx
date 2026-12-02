@@ -59,10 +59,10 @@ const PreMarketReading = () => {
     setCopyLoading(true);
     try {
       const [chuangyebanRes, kechuangbanRes, emotionRes, amountRes] = await Promise.all([
-        axios.get(`http://${local_ip}:3000/stock_data?code=sz399006&limit=100`),
-        axios.get(`http://${local_ip}:3000/stock_data?code=sh000688&limit=100`),
-        axios.get(`http://${local_ip}:3000/emotion_data`),
-        axios.get(`http://${local_ip}:3000/amount_history`),
+        axios.get(`/stock_data?code=sz399006&limit=100`),
+        axios.get(`/stock_data?code=sh000688&limit=100`),
+        axios.get(`/emotion_data`),
+        axios.get(`/amount_history`),
       ]);
 
       const historicalExperience = contentRef.current ? contentRef.current.innerText : '';

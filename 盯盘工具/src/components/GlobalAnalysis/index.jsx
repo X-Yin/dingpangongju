@@ -79,7 +79,7 @@ const GlobalAnalysis = () => {
   const fetchQuestionData = async () => {
     setCopyLoading(true);
     try {
-      const dataRes = await fetch(`http://${local_ip}:3000/global_analysis_data`);
+      const dataRes = await fetch(`/global_analysis_data`);
       if (!dataRes.ok) {
         toast.error('获取数据失败');
         return;
@@ -108,7 +108,7 @@ const GlobalAnalysis = () => {
     setContextModalVisible(true);
     setContextLoading(true);
     try {
-      const res = await fetch(`http://${local_ip}:3000/global_analysis_data`);
+      const res = await fetch(`/global_analysis_data`);
       if (!res.ok) {
         toast.error('获取数据失败');
         return;
@@ -153,7 +153,7 @@ const GlobalAnalysis = () => {
       // 先拉取全局分析数据作为 AI 上下文
       let context = null;
       try {
-        const dataRes = await fetch(`http://${local_ip}:3000/global_analysis_data`, {
+        const dataRes = await fetch(`/global_analysis_data`, {
           signal: controller.signal,
         });
         if (dataRes.ok) {
@@ -164,7 +164,7 @@ const GlobalAnalysis = () => {
         console.warn('获取全局分析数据失败，将不带上下文分析:', e);
       }
 
-      const response = await fetch(`http://${local_ip}:3000/api/zhipu_chat`, {
+      const response = await fetch(`/api/zhipu_chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

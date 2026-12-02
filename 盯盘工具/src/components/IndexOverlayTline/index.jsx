@@ -226,7 +226,7 @@ const IndexOverlayTline = ({
         // 1. 交易日历：指数日K线最近 100 个交易日（剔除今天，今天以实时线展示）
         let dates = [];
         try {
-            const res = await axios.get(`http://${local_ip}:3000/get_index_kline_data`);
+            const res = await axios.get(`/get_index_kline_data`);
             const klineKey = code === 'sz399006' ? 'chuangyebanData' : 'kechuangbanData';
             const kline = res.data?.[klineKey] || [];
             const todayStr = dayjs().format('YYYYMMDD');
@@ -252,7 +252,7 @@ const IndexOverlayTline = ({
             while (queue.length > 0) {
                 const dateStr = queue.shift();
                 try {
-                    const res = await axios.get(`http://${local_ip}:3000/stock_tline_data?code=${code}&date=${dateStr}`);
+                    const res = await axios.get(`/stock_tline_data?code=${code}&date=${dateStr}`);
                     const line = extractChangeLine(res.data);
                     if (line.length > 0) {
                         map[dateStr] = line;
@@ -280,7 +280,7 @@ const IndexOverlayTline = ({
         }
         const code = indexCodeRef.current;
         try {
-            const res = await axios.get(`http://${local_ip}:3000/get_stock_tline?code=${code}`);
+            const res = await axios.get(`/get_stock_tline?code=${code}`);
             // 已切换指数，丢弃过期响应
             if (code !== indexCodeRef.current) return null;
             const line = extractChangeLine(res.data);

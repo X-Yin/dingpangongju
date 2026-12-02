@@ -71,7 +71,7 @@ const useCloseOnArrowKey = (onClose) => {
 // 实时价格补齐：/stock_tline_data 取分时最后一点（last_px 优先，缺失时按昨收 × (1 + 涨幅) 折算）
 const fetchStockPrice = async (code) => {
   try {
-    const res = await axios.get(`http://${local_ip}:3000/stock_tline_data`, { params: { code } });
+    const res = await axios.get(`/stock_tline_data`, { params: { code } });
     const line = res.data?.line || [];
     const latest = line[line.length - 1] || null;
     const preclose = Number(res.data?.preclose_px);
@@ -240,7 +240,7 @@ const GlobalDiagnosisAlert = () => {
       if (!isTradingDay(now) || shownToday()) return;
       if (minuteOfDay < 9 * 60 + 5 || minuteOfDay >= 9 * 60 + 30) return;
       try {
-        const res = await axios.get(`http://${local_ip}:3000/wash_fusion_extreme_odds_snapshot`);
+        const res = await axios.get(`/wash_fusion_extreme_odds_snapshot`);
         const d = res.data?.data || null;
         const first = Array.isArray(d?.firstBoard) ? d.firstBoard : [];
         const second = Array.isArray(d?.secondBoard) ? d.secondBoard : [];
@@ -319,7 +319,7 @@ const GlobalDiagnosisAlert = () => {
     // 科技进攻源（tech_attack / attack_defense）：使用后端唯一买点候选 pickCode（已应用过热/一字板/顺延规则）
     if (!isExtreme) {
       try {
-        const res = await axios.post(`http://${local_ip}:3000/top_gainers_by_market`, { limit: 10 });
+        const res = await axios.post(`/top_gainers_by_market`, { limit: 10 });
         const d = res.data?.data || {};
         const cybPassed = d.cybGate?.passed === true;
         const starPassed = d.starGate?.passed === true;
@@ -340,7 +340,7 @@ const GlobalDiagnosisAlert = () => {
     // 情绪游资源（extreme_win / attack_defense）：顺周期完整买点股前三 + 逆周期择时触发股前三
     if (isExtreme || isDefense) {
       try {
-        const res = await axios.post(`http://${local_ip}:3000/hot_money_leader_list`, { limit: 50 });
+        const res = await axios.post(`/hot_money_leader_list`, { limit: 50 });
         const d = res.data?.data || {};
         const forward = (d.stocks || []).filter((s) => s.buyPointHit && !s.isLimitUp).slice(0, 3);
         const rev = ((d.reverse?.stocks) || []).filter((s) => s.timingPassed).slice(0, 3)
@@ -1062,7 +1062,7 @@ const StrategySignalCard = ({ alert, onClose }) => {
   const markAllRead = async () => {
     setMarking(true);
     try {
-      await axios.post(`http://${local_ip}:3000/strategy_signals/read_all`);
+      await axios.post(`/strategy_signals/read_all`);
       toast.success('策略信号已全部标记为已读');
       onClose();
     } catch (e) {

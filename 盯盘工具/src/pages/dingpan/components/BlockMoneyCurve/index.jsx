@@ -50,7 +50,7 @@ const BlockMoneyCurve = ({ onRefreshingChange }, ref) => {
   // 获取板块资金分时数据
   const fetchTimeData = useCallback(async () => {
     try {
-      const resp = await axios.get(`http://${local_ip}:3000/get_block_money_change_time`);
+      const resp = await axios.get(`/get_block_money_change_time`);
       const newData = resp.data || [];
       setFramesData(newData.filter(i => Number(i.time) > 93000));
     } catch (err) {
@@ -67,7 +67,7 @@ const BlockMoneyCurve = ({ onRefreshingChange }, ref) => {
     setRefreshing(true);
     onRefreshingChange?.(true);
     try {
-      const resp = await axios.get(`http://${local_ip}:3000/get_block_money_change`);
+      const resp = await axios.get(`/get_block_money_change`);
       const list = resp.data || [];
       if (list.length) {
         let time = dayjs().format('HHmmss');

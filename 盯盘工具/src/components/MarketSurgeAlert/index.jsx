@@ -82,7 +82,7 @@ const MarketSurgeAlert = () => {
     const seq = ++fetchSeqRef.current;
     setLoading(true);
     try {
-      const res = await axios.get(`http://${local_ip}:3000/api/key_blocks_realtime`, {
+      const res = await axios.get(`/api/key_blocks_realtime`, {
         params: { names: TARGET_BLOCKS.join(',') },
         timeout: 120000,
       });

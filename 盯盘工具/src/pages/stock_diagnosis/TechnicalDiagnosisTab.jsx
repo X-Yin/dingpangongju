@@ -95,7 +95,7 @@ const TechnicalDiagnosisTab = ({
       setSlopeLoading(true);
       setSlopeError('');
       const query = forceRefresh ? '?forceRefresh=1' : '';
-      const res = await axios.get(`http://${local_ip}:3000/ma_slope_diagnosis${query}`);
+      const res = await axios.get(`/ma_slope_diagnosis${query}`);
       if (res.data?.success) {
         setSlopeData(res.data.data || null);
         return;
@@ -173,7 +173,7 @@ const TechnicalDiagnosisTab = ({
       try {
         if (chartType === 'kline') {
           const promises = stocks.map(stock => 
-            axios.get(`http://${local_ip}:3000/stock_data`, { params: { code: stock.code, limit: 30 } })
+            axios.get(`/stock_data`, { params: { code: stock.code, limit: 30 } })
           );
           const results = await Promise.all(promises);
           const newKlineData = {};
@@ -186,7 +186,7 @@ const TechnicalDiagnosisTab = ({
           setStockKlineData(newKlineData);
         } else {
           const promises = stocks.map(stock => 
-            axios.get(`http://${local_ip}:3000/stock_tline_data`, { params: { code: stock.code } })
+            axios.get(`/stock_tline_data`, { params: { code: stock.code } })
           );
           const results = await Promise.all(promises);
           const newTimelineData = {};
@@ -639,7 +639,7 @@ const TechnicalDiagnosisTab = ({
                       type="primary"
                       icon={<StarOutlined />}
                       onClick={() => {
-                        axios.post(`http://${local_ip}:3000/toggle_stock_important`, { code: stock.code })
+                        axios.post(`/toggle_stock_important`, { code: stock.code })
                           .then((res) => {
                             if (res.data.success) {
                               toast.success(`已将 ${stock.stockName || stock.code} 标记为重点股票`);

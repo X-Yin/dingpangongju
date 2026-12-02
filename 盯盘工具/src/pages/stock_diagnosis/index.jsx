@@ -57,7 +57,7 @@ const StockDiagnosis = () => {
   const fetchStockData = async () => {
     try {
       setLoading(true);
-      const res = await axios.get(`http://${local_ip}:3000/get_all_stock_data`);
+      const res = await axios.get(`/get_all_stock_data`);
       if (Array.isArray(res.data)) {
         setStockList(res.data);
       }
@@ -73,7 +73,7 @@ const StockDiagnosis = () => {
       setTechnicalLoading(true);
       setTechnicalError('');
       const query = forceRefresh ? '?forceRefresh=1' : '';
-      const res = await axios.get(`http://${local_ip}:3000/technical_diagnosis${query}`);
+      const res = await axios.get(`/technical_diagnosis${query}`);
       if (res.data?.success) {
         setTechnicalData(res.data.data || null);
         return;
@@ -92,7 +92,7 @@ const StockDiagnosis = () => {
       setMultiDayLoading(true);
       setMultiDayError('');
       const query = forceRefresh ? '?forceRefresh=1' : '';
-      const res = await axios.get(`http://${local_ip}:3000/diagnose_resilience_multi_day${query}`);
+      const res = await axios.get(`/diagnose_resilience_multi_day${query}`);
       if (res.data?.success) {
         setMultiDayData(res.data.data || null);
         return;
@@ -113,7 +113,7 @@ const StockDiagnosis = () => {
     }
     try {
       setBatchAddImportantLoading(true);
-      const res = await axios.post(`http://${local_ip}:3000/batch_set_important`, { codes });
+      const res = await axios.post(`/batch_set_important`, { codes });
       if (res.data?.success) {
         const { updatedCount, totalRequested } = res.data;
         if (updatedCount > 0) {
@@ -168,7 +168,7 @@ const StockDiagnosis = () => {
 
   const handleToggleImportantFromTechnical = async (record) => {
     try {
-      const res = await axios.post(`http://${local_ip}:3000/toggle_stock_important`, { code: record.code });
+      const res = await axios.post(`/toggle_stock_important`, { code: record.code });
       if (!res.data?.success) {
         toast.error(res.data?.message || '加入重点监控失败');
         return;
@@ -255,7 +255,7 @@ const StockDiagnosis = () => {
     setResilienceResultOpen(true);
     try {
       const stockCodes = stocks.map(s => s.code);
-      const res = await axios.post(`http://${local_ip}:3000/diagnose_resilience`, { stockCodes });
+      const res = await axios.post(`/diagnose_resilience`, { stockCodes });
       if (res.data.success) {
         setResilienceResults(res.data.data);
       } else {

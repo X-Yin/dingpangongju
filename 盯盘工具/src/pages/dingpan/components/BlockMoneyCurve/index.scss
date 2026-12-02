@@ -31,7 +31,8 @@
   position: relative;
   border-radius: 14px;
   overflow: hidden;
-  background: rgba(247, 250, 255, 0.72);
+  /* 背景统一白色，与主力资金/成交量折线图保持一致 */
+  background: #ffffff;
   border: 1px solid rgba(18, 33, 58, 0.06);
   min-height: 0;
 }

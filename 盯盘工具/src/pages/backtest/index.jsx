@@ -9,7 +9,7 @@ const Backtest = () => {
   const [dates, setDates] = useState([]);
 
   useEffect(() => {
-    axios.get(`http://${local_ip}:3000/training_camp/dates`)
+    axios.get(`/training_camp/dates`)
       .then(r => setDates(Array.isArray(r.data) ? r.data : []))
       .catch(() => toast.error('获取可回放日期失败'));
   }, []);

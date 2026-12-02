@@ -37,7 +37,7 @@ const CARD_LAYOUT_OPTIONS = [
 const PIN_STORAGE_KEY = 'theme_monitor_pinned_stocks'; // { [themeKey]: [{ code, pinnedAt }] }
 const FAST_POLL_INTERVAL = 3000; // 龙头 + 置顶个股行情刷新间隔（其余个股仍跟随 10s 聚合轮询）
 const CHIP_THEME_COUNT = 9; // 横幅条题材 chip 上限（与后端 /theme_monitor_all 一致）
-const API_BASE = `http://${local_ip}:3000`;
+const API_BASE = ``;
 
 const formatPct = (v, { sign = true } = {}) => {
   if (v === undefined || v === null || Number.isNaN(Number(v))) return '--';
@@ -72,7 +72,7 @@ const SentimentHistoryModal = ({ visible, onCancel }) => {
     if (!visible) return;
     let cancelled = false;
     setLoading(true);
-    axios.get(`http://${local_ip}:3000/lianban_sentiment_series`)
+    axios.get(`/lianban_sentiment_series`)
       .then((res) => {
         if (!cancelled) setSeries(Array.isArray(res.data) ? res.data : []);
       })
@@ -184,7 +184,7 @@ const ThemeBacktrackPanel = ({ active, initialTheme, onOpenStockKline }) => {
     setStocksByTheme({});
     stocksCacheRef.current.clear();
     setSelectedKeys(initialTheme?.key ? [initialTheme.key] : []);
-    axios.get(`http://${local_ip}:3000/theme_history`, { params: { days: 30 } })
+    axios.get(`/theme_history`, { params: { days: 30 } })
       .then((res) => {
         if (cancelled) return;
         const d = res.data || {};
@@ -214,7 +214,7 @@ const ThemeBacktrackPanel = ({ active, initialTheme, onOpenStockKline }) => {
     let cancelled = false;
     setStocksLoading(true);
     Promise.all(missing.map((k) => (
-      axios.get(`http://${local_ip}:3000/theme_day_stocks`, { params: { date: selectedDate, theme: k } })
+      axios.get(`/theme_day_stocks`, { params: { date: selectedDate, theme: k } })
         .then((res) => [k, res.data?.stocks || []])
         .catch(() => [k, []])
     ))).then((entries) => {
@@ -1366,7 +1366,7 @@ const ThemeMonitor = () => {
   useEffect(() => {
     const fetchCustom = async () => {
       try {
-        const res = await axios.get(`http://${local_ip}:3000/theme_custom/list`);
+        const res = await axios.get(`/theme_custom/list`);
         setCustomStore(res.data?.data || { themes: [], overrides: {}, order: [] });
       } catch (err) {
         console.error('获取自定义题材数据失败:', err);
@@ -1376,7 +1376,7 @@ const ThemeMonitor = () => {
       if (pollingRef.current) return;
       pollingRef.current = true;
       try {
-        const res = await axios.get(`http://${local_ip}:3000/theme_monitor_all`);
+        const res = await axios.get(`/theme_monitor_all`);
         const d = res.data || {};
         const analysisData = d.analysis || null;
         setOverview(d.overview || null);
@@ -1414,7 +1414,7 @@ const ThemeMonitor = () => {
 
   const handleReorder = useCallback((keys) => {
     setCustomStore((prev) => ({ ...prev, order: keys }));
-    axios.post(`http://${local_ip}:3000/theme_custom/save_order`, { order: keys }).catch((err) => {
+    axios.post(`/theme_custom/save_order`, { order: keys }).catch((err) => {
       console.error('保存题材排序失败:', err);
     });
   }, []);
@@ -1428,7 +1428,7 @@ const ThemeMonitor = () => {
       cancelText: '取消',
       onOk: async () => {
         try {
-          const res = await axios.post(`http://${local_ip}:3000/theme_custom/delete_theme`, { id: chip.id });
+          const res = await axios.post(`/theme_custom/delete_theme`, { id: chip.id });
           if (!res.data?.success) throw new Error(res.data?.message);
           toast.success(`已删除自定义题材「${chip.board}」`);
           await reloadCustom();

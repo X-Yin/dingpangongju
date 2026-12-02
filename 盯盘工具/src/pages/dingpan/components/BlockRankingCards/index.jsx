@@ -77,7 +77,7 @@ const BlockRankingCards = ({ topAndBottomBlockData, onBlockClick, renderBlockSto
         return (
             <div style={{ marginBottom: 8 }}>
                 <Card
-                    title={<><RiseOutlined style={{ marginRight: 8, userSelect: 'none' }} /> 自定义板块涨跌幅</>}
+                    title={<><RiseOutlined style={{ marginRight: 8, userSelect: 'none' }} /> 板块涨跌幅</>}
                     className="monitor-card compact-head-card block-ranking-expanded-card"
                     variant="borderless"
                     bodyStyle={{ padding: '12px 14px', overflow: 'auto' }}
@@ -173,7 +173,7 @@ const BlockRankingCards = ({ topAndBottomBlockData, onBlockClick, renderBlockSto
                     </Card>
                 ) : (
                     <Card
-                        title={<><RiseOutlined style={{ marginRight: 8, userSelect: 'none' }} /> 自定义板块涨幅前十</>}
+                        title={<><RiseOutlined style={{ marginRight: 8, userSelect: 'none' }} /> 板块涨幅前十</>}
                         className="monitor-card compact-head-card"
                         variant="borderless"
                         bodyStyle={{ padding: '12px 14px' }}
@@ -282,7 +282,7 @@ const BlockRankingCards = ({ topAndBottomBlockData, onBlockClick, renderBlockSto
                     </Card>
                 ) : (
                     <Card
-                        title={<><FallOutlined style={{ marginRight: 8 }} /> 自定义板块跌幅前十</>}
+                        title={<><FallOutlined style={{ marginRight: 8 }} /> 板块跌幅前十</>}
                         className="monitor-card compact-head-card"
                         variant="borderless"
                         bodyStyle={{ padding: '12px 14px' }}

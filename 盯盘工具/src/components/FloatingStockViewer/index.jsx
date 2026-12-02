@@ -512,9 +512,9 @@ const FloatingStockViewer = () => {
         setKLoading(true);
         setValuationLoading(true);
         const [kRes, zyjsRes, valRes] = await Promise.allSettled([
-            axios.get(`http://${local_ip}:3000/stock_data`, { params: { code, limit: 100 } }),
-            axios.get(`http://${local_ip}:3000/api/ak/stock_zyjs`, { params: { code: symbol } }),
-            axios.get(`http://${local_ip}:3000/stock_valuation`, { params: { code } }),
+            axios.get(`/stock_data`, { params: { code, limit: 100 } }),
+            axios.get(`/api/ak/stock_zyjs`, { params: { code: symbol } }),
+            axios.get(`/stock_valuation`, { params: { code } }),
         ]);
         if (stockCodeRef.current !== code) return;
         if (kRes.status === 'fulfilled' && Array.isArray(kRes.value?.data)) {
@@ -555,7 +555,7 @@ const FloatingStockViewer = () => {
         setDayTlineLoading(true);
         setDayTlineData([]);
         try {
-            const res = await axios.get(`http://${local_ip}:3000/stock_tline_data`, { params: { code, date: dateInt } });
+            const res = await axios.get(`/stock_tline_data`, { params: { code, date: dateInt } });
             setDayTlineData(res.data?.line || []);
         } catch (e) {
             console.error('获取当日分时数据失败:', e);
@@ -576,7 +576,7 @@ const FloatingStockViewer = () => {
             const [basisData, indexQuotes, quoteRes] = await Promise.all([
                 fetchAbnormalBasis([code]),
                 fetchIndexQuotes().catch(() => ({})),
-                axios.get(`http://${local_ip}:3000/theme_monitor_quotes`, { params: { codes: code } }),
+                axios.get(`/theme_monitor_quotes`, { params: { codes: code } }),
             ]);
             const basis = basisData?.[code];
             if (!basis) {
@@ -612,7 +612,7 @@ const FloatingStockViewer = () => {
         if (!showScores || !stockCode || !klineRangeKey || scoresData) return undefined;
         let cancelled = false;
         const [startDate, endDate] = klineRangeKey.split('-');
-        axios.get(`http://${local_ip}:3000/stock_history_analysis`, {
+        axios.get(`/stock_history_analysis`, {
             params: { code: stockCode, startDate, endDate },
         })
             .then(res => {

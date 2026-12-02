@@ -30,7 +30,7 @@ const StockTimeLineModal = ({
     setLoading(true);
     try {
       // 获取真实分时数据
-      const response = await axios.get(`http://${local_ip}:3000/stock_tlline_data`, {
+      const response = await axios.get(`/stock_tlline_data`, {
         params: { code }
       });
       

@@ -32,7 +32,7 @@ export const ensureReplayMinuteTlineByDate = (codes, date) => {
     const key = `${date}_${code}`;
     if (minuteTlineCache.has(key) || minuteTlineFetching.has(key)) return;
     minuteTlineFetching.add(key);
-    axios.get(`http://${local_ip}:3000/stock_tline_data`, { params: { code, date } })
+    axios.get(`/stock_tline_data`, { params: { code, date } })
       .then((res) => {
         minuteTlineCache.set(key, mapTlineLineToPoints(res.data?.line));
       })

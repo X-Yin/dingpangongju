@@ -708,5 +708,15 @@
     "secu_code": "sz301391",
     "secu_name": "卡莱特",
     "TotalShares": 95014811
+  },
+  {
+    "secu_code": "sz300454",
+    "secu_name": "深信服",
+    "TotalShares": 431559055
+  },
+  {
+    "secu_code": "sh688030",
+    "secu_name": "山石网科",
+    "TotalShares": 180238292
   }
 ]

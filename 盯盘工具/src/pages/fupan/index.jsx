@@ -1199,7 +1199,7 @@ const Fupan = () => {
   const fetchNotesList = useCallback(async () => {
     setNotesLoading(true);
     try {
-      const res = await axios.get(`http://${local_ip}:3000/fupan/notes`);
+      const res = await axios.get(`/fupan/notes`);
       if (res.data.success) {
         const sortedNotes = (res.data.data || []).sort((a, b) => b.date - a.date);
         setNotesList(sortedNotes);
@@ -1213,7 +1213,7 @@ const Fupan = () => {
 
   const fetchIndexKlineData = async () => {
     try {
-      const res = await axios.get(`http://${local_ip}:3000/emotion_data`);
+      const res = await axios.get(`/emotion_data`);
       const klineData = res.data.indexKlineData || null;
       setIndexKlineData(klineData);
       setTechIndexData(Array.isArray(res.data.techIndexData) ? res.data.techIndexData : []);
@@ -1241,7 +1241,7 @@ const Fupan = () => {
     if (!date) return;
     setTlineLoading(true);
     try {
-      const res = await axios.get(`http://${local_ip}:3000/fupan/index_tline?date=${date}`);
+      const res = await axios.get(`/fupan/index_tline?date=${date}`);
       if (res.data.success) {
         setTlineData(res.data.data);
       } else {
@@ -1259,7 +1259,7 @@ const Fupan = () => {
     if (!date) return;
     setFundLoading(true);
     try {
-      const res = await axios.get(`http://${local_ip}:3000/fund_snapshot/data?date=${date}`);
+      const res = await axios.get(`/fund_snapshot/data?date=${date}`);
       if (res.data?.success) {
         setFundData(res.data.data);
       } else {
@@ -1280,7 +1280,7 @@ const Fupan = () => {
       if (date) params.append('date', date);
       if (forceRefresh) params.append('refresh', '1');
       const query = params.toString();
-      const res = await axios.get(`http://${local_ip}:3000/overnight_meigu${query ? `?${query}` : ''}`);
+      const res = await axios.get(`/overnight_meigu${query ? `?${query}` : ''}`);
       if (res.data?.success) {
         setMeiguData(res.data.data || []);
       } else {
@@ -1297,7 +1297,7 @@ const Fupan = () => {
   const fetchNoteByDate = useCallback(async (date) => {
     if (!date) return;
     try {
-      const res = await axios.get(`http://${local_ip}:3000/fupan/note?date=${date}`);
+      const res = await axios.get(`/fupan/note?date=${date}`);
       if (res.data.success && res.data.data) {
         setCurrentNote(res.data.data.content || '');
         setCurrentTitle(res.data.data.title || formatDateStr(date) + ' 复盘');
@@ -1344,10 +1344,10 @@ const Fupan = () => {
       const startDate = dayjs('2026-04-01').format('YYYY-MM-DD');
       const endDate = dayjs().format('YYYY-MM-DD');
       const [techRes, categoryRes, blockRes, blockHistoryRes] = await Promise.all([
-        axios.get(`http://${local_ip}:3000/tech_block_ratio`, { params: { startDate, endDate } }),
-        axios.get(`http://${local_ip}:3000/block_category_ratio`, { params: { startDate, endDate } }),
-        axios.get(`http://${local_ip}:3000/block`),
-        axios.get(`http://${local_ip}:3000/block_avg_change_history`, { params: { days: 20 } })
+        axios.get(`/tech_block_ratio`, { params: { startDate, endDate } }),
+        axios.get(`/block_category_ratio`, { params: { startDate, endDate } }),
+        axios.get(`/block`),
+        axios.get(`/block_avg_change_history`, { params: { days: 20 } })
           .catch(() => ({ data: [] })),
       ]);
 
@@ -1430,7 +1430,7 @@ const Fupan = () => {
     
     setSaving(true);
     try {
-      const res = await axios.post(`http://${local_ip}:3000/fupan/save`, {
+      const res = await axios.post(`/fupan/save`, {
         date: selectedDate,
         title,
         content,
@@ -1459,7 +1459,7 @@ const Fupan = () => {
 
   const handleDeleteNote = async (date) => {
     try {
-      const res = await axios.delete(`http://${local_ip}:3000/fupan/note?date=${date}`);
+      const res = await axios.delete(`/fupan/note?date=${date}`);
       if (res.data.success) {
         toast.success('删除成功');
         fetchNotesList();

@@ -3827,5 +3827,12 @@
     "marketValue": 8204725170,
     "circulatingMarketValue": 7968230770,
     "updatedAt": "2026-11-28 15:00:43"
+  },
+  {
+    "code": "sz301316",
+    "name": "慧博云通",
+    "marketValue": 20176013990,
+    "circulatingMarketValue": 19558456376,
+    "updatedAt": "2026-12-01 09:24:35"
   }
 ]

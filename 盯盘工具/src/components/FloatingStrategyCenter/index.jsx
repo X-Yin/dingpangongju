@@ -117,7 +117,7 @@ const FloatingStrategyCenter = () => {
 
   const fetchSignals = useCallback(async () => {
     try {
-      const res = await axios.get(`http://${local_ip}:3000/strategy_signals`);
+      const res = await axios.get(`/strategy_signals`);
       const list = Array.isArray(res.data) ? res.data : [];
       const newUnread = list.filter(g => g && g.id && !seenIdsRef.current.has(g.id) && !g.read);
       list.forEach(g => g && g.id && seenIdsRef.current.add(g.id));
@@ -132,7 +132,7 @@ const FloatingStrategyCenter = () => {
 
   const fetchDefinitions = useCallback(async () => {
     try {
-      const res = await axios.get(`http://${local_ip}:3000/strategy_definitions`);
+      const res = await axios.get(`/strategy_definitions`);
       setDefinitions(Array.isArray(res.data) ? res.data : []);
     } catch (e) {
       console.error('获取策略定义失败:', e);
@@ -174,7 +174,7 @@ const FloatingStrategyCenter = () => {
   const markRead = useCallback(async (id) => {
     if (!id) return;
     try {
-      await axios.post(`http://${local_ip}:3000/strategy_signals/read`, { id });
+      await axios.post(`/strategy_signals/read`, { id });
       setSignals(prev => prev.map(g => g.id === id ? { ...g, read: true } : g));
     } catch (e) {
       console.error('标记已读失败:', e);
@@ -183,7 +183,7 @@ const FloatingStrategyCenter = () => {
 
   const markAllRead = useCallback(async () => {
     try {
-      await axios.post(`http://${local_ip}:3000/strategy_signals/read_all`);
+      await axios.post(`/strategy_signals/read_all`);
       setSignals(prev => prev.map(g => ({ ...g, read: true })));
     } catch (e) {
       console.error('全部标记已读失败:', e);
@@ -193,7 +193,7 @@ const FloatingStrategyCenter = () => {
   // 获取可回测日期
   const fetchBacktestDates = useCallback(async () => {
     try {
-      const res = await axios.get(`http://${local_ip}:3000/backtest/dates`);
+      const res = await axios.get(`/backtest/dates`);
       const dates = Array.isArray(res.data) ? res.data : [];
       setBacktestDates(dates);
       if (dates.length > 0 && !selectedBacktestDate) {
@@ -213,7 +213,7 @@ const FloatingStrategyCenter = () => {
     setAiDiagnosisResult(null);
     try {
       const res = await axios.post(
-        `http://${local_ip}:3000/backtest/ai_run`,
+        `/backtest/ai_run`,
         { date: selectedBacktestDate, strategies: null },
         { timeout: 300000 }
       );
@@ -235,7 +235,7 @@ const FloatingStrategyCenter = () => {
     setContextLoading(true);
     try {
       const res = await axios.post(
-        `http://${local_ip}:3000/backtest/get_context`,
+        `/backtest/get_context`,
         { date: selectedBacktestDate, strategies: null },
         { timeout: 120000 }
       );

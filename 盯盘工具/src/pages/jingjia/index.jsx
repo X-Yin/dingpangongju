@@ -26,7 +26,7 @@ const JingJiaQiangChou = () => {
 
     const fetchData = async () => {
         try {
-            const response = await axios.get(`http://${local_ip}:3000/jingjia_data`);
+            const response = await axios.get(`/jingjia_data`);
             const jingjiaList = response.data || [];
             
             // 为每项注入上一次的涨幅数据
@@ -63,7 +63,7 @@ const JingJiaQiangChou = () => {
         try {
             // 批量请求所有股票的分时数据
             const promises = list.map(stock => 
-                axios.get(`http://${local_ip}:3000/stock_tline_data`, {
+                axios.get(`/stock_tline_data`, {
                     params: { code: stock.code }
                 }).then(res => {
                     newTlineMap[stock.code] = res.data?.line || [];

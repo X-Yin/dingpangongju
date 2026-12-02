@@ -64,7 +64,7 @@ const SmartBacktestDiagnosisTab = ({ onStockClick }) => {
 
     try {
       const [start, end] = dateRange;
-      const res = await axios.post(`http://${local_ip}:3000/smart_backtest_run`, {
+      const res = await axios.post(`/smart_backtest_run`, {
         startDate: start.format('YYYY-MM-DD'),
         endDate: end.format('YYYY-MM-DD'),
         strategy: selectedStrategy,

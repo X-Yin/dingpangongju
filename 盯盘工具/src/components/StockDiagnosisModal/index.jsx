@@ -40,9 +40,9 @@ const StockDiagnosisModal = ({ visible, onCancel, code, stockName }) => {
     setIndexLabel(`${getIndexName(indexCode)}(${indexCode})`);
 
     try {
-      const stockRes = await axios.get(`http://${local_ip}:3000/stock_tline_data`, { params: { code } });
+      const stockRes = await axios.get(`/stock_tline_data`, { params: { code } });
       const stockLine = stockRes.data?.line || [];
-      const indexRes = await axios.get(`http://${local_ip}:3000/stock_tline_data`, { params: { code: indexCode } });
+      const indexRes = await axios.get(`/stock_tline_data`, { params: { code: indexCode } });
       const indexLine = indexRes.data?.line || [];
 
       setContextObj({
@@ -70,7 +70,7 @@ const StockDiagnosisModal = ({ visible, onCancel, code, stockName }) => {
     abortRef.current = controller;
 
     try {
-      const response = await fetch(`http://${local_ip}:3000/api/zhipu_chat`, {
+      const response = await fetch(`/api/zhipu_chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content: PROMPT_TEXT, context: contextObj }),

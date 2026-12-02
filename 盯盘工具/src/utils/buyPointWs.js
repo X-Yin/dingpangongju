@@ -6,9 +6,10 @@
 //       （卖点：情绪游资-极致胜率模式下命中即推送；其余模式为「命中且进入新的 5 分钟桶」）
 //   多个页面/组件共享同一连接；断线指数退避重连，页面重新可见时主动重连。
 import axios from 'axios';
-import { local_ip } from '../constant';
 
-const WS_URL = `ws://${local_ip}:3000/ws`;
+// WebSocket 走同源：浏览器当前访问的 host 是什么，就用什么（localhost / 局域网 IP / 域名）
+// Vite dev server 在 /ws 上代理到后端 3000 端口；生产部署时由反向代理把 /ws 转发到后端
+const WS_URL = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws`;
 const RECONNECT_BASE_MS = 2000;
 const RECONNECT_MAX_MS = 30000;
 const PUSH_TYPES = ['buy_point', 'sell_point', 'buy_point_blocked', 'fund_gate', 'ice_delay_wait', 'wash_fusion_candidates', 'wash_fusion_buy', 'ice_rebound_candidates', 'ice_rebound_buy', 'strategy_signal', 'emotion_resonance', 'buy_point_preheat', 'monitor_snapshot', 'market_surge_alert'];
@@ -85,7 +86,7 @@ export const replayPendingAlerts = async () => {
   if (replaying || activeCount() === 0) return;
   replaying = true;
   try {
-    const res = await axios.get(`http://${local_ip}:3000/pending_alerts`, { timeout: 5000 });
+    const res = await axios.get(`/pending_alerts`, { timeout: 5000 });
     const list = Array.isArray(res.data) ? res.data : [];
     if (list.length === 0) return;
     const shown = loadShownIds();
@@ -260,7 +261,7 @@ export const subscribeWashFusionBuyPush = (handler) => subscribePush('wash_fusio
 
 // 冰点反弹-率先冲击5%（2026-11-28 用户新增）：
 //   候选池 { type:'ice_rebound_candidates', open, ts, data:{ date, updatedAt, minute, pushing, gateOpen,
-//     gates:{ prevTechEmotion, recentOver }, poolSize, dayEvent, candidates, checks, notified } }
+//     gates:{ prevTechEmotion, iceSeq }, poolSize, dayEvent, candidates, checks, notified } }
 //     前端 5s 轮询 /ice_rebound_snapshot + 本推送刷新（开盘实战页候选卡片 + 买点诊断卡共用）
 //   买点触发 { type:'ice_rebound_buy', open:true, ts, data:{ date, source, sourceLabel,
 //     stocks:[{ code, name, event:{minute,px,pct}, ... }], checks, rules } }
@@ -332,7 +333,7 @@ export const subscribeDebugWs = (handler) => {
 export const syncStrategyMode = async (mode) => {
   if (mode === 'multi_mode') return;
   try {
-    await axios.post(`http://${local_ip}:3000/set_strategy_mode`, { mode });
+    await axios.post(`/set_strategy_mode`, { mode });
   } catch (e) {
     console.error('同步策略模式到后端失败:', e);
   }
@@ -342,7 +343,7 @@ export const syncStrategyMode = async (mode) => {
 // 后端买点诊断按列表内全部模式并行执行
 export const syncStrategyModes = async (modes) => {
   try {
-    await axios.post(`http://${local_ip}:3000/set_strategy_modes`, { modes });
+    await axios.post(`/set_strategy_modes`, { modes });
   } catch (e) {
     console.error('同步多选策略模式到后端失败:', e);
   }
@@ -351,7 +352,7 @@ export const syncStrategyModes = async (modes) => {
 // 拉取后端已缓存的多选模式列表（打开多选弹窗时回显；后端为持久化真源）
 export const fetchStrategyModes = async () => {
   try {
-    const res = await axios.get(`http://${local_ip}:3000/get_strategy_modes`);
+    const res = await axios.get(`/get_strategy_modes`);
     return Array.isArray(res.data?.data?.modes) ? res.data.data.modes : null;
   } catch (e) {
     console.error('获取多选策略模式失败:', e);

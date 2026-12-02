@@ -67,7 +67,7 @@ const BlockStrengthAlert = () => {
   // 拉取自定义板块股票，用于计算重叠股票
   const loadCustomBlocks = useCallback(async () => {
     try {
-      const resp = await axios.get(`http://${local_ip}:3000/block`, { timeout: 30 * 1000 });
+      const resp = await axios.get(`/block`, { timeout: 30 * 1000 });
       const blocks = Array.isArray(resp.data) ? resp.data : [];
       customBlocksRef.current = blocks;
     } catch (error) {
@@ -84,7 +84,7 @@ const BlockStrengthAlert = () => {
     setOverlapLoading(true);
     setOverlaps([]);
     try {
-      const resp = await axios.get(`http://${local_ip}:3000/block_volume_ratio_stocks`, {
+      const resp = await axios.get(`/block_volume_ratio_stocks`, {
         params: { name: blockName },
         timeout: 60 * 1000,
       });
@@ -131,7 +131,7 @@ const BlockStrengthAlert = () => {
   // 轮询强度分时数据，检测向上突破 30 分
   const poll = useCallback(async () => {
     try {
-      const resp = await axios.get(`http://${local_ip}:3000/block_strength_intraday`, { timeout: 30 * 1000 });
+      const resp = await axios.get(`/block_strength_intraday`, { timeout: 30 * 1000 });
       const data = resp.data || {};
       const points = Array.isArray(data.points) ? data.points : [];
       const latest = points[points.length - 1];

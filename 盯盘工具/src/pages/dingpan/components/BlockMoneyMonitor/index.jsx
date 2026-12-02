@@ -22,7 +22,7 @@ const BlockMoneyMonitor = ({ targetBlocks, displayBlocks, bigChangeThreshold, on
 
         const fetchBlockMoneyChange = async () => {
             try {
-                const response = await axios.get(`http://${local_ip}:3000/get_block_money_change`);
+                const response = await axios.get(`/get_block_money_change`);
                 const data = response.data || [];
                 // 筛选目标板块，按资金从大到小排序
                 const filteredData = data.filter(item => targetBlocks.includes(item.block));

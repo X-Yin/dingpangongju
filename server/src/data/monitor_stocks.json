@@ -1493,5 +1493,27 @@
     "watchMarketCap": true,
     "watchPE": true,
     "addedAt": "2026-11-29 21:55:14"
+  },
+  {
+    "code": "sz300454",
+    "name": "深信服",
+    "isImportant": false,
+    "blockName": "AI 安全",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-02 08:50:47"
+  },
+  {
+    "code": "sh688030",
+    "name": "山石网科",
+    "isImportant": false,
+    "blockName": "AI安全",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-02 12:47:09"
   }
 ]

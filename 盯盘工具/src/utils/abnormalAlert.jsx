@@ -2,7 +2,7 @@ import { Modal } from 'antd';
 import axios from 'axios';
 import { local_ip } from '../constant';
 
-const API_BASE = `http://${local_ip}:3000`;
+const API_BASE = ``;
 
 // A 股严重异常波动（异动）指标：连续 10 个交易日累计偏离值达 +100% / 跌幅 -50%，
 // 连续 30 个交易日累计偏离值达 +200% / 跌幅 -70%

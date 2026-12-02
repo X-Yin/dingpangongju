@@ -233,7 +233,7 @@ const StockFundFlowModal = ({ visible, onCancel, stockInfo = {}, code }) => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`http://${local_ip}:3000/stock_position_fund_flow`, {
+      const response = await axios.get(`/stock_position_fund_flow`, {
         params: { code },
       });
       setData(response.data || []);

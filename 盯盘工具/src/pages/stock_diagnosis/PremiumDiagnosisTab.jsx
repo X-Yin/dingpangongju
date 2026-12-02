@@ -26,7 +26,7 @@ const PremiumDiagnosisTab = () => {
             setLoading(true);
             setError('');
             const query = forceRefresh ? '?forceRefresh=1' : '';
-            const res = await axios.get(`http://${local_ip}:3000/premium_diagnosis${query}`);
+            const res = await axios.get(`/premium_diagnosis${query}`);
             if (res.data?.success) {
                 setData(res.data.data || null);
                 return;

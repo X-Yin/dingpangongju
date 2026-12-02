@@ -14,7 +14,7 @@ import MonthlyCurveTab from './MonthlyCurveTab';
 import StockKLineModal from '../../../../components/StockKLineModal';
 import toast from '../../../../components/Toast';
 
-const BASE = `http://${local_ip}:3000`;
+const BASE = ``;
 const fmtDate = (d) => (d ? `${d.substring(0, 4)}-${d.substring(4, 6)}-${d.substring(6, 8)}` : '--');
 
 // 策略趋势诊断弹窗：三档时间范围（默认范围 / 30 交易日 / 15 交易日）× 全部策略自动回测，

@@ -1,5 +1,139 @@
 [
   {
+    "date": "2026-12-02",
+    "operations": [
+      {
+        "id": "1796175150753_bzel",
+        "action": "buy",
+        "stockName": "芯基微装",
+        "stockCode": "sh688630",
+        "position": "",
+        "time": "09:32"
+      },
+      {
+        "id": "1796175656912_0miu",
+        "action": "sell",
+        "stockName": "杰普特",
+        "stockCode": "sh688025",
+        "position": "",
+        "time": "09:40"
+      },
+      {
+        "id": "1796175759710_hvg6",
+        "action": "buy",
+        "stockName": "中科飞测",
+        "stockCode": "sh688361",
+        "position": "",
+        "time": "09:42"
+      },
+      {
+        "id": "1796176124529_xji7",
+        "action": "sell",
+        "stockName": "德福科技",
+        "stockCode": "sz301511",
+        "position": "",
+        "time": "09:48"
+      },
+      {
+        "id": "1796176175431_w79s",
+        "action": "buy",
+        "stockName": "杰普特",
+        "stockCode": "sh688025",
+        "position": "",
+        "time": "09:49"
+      }
+    ],
+    "totalReturn": null,
+    "principleViolated": false,
+    "score": null,
+    "review": "",
+    "createdAt": "2026-12-02T01:32:30.807Z",
+    "updatedAt": "2026-12-02T01:49:35.618Z"
+  },
+  {
+    "date": "2026-12-01",
+    "operations": [
+      {
+        "id": "1796086686284_nnuc",
+        "action": "sell",
+        "stockName": "天孚通信",
+        "stockCode": "sz300394",
+        "position": "",
+        "time": "08:58"
+      },
+      {
+        "id": "1796088784209_xok8",
+        "action": "sell",
+        "stockName": "上纬新材",
+        "stockCode": "sh688585",
+        "position": "",
+        "time": "09:33"
+      },
+      {
+        "id": "1796090554133_10h0",
+        "action": "sell",
+        "stockName": "华丰科技",
+        "stockCode": "sh688629",
+        "position": "",
+        "time": "10:02"
+      },
+      {
+        "id": "1796090591491_ueqm",
+        "action": "buy",
+        "stockName": "德福科技",
+        "stockCode": "sz301511",
+        "position": "",
+        "time": "10:03"
+      },
+      {
+        "id": "1796108395767_q4um",
+        "action": "sell",
+        "stockName": "中科飞测",
+        "stockCode": "sh688361",
+        "position": "",
+        "time": "14:59"
+      },
+      {
+        "id": "1796109400940_c686",
+        "action": "buy",
+        "stockName": "慧博云通",
+        "stockCode": "sz301316",
+        "position": "",
+        "time": "15:16"
+      },
+      {
+        "id": "1796110074791_gatg",
+        "action": "sell",
+        "stockName": "慧博云通",
+        "stockCode": "sz301316",
+        "position": "",
+        "time": "15:27"
+      },
+      {
+        "id": "1796110082364_bd3v",
+        "action": "buy",
+        "stockName": "慧博云通",
+        "stockCode": "sz301316",
+        "position": "",
+        "time": "15:28"
+      },
+      {
+        "id": "1796110102321_m9ut",
+        "action": "sell",
+        "stockName": "慧博云通",
+        "stockCode": "sz301316",
+        "position": "",
+        "time": "15:28"
+      }
+    ],
+    "totalReturn": null,
+    "principleViolated": false,
+    "score": null,
+    "review": "",
+    "createdAt": "2026-12-01T00:58:12.924Z",
+    "updatedAt": "2026-12-01T07:28:26.830Z"
+  },
+  {
     "date": "2026-11-30",
     "operations": [
       {

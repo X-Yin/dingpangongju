@@ -1,24 +1,13 @@
 {
-  "lastSyncedEndDate": "20261130",
+  "lastSyncedEndDate": "20261202",
   "lastRange": {
-    "startDate": "20260831",
-    "endDate": "20261130"
+    "startDate": "20260902",
+    "endDate": "20261202"
   },
-  "lastSyncedAt": "2026-11-30 08:46:41",
-  "lastHoldings": [
-    {
-      "code": "sz300394",
-      "name": "天孚通信",
-      "buyDate": "20261127",
-      "buyPrice": 138.75,
-      "buyTime": "10:40",
-      "weight": 0.5
-    }
-  ],
+  "lastSyncedAt": "2026-12-02 08:46:04",
+  "lastHoldings": [],
   "added": [],
-  "skipped": [
-    "天孚通信（同股票同买入日持仓已存在）"
-  ],
+  "skipped": [],
   "attempts": 0,
-  "attemptsDate": "2026-11-30"
+  "attemptsDate": "2026-12-02"
 }

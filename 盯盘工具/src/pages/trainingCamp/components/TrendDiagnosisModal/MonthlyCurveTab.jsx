@@ -7,7 +7,7 @@ import axios from 'axios';
 import { local_ip } from '../../../../constant';
 import { StrategyCard } from '../BacktestReportModal';
 
-const BASE = `http://${local_ip}:3000`;
+const BASE = ``;
 const fmtDate = (d) => (d ? `${d.substring(0, 4)}-${d.substring(4, 6)}-${d.substring(6, 8)}` : '--');
 const fmtPct = (v) => (v == null || !Number.isFinite(Number(v)) ? '--' : `${Number(v) > 0 ? '+' : ''}${Number(v).toFixed(2)}%`);
 const signColor = (v) => (v == null || !Number.isFinite(Number(v)) ? '#8c8c8c' : (Number(v) > 0 ? '#cf1322' : (Number(v) < 0 ? '#389e0d' : '#6b7890')));

@@ -1,12 +1,16 @@
 import { useState, useEffect } from 'react';
-import { Drawer, Card, Button, Space, Typography, InputNumber } from 'antd';
+import { Drawer, Card, Button, Space, Typography, InputNumber, TimePicker } from 'antd';
 import {
   BugOutlined, SyncOutlined, CheckCircleFilled, WarningFilled, RocketOutlined, FallOutlined, ClockCircleOutlined,
-  BulbOutlined, ThunderboltOutlined, BellOutlined,
+  BulbOutlined, ThunderboltOutlined, BellOutlined, CompassOutlined,
 } from '@ant-design/icons';
 import axios from 'axios';
+import dayjs from 'dayjs';
 import { local_ip } from '../../constant';
 import { sendRaw, subscribeDebugWs } from '../../utils/buyPointWs';
+import {
+  PERIOD_THINKING_TIME_KEY, PERIOD_THINKING_TIME_CHANGED, PERIOD_THINKING_TEST, readPeriodThinkingTime,
+} from '../../utils/periodThinking';
 import toast from '../Toast';
 
 const { Text, Paragraph } = Typography;
@@ -39,6 +43,11 @@ const DebugPanel = () => {
   const [monitorSnapshotMocking, setMonitorSnapshotMocking] = useState(false);
   // 冰点反弹 MOCK：buy | sell（2026-11-28）
   const [irMocking, setIrMocking] = useState(null);
+  // 周期思考提醒弹窗时间（默认 14:30，存 localStorage）
+  const [periodThinkingTime, setPeriodThinkingTime] = useState(() => {
+    const [h, m] = readPeriodThinkingTime().split(':').map(Number);
+    return dayjs().hour(h).minute(m).second(0);
+  });
 
   // 盯盘页自动跳转专注交易停留上限（分钟）：持久化在后端 data/dingpan_settings.json
   const [stayLimitMinutes, setStayLimitMinutes] = useState(1);
@@ -48,7 +57,7 @@ const DebugPanel = () => {
   const fetchStayLimit = async () => {
     setStayLimitLoading(true);
     try {
-      const res = await axios.get(`http://${local_ip}:3000/api/dingpan_settings`);
+      const res = await axios.get(`/api/dingpan_settings`);
       const n = Number(res.data?.data?.stayLimitMinutes);
       if (Number.isFinite(n) && n > 0) setStayLimitMinutes(n);
     } catch (e) {
@@ -72,7 +81,7 @@ const DebugPanel = () => {
     }
     setStayLimitSaving(true);
     try {
-      const res = await axios.post(`http://${local_ip}:3000/api/dingpan_settings`, { stayLimitMinutes: n });
+      const res = await axios.post(`/api/dingpan_settings`, { stayLimitMinutes: n });
       if (res.data?.success) {
         toast.success(`已保存：盯盘页停留 ${n} 分钟后自动跳转专注交易`);
         // 通知盯盘页立即生效
@@ -157,7 +166,7 @@ const DebugPanel = () => {
     const setLoading = kind === 'buy' ? setBuyMocking : setSellMocking;
     setLoading(true);
     try {
-      const res = await axios.post(`http://${local_ip}:3000/debug/mock_${kind}_point`);
+      const res = await axios.post(`/debug/mock_${kind}_point`);
       const d = res.data;
       if (d?.success) {
         toast.success(`已模拟${kind === 'buy' ? '买点' : '卖点'}命中：${d.target?.name}（${d.target?.code}）`);
@@ -176,7 +185,7 @@ const DebugPanel = () => {
   const triggerProvisionalMock = async () => {
     setProvisionalMocking(true);
     try {
-      const res = await axios.post(`http://${local_ip}:3000/debug/mock_buy_point_provisional`);
+      const res = await axios.post(`/debug/mock_buy_point_provisional`);
       const d = res.data;
       if (d?.success) {
         toast.success('已模拟 10s 兜底命中卡片（不带候选股）', 4);
@@ -194,7 +203,7 @@ const DebugPanel = () => {
   const triggerIceMock = async () => {
     setIceMocking(true);
     try {
-      const res = await axios.post(`http://${local_ip}:3000/debug/mock_ice_delay`);
+      const res = await axios.post(`/debug/mock_ice_delay`);
       const d = res.data;
       if (d?.success) {
         toast.success('已模拟冰点转折延时观察提示');
@@ -214,7 +223,7 @@ const DebugPanel = () => {
     setFwbMocking(kind);
     const label = kind === 'auction_buy' ? '竞价买点' : (kind === 'burst_buy' ? '开盘买点（+8%）' : '卖点');
     try {
-      const res = await axios.post(`http://${local_ip}:3000/debug/mock_first_board_wash_${kind}`);
+      const res = await axios.post(`/debug/mock_first_board_wash_${kind}`);
       const d = res.data;
       if (d?.success) {
         toast.success(`已模拟首板起爆${label}命中：${d.target?.name}（${d.target?.code}）`, 4);
@@ -234,7 +243,7 @@ const DebugPanel = () => {
     setSbwMocking(kind);
     const label = kind === 'buy' ? '买点' : '卖点';
     try {
-      const res = await axios.post(`http://${local_ip}:3000/debug/mock_second_board_wash_${kind}`);
+      const res = await axios.post(`/debug/mock_second_board_wash_${kind}`);
       const d = res.data;
       if (d?.success) {
         toast.success(`已模拟二板起爆${label}命中：${d.target?.name}（${d.target?.code}）`, 4);
@@ -254,7 +263,7 @@ const DebugPanel = () => {
     if (resonanceMocking) return;
     setResonanceMocking(true);
     try {
-      const res = await axios.post(`http://${local_ip}:3000/debug/mock_emotion_resonance`);
+      const res = await axios.post(`/debug/mock_emotion_resonance`);
       const d = res.data;
       if (d?.success) {
         toast.success(`已模拟情绪共振：${(d.blocks || []).join('、')}`, 4);
@@ -274,7 +283,7 @@ const DebugPanel = () => {
     if (strategySignalMocking) return;
     setStrategySignalMocking(true);
     try {
-      const res = await axios.post(`http://${local_ip}:3000/debug/mock_strategy_signal`);
+      const res = await axios.post(`/debug/mock_strategy_signal`);
       const d = res.data;
       if (d?.success) {
         toast.success(`已模拟策略命中：${d.target?.name}`, 4);
@@ -293,7 +302,7 @@ const DebugPanel = () => {
     if (preheatMocking) return;
     setPreheatMocking(kind);
     try {
-      const res = await axios.post(`http://${local_ip}:3000/debug/mock_preheat`, { kind });
+      const res = await axios.post(`/debug/mock_preheat`, { kind });
       const d = res.data;
       if (d?.success) {
         const label = kind === 'tech' ? '科技进攻' : kind === 'extreme_win' ? '极致胜率' : '极致赔率';
@@ -314,7 +323,7 @@ const DebugPanel = () => {
     if (monitorSnapshotMocking) return;
     setMonitorSnapshotMocking(true);
     try {
-      const res = await axios.post(`http://${local_ip}:3000/debug/mock_monitor_snapshot`);
+      const res = await axios.post(`/debug/mock_monitor_snapshot`);
       const d = res.data;
       if (d?.success) {
         toast.success(`已模拟 ${d.data?.time || ''} 监控卡片`, 4);
@@ -335,7 +344,7 @@ const DebugPanel = () => {
     setIrMocking(kind);
     const label = kind === 'buy' ? '买点' : '卖点';
     try {
-      const res = await axios.post(`http://${local_ip}:3000/debug/mock_ice_rebound_${kind}`);
+      const res = await axios.post(`/debug/mock_ice_rebound_${kind}`);
       const d = res.data;
       if (d?.success) {
         toast.success(`已模拟冰点反弹${label}命中：${d.target?.name}（${d.target?.code}）`, 4);
@@ -347,6 +356,23 @@ const DebugPanel = () => {
     } finally {
       setIrMocking(null);
     }
+  };
+
+  // 周期思考提醒：保存弹出时间（HH:mm），广播事件让 App 内组件立即重排调度
+  const savePeriodThinkingTime = () => {
+    if (!periodThinkingTime) {
+      toast.error('请先选择弹出时间');
+      return;
+    }
+    const time = periodThinkingTime.format('HH:mm');
+    try {
+      localStorage.setItem(PERIOD_THINKING_TIME_KEY, time);
+    } catch (e) {
+      toast.error(`保存失败：${e.message}`);
+      return;
+    }
+    window.dispatchEvent(new CustomEvent(PERIOD_THINKING_TIME_CHANGED));
+    toast.success(`已保存：每个交易日 ${time} 弹出周期思考弹窗`);
   };
 
   const statusView = {
@@ -729,6 +755,37 @@ const DebugPanel = () => {
                 卖点诊断
               </Button>
             </Space>
+          </Card>
+
+          {/* 模块十五：周期思考提醒弹窗 */}
+          <Card size="small" title="15. 周期思考提醒弹窗">
+            <Paragraph type="secondary" style={{ marginBottom: 12, fontSize: 12 }}>
+              每个交易日到达设定时间后自动弹出全局弹窗（默认 14:30），内容为「思考当下周期」与
+              「是否需要在某个板块拿先手迂回绕后」。弹出时间保存在 localStorage，修改后立即生效，
+              当日同一时间只弹一次。
+            </Paragraph>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+              <span style={{ fontSize: 13, color: '#595959' }}>弹出时间：</span>
+              <TimePicker
+                format="HH:mm"
+                minuteStep={1}
+                allowClear={false}
+                value={periodThinkingTime}
+                onChange={(v) => { if (v) setPeriodThinkingTime(v); }}
+                style={{ width: 110 }}
+              />
+              <Button type="primary" onClick={savePeriodThinkingTime}>
+                保存设置
+              </Button>
+            </div>
+            <Button
+              type="primary"
+              icon={<CompassOutlined />}
+              onClick={() => window.dispatchEvent(new CustomEvent(PERIOD_THINKING_TEST))}
+              style={{ background: '#7c3aed', borderColor: '#7c3aed' }}
+            >
+              立即弹出周期思考
+            </Button>
           </Card>
 
           <Text type="secondary" style={{ fontSize: 12 }}>

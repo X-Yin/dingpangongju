@@ -96,7 +96,7 @@ const BlockVolumeRatio = ({ refreshSignal = 0 }) => {
 
   const fetchHistory = useCallback(async () => {
     try {
-      const resp = await axios.get(`http://${local_ip}:3000/block_volume_ratio_history`);
+      const resp = await axios.get(`/block_volume_ratio_history`);
       const data = resp.data || {};
       setHistory({
         blocks: Array.isArray(data.blocks) ? data.blocks : [],
@@ -111,7 +111,7 @@ const BlockVolumeRatio = ({ refreshSignal = 0 }) => {
 
   const fetchIntraday = useCallback(async () => {
     try {
-      const resp = await axios.get(`http://${local_ip}:3000/block_volume_ratio_intraday`);
+      const resp = await axios.get(`/block_volume_ratio_intraday`);
       const data = resp.data || {};
       setIntraday({
         date: data.date || '',
@@ -136,7 +136,7 @@ const BlockVolumeRatio = ({ refreshSignal = 0 }) => {
     if (loading) return;
     setLoading(true);
     try {
-      await axios.get(`http://${local_ip}:3000/refresh_block_volume_ratio`, { timeout: 5 * 60 * 1000 });
+      await axios.get(`/refresh_block_volume_ratio`, { timeout: 5 * 60 * 1000 });
       await Promise.all([fetchHistory(), fetchIntraday()]);
       setError(null);
     } catch (err) {
@@ -164,7 +164,7 @@ const BlockVolumeRatio = ({ refreshSignal = 0 }) => {
     setStockError(null);
     setStockLoading(true);
     try {
-      const resp = await axios.get(`http://${local_ip}:3000/block_volume_ratio_stocks`, {
+      const resp = await axios.get(`/block_volume_ratio_stocks`, {
         params: { name },
         timeout: 60 * 1000,
       });

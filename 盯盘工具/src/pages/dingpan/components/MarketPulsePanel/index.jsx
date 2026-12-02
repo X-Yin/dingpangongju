@@ -13,7 +13,7 @@ const MAX_SNAPSHOTS = 5;
 // 轮询间隔：盘口异动 10s，财联社新闻/同花顺热度 5min
 const CHANGES_INTERVAL = 10 * 1000;
 const NEWS_INTERVAL = 5 * 60 * 1000;
-const API_BASE = `http://${local_ip}:3000/api/ak`;
+const API_BASE = `/api/ak`;
 
 // 积极异动类型（红色展示），其余类型均视为消极（绿色展示）
 const POSITIVE_TYPES = new Set([

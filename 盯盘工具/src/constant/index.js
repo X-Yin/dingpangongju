@@ -1,4 +1,6 @@
-export const local_ip = 'localhost';
+// 旧变量名保留以兼容历史 import（现在 HTTP 全部走同源相对路径 `/api/...`，WebSocket 走同源 `/ws`）
+// 这个值实际不再被使用，删除前可留作过渡
+export const local_ip = '';
 
 export const statusCodeColorMap = {
   'CAPITULATION': '#52c41a',

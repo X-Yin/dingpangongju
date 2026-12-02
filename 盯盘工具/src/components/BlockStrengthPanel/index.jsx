@@ -72,14 +72,14 @@ const BlockStrengthPanel = ({ mode = 'daily', showAll = false, groupByDelta = fa
   const fetchData = useCallback(async () => {
     try {
       if (isDaily) {
-        const resp = await axios.get(`http://${local_ip}:3000/block_strength_history`);
+        const resp = await axios.get(`/block_strength_history`);
         const data = resp.data || {};
         setDailyData({
           blocks: Array.isArray(data.blocks) ? data.blocks : [],
           updatedAt: data.updatedAt || null,
         });
       } else {
-        const resp = await axios.get(`http://${local_ip}:3000/block_strength_intraday`);
+        const resp = await axios.get(`/block_strength_intraday`);
         const data = resp.data || {};
         setIntradayData({
           date: data.date || '',
@@ -106,12 +106,12 @@ const BlockStrengthPanel = ({ mode = 'daily', showAll = false, groupByDelta = fa
     try {
       if (isDaily) {
         // 先让后端检查最新交易日的日线缓存：缺失时后端立即计算并写入，已有则直接返回
-        const resp = await axios.get(`http://${local_ip}:3000/refresh_block_strength_daily`, { timeout: 5 * 60 * 1000 });
+        const resp = await axios.get(`/refresh_block_strength_daily`, { timeout: 5 * 60 * 1000 });
         if (resp.data?.refreshed) {
           toast.success(`已补算并写入 ${resp.data.date} 的板块强度数据`);
         }
       } else {
-        await axios.get(`http://${local_ip}:3000/refresh_block_strength_intraday`, { timeout: 5 * 60 * 1000 });
+        await axios.get(`/refresh_block_strength_intraday`, { timeout: 5 * 60 * 1000 });
       }
       await fetchData();
       setError(null);
@@ -256,7 +256,7 @@ const BlockStrengthPanel = ({ mode = 'daily', showAll = false, groupByDelta = fa
     setStockError(null);
     setStockLoading(true);
     try {
-      const resp = await axios.get(`http://${local_ip}:3000/block_volume_ratio_stocks`, {
+      const resp = await axios.get(`/block_volume_ratio_stocks`, {
         params: { name },
         timeout: 60 * 1000,
       });

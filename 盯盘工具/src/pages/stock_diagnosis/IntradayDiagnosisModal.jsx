@@ -62,7 +62,7 @@ export default function IntradayDiagnosisModal({ visible, onCancel, stocks }) {
     try {
       const dateStr = selectedDate.format('YYYY-MM-DD');
 
-      const res = await axios.post(`http://${local_ip}:3000/diagnose_intraday_resilience`, {
+      const res = await axios.post(`/diagnose_intraday_resilience`, {
         code: selectedStock.code,
         date: dateStr,
       });

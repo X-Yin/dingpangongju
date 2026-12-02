@@ -188,7 +188,7 @@ const OverlayStockGroupModal = ({
   const loadWatchlist = async () => {
     setWatchlistLoading(true);
     try {
-      const res = await axios.get(`http://${local_ip}:3000/get_all_stock_data`);
+      const res = await axios.get(`/get_all_stock_data`);
       setWatchlist(mergeUniqueStocks(res.data || []));
     } catch (error) {
       console.error('获取自选股列表失败:', error);
@@ -622,7 +622,7 @@ const MultiStockTimeLineModal = ({
 
   const fetchGroups = useCallback(async () => {
     try {
-      const res = await axios.get(`http://${local_ip}:3000/overlayStockGroup/list`);
+      const res = await axios.get(`/overlayStockGroup/list`);
       setGroups(res.data?.data || []);
     } catch (error) {
       console.error('获取叠加分时分组失败:', error);
@@ -637,7 +637,7 @@ const MultiStockTimeLineModal = ({
   const [stockChangeMap, setStockChangeMap] = useState({});
   useEffect(() => {
     axios
-      .get(`http://${local_ip}:3000/get_all_stock_data`)
+      .get(`/get_all_stock_data`)
       .then((res) => {
         const map = {};
         const importantCodes = new Set();
@@ -656,7 +656,7 @@ const MultiStockTimeLineModal = ({
   const fetchMainFund = useCallback(() => {
     beginTimelineRefresh();
     axios
-      .get(`http://${local_ip}:3000/get_watchlist_main_fund`)
+      .get(`/get_watchlist_main_fund`)
       .then((res) => {
         const map = {};
         (res.data || []).forEach((item) => {
@@ -716,7 +716,7 @@ const MultiStockTimeLineModal = ({
 
   const handleSaveGroup = useCallback(async (payload) => {
     try {
-      await axios.post(`http://${local_ip}:3000/overlayStockGroup/save`, payload);
+      await axios.post(`/overlayStockGroup/save`, payload);
       toast.success('分组已保存');
       await fetchGroups();
     } catch (error) {
@@ -727,7 +727,7 @@ const MultiStockTimeLineModal = ({
 
   const handleDeleteGroup = useCallback(async (id) => {
     try {
-      await axios.delete(`http://${local_ip}:3000/overlayStockGroup/delete?id=${id}`);
+      await axios.delete(`/overlayStockGroup/delete?id=${id}`);
       toast.success('分组已删除');
       if (activeGroupIdRef.current === id) {
         selectGroup('basic');
@@ -926,7 +926,7 @@ const MultiStockTimeLineModal = ({
       // 所有股票合并为一次请求，由后端并行拉取后一次性返回
       const allCodes = Array.from(new Set([...stocksToFetch.map(s => s.code), ...extraIndexCodes]));
 
-      const batchRes = await axios.get(`http://${local_ip}:3000/get_stocks_tline`, {
+      const batchRes = await axios.get(`/get_stocks_tline`, {
         params: { codes: allCodes.join(',') },
       });
 
@@ -1022,7 +1022,7 @@ const MultiStockTimeLineModal = ({
       await Promise.all([
         fetchMainFund(),
         axios
-          .get(`http://${local_ip}:3000/get_all_stock_data`)
+          .get(`/get_all_stock_data`)
           .then((res) => {
             const map = {};
             (res.data || []).forEach((s) => {
@@ -1432,7 +1432,7 @@ const MultiStockTimeLineModal = ({
   const fetchWatchlist = async () => {
     setWatchlistLoading(true);
     try {
-      const res = await axios.get(`http://${local_ip}:3000/get_all_stock_data`);
+      const res = await axios.get(`/get_all_stock_data`);
       const stocks = includeDefaultIndex
         ? mergeUniqueStocks(DEFAULT_INDEX_STOCKS, res.data || [])
         : (res.data || []).filter(s => !INDEX_CODE_SET.has(s.code));
@@ -1497,7 +1497,7 @@ const MultiStockTimeLineModal = ({
     const seq = ++remoteSearchSeqRef.current;
     const timer = window.setTimeout(async () => {
       try {
-        const res = await axios.get(`http://${local_ip}:3000/search_stock`, { params: { query: remoteQuery } });
+        const res = await axios.get(`/search_stock`, { params: { query: remoteQuery } });
         if (seq !== remoteSearchSeqRef.current) return;
         const remoteList = res.data?.data || [];
         const watchlistCodeSet = new Set(watchlist.map(s => s.code));

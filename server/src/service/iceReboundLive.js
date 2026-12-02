@@ -2,7 +2,8 @@
 // 冰点反弹-率先冲击5% · 线上常驻服务（2026-11-28 用户要求）
 //   把回测引擎 engine/iceReboundFirstHitBacktest.js 的当日买点事件判定搬到线上实时诊断
 //   （getIceReboundBuySignal，与回测当日买点逻辑完全同口径）：
-//     门禁：前一交易日科技情绪 ≤ -20（情绪冰点）且往前两个交易日科技情绪均 < 20（近端无过热）；
+//     门禁（2026-12-02 用户改：满足其一即可）——路径A：前一交易日科技情绪 ≤ -20 且近两日均 < 20；
+//     路径B：近三个交易日科技情绪依次递减（T-3 > T-2 > T-1）且昨日 < -20（情绪冰点）；
 //     候选池：盯盘页「板块涨跌幅」置顶板块成分股 ∩ 当日自选股回放，剔除黑名单个股；
 //     买点：9:30–11:30 内逐 1 分钟回溯分时，取「率先盘中涨幅达到 +5%」的分钟买入（触发涨幅 ≤ +8%、
 //           未涨停、触发时盘中科技情绪 < 30、个股总市值 ≥ 300 亿；不满足者按触发先后顺延）。
@@ -72,7 +73,7 @@ const getDisplayData = () => ({
   minute: snapshot?.minute != null ? snapshot.minute : null,
   pushing: true,
   gateOpen: snapshot?.gateOpen === true,
-  gates: snapshot?.gates || { prevTechEmotion: null, recentOver: null },
+  gates: snapshot?.gates || { prevTechEmotion: null, recentOver: null, iceSeq: null },
   poolSize: snapshot?.poolSize != null ? snapshot.poolSize : 0,
   potentialCount: snapshot?.potentialCount != null ? snapshot.potentialCount : 0,
   dayEvent: snapshot?.dayEvent || null,

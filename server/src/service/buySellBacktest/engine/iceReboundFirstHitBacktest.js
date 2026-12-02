@@ -11,7 +11,13 @@
 //     剔除华正新材（196 亿）这类小市值股——用户实际意图是个股市值门槛，故改为个股总市值口径）；
 //   ④ 候选池不再是全量自选科技股，改为盯盘页「板块涨跌幅」置顶板块（PINNED_BLOCKS，与
 //     BlockRankingCards / BlockChangeBoard 保持一致）的成分股 ∩ 当日自选股回放。
-// 买点：前一交易日科技情绪指数（收盘 changeSumResult）≤ -20（情绪冰点）→ 次日就可以出手（9:30–13:30）。
+// 买点情绪门禁（2026-12-02 用户改：新旧两条路径并行，满足其一即可出手，9:30–11:30 仅上午）：
+//       路径A（原条件）：前一交易日科技情绪指数（收盘 changeSumResult）≤ -20（情绪冰点），
+//         且往前数两个交易日（T-1、T-2）科技情绪均 < 20（近端无过热）；
+//       路径B（2026-12-02 用户新增）：往前数三个交易日（T-3、T-2、T-1）科技情绪依次递减——
+//         T-3 为最近三天最高、T-2 第二高、T-1 最低，且 T-1（昨日）< -20（情绪冰点），
+//         今日盘中回暖（个股率先冲高达标）才出手。
+//       （路径B 允许 T-2 ≥ 20 的「高位连涨后快速回落至冰点」形态，路径A 会拦住该形态）
 // 卖点：与「3日涨幅最大&三日情绪-30快进快出」的通用卖点基本一致——复用通用卖点 hook
 //       （generalSellPositions：通用 7 条件卖点 + 盘中大跌 -7% 强卖，T+1 买入当日不卖），
 //       差异点（2026-11-28 用户改）：
@@ -32,13 +38,14 @@ const { ensureBacktestValuation, getBacktestValuationMap, getValuationMap } = re
 const { getTechEmotionRawMap, getTechIndexDates } = require('../utils/techEmotion');
 const blockCodeList = require('../../../constant/block_code').default || [];
 
-const PREV_EMO_ICE_MAX = -20;        // 前一交易日科技情绪 ≤ -20（情绪冰点）→ 次日可出手
+const PREV_EMO_ICE_MAX = -20;        // 路径A：前一交易日科技情绪 ≤ -20（情绪冰点）→ 次日可出手
+const ICE_SEQ_LOOKBACK = 3;          // 路径B：依次递减回看交易日数 T-3 > T-2 > T-1（2026-12-02 用户新增）
+const RECENT_EMO_OVER_MAX = 20;      // 路径A：往前数两个交易日内出现过科技情绪 ≥ 20 → 当日不能出手（2026-11-28 用户追加）
+const RECENT_EMO_OVER_LOOKBACK = 2;  // 路径A：近端过热回看交易日数
 const BUY_TIME_MAX_MINUTE = 1130;    // 买入时段门禁：9:30 – 11:30（2026-11-28 用户改：买点只能出现在上午，下午的不买）
 const BUY_TIME_MIN_MINUTE = 930;
 const MAX_FLOAT_OVER_HIT = 3;        // 触发时涨幅最多向上浮动 3 个点：涨幅 > n+3 不能买（2026-11-28 用户追加）
 const STOCK_MIN_TOTAL_MV_YI = 300;   // 买入个股总市值下限（亿元，2026-11-28 用户追加；口径为个股总市值而非板块整体市值）
-const RECENT_EMO_OVER_MAX = 20;      // 往前数两个交易日内出现过科技情绪 ≥ 20 → 当日不能出手（2026-11-28 用户追加）
-const RECENT_EMO_OVER_LOOKBACK = 2;  // 近端过热回看交易日数
 const TRIGGER_EMO_MAX = 30;          // 触发买点那一刻盘中科技情绪 ≥ 30 → 该候选不买、顺延（2026-11-28 用户追加）
 
 // 置顶板块（与盯盘页 BlockRankingCards / 训练营 BlockChangeBoard 保持一致；匹配时统一小写并去掉空格）。
@@ -66,7 +73,7 @@ const fmtMinute = (m) => (m != null
   : '--');
 const gainText = (v) => (v == null ? '--' : `${v > 0 ? '+' : ''}${Number(v).toFixed(2)}%`);
 
-// 近端过热检查（2026-11-28 用户追加）：往前数两个交易日（T-1、T-2）的科技情绪指数收盘值，
+// 近端过热检查（路径A，2026-11-28 用户追加）：往前数两个交易日（T-1、T-2）的科技情绪指数收盘值，
 // 任一日 ≥ 20 → 当日不能出手购买。数据缺失的日期跳过；两个交易日均无情绪数据时不拦截
 // （返回 null = 数据不足；{ overheated: false } = 通过；{ overheated: true, ... } = 拦截并附明细）
 const hasRecentEmotionOverheated = (dateStr) => {
@@ -81,6 +88,27 @@ const hasRecentEmotionOverheated = (dateStr) => {
     if (Number(v) >= RECENT_EMO_OVER_MAX) return { overheated: true, date: d, value: Number(v) };
   }
   return checked ? { overheated: false, recent } : null;
+};
+
+// 冰点递减门禁（路径B，2026-12-02 用户新增）：往前数三个交易日（T-3、T-2、T-1）的科技情绪指数收盘值
+// 必须依次递减——T-3 为最近三天最高、T-2 第二高、T-1 最低，且 T-1（昨日）< -20（情绪冰点），
+// 今日盘中回暖（个股率先冲高达标）才买入。
+// 与路径A 并行生效（满足其一即可出手，2026-12-02 用户改）：路径B 允许 T-2 ≥ 20 的
+// 「高位连涨后快速回落至冰点」形态（路径A 会拦住）。
+// 返回 { ok, seq, reason }：seq 为 [T-3, T-2, T-1] 序列（value 缺失时为 null，此时不放行）
+const getIceDeclineSequence = (dateStr) => {
+  const raw = getTechEmotionRawMap();
+  const dates = getTechIndexDates().filter((d) => d < String(dateStr)).sort();
+  const seq = dates.slice(-ICE_SEQ_LOOKBACK).map((d) => {
+    const v = raw.get(d);
+    return { date: d, value: v != null && Number.isFinite(Number(v)) ? Number(v) : null };
+  });
+  if (seq.length < ICE_SEQ_LOOKBACK) return { ok: false, seq, reason: `近三日情绪数据不足（仅 ${seq.length} 日）` };
+  if (seq.some((x) => x.value == null)) return { ok: false, seq, reason: '近三日情绪数据缺失' };
+  const [d3, d2, d1] = seq.map((x) => x.value);
+  if (!(d3 > d2 && d2 > d1)) return { ok: false, seq, reason: '近三日情绪非依次递减' };
+  if (!(d1 < PREV_EMO_ICE_MAX)) return { ok: false, seq, reason: `昨日情绪 ${d1.toFixed(2)} 未低于 ${PREV_EMO_ICE_MAX}` };
+  return { ok: true, seq, reason: '' };
 };
 
 // 触发时点的盘中科技情绪：取「时间桶分钟 ≤ 触发分钟」的最近一个 5 分钟桶的 techEmotion
@@ -163,22 +191,22 @@ const firstHitEventOf = (pts, hitPct) => {
   return null;
 };
 
-const buildBuyChecks = ({ prevTechEmotion, recentOver, hitPct, event, poolSize, skippedOverCap, skippedLimitUp, skippedStockCap, skippedTriggerEmo, stockCapYi, triggerEmo }) => [
+const buildBuyChecks = ({ prevTechEmotion, recentOver, iceSeq, hitPct, event, poolSize, skippedOverCap, skippedLimitUp, skippedStockCap, skippedTriggerEmo, stockCapYi, triggerEmo }) => [
   {
     id: 'ice_rebound_prev_ice',
-    title: `前一交易日科技情绪 ≤ ${PREV_EMO_ICE_MAX}（情绪冰点）`,
-    passed: true,
-    value: `前一日科技情绪 ${Number(prevTechEmotion).toFixed(2)} ≤ ${PREV_EMO_ICE_MAX}`,
-    reason: `取前一交易日科技情绪指数收盘值，≤ ${PREV_EMO_ICE_MAX} 视为情绪冰点，今日进入「冰点反弹」出手观察（9:30–11:30，仅上午；2026-11-28 用户改：下午不买）`,
+    title: `路径A·经典冰点：前一交易日科技情绪 ≤ ${PREV_EMO_ICE_MAX} 且近两日均 < ${RECENT_EMO_OVER_MAX}`,
+    passed: Boolean(prevTechEmotion != null && prevTechEmotion <= PREV_EMO_ICE_MAX && !(recentOver && recentOver.overheated === true)),
+    value: `前一日科技情绪 ${prevTechEmotion != null ? Number(prevTechEmotion).toFixed(2) : '--'}（≤ ${PREV_EMO_ICE_MAX}）`
+      + (recentOver && recentOver.overheated ? `；${recentOver.date} 科技情绪 ${recentOver.value.toFixed(2)} ≥ ${RECENT_EMO_OVER_MAX} 过热` : ''),
+    reason: `路径A（原条件）：前一交易日科技情绪指数收盘值 ≤ ${PREV_EMO_ICE_MAX} 视为情绪冰点，且往前数两个交易日（T-1、T-2）任一日 ≥ ${RECENT_EMO_OVER_MAX} 即视为过热、当日不能出手（数据缺失的日期跳过）`,
   },
   {
-    id: 'ice_rebound_recent_emo',
-    title: `近两日无过热：往前数两个交易日科技情绪均 < ${RECENT_EMO_OVER_MAX}`,
-    passed: true,
-    value: recentOver && recentOver.overheated
-      ? `${recentOver.date} 科技情绪 ${recentOver.value.toFixed(2)} ≥ ${RECENT_EMO_OVER_MAX}`
-      : '近两个交易日科技情绪均低于阈值',
-    reason: `往前数两个交易日（T-1、T-2）任一日科技情绪指数收盘值 ≥ ${RECENT_EMO_OVER_MAX} 即视为情绪已回暖/过热，当日不能出手购买（数据缺失的日期跳过，两日均无数据不拦截）`,
+    id: 'ice_rebound_decline_seq',
+    title: '路径B·近三日依次递减：T-3 > T-2 > T-1 且昨日 < -20（2026-12-02 用户新增）',
+    passed: iceSeq?.ok === true,
+    value: (iceSeq?.seq || []).map((x) => `${x.date}:${x.value != null ? x.value.toFixed(1) : '--'}`).join(' → ')
+      + (iceSeq && !iceSeq.ok && iceSeq.reason ? `（未通过：${iceSeq.reason}）` : ''),
+    reason: `路径B（2026-12-02 用户新增）：往前数三个交易日（T-3、T-2、T-1）科技情绪指数收盘值依次递减——T-3 最近三天最高、T-2 第二高、T-1 最低，且 T-1 < ${PREV_EMO_ICE_MAX}；与路径A 并行、满足其一即可出手`,
   },
   {
     id: 'ice_rebound_pool',
@@ -301,17 +329,20 @@ const runIceReboundFirstHitBacktest = async (startDate, endDate, strategyId, onP
     if (onProgress) onProgress({ current: di + 1, total, date: dateStr, status: 'running' });
     const replayStocks = await buildReplayStocksWithTline(campData, dateStr);
 
-    // 买点门禁：前一交易日科技情绪指数 ≤ -20 → 次日可出手
+    // 买点情绪门禁（2026-12-02 用户改：新旧两路径并行，满足其一即可出手）
+    // 路径A（原条件）：前一交易日科技情绪 ≤ -20 且近两日（T-1、T-2）均 < 20（无过热）；
+    // 路径B（新增）：近三日科技情绪依次递减（T-3 > T-2 > T-1）且昨日 < -20 → 今日盘中回暖可出手
+    const iceSeq = getIceDeclineSequence(dateStr);
     const prevTechEmotion = campData.prevDayTechEmotion != null && Number.isFinite(Number(campData.prevDayTechEmotion))
       ? Number(campData.prevDayTechEmotion)
       : null;
-    // 近端过热门禁（2026-11-28 用户追加）：往前数两个交易日任一日科技情绪 ≥ 20 → 当日不能出手
     const recentOver = hasRecentEmotionOverheated(dateStr);
     if (recentOver && !Array.isArray(recentOver.recent)) {
       recentOver.recent = getTechIndexDates().filter((d) => d < String(dateStr)).sort().slice(-RECENT_EMO_OVER_LOOKBACK);
     }
-    const gateOpen = prevTechEmotion != null && prevTechEmotion <= PREV_EMO_ICE_MAX
+    const classicGateOpen = prevTechEmotion != null && prevTechEmotion <= PREV_EMO_ICE_MAX
       && !(recentOver && recentOver.overheated === true);
+    const gateOpen = classicGateOpen || iceSeq.ok;
 
     // 当日 1 分钟分时缓存（懒加载，每日清空控制内存）
     const dayTline = buildDayTlineCache();
@@ -418,6 +449,7 @@ const runIceReboundFirstHitBacktest = async (startDate, endDate, strategyId, onP
         buyInfo: {
           prevTechEmotion,
           recentOver,
+          iceSeq,
           hitPct,
           triggerMinute: event.minute,
           poolSize,
@@ -429,8 +461,12 @@ const runIceReboundFirstHitBacktest = async (startDate, endDate, strategyId, onP
           triggerEmo,
         },
       };
-      pos.buyReason = `前一交易日科技情绪 ${prevTechEmotion.toFixed(2)} ≤ ${PREV_EMO_ICE_MAX}（情绪冰点）`
-        + `，近两日科技情绪无过热（${(recentOver?.recent || []).map((d) => `${d}:${getTechEmotionRawMap().get(d) != null ? Number(getTechEmotionRawMap().get(d)).toFixed(1) : '--'}`).join('、') || '数据不足'} 均 < ${RECENT_EMO_OVER_MAX}）`
+      const seqText = (iceSeq.seq || []).map((x) => `${x.date}:${x.value != null ? x.value.toFixed(1) : '--'}`).join(' → ');
+      const recentText = (recentOver?.recent || []).map((d) => `${d}:${getTechEmotionRawMap().get(d) != null ? Number(getTechEmotionRawMap().get(d)).toFixed(1) : '--'}`).join('、') || '数据不足';
+      pos.buyReason = (classicGateOpen
+        ? `情绪门禁路径A（经典冰点）：前一交易日科技情绪 ${prevTechEmotion != null ? prevTechEmotion.toFixed(2) : '--'} ≤ ${PREV_EMO_ICE_MAX}，近两日无过热（${recentText} 均 < ${RECENT_EMO_OVER_MAX}）`
+        : `情绪门禁路径B（递减冰点，2026-12-02 新增）：近三日科技情绪依次递减（${seqText}），昨日科技情绪 ${prevTechEmotion != null ? prevTechEmotion.toFixed(2) : '--'} < ${PREV_EMO_ICE_MAX}`)
+        + `，今日回暖出手`
         + `，置顶板块候选 ${name} 于 ${fmtMinute(event.minute)} 率先盘中涨幅达到 +${hitPct}%（${gainText(pos.buyChange)} ≤ +${floatCapPct}%）`
         + `${triggerEmo != null ? `，触发时盘中科技情绪 ${Number(triggerEmo).toFixed(1)} < ${TRIGGER_EMO_MAX}` : ''}`
         + `${stockCapYi != null ? `，个股总市值 ${stockCapYi} 亿 ≥ ${STOCK_MIN_TOTAL_MV_YI} 亿（只买中盘/权重股）` : ''}`
@@ -440,7 +476,7 @@ const runIceReboundFirstHitBacktest = async (startDate, endDate, strategyId, onP
         + `${skippedTriggerEmo.length > 0 ? `；触发时情绪过热顺延 ${skippedTriggerEmo.map((x) => `${x.name}(${x.emo})`).join('、')}` : ''}`
         + `${skippedStockCap.length > 0 ? `；总市值不足顺延 ${skippedStockCap.map((x) => `${x.name}(${x.reason})`).join('、')}` : ''}`
         + `；卖点与「3日涨幅最大&三日情绪-30快进快出」通用卖点基本一致（差异：跌破成本价即卖，costLinePct=0）`;
-      pos.buyChecks = buildBuyChecks({ prevTechEmotion, recentOver, hitPct, event, poolSize, skippedOverCap, skippedLimitUp, skippedStockCap, skippedTriggerEmo, stockCapYi, triggerEmo });
+      pos.buyChecks = buildBuyChecks({ prevTechEmotion, recentOver, iceSeq, hitPct, event, poolSize, skippedOverCap, skippedLimitUp, skippedStockCap, skippedTriggerEmo, stockCapYi, triggerEmo });
       positions.push(pos);
     }
   }
@@ -527,7 +563,8 @@ const getDayTlineStrict = async (cache, code, dateNum) => {
 // ============================================================
 // 线上实时买点信号（2026-11-28 用户要求：把回测当日买点事件判定搬到线上实时诊断）
 // 逻辑与 runIceReboundFirstHitBacktest 当日买点部分（事件确定段）完全一致：
-//   门禁（前一交易日科技情绪 ≤ -20 + 往前两个交易日科技情绪均 < 20）→ 置顶板块候选池 ∩ 自选股门禁
+//   门禁（2026-12-02 用户改：路径A 前一日 ≤ -20 且近两日均 < 20，与 路径B 近三日依次递减 T-3 > T-2 > T-1
+//   且昨日 < -20 并行，满足其一即可）→ 置顶板块候选池 ∩ 自选股门禁
 //   → 日K最高涨幅 ≥ 5% 预筛（缺失保守保留）→ 1 分钟分时首个达标（strict=true 实时拉取）
 //   → 事件按触发分钟升序逐个过滤顺延（涨幅窗口/涨停/触发时盘中情绪/个股总市值；excludeCodes 中的
 //   持仓股直接跳过顺延），第一个通过者即当日买点事件 dayEvent。
@@ -563,7 +600,8 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
     return { success: false, message: '无时间桶数据' };
   }
 
-  // 买点门禁：与回测一致（前一交易日科技情绪 ≤ -20；近两日无过热）
+  // 买点情绪门禁：与回测一致（2026-12-02 用户改：路径A 经典冰点 与 路径B 近三日依次递减 并行，满足其一即可）
+  const iceSeq = getIceDeclineSequence(dateStr);
   const prevTechEmotion = campData.prevDayTechEmotion != null && Number.isFinite(Number(campData.prevDayTechEmotion))
     ? Number(campData.prevDayTechEmotion)
     : null;
@@ -571,8 +609,9 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
   if (recentOver && !Array.isArray(recentOver.recent)) {
     recentOver.recent = getTechIndexDates().filter((d) => d < String(dateStr)).sort().slice(-RECENT_EMO_OVER_LOOKBACK);
   }
-  const gateOpen = prevTechEmotion != null && prevTechEmotion <= PREV_EMO_ICE_MAX
+  const classicGateOpen = prevTechEmotion != null && prevTechEmotion <= PREV_EMO_ICE_MAX
     && !(recentOver && recentOver.overheated === true);
+  const gateOpen = classicGateOpen || iceSeq.ok;
 
   // 候选池：当日回放桶 ∩ 置顶板块成分 ∩ 自选股门禁（与回测完全一致）
   // 同时记录「当日最新涨幅」与「首次达到 n% 的桶分钟」：候选列表（不受门禁影响）直接复用，
@@ -717,7 +756,7 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
     success: true,
     dateStr: String(dateStr),
     gateOpen,
-    gates: { prevTechEmotion, recentOver },
+    gates: { prevTechEmotion, recentOver, iceSeq },
     poolSize: dayPool.size,
     potentialCount,
     dayEvent,
@@ -730,6 +769,7 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
       ? buildBuyChecks({
         prevTechEmotion,
         recentOver,
+        iceSeq,
         hitPct,
         event: dayEvent.event,
         poolSize: potentialCount,

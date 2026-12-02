@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Button, Spin, Tooltip, Tag, Drawer, InputNumber, Select, Modal, DatePicker } from 'antd';
-import { PlusOutlined, DeleteOutlined, FolderOpenOutlined, WarningOutlined, RadarChartOutlined, CheckCircleOutlined, CloseCircleOutlined, ThunderboltOutlined, ExperimentOutlined, ReloadOutlined, ClockCircleOutlined } from '@ant-design/icons';
+import { PlusOutlined, DeleteOutlined, FolderOpenOutlined, WarningOutlined, RadarChartOutlined, CheckCircleOutlined, CloseCircleOutlined, ThunderboltOutlined, ExperimentOutlined, ReloadOutlined, ClockCircleOutlined, DownOutlined, BookOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import dayjs from 'dayjs';
@@ -82,7 +82,7 @@ const diagnosePositionSellPoint = async (stock, todayStr, mode) => {
   try {
     // mode='hot_money_extreme_win' 时后端返回「情绪游资-极致胜率」11 条龙头战法卖点（含⑪冲高回落 / ⑫开盘自救）；buyDate 供「持仓第 3 日未拉开 +10%」判定
     // mode 仅作为 sellStrategy 未设置时的回退口径；显式设置的 sellStrategy 优先生效
-    const res = await axios.post(`http://${local_ip}:3000/check_single_stock_sell_point`, {
+    const res = await axios.post(`/check_single_stock_sell_point`, {
       code: stock.code,
       costPrice: stock.costPrice,
       buyDate: stock.buyDate || null,
@@ -109,7 +109,7 @@ const buildSellHint = (result) => {
 // 卖点诊断结果排序：命中卖点的持仓置顶（同组内保持原顺序）
 const sortSellResults = (list) => [...(list || [])].sort((a, b) => (b.isSell ? 1 : 0) - (a.isSell ? 1 : 0));
 
-const FloatingStockPosition = ({ onOutflowDetected }) => {
+const FloatingStockPosition = () => {
   const navigate = useNavigate();
   const mode = useStrategyMode();
   // 统一卖点策略列（2026-11-01 用户要求）：始终展示，取代原顺/逆周期标记列
@@ -157,13 +157,13 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
   const POSITION_WEIGHT_OPTIONS = [25, 50, 75, 100];
 
   const openPositionManageModal = () => {
+    // 自选股列表仅在点「添加持仓」时拉取，避免每次打开抽屉都请求全量股票数据拖慢打开速度
     setPositionManageModalVisible(true);
-    fetchWatchlistStocks();
   };
 
   const fetchWatchlistStocks = async () => {
     try {
-      const res = await axios.get(`http://${local_ip}:3000/get_all_stock_data`);
+      const res = await axios.get(`/get_all_stock_data`);
       setWatchlistStocks(res.data || []);
     } catch (error) {
       console.error('获取自选股列表失败:', error);
@@ -178,7 +178,7 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
     setWeightInputs((prevMap) => ({ ...prevMap, [key]: weight }));
     setWeightUpdating((prevMap) => ({ ...prevMap, [key]: true }));
     try {
-      const res = await axios.post(`http://${local_ip}:3000/update_stock_position_weight`, { id: stock.id, weight });
+      const res = await axios.post(`/update_stock_position_weight`, { id: stock.id, weight });
       if (res.data.success) {
         toast.success(`${stock.name} 仓位已更新为 ${weight}%`);
       } else {
@@ -207,7 +207,7 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
     if ((sellStrategy || null) === prev) return;
     setSellStrategyUpdating((prevMap) => ({ ...prevMap, [key]: true }));
     try {
-      const res = await axios.post(`http://${local_ip}:3000/update_stock_position_sell_strategy`, { id: stock.id, sellStrategy });
+      const res = await axios.post(`/update_stock_position_sell_strategy`, { id: stock.id, sellStrategy });
       if (res.data.success) {
         toast.success(`${stock.name} 卖点策略已设为${SELL_STRATEGY_LABELS[sellStrategy] || '跟随模式'}`);
       } else {
@@ -244,7 +244,7 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
     if (!buyTimeModal || !buyTimeValue) return;
     setBuyTimeSaving(true);
     try {
-      const res = await axios.post(`http://${local_ip}:3000/update_stock_position_buy_time`, {
+      const res = await axios.post(`/update_stock_position_buy_time`, {
         id: buyTimeModal.id,
         buyDate: buyTimeValue.format('YYYY-MM-DD'),
         buyTime: buyTimeValue.format('HH:mm'),
@@ -333,7 +333,7 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
     beginDataRefresh();
     try {
       setLoading(true);
-      const res = await axios.get(`http://${local_ip}:3000/get_stock_position`);
+      const res = await axios.get(`/get_stock_position`);
       const fresh = res.data || [];
       setPositions(fresh);
       writeLocalCache(POS_CACHE_KEY, fresh);
@@ -353,7 +353,7 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
       const results = await Promise.all(
         currentPositions.map(async (stock) => {
           try {
-            const res = await axios.get(`http://${local_ip}:3000/stock_tline_data`, {
+            const res = await axios.get(`/stock_tline_data`, {
               params: { code: stock.code },
             });
             const line = res.data?.line || [];
@@ -384,7 +384,7 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
     if (positionsRef.current.length === 0) return;
     beginDataRefresh();
     try {
-      const res = await axios.get(`http://${local_ip}:3000/diff2_day_stock_tline`);
+      const res = await axios.get(`/diff2_day_stock_tline`);
       const list = res.data || [];
       const map = {};
       list.forEach((item) => {
@@ -545,12 +545,12 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
     };
 
     try {
-      const res = await axios.get(`http://${local_ip}:3000/get_position_returns`);
+      const res = await axios.get(`/get_position_returns`);
       const returns = res.data || [];
       const existing = returns.find((r) => r.date === todayStr);
       const operations = existing?.operations ? [...existing.operations, newOp] : [newOp];
 
-      await axios.post(`http://${local_ip}:3000/save_position_return`, {
+      await axios.post(`/save_position_return`, {
         date: todayStr,
         operations,
         totalReturn: existing?.totalReturn ?? null,
@@ -570,17 +570,36 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
     }
     try {
       setSubmitting(true);
-      const res = await axios.post(`http://${local_ip}:3000/add_stock_position`, {
+      const res = await axios.post(`/add_stock_position`, {
         code: newStock.code,
         name: newStock.stockName,
         weight: 50,
       });
       if (res.data.success) {
         toast.success('添加成功');
+        // 新持仓立即上屏：优先用接口回传的记录；服务端未回传时用轻量 /stock_positions
+        //（直接读存储文件，不调外部资金接口）补齐 id，避免等 /get_stock_position 慢接口
+        let created = res.data.position;
+        if (!created?.id) {
+          try {
+            const listRes = await axios.get(`/stock_positions`);
+            const existIds = new Set(positionsRef.current.map((s) => s.id));
+            created = (listRes.data || []).find((s) => s.code === newStock.code && !existIds.has(s.id)) || null;
+          } catch (error) {
+            console.error('读取持仓列表失败:', error);
+          }
+        }
+        if (created?.id) {
+          const nextList = [...positionsRef.current, { ...created, mainFund: null }];
+          positionsRef.current = nextList;
+          setPositions(nextList);
+          writeLocalCache(POS_CACHE_KEY, nextList);
+        }
         autoRecordOperation('buy', newStock.stockName, newStock.code);
         setNewStock(null);
         setAdding(false);
-        await fetchPositions();
+        // 后台刷新补齐主力资金等字段，不阻塞列表展示
+        fetchPositions();
       } else {
         toast.warning(res.data.message || '添加失败');
       }
@@ -592,71 +611,33 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
     }
   };
 
-  const parseMainMoney = (str) => {
-    if (!str) return 0;
-    let s = str.trim();
-    if (s.startsWith('+')) s = s.slice(1);
-    const isNeg = s.startsWith('-');
-    if (isNeg) s = s.slice(1);
-    const num = parseFloat(s.replace(/亿|万/g, '')) || 0;
-    if (s.indexOf('万') !== -1) {
-      return (isNeg ? -1 : 1) * (num / 10000);
-    }
-    return (isNeg ? -1 : 1) * num;
-  };
-
-  const checkOutflowAndWarn = async () => {
-    try {
-      const res = await axios.get(`http://${local_ip}:3000/amount_history`);
-      const data = res.data || [];
-      if (data.length < 2) return;
-
-      const sorted = [...data].sort((a, b) => a[0].localeCompare(b[0]));
-      const latest = sorted[sorted.length - 1];
-      const latestTime = latest[0];
-      const latestSeconds = parseInt(latestTime.substring(0, 2)) * 3600 + parseInt(latestTime.substring(2, 4)) * 60 + parseInt(latestTime.substring(4, 6));
-
-      const currentValue = parseMainMoney(latest[1]?.mainMoney);
-
-      let targetEntry = null;
-      let minDiff = Infinity;
-      for (let i = sorted.length - 1; i >= 0; i--) {
-        const t = sorted[i][0];
-        const sec = parseInt(t.substring(0, 2)) * 3600 + parseInt(t.substring(2, 4)) * 60 + parseInt(t.substring(4, 6));
-        const diff = latestSeconds - sec;
-        if (diff > 0 && diff < minDiff) {
-          if (Math.abs(diff - 300) < minDiff) {
-            minDiff = Math.abs(diff - 300);
-            targetEntry = sorted[i];
-          }
-        }
-      }
-
-      if (!targetEntry) return;
-
-      const prevValue = parseMainMoney(targetEntry[1]?.mainMoney);
-
-      if (currentValue < prevValue) {
-        onOutflowDetected?.();
-      }
-    } catch (error) {
-      console.error('检查资金流出失败:', error);
-    }
-  };
-
   const handleDelete = async (id, name, code) => {
+    // 乐观删除：先本地移除并写回当日缓存，接口失败再回滚。
+    // 避免「等删除请求 + 操作记录 + 持仓刷新」串行完成后列表才消失。
+    const snapshot = positionsRef.current;
+    const nextList = snapshot.filter((s) => (id ? s.id !== id : s.code !== code));
+    positionsRef.current = nextList;
+    setPositions(nextList);
+    writeLocalCache(POS_CACHE_KEY, nextList);
+    const rollback = () => {
+      positionsRef.current = snapshot;
+      setPositions(snapshot);
+      writeLocalCache(POS_CACHE_KEY, snapshot);
+    };
     try {
-      const res = await axios.post(`http://${local_ip}:3000/delete_stock_position`, { id });
+      const res = await axios.post(`/delete_stock_position`, { id });
       if (res.data.success) {
         toast.success(`已删除 ${name}`);
+        // 操作记录与列表刷新均放到后台，不阻塞列表更新
         autoRecordOperation('sell', name, code);
-        await fetchPositions();
-        checkOutflowAndWarn();
+        fetchPositions();
       } else {
+        rollback();
         toast.warning(res.data.message || '删除失败，未找到该持仓');
       }
     } catch (error) {
       console.error('删除失败:', error);
+      rollback();
       toast.error('删除失败');
     }
   };
@@ -678,7 +659,7 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
       return;
     }
     try {
-      const res = await axios.post(`http://${local_ip}:3000/update_stock_position_cost`, {
+      const res = await axios.post(`/update_stock_position_cost`, {
         id: stock.id,
         costPrice: num,
       });
@@ -859,6 +840,7 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
         open={sellDrawerOpen}
         onClose={() => setSellDrawerOpen(false)}
         width={820}
+        destroyOnHidden
         extra={
           <Tooltip title="刷新诊断">
             <ReloadOutlined
@@ -1056,15 +1038,21 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
         mode={mode}
       />
 
-      {/* 持仓管理抽屉（宽度在原 520px 基础上增加 300px） */}
+      {/* 持仓管理抽屉 */}
       <Drawer
         width={1080}
         open={positionManageModalVisible}
         onClose={() => setPositionManageModalVisible(false)}
+        destroyOnHidden
         title={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <FolderOpenOutlined style={{ color: '#4f46e5', fontSize: 18 }} />
-            <span style={{ fontSize: 16, fontWeight: 700 }}>持仓管理</span>
+          <div className="pmm-header">
+            <span className="pmm-header-icon">
+              <FolderOpenOutlined />
+            </span>
+            <span className="pmm-header-text">
+              <span className="pmm-header-title">持仓管理</span>
+              <span className="pmm-header-sub">{positions.length} 笔持仓 · 成本 / 仓位 / 卖点策略可直接编辑</span>
+            </span>
           </div>
         }
         className="position-manage-drawer"
@@ -1073,33 +1061,41 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
         <div className="pmm-content">
           {/* 左侧列：持仓管理 */}
           <div className="pmm-left">
-            {/* 操作文字提示（可折叠，默认折叠） */}
-            <div className="pmm-tips">
+            {/* 操作指南（可折叠，默认折叠） */}
+            <div className={`pmm-guide${operationGuideCollapsed ? ' is-collapsed' : ''}`}>
               <div
-                className="pmm-tips-title"
-                style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', userSelect: 'none' }}
+                className="pmm-guide-head"
                 onClick={() => setOperationGuideCollapsed((v) => !v)}
               >
-                <span>📋 操作指南</span>
-                <span style={{ fontSize: 12, color: '#8c8c8c', fontWeight: 400 }}>
-                  {operationGuideCollapsed ? '展开 ▾' : '收起 ▴'}
+                <span className="pmm-guide-badge">
+                  <BookOutlined />
+                </span>
+                <span className="pmm-guide-title">操作指南</span>
+                <span className="pmm-guide-sub">买卖纪律 · 分批建仓 · 分两天卖出</span>
+                <span className="pmm-guide-toggle">
+                  {operationGuideCollapsed ? '展开' : '收起'}
+                  <DownOutlined className={operationGuideCollapsed ? '' : 'is-open'} />
                 </span>
               </div>
               {!operationGuideCollapsed && (
-                <ol className="pmm-tips-list">
+                <ol className="pmm-guide-list">
                   <li>操作两个股票，不要满仓单吊一个股票，两个股票各占一半仓位</li>
-                  <li><span style={{ fontWeight: 'bold' }}>买点系统：</span>当符合买点的情况下，两个股票各自先买入 1/4 仓位。然后视尾盘的情况，再决定是否可以尾盘加仓。如果当日尾盘不跳水，那么就在尾盘再各自加 1/4 仓位，当天将全部仓位直接打满；如果当天尾盘回落，那么次日大概率竞价要低开跳水，这样就在次日竞价直接将所有持仓卖掉，这样亏的只是前一日的半仓的仓位</li>
-                  <li><span style={{ fontWeight: 'bold' }}>买入注意事项：</span>正常情况下两天内全部建仓完成，只要后面趋势不走坏就继续持有，最好把持仓的股票从头做到尾，不要中间追涨杀跌来回频繁更换股票。就算手中持仓的股票中间有一天走的比较弱势，只要没有达到卖点就继续持有，等待后面轮动上涨。<span style={{ color: 'red', fontWeight: 'bold' }}>在大盘的一段上涨趋势当中，个股的涨幅其实都大差不差，有的三十个点，有的四十个点，相差不了多少，但是如果频繁更换股票，可能连二十个点都吃不到。前面两天通过让渡一部分利润来防止假突破，那么这一轮上涨中总共能吃到 20 - 30 个点左右就差不多了，其实也就是对应一个月的总收益为这个数字。</span></li>
-                  <li><span style={{ fontWeight: 'bold' }}>卖点系统：</span>当某个股票触发了卖点诊断，不要一次性在当天将所有仓位全部卖掉，因为这样有可能会造成卖飞，而是要先卖掉该股票仓位的一半。然后次日看能否开盘快速拉升反包，如果能快速反包，那么甚至还需要将前一日卖掉的仓位加回来。因为这种情况说明前一天是错杀，或者是资金在主动洗盘，而非真正的出货。如果次日开盘低开并且往下直接兑现，又或者是再次触发卖点系统，这种情况才说明是真正的趋势走坏，这个时候再把剩下的仓位都卖掉</li>
-                  <li><span style={{ fontWeight: 'bold' }}>卖点注意事项：</span>上涨和下跌本来就要设计成非对称的结构，这样才能做到收益无上限，风险有下限。上涨趋势中要尽可能降低自己的空仓时间，而下跌趋势中要尽可能降低自己的持仓时间。卖点系统中如果一旦某一天触发了卖点就要全部清仓，那么实际上就会降低自己的持仓时间，非常容易卖飞。所以需要将卖点分成两天，而不能一天内就全部清仓。</li>
-                  <li><span style={{ fontWeight: 'bold' }}>亏损最大的情况：</span>第一，震荡期/退潮期频繁全仓试错（试错只能用小仓位试错，通过分批建仓，强制让自己避开高开低走/冲高回落的套人行情），少则亏两三个点，多则亏七八个点，前期的利润慢慢就亏完了；第二，退潮期死扛，下跌找利好，破位了也不走。</li>
+                  <li><span className="pmm-guide-strong">买点系统：</span>当符合买点的情况下，两个股票各自先买入 1/4 仓位。然后视尾盘的情况，再决定是否可以尾盘加仓。如果当日尾盘不跳水，那么就在尾盘再各自加 1/4 仓位，当天将全部仓位直接打满；如果当天尾盘回落，那么次日大概率竞价要低开跳水，这样就在次日竞价直接将所有持仓卖掉，这样亏的只是前一日的半仓的仓位</li>
+                  <li><span className="pmm-guide-strong">买入注意事项：</span>正常情况下两天内全部建仓完成，只要后面趋势不走坏就继续持有，最好把持仓的股票从头做到尾，不要中间追涨杀跌来回频繁更换股票。就算手中持仓的股票中间有一天走的比较弱势，只要没有达到卖点就继续持有，等待后面轮动上涨。<span className="pmm-guide-danger">在大盘的一段上涨趋势当中，个股的涨幅其实都大差不差，有的三十个点，有的四十个点，相差不了多少，但是如果频繁更换股票，可能连二十个点都吃不到。前面两天通过让渡一部分利润来防止假突破，那么这一轮上涨中总共能吃到 20 - 30 个点左右就差不多了，其实也就是对应一个月的总收益为这个数字。</span></li>
+                  <li><span className="pmm-guide-strong">卖点系统：</span>当某个股票触发了卖点诊断，不要一次性在当天将所有仓位全部卖掉，因为这样有可能会造成卖飞，而是要先卖掉该股票仓位的一半。然后次日看能否开盘快速拉升反包，如果能快速反包，那么甚至还需要将前一日卖掉的仓位加回来。因为这种情况说明前一天是错杀，或者是资金在主动洗盘，而非真正的出货。如果次日开盘低开并且往下直接兑现，又或者是再次触发卖点系统，这种情况才说明是真正的趋势走坏，这个时候再把剩下的仓位都卖掉</li>
+                  <li><span className="pmm-guide-strong">卖点注意事项：</span>上涨和下跌本来就要设计成非对称的结构，这样才能做到收益无上限，风险有下限。上涨趋势中要尽可能降低自己的空仓时间，而下跌趋势中要尽可能降低自己的持仓时间。卖点系统中如果一旦某一天触发了卖点就要全部清仓，那么实际上就会降低自己的持仓时间，非常容易卖飞。所以需要将卖点分成两天，而不能一天内就全部清仓。</li>
+                  <li><span className="pmm-guide-strong">亏损最大的情况：</span>第一，震荡期/退潮期频繁全仓试错（试错只能用小仓位试错，通过分批建仓，强制让自己避开高开低走/冲高回落的套人行情），少则亏两三个点，多则亏七八个点，前期的利润慢慢就亏完了；第二，退潮期死扛，下跌找利好，破位了也不走。</li>
                 </ol>
               )}
             </div>
 
             {/* 持仓列表 */}
             <div className="pmm-section">
-              <div className="pmm-section-title">持仓列表</div>
+              <div className="pmm-section-head">
+                <span className="pmm-section-title">持仓列表</span>
+                <span className="pmm-section-count">{positions.length}</span>
+                <span className="pmm-section-hint">同一股票的多笔仓位分行展示</span>
+              </div>
               {loading && positions.length === 0 ? (
                 <div className="fsp-loading"><Spin size="small" /></div>
               ) : positions.length === 0 ? (
@@ -1272,7 +1268,10 @@ const FloatingStockPosition = ({ onOutflowDetected }) => {
                   type="dashed"
                   block
                   icon={<PlusOutlined />}
-                  onClick={() => setAdding(true)}
+                  onClick={() => {
+                    setAdding(true);
+                    fetchWatchlistStocks();
+                  }}
                   className="fsp-add-btn"
                   style={{ marginTop: 12 }}
                 >

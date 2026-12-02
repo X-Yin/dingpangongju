@@ -12,7 +12,7 @@ import StockKLineModal from '../../components/StockKLineModal';
 import './SiweiLiti.scss';
 import toast from '../../components/Toast';
 
-const API_BASE = `http://${local_ip}:3000`;
+const API_BASE = ``;
 
 const PHASE_SCORE = {
   一致加速: 4,

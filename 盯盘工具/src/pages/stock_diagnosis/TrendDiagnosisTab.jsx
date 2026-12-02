@@ -48,7 +48,7 @@ const TrendDiagnosisTab = ({ onStockClick }) => {
     setError('');
     try {
       const query = forceRefresh ? '?refresh=1' : '';
-      const res = await axios.get(`http://${local_ip}:3000/trend_diagnosis${query}`);
+      const res = await axios.get(`/trend_diagnosis${query}`);
       if (res.data?.success) {
         setData(res.data.data || null);
       } else {
@@ -79,7 +79,7 @@ const TrendDiagnosisTab = ({ onStockClick }) => {
     }
     setCopying(true);
     try {
-      const reportRes = await axios.get(`http://${local_ip}:3000/research_reports_context?folders=30`);
+      const reportRes = await axios.get(`/research_reports_context?folders=30`);
       const folders = reportRes.data?.data?.folders || [];
       const totalReports = reportRes.data?.data?.totalReports || 0;
 

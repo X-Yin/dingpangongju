@@ -55,7 +55,7 @@ const MainMoneyCharts = ({ isMainMoneyExpanded, onToggleExpand, moneyStatus, vol
             <div className="decision-chart-card main-money-card" style={fillContainer ? { display: 'flex', flexDirection: 'column', height: '100%' } : undefined}>
                 <div className="chart-title-row">
                     <div className="chart-title-left">
-                        <div className="chart-title" style={{ cursor: 'pointer' }} onClick={() => { window.open('http://localhost:5173/main_fund', '_blank'); }}>
+                        <div className="chart-title" style={{ cursor: 'pointer' }} onClick={() => { window.open('/main_fund', '_blank'); }}>
                             主力资金流入流出
                         </div>
                         {onCopyContext && (

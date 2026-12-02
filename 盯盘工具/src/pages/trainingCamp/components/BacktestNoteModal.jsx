@@ -25,7 +25,7 @@ const BacktestNoteModal = ({ open, strategyId, strategyLabel, onClose }) => {
       if (cancelled) return;
       setLoading(true);
       setUpdatedAt(null);
-      axios.get(`http://${local_ip}:3000/training_camp/backtest/note`, { params: { strategyId } })
+      axios.get(`/training_camp/backtest/note`, { params: { strategyId } })
         .then(r => {
           if (cancelled) return null;
           setUpdatedAt(r.data?.updatedAt || null);
@@ -73,7 +73,7 @@ const BacktestNoteModal = ({ open, strategyId, strategyLabel, onClose }) => {
     if (!editorRef.current) return;
     const content = editorRef.current.getValue();
     setSaving(true);
-    axios.post(`http://${local_ip}:3000/training_camp/backtest/note`, { strategyId, content })
+    axios.post(`/training_camp/backtest/note`, { strategyId, content })
       .then(r => {
         setUpdatedAt(r.data?.updatedAt || new Date().toISOString());
         toast.success('回测随笔已保存');

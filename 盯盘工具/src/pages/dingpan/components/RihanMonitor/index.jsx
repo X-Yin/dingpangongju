@@ -22,9 +22,9 @@ const RihanMonitor = ({ themeColor }) => {
     const fetchRiHanData = useCallback(async () => {
         try {
             const [rihanRes, foreignRes] = await Promise.all([
-                axios.get(`http://${local_ip}:3000/rihan_data`),
+                axios.get(`/rihan_data`),
                 // 外盘期货（新浪，OIL 布伦特原油 / GC 纽约金）：失败时不影响日经/韩指展示
-                axios.get(`http://${local_ip}:3000/api/ak/foreign_commodity?symbol=OIL,GC`).catch(() => null),
+                axios.get(`/api/ak/foreign_commodity?symbol=OIL,GC`).catch(() => null),
             ]);
             const list = Array.isArray(rihanRes.data) ? [...rihanRes.data] : [];
             const foreignRows = foreignRes?.data?.data;
@@ -65,7 +65,7 @@ const RihanMonitor = ({ themeColor }) => {
     const handleRefresh = async () => {
         setRefreshing(true);
         try {
-            await axios.post(`http://${local_ip}:3000/refresh_rihan_data`);
+            await axios.post(`/refresh_rihan_data`);
             await fetchRiHanData();
         } catch (error) {
             console.error('Refresh rihan data failed:', error);

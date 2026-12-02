@@ -75,7 +75,7 @@ const UnlimitedPositionDrawer = ({ open, onClose, strategy, dateRange, strategyN
     taskIdRef.current = taskId;
     pollRef.current = setInterval(async () => {
       try {
-        const r = await axios.get(`http://${local_ip}:3000/training_camp/backtest/status/${taskId}`);
+        const r = await axios.get(`/training_camp/backtest/status/${taskId}`);
         const s = r.data || {};
         if (s.status === 'running') {
           setProgress(s.progress || null);
@@ -113,7 +113,7 @@ const UnlimitedPositionDrawer = ({ open, onClose, strategy, dateRange, strategyN
     setProgress({ current: 0, total: 0, date: '', status: '' });
     setRunning(true);
     try {
-      const r = await axios.post(`http://${local_ip}:3000/training_camp/backtest`, {
+      const r = await axios.post(`/training_camp/backtest`, {
         startDate,
         endDate,
         strategy,

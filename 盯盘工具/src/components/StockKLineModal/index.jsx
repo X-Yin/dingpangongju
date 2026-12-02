@@ -142,8 +142,8 @@ const StockKLineModal = ({
     try {
       const indexCode = code.startsWith('sh688') ? 'sh000688' : 'sz399006';
       const [tResponse, indexResponse] = await Promise.all([
-        axios.get(`http://${local_ip}:3000/stock_tline_data`, { params: { code } }),
-        axios.get(`http://${local_ip}:3000/stock_tline_data`, { params: { code: indexCode } })
+        axios.get(`/stock_tline_data`, { params: { code } }),
+        axios.get(`/stock_tline_data`, { params: { code: indexCode } })
       ]);
       setTData(tResponse.data?.line || []);
       setIndexTData(indexResponse.data?.line || []);
@@ -156,7 +156,7 @@ const StockKLineModal = ({
   const fetchKlineData = async () => {
     if (!code) return;
     try {
-      const res = await axios.get(`http://${local_ip}:3000/stock_data`, { params: { code } });
+      const res = await axios.get(`/stock_data`, { params: { code } });
       setKData(res.data || []);
     } catch (error) {
       console.error('Fetch kline data failed:', error);
@@ -168,7 +168,7 @@ const StockKLineModal = ({
     if (!code) return;
     const symbol = code.replace(/^(sh|sz|bj)/i, '');
     try {
-      const res = await axios.get(`http://${local_ip}:3000/api/ak/stock_zyjs`, { params: { code: symbol } });
+      const res = await axios.get(`/api/ak/stock_zyjs`, { params: { code: symbol } });
       if (res.data?.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
         setZyjsText(res.data.data[0]['主营业务'] || '');
       }
@@ -183,7 +183,7 @@ const StockKLineModal = ({
     const symbol = code.replace(/^(sh|sz|bj)/i, '');
     setNewsLoading(true);
     try {
-      const res = await axios.get(`http://${local_ip}:3000/api/ak/stock_news`, { params: { code: symbol } });
+      const res = await axios.get(`/api/ak/stock_news`, { params: { code: symbol } });
       if (res.data?.success) {
         setNewsData(res.data.data || []);
       } else {
@@ -216,7 +216,7 @@ const StockKLineModal = ({
       const [basisData, indexQuotes, quoteRes] = await Promise.all([
         fetchAbnormalBasis([c]),
         fetchIndexQuotes().catch(() => ({})),
-        axios.get(`http://${local_ip}:3000/theme_monitor_quotes`, { params: { codes: c } }),
+        axios.get(`/theme_monitor_quotes`, { params: { codes: c } }),
       ]);
       const basis = basisData?.[c];
       if (!basis) {
@@ -236,7 +236,7 @@ const StockKLineModal = ({
   const fetchValuationData = async () => {
     if (!code) return;
     try {
-      const res = await axios.get(`http://${local_ip}:3000/stock_valuation`, { params: { code } });
+      const res = await axios.get(`/stock_valuation`, { params: { code } });
       setValuation(res.data?.success ? res.data.data : null);
     } catch (error) {
       console.error('Fetch stock valuation failed:', error);
@@ -312,9 +312,9 @@ const StockKLineModal = ({
     try {
       const indexCode = code.startsWith('sh688') ? 'sh000688' : 'sz399006';
       const [kResponse, tResponse, indexResponse] = await Promise.all([
-        axios.get(`http://${local_ip}:3000/stock_data`, { params: { code } }),
-        axios.get(`http://${local_ip}:3000/stock_tline_data`, { params: { code } }),
-        axios.get(`http://${local_ip}:3000/stock_tline_data`, { params: { code: indexCode } })
+        axios.get(`/stock_data`, { params: { code } }),
+        axios.get(`/stock_tline_data`, { params: { code } }),
+        axios.get(`/stock_tline_data`, { params: { code: indexCode } })
       ]);
       setKData(kResponse.data || []);
       setTData(tResponse.data?.line || []);
@@ -339,7 +339,7 @@ const StockKLineModal = ({
 
       const dateStr = targetDate.format('YYYY-MM-DD');
 
-      const res = await axios.post(`http://${local_ip}:3000/diagnose_intraday_resilience`, {
+      const res = await axios.post(`/diagnose_intraday_resilience`, {
         code,
         date: dateStr,
       });
@@ -369,7 +369,7 @@ const StockKLineModal = ({
     const startDate = startDateObj.format('YYYY-MM-DD');
     
     try {
-      const res = await axios.post(`http://${local_ip}:3000/diagnose_single_stock_resilience`, {
+      const res = await axios.post(`/diagnose_single_stock_resilience`, {
         code,
         startDate,
         endDate,
@@ -389,7 +389,7 @@ const StockKLineModal = ({
     if (!code) return null;
     const symbol = code.replace(/^(sh|sz|bj)/i, '');
     try {
-      const res = await axios.get(`http://${local_ip}:3000/api/ak/jgcyd`, { params: { code: symbol } });
+      const res = await axios.get(`/api/ak/jgcyd`, { params: { code: symbol } });
       if (res.data?.success) {
         return res.data.data;
       }
@@ -410,7 +410,7 @@ const StockKLineModal = ({
         .filter((s) => /^\d{8}$/.test(s))
         .sort();
       if (dates.length === 0) return;
-      const res = await axios.get(`http://${local_ip}:3000/stock_history_analysis`, {
+      const res = await axios.get(`/stock_history_analysis`, {
         params: { code, startDate: dates[0], endDate: dates[dates.length - 1] },
       });
       if (res.data?.success) {
@@ -452,7 +452,7 @@ const StockKLineModal = ({
     }
     try {
       console.log('Fetching interval analysis with tData length:', tData.length);
-      const res = await axios.post(`http://${local_ip}:3000/api/intraday-intent-analysis`, {
+      const res = await axios.post(`/api/intraday-intent-analysis`, {
         tlineData: tData,
         code
       });
@@ -485,7 +485,7 @@ const StockKLineModal = ({
     setDayTlineData([]);
     setDayTlineVisible(!inTradeMode);
     try {
-      const res = await axios.get(`http://${local_ip}:3000/stock_tline_data`, { params: { code, date: dateInt } });
+      const res = await axios.get(`/stock_tline_data`, { params: { code, date: dateInt } });
       setDayTlineData(res.data?.line || []);
     } catch (error) {
       console.error('Fetch day tline data failed:', error);
@@ -513,7 +513,7 @@ const StockKLineModal = ({
                 type="primary"
                 icon={<StarOutlined />}
                 onClick={() => {
-                  axios.post(`http://${local_ip}:3000/toggle_stock_important`, { code })
+                  axios.post(`/toggle_stock_important`, { code })
                     .then((res) => {
                       if (res.data.success) {
                         toast.success(`已将 ${stockInfo.name || code} 标记为重点股票`);

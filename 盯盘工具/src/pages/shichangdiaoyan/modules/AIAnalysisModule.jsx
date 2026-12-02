@@ -28,7 +28,7 @@ const AIAnalysisModule = () => {
   // 获取历史分析记录
   const fetchHistoryAnalysis = async () => {
     try {
-      const res = await axios.get(`http://${local_ip}:3000/get_market_style_analysis`);
+      const res = await axios.get(`/get_market_style_analysis`);
       if (res.data && res.data.content) {
         setContent(res.data.content);
         setEditContent(res.data.content);
@@ -43,7 +43,7 @@ const AIAnalysisModule = () => {
   const handleManualSave = async () => {
     setSaveLoading(true);
     try {
-      const res = await axios.post(`http://${local_ip}:3000/update_market_style_analysis`, {
+      const res = await axios.post(`/update_market_style_analysis`, {
         content: editContent
       });
       setContent(editContent);
@@ -84,9 +84,9 @@ const AIAnalysisModule = () => {
   const fetchAllData = async () => {
     try {
       const [blockRes, timelineRes, ganttRes] = await Promise.all([
-        axios.get(`http://${local_ip}:3000/block_day_history`),
-        axios.get(`http://${local_ip}:3000/get_timeline`),
-        axios.get(`http://${local_ip}:3000/get_market_rhythm_gantt`)
+        axios.get(`/block_day_history`),
+        axios.get(`/get_timeline`),
+        axios.get(`/get_market_rhythm_gantt`)
       ]);
 
       return {
@@ -139,7 +139,7 @@ ${JSON.stringify(context, null, 2)}`;
 4. 未来一段时间是极致抱团 or 快速轮动。
 5. 分析一下接下来市场的主要风格是什么样的`;
 
-      const response = await fetch(`http://${local_ip}:3000/api/zhipu_chat`, {
+      const response = await fetch(`/api/zhipu_chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -187,7 +187,7 @@ ${JSON.stringify(context, null, 2)}`;
 
       // 分析完成后，保存到后端
       try {
-        const saveRes = await axios.post(`http://${local_ip}:3000/update_market_style_analysis`, {
+        const saveRes = await axios.post(`/update_market_style_analysis`, {
           content: result
         });
         setLastUpdateTime(saveRes.data.updatedAt);

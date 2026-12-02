@@ -362,7 +362,7 @@ const FundChartModule = ({ chartTone = 'dark' }) => {
 
   const fetchData = async () => {
     try {
-      const response = await axios.get(`http://${local_ip}:3000/amount_history`);
+      const response = await axios.get(`/amount_history`);
       const fresh = response.data || [];
       setData(fresh);
       writeLocalCache(FUND_CACHE_KEY, fresh);
@@ -846,7 +846,7 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
     const tasks = [];
     if (isExtreme || isDefense) {
       tasks.push(
-        axios.post(`http://${local_ip}:3000/hot_money_leader_list`, { limit: 50, force: refreshFlag })
+        axios.post(`/hot_money_leader_list`, { limit: 50, force: refreshFlag })
           .then(async (res) => {
             const d = res.data?.data || null;
             setLeaderData(d);
@@ -868,7 +868,7 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
     }
     if (!isExtreme) {
       tasks.push(
-        axios.post(`http://${local_ip}:3000/top_gainers_by_market`, { limit: 10, force: refreshFlag })
+        axios.post(`/top_gainers_by_market`, { limit: 10, force: refreshFlag })
           .then((res) => {
             setData(res.data?.data || null);
           })
@@ -899,7 +899,7 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
   const fetchWashFusion = useCallback(async () => {
     try {
       // 不走任何缓存，每次都让后端强制重算返回最新候选池
-      const res = await axios.get(`http://${local_ip}:3000/wash_fusion_extreme_odds_snapshot`, {
+      const res = await axios.get(`/wash_fusion_extreme_odds_snapshot`, {
         params: { refresh: 1 },
       });
       const d = res.data?.data;
@@ -935,7 +935,7 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
   // 冰点反弹-率先冲击5%：5s 轮询快照（门禁/候选池/当日信号）+ WS 推送刷新，不读本地缓存
   const fetchIceRebound = useCallback(async () => {
     try {
-      const res = await axios.get(`http://${local_ip}:3000/ice_rebound_snapshot`);
+      const res = await axios.get(`/ice_rebound_snapshot`);
       const d = res.data?.data;
       if (d) setIrData(d);
     } catch (err) {
@@ -978,7 +978,7 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
   useEffect(() => {
     if (!isWashFusion || getStrategyMode() !== MODE_WASH_FUSION) return undefined;
     let cancelled = false;
-    axios.get(`http://${local_ip}:3000/get_strategy_modes`)
+    axios.get(`/get_strategy_modes`)
       .then((res) => {
         const modes = Array.isArray(res.data?.data?.modes) ? res.data.data.modes : [];
         if (!cancelled && modes.length === 0) setStrategyMode(MODE_WASH_FUSION);
@@ -1257,8 +1257,8 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
         <div className={`ob-gainer-gate-note ${gateOpen ? 'both' : 'none'}`}>
           {isFallback ? `非实时快照 · 最近交易日 ${irDateText(dataDate)} · ` : ''}
           {gateOpen
-            ? `情绪冰点 · 今日可出手（前一日情绪 ${gates.prevTechEmotion ?? '--'}）`
-            : `情绪门禁未过 · 今日不买（前一日情绪 ${gates.prevTechEmotion ?? '--'}${gates.recentOver ? '；近两日出现过 ≥20' : ''}）· 候选列表不受门禁影响`}
+            ? `情绪冰点 · 今日可出手（昨日 ${gates.prevTechEmotion ?? '--'} ≤ -20，或近三日情绪依次递减）`
+            : `情绪门禁未过 · 今日不买（满足其一：昨日情绪 ≤ -20 且近两日 < 20；近三日依次递减且昨日 < -20${gates.iceSeq?.reason ? `；递减路径：${gates.iceSeq.reason}` : ''}）· 候选列表不受门禁影响`}
         </div>
         {dayEvent && (
           <div className="ob-ice-signal" title="今日已触发的买点信号">
@@ -1853,7 +1853,7 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
     // 冰点反弹-率先冲击5%：不走科技进攻集中诊断，改由 ice_rebound 快照 + WS 推送
     if (isIceRebound) {
       try {
-        const res = await axios.get(`http://${local_ip}:3000/ice_rebound_snapshot`);
+        const res = await axios.get(`/ice_rebound_snapshot`);
         if (res.data?.data) setIrCandidates(res.data.data);
       } catch (err) { console.error('获取冰点反弹快照失败:', err); }
       return;
@@ -1864,20 +1864,20 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
       await Promise.all(list.map(async (m) => {
         if (m === MODE_WASH_FUSION) {
           try {
-            const res = await axios.get(`http://${local_ip}:3000/wash_fusion_extreme_odds_snapshot`);
+            const res = await axios.get(`/wash_fusion_extreme_odds_snapshot`);
             if (res.data?.data) setWfCandidates(res.data.data);
           } catch (err) { console.error('获取极致赔率候选池失败:', err); }
           return;
         }
         if (m === MODE_ICE_REBOUND) {
           try {
-            const res = await axios.get(`http://${local_ip}:3000/ice_rebound_snapshot`);
+            const res = await axios.get(`/ice_rebound_snapshot`);
             if (res.data?.data) setIrCandidates(res.data.data);
           } catch (err) { console.error('获取冰点反弹快照失败:', err); }
           return;
         }
         try {
-          const res = await axios.post(`http://${local_ip}:3000/buy_point_checks`, { refresh: 1, force: force ? 1 : 0, mode: m });
+          const res = await axios.post(`/buy_point_checks`, { refresh: 1, force: force ? 1 : 0, mode: m });
           const result = res.data?.data;
           if (!result) return;
           setMultiData((prev) => ({ ...prev, [m]: result }));
@@ -1891,7 +1891,7 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
     }
     try {
       // force=true：手动刷新按钮传入，绕过后端 30 秒重度刷新节流，随时点击随时真正重拉
-      const res = await axios.post(`http://${local_ip}:3000/buy_point_checks`, { refresh: 1, force: force ? 1 : 0, mode });
+      const res = await axios.post(`/buy_point_checks`, { refresh: 1, force: force ? 1 : 0, mode });
       const result = res.data?.data;
       if (!result) return;
       dataModeRef.current = mode;
@@ -1915,7 +1915,7 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
       if (isMulti) {
         await run(true); // 多选模式：逐模式拉取最新诊断 + 极致赔率候选池快照
       } else if (isWashFusion) {
-        const res = await axios.get(`http://${local_ip}:3000/wash_fusion_extreme_odds_snapshot`, { params: { refresh: 1 } });
+        const res = await axios.get(`/wash_fusion_extreme_odds_snapshot`, { params: { refresh: 1 } });
         if (res.data?.data) setWfCandidates(res.data.data);
       } else {
         await run(true);
@@ -1940,7 +1940,7 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
   useEffect(() => {
     // 情绪游资-极致赔率：候选池 3s 推送 + 买点命中推送（不限频控，命中即展示）
     if (isWashFusion) {
-      axios.get(`http://${local_ip}:3000/wash_fusion_extreme_odds_snapshot`)
+      axios.get(`/wash_fusion_extreme_odds_snapshot`)
         .then((res) => { if (res.data?.data) setWfCandidates(res.data.data); })
         .catch((err) => console.error('获取极致赔率候选池失败:', err));
       const unsubCandidates = subscribeWashFusionCandidatesPush((msg) => {
@@ -1956,7 +1956,7 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
     // 冰点反弹-率先冲击5%：快照 5s 轮询 + 候选池推送（买点命中弹卡由 GlobalDiagnosisAlert 全局处理）
     if (isIceRebound) {
       const fetchIr = () => {
-        axios.get(`http://${local_ip}:3000/ice_rebound_snapshot`)
+        axios.get(`/ice_rebound_snapshot`)
           .then((res) => { if (res.data?.data) setIrCandidates(res.data.data); })
           .catch((err) => console.error('获取冰点反弹快照失败:', err));
       };
@@ -1982,7 +1982,7 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
       if (multiModes.includes(MODE_WASH_FUSION) || multiModes.includes(MODE_ICE_REBOUND)) {
         const unsubs = [];
         if (multiModes.includes(MODE_WASH_FUSION)) {
-          axios.get(`http://${local_ip}:3000/wash_fusion_extreme_odds_snapshot`)
+          axios.get(`/wash_fusion_extreme_odds_snapshot`)
             .then((res) => { if (res.data?.data) setWfCandidates(res.data.data); })
             .catch((err) => console.error('获取极致赔率候选池失败:', err));
           unsubs.push(subscribeWashFusionCandidatesPush((msg) => {
@@ -1995,7 +1995,7 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
           }));
         }
         if (multiModes.includes(MODE_ICE_REBOUND)) {
-          axios.get(`http://${local_ip}:3000/ice_rebound_snapshot`)
+          axios.get(`/ice_rebound_snapshot`)
             .then((res) => { if (res.data?.data) setIrCandidates(res.data.data); })
             .catch((err) => console.error('获取冰点反弹快照失败:', err));
           unsubs.push(subscribeIceReboundCandidatesPush((msg) => {
@@ -2066,7 +2066,7 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
         conclusionText: dayEvt
           ? `今日买点已触发：${dayEvt.name}（${dayEvt.code}） ${formatEventMinute(dayEvt.event?.minute)} ${formatSignedPercent(dayEvt.event?.pct)}`
           : !gateOpen
-            ? '情绪门禁未过 · 今日不买（前一日情绪未达冰点阈值，或近两日出现过 ≥20）'
+            ? `情绪门禁未过 · 今日不买（满足其一：昨日情绪 ≤ -20 且近两日 < 20；近三日依次递减且昨日 < -20${irCandidates?.gates?.iceSeq?.reason ? `；递减路径：${irCandidates.gates.iceSeq.reason}` : ''}）`
             : `等待触发：候选池 ${irCandidates?.poolSize ?? 0} 只；盘中涨幅率先冲击 5% 即推送买点（5s 轮询 + 实时推送）`,
         posHints: [],
       });
@@ -2237,7 +2237,7 @@ const diagnosePositionSellPoint = async (stock, todayStr, mode) => {
   try {
     // mode='hot_money_extreme_win' 时后端返回「情绪游资-极致胜率」11 条龙头战法卖点（含⑪冲高回落 / ⑫开盘自救）；
     // buyDate 供「持仓第 N 日未拉开 +10%」判定
-    const res = await axios.post(`http://${local_ip}:3000/check_single_stock_sell_point`, {
+    const res = await axios.post(`/check_single_stock_sell_point`, {
       code: stock.code,
       costPrice: stock.costPrice,
       buyDate: stock.buyDate || null,
@@ -2282,7 +2282,7 @@ const SellPointDiagnosisCard = ({ themeVars, themeClass, themeTone }) => {
 
   // 初次挂载读取后端持久化的提醒开关状态
   useEffect(() => {
-    axios.get(`http://${local_ip}:3000/get_sell_point_reminder`)
+    axios.get(`/get_sell_point_reminder`)
       .then((res) => {
         const enabled = res.data?.data?.enabled;
         if (typeof enabled === 'boolean') setReminderEnabled(enabled);
@@ -2294,7 +2294,7 @@ const SellPointDiagnosisCard = ({ themeVars, themeClass, themeTone }) => {
     setReminderEnabled(checked);
     setReminderSaving(true);
     try {
-      const res = await axios.post(`http://${local_ip}:3000/set_sell_point_reminder`, { enabled: checked });
+      const res = await axios.post(`/set_sell_point_reminder`, { enabled: checked });
       const saved = res.data?.data?.enabled;
       if (typeof saved === 'boolean') setReminderEnabled(saved);
     } catch {
@@ -2308,7 +2308,7 @@ const SellPointDiagnosisCard = ({ themeVars, themeClass, themeTone }) => {
   // 独立接口拉取最新卖点诊断数据（卡片刷新按钮 / 初次挂载使用；不发飞书、不触发弹窗）
   const run = useCallback(async () => {
     try {
-      const posRes = await axios.get(`http://${local_ip}:3000/get_stock_position`);
+      const posRes = await axios.get(`/get_stock_position`);
       const positions = posRes.data || [];
       if (positions.length === 0) {
         setResults([]);
@@ -2620,7 +2620,7 @@ const OpeningBattle = () => {
   // 从后端加载主题包列表；失败时保留当前列表（首次加载失败则使用本地静态列表）
   const loadThemePacks = async () => {
     try {
-      const res = await axios.get(`http://${local_ip}:3000/ob_theme_packs/list`);
+      const res = await axios.get(`/ob_theme_packs/list`);
       if (res.data?.success) applyThemePacks(res.data.data);
     } catch (error) {
       console.error('加载主题包列表失败:', error);
@@ -2635,7 +2635,7 @@ const OpeningBattle = () => {
 
   // 新增主题包：后端校验 JSON 结构，成功后刷新列表
   const handleAddThemePack = async (pack) => {
-    const res = await axios.post(`http://${local_ip}:3000/ob_theme_packs/add`, { pack });
+    const res = await axios.post(`/ob_theme_packs/add`, { pack });
     if (!res.data?.success) throw new Error(res.data?.message || '新增主题包失败');
     applyThemePacks(res.data.data);
     return res.data.data;
@@ -2643,7 +2643,7 @@ const OpeningBattle = () => {
 
   // 更新主题包（编辑颜色后保存）：后端按 token 合并，成功后刷新列表
   const handleUpdateThemePack = async (id, tokens) => {
-    const res = await axios.post(`http://${local_ip}:3000/ob_theme_packs/update`, { id, pack: { tokens } });
+    const res = await axios.post(`/ob_theme_packs/update`, { id, pack: { tokens } });
     if (!res.data?.success) throw new Error(res.data?.message || '更新主题包失败');
     applyThemePacks(res.data.data);
     return res.data.data;
@@ -2651,7 +2651,7 @@ const OpeningBattle = () => {
 
   // 删除主题包；若删除的是当前生效主题，则回退到默认主题
   const handleDeleteThemePack = async (id) => {
-    const res = await axios.post(`http://${local_ip}:3000/ob_theme_packs/delete`, { id });
+    const res = await axios.post(`/ob_theme_packs/delete`, { id });
     if (!res.data?.success) throw new Error(res.data?.message || '删除主题包失败');
     applyThemePacks(res.data.data);
     setThemeColor(prev => (prev.pack === id ? { ...prev, pack: '' } : prev));

@@ -23,7 +23,7 @@ const FloatingTechEmotion = () => {
 
   const fetchTechEmotion = async () => {
     try {
-      const res = await axios.get(`http://${local_ip}:3000/latest_tech_emotion`);
+      const res = await axios.get(`/latest_tech_emotion`);
       const val = res.data.value;
       if (val !== null && val !== undefined) {
         prevValueRef.current = currentValue;
@@ -38,19 +38,19 @@ const FloatingTechEmotion = () => {
   const handleRefresh = async () => {
     setRefreshLoading(true);
     try {
-      const res = await axios.post(`http://${local_ip}:3000/update_emotion_data`);
+      const res = await axios.post(`/update_emotion_data`);
       setCurrentValue(res.data.data);
 
       // 刷新后检查当日分时是否达到冰点（<= -39），若是则标记 hasIce
       try {
-        const intraRes = await axios.get(`http://${local_ip}:3000/tech_emotion_intraday`);
+        const intraRes = await axios.get(`/tech_emotion_intraday`);
         const today = dayjs().format('YYYYMMDD');
         const todayData = intraRes.data?.data?.[today] || [];
         const hasIce = todayData.some(item =>
           item.value !== null && item.value !== undefined && !isNaN(item.value) && Number(item.value) <= -39
         );
         if (hasIce) {
-          await axios.post(`http://${local_ip}:3000/mark_tech_index_ice`);
+          await axios.post(`/mark_tech_index_ice`);
         }
       } catch (e) {
         console.error('刷新后检查冰点失败:', e);
@@ -116,7 +116,7 @@ const FloatingTechEmotion = () => {
 
       // 先尝试后端接口（macOS top 命令拿真实内存）
       try {
-        const res = await axios.get(`http://${local_ip}:3000/browser_memory`, { timeout: 2000 });
+        const res = await axios.get(`/browser_memory`, { timeout: 2000 });
         if (!cancelled && res.data?.success && res.data.largestMB != null) {
           setMemoryMB(res.data.largestMB);
           return; // 后端返回成功就用后端的值

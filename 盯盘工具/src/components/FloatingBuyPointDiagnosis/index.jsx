@@ -82,7 +82,7 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
     setChecksLoading(true);
     try {
       // refresh=1 时同时带 force=1：与开盘实战页手动刷新一致，绕过后端 30s 重度刷新节流
-      const response = await axios.post(`http://${local_ip}:3000/buy_point_checks`, { refresh: refresh ? 1 : 0, force: refresh ? 1 : 0, mode });
+      const response = await axios.post(`/buy_point_checks`, { refresh: refresh ? 1 : 0, force: refresh ? 1 : 0, mode });
       setChecksData(response.data);
     } catch (error) {
       console.error('Fetch buy point checks failed:', error);
@@ -94,7 +94,7 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
   const fetchStocks = useCallback(async (sort, days = 3) => {
     setStocksLoading(true);
     try {
-      const response = await axios.post(`http://${local_ip}:3000/buy_point_stocks`, { sortBy: sort, days: sort === 'reports' ? days : undefined });
+      const response = await axios.post(`/buy_point_stocks`, { sortBy: sort, days: sort === 'reports' ? days : undefined });
       setStocksData(response.data);
     } catch (error) {
       console.error('Fetch buy point stocks failed:', error);
@@ -107,7 +107,7 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
   const fetchGainers = useCallback(async () => {
     setGainersLoading(true);
     try {
-      const response = await axios.post(`http://${local_ip}:3000/top_gainers_by_market`, { limit: 10 });
+      const response = await axios.post(`/top_gainers_by_market`, { limit: 10 });
       setGainersData(response.data?.data || null);
     } catch (error) {
       console.error('Fetch top gainers by market failed:', error);
@@ -120,7 +120,7 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
   const fetchLeaders = useCallback(async () => {
     setLeaderLoading(true);
     try {
-      const response = await axios.post(`http://${local_ip}:3000/hot_money_leader_list`, { limit: 999 });
+      const response = await axios.post(`/hot_money_leader_list`, { limit: 999 });
       const d = response.data?.data || null;
       setLeaderData(d);
       // 10/30 日异动列：拉取顺周期 + 逆周期个股的异动基准与分类指数实时点位
@@ -144,7 +144,7 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
 
   const fetchJigouReports = useCallback(async () => {
     try {
-      const response = await axios.get(`http://${local_ip}:3000/get_jigou_reports`);
+      const response = await axios.get(`/get_jigou_reports`);
       if (response.data && response.data.reports) {
         setJigouReports(response.data.reports);
       }
@@ -155,7 +155,7 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
 
   const fetchTechEmotion = useCallback(async () => {
     try {
-      const response = await axios.get(`http://${local_ip}:3000/latest_tech_emotion`);
+      const response = await axios.get(`/latest_tech_emotion`);
       setTechEmotion(response.data?.value ?? null);
     } catch (error) {
       console.error('Fetch tech emotion failed:', error);
@@ -166,7 +166,7 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
   const fetchAiContext = useCallback(async () => {
     setAiContextLoading(true);
     try {
-      const response = await axios.post(`http://${local_ip}:3000/ai_stock_screen/context`);
+      const response = await axios.post(`/ai_stock_screen/context`);
       if (response.data?.success) {
         setAiContext(response.data.data);
         return response.data.data;
@@ -183,7 +183,7 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
   const fetchAiScreen = useCallback(async () => {
     setAiLoading(true);
     try {
-      const response = await axios.post(`http://${local_ip}:3000/ai_stock_screen/run`);
+      const response = await axios.post(`/ai_stock_screen/run`);
       if (response.data?.success) {
         setAiResults(response.data.data);
       } else {

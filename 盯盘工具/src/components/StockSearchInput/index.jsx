@@ -89,7 +89,7 @@ const StockSearchInput = ({
         inFlightQueryRef.current = query;
         setSearching(true);
         try {
-            const { data } = await axios.get(`http://${local_ip}:3000/search_stock`, { params: { query } });
+            const { data } = await axios.get(`/search_stock`, { params: { query } });
             if (seq !== reqSeqRef.current) return; // 已过期（文字又被改过 / 发了新搜索），直接丢弃
             const list = (data && data.data) || [];
             // 结果到达前用户已经按过第二次回车：直接选中第一项回填，不让这次回车白按

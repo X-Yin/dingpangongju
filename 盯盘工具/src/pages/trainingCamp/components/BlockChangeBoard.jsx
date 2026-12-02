@@ -47,7 +47,7 @@ const BlockChangeBoard = ({ blocks = [], replayDate, replayMinute, displayTime, 
     const key = `${replayDate}_${blockName}`;
     if (blockStocksCache.has(key) || blockStocksFetching.has(key)) return;
     blockStocksFetching.add(key);
-    axios.get(`http://${local_ip}:3000/training_camp/block_stocks`, { params: { date: replayDate, block: blockName } })
+    axios.get(`/training_camp/block_stocks`, { params: { date: replayDate, block: blockName } })
       .then((res) => {
         // 先进先出淘汰，避免来回切换多个回放日期时缓存无限增长
         if (blockStocksCache.size >= 600) {

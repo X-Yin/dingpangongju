@@ -12,7 +12,7 @@ const SuggestionModule = () => {
 
   const fetchData = async () => {
     try {
-      const response = await axios.get(`http://${local_ip}:3000/get_main_problem`);
+      const response = await axios.get(`/get_main_problem`);
       if (response.data) {
         setGlobalSuggData(response.data.personalSuggData?.globalSuggContent || '');
         setTempSuggData(response.data.personalSuggData?.tempSuggContent || '');
@@ -35,7 +35,7 @@ const SuggestionModule = () => {
       } else if (type === 'tempSuggData') {
         payload.tempSuggContent = content;
       }
-      await axios.post(`http://${local_ip}:3000/update_personal_sugg`, payload);
+      await axios.post(`/update_personal_sugg`, payload);
       toast.success(`${type === 'globalSuggData' ? '全局市场观点' : '短期操作观点'}更新成功`);
       if (type === 'globalSuggData') {
         setGlobalSuggData(content);

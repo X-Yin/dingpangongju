@@ -1,0 +1,85 @@
+// 周期思考提醒弹窗样式：两块内容以卡片形式展示，均为纯文字
+.period-thinking-modal {
+  .ptr-block {
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: rgba(var(--theme-color-rgb, 22, 119, 255), 0.04);
+    border: 1px solid rgba(var(--theme-color-rgb, 22, 119, 255), 0.12);
+
+    & + & {
+      margin-top: 14px;
+    }
+  }
+
+  .ptr-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1f2937;
+  }
+
+  .ptr-index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--theme-color, #1890ff);
+  }
+
+  .ptr-cycle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .ptr-cycle-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ptr-stage {
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: #fff;
+
+    &--rise { background: #cf1322; }
+    &--diverge { background: #d46b08; }
+    &--ebb { background: #0958d9; }
+    &--range { background: #595959; }
+  }
+
+  .ptr-arrow {
+    font-size: 15px;
+    font-weight: 600;
+    color: #8c8c8c;
+  }
+
+  .ptr-text {
+    font-size: 14px;
+    line-height: 1.9;
+    color: rgba(0, 0, 0, 0.72);
+    white-space: normal;
+
+    & + & {
+      margin-top: 6px;
+    }
+
+    &--warn {
+      color: #ad4e00;
+    }
+  }
+}

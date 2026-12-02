@@ -10,6 +10,7 @@ import { local_ip } from '../../constant';
 import BuyPointDiagnosisDrawer from '../../components/FloatingBuyPointDiagnosis';
 import BlockVolumeRatio from '../../components/BlockVolumeRatio';
 import BlockStrengthPanel from '../../components/BlockStrengthPanel';
+import RealtimeIndex from './RealtimeIndex';
 import { subscribeBuyPointPush } from '../../utils/buyPointWs';
 import '../../components/FloatingBuyPointDiagnosis/index.scss';
 import './index.scss';
@@ -937,7 +938,7 @@ export const MainFundContent = () => {
 
   const fetchData = useCallback(async () => {
     try {
-      const response = await axios.get(`http://${local_ip}:3000/amount_history`);
+      const response = await axios.get(`/amount_history`);
       const newData = response.data || [];
       setData(newData);
       setError(null);
@@ -951,7 +952,7 @@ export const MainFundContent = () => {
 
   const fetchAvailableDates = useCallback(async () => {
     try {
-      const resp = await axios.get(`http://${local_ip}:3000/fund_snapshot/dates`);
+      const resp = await axios.get(`/fund_snapshot/dates`);
       if (resp.data?.success) {
         const dates = resp.data.data || [];
         setAvailableDates(dates);
@@ -969,7 +970,7 @@ export const MainFundContent = () => {
     setHistoryLoading(true);
     setHistoryError(null);
     try {
-      const resp = await axios.get(`http://${local_ip}:3000/fund_snapshot/data?date=${date}`);
+      const resp = await axios.get(`/fund_snapshot/data?date=${date}`);
       if (resp.data?.success) {
         setHistoryData(resp.data.data);
       } else {
@@ -1000,7 +1001,7 @@ export const MainFundContent = () => {
   // 获取板块资金分时数据
   const fetchBlockTimeData = useCallback(async () => {
     try {
-      const resp = await axios.get(`http://${local_ip}:3000/get_block_money_change_time`);
+      const resp = await axios.get(`/get_block_money_change_time`);
       const newData = resp.data || [];
       setBlockTimeSeriesData(newData.filter(i => Number(i.time) > 93000));
     } catch (err) {
@@ -1013,7 +1014,7 @@ export const MainFundContent = () => {
   // 获取当日板块 avgChange 分时数据（后端 pollBlockHistory 每分钟快照）
   const fetchBlockChangeTimeData = useCallback(async () => {
     try {
-      const resp = await axios.get(`http://${local_ip}:3000/block_history/today`);
+      const resp = await axios.get(`/block_history/today`);
       const payload = resp.data || {};
       setBlockChangeSeriesData(payload.data || []);
     } catch (err) {
@@ -1465,7 +1466,7 @@ export const MainFundContent = () => {
     if (blockRealtimeRefreshing) return;
     setBlockRealtimeRefreshing(true);
     try {
-      const resp = await axios.get(`http://${local_ip}:3000/get_block_money_change`);
+      const resp = await axios.get(`/get_block_money_change`);
       const list = resp.data || [];
       if (list.length) {
         let time = dayjs().format('HHmmss');
@@ -1489,7 +1490,7 @@ export const MainFundContent = () => {
     if (blockChangeRefreshing) return;
     setBlockChangeRefreshing(true);
     try {
-      await axios.post(`http://${local_ip}:3000/api/block/refresh`);
+      await axios.post(`/api/block/refresh`);
       await fetchBlockChangeTimeData();
       toast.success('板块涨幅已强制刷新');
     } catch (err) {
@@ -2416,7 +2417,7 @@ export const MainFundContent = () => {
     setAiSummaryResult(null);
     try {
       const res = await axios.post(
-        `http://${local_ip}:3000/main_fund/ai_summary`,
+        `/main_fund/ai_summary`,
         {},
         { timeout: 300000 }
       );
@@ -2437,7 +2438,7 @@ export const MainFundContent = () => {
     setAiContextLoading(true);
     try {
       const res = await axios.post(
-        `http://${local_ip}:3000/main_fund/ai_context`,
+        `/main_fund/ai_context`,
         {},
         { timeout: 300000 }
       );
@@ -3248,6 +3249,11 @@ export const MainFundContent = () => {
             key: 'blockVolume',
             label: '板块成交量',
             children: <BlockVolumeRatio refreshSignal={volumeRefreshSignal} />,
+          },
+          {
+            key: 'realtimeIndex',
+            label: '实时指数',
+            children: <RealtimeIndex active={activeTab === 'realtimeIndex'} />,
           },
           {
             key: 'today',

@@ -2,7 +2,7 @@ import axios from 'axios';
 import dayjs from 'dayjs';
 import { local_ip } from '../../../constant';
 
-const BASE = `http://${local_ip}:3000`;
+const BASE = ``;
 
 const formatHHMM = (t) => {
     if (!t) return '';

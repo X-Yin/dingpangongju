@@ -29,7 +29,7 @@ const StockIndexCompareDrawer = ({ open, onClose, stockOptions = [] }) => {
     const run = async () => {
       try {
         setIndexLoading(true);
-        const r = await axios.post(`http://${local_ip}:3000/data_center/indexes_kline`, {
+        const r = await axios.post(`/data_center/indexes_kline`, {
           codes: INDEX_DEFS.map(i => i.code),
           limit: 100,
         });
@@ -56,7 +56,7 @@ const StockIndexCompareDrawer = ({ open, onClose, stockOptions = [] }) => {
     const run = async () => {
       try {
         setLoadingCodes(missing);
-        const r = await axios.post(`http://${local_ip}:3000/data_center/stocks_kline`, { codes: missing, limit: 100 });
+        const r = await axios.post(`/data_center/stocks_kline`, { codes: missing, limit: 100 });
         if (cancelled) return;
         const data = r.data?.data || {};
         missing.forEach(code => {

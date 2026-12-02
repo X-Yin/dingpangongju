@@ -975,8 +975,8 @@ const iceReboundN = (id) => {
   return m ? Number(m[1]) : 5;
 };
 const iceReboundBuyRules = (n) => [
-  { key: 'ir_prev_ice', title: '买点前置：前一交易日科技情绪指数 ≤ -20（情绪冰点）', desc: '取**前一交易日**科技情绪指数收盘值，须 **≤ -20** 视为情绪冰点；**次日就可以出手**（买入时段 **9:30 – 11:30，仅上午**；2026-11-28 用户改：下午不买，下午才首次达标的候选整日不参与、也不阻塞上午候选顺延）。不低于 -20 或数据缺失时当日不买。' },
-  { key: 'ir_recent_emo', title: '近端过热门禁：往前数两个交易日科技情绪均 < 20', desc: '往前数**两个交易日**（T-1、T-2），任一日**科技情绪指数收盘值 ≥ 20** 即视为情绪已回暖/过热，**当日不能出手购买**（数据缺失的日期跳过，两日均无数据不拦截）。' },
+  { key: 'ir_prev_ice', title: '情绪门禁路径A（原条件）：前一交易日科技情绪 ≤ -20 且近两日均 < 20', desc: '取**前一交易日**科技情绪指数收盘值，须 **≤ -20** 视为情绪冰点；且**往前数两个交易日**（T-1、T-2）任一日 **≥ 20** 即视为情绪已回暖/过热、当日不能出手（数据缺失的日期跳过）。买入时段 **9:30 – 11:30，仅上午**（2026-11-28 用户改：下午不买）。' },
+  { key: 'ir_decline_seq', title: '情绪门禁路径B（2026-12-02 新增）：近三个交易日科技情绪依次递减（T-3 > T-2 > T-1）且昨日 < -20', desc: '往前数**三个交易日**（T-3、T-2、T-1）科技情绪指数收盘值**依次递减**——T-3 为最近三天**最高**、T-2 第二高、T-1 **最低**，且 T-1（昨日）**< -20**。**与路径A 并行、满足其一即可出手**（2026-12-02 用户改）：路径B 允许 T-2 ≥ 20 的「高位连涨后快速回落至冰点」形态（路径A 会拦住该形态）。非依次递减或情绪数据缺失时该路径不通过。' },
   { key: 'ir_pool', title: '候选池：盯盘页板块涨跌幅「置顶板块」成分股（剔除物理AI、AI剧）', desc: '候选池 = **置顶板块**（**光通信、mpo、pcb、ccl、电子布、铜箔、半导体、国产超节点、华为、先进封装**，与盯盘页/训练营置顶清单保持一致；**回测剔除「物理AI」「AI剧」两个板块，仅影响策略候选池，盯盘页/训练营置顶展示不受影响**）的成分股 ∩ 当日自选股回放；**不再使用「全量自选科技股」口径**，已剔除黑名单个股。' },
   { key: 'ir_first_hit', title: `买点：逐 1 分钟回溯，当日第一个涨幅达到 +${n}% 的分钟（谁先达到买谁）`, desc: `**不严格按 5 分钟桶成交**：命中候选后向前回溯 **1 分钟分时**，取个股当日**第一个涨幅（较昨收）达到 +${n}% 的分钟**，按该分钟分时价成交（模糊 1 分钟买点诊断）；跨个股取**首次触及最早**者（同分钟取涨幅更大者），被过滤的候选按触发先后**向后顺延**。` },
   { key: 'ir_float_cap', title: `触发涨幅窗口：+${n}% ≤ 触发时涨幅 ≤ +${n + 3}%（最多向上浮动 3 个点）`, desc: `个股「率先达到 +${n}%」**那一刻**的涨幅若已 **> +${n + 3}%**（含 **9:30 开盘即大于 +${n + 3}%**），该股**整日不买**，**向后顺延**其他股票。` },
@@ -989,8 +989,8 @@ const iceReboundSellRules = SELL_RULES;
 const iceReboundNote = (n) => ({
   group: `冰点反弹·率先冲击（${n}%）`,
   bullets: [
-    '**策略定位**：情绪冰点次日博反弹——前一交易日科技情绪跌至冰点（≤ -20）后，次日**置顶板块中谁第一个率先冲高**就追谁，买「当日最强先动手」的个股。',
-    `**买点（三步）**：① 前一交易日科技情绪指数 **≤ -20**（情绪冰点）；② **往前数两个交易日**（T-1、T-2）科技情绪均 **< 20**（任一日 ≥ 20 视为情绪已回暖/过热，当日不能出手）；③ **逐 1 分钟回溯分时**（不严格按 5 分钟桶），取个股当日**第一个涨幅达到 +${n}% 的分钟**按该分钟分时价成交（模糊 1 分钟买点诊断，**9:30 – 13:30**），跨个股取**首次触及最早**者（同分钟取涨幅更大者）。`,
+    '**策略定位（2026-12-02 用户改）**：情绪冰点后博反弹——情绪门禁**新旧两路径并行、满足其一即可出手**；触发后**置顶板块中谁第一个率先冲高**就追谁，买「当日最强先动手」的个股。',
+    `**买点（三步，2026-12-02 用户改）**：① **路径A（原条件）**：前一交易日科技情绪指数 **≤ -20**（情绪冰点），且**往前数两个交易日**（T-1、T-2）科技情绪均 **< 20**（近端无过热）；② **路径B（新增）**：**近三个交易日**（T-3、T-2、T-1）科技情绪**依次递减**（T-3 最高、T-2 次之、T-1 最低）且**昨日 < -20**——允许「高位连涨后快速回落至冰点」形态；③ **逐 1 分钟回溯分时**（不严格按 5 分钟桶），取个股当日**第一个涨幅达到 +${n}% 的分钟**按该分钟分时价成交（模糊 1 分钟买点诊断，**9:30 – 11:30 仅上午**），跨个股取**首次触及最早**者（同分钟取涨幅更大者）。`,
     '**候选池（2026-11-28 用户改）**：不再是全量自选科技股，改为盯盘页「板块涨跌幅」**置顶板块**（**光通信、mpo、pcb、ccl、电子布、铜箔、半导体、国产超节点、华为、先进封装**；**回测剔除「物理AI」「AI剧」**，盯盘页/训练营置顶展示不受影响）的成分股 ∩ 当日自选股回放。',
     `**涨幅窗口（2026-11-28 用户改）**：**最多向上浮动 3 个点**——触发那一刻涨幅须在 **+${n}% ~ +${n + 3}%** 区间；超过 +${n + 3}%（含 **9:30 开盘即超过**）的个股**整日不买**，**向后顺延**其他股票。`,
     '**板块市值门槛（2026-11-28 用户改）**：买入**个股自身总市值 ≥ 300 亿元**（按当日股价折算；只买中盘/权重股、不要小盘股——并非板块整体市值口径，板块整体市值均远超 300 亿）；总市值不足的候选顺延下一只；另保留涨停过滤（触发分钟已涨停买不进 → 顺延）。',
@@ -1844,7 +1844,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
   useEffect(() => {
     if (!isOpen) return;
     let cancelled = false;
-    axios.get(`http://${local_ip}:3000/training_camp/backtest/daily_strategies`)
+    axios.get(`/training_camp/backtest/daily_strategies`)
       .then(r => { if (!cancelled && r.data?.success) setDailyIds(Array.isArray(r.data.ids) ? r.data.ids : []); })
       .catch(() => { });
     return () => { cancelled = true; };
@@ -1919,7 +1919,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
     const endDate = pick[1].format('YYYYMMDD');
     if (startDate > endDate) return;
     try {
-      const r = await axios.get(`http://${local_ip}:3000/training_camp/backtest/cache`, {
+      const r = await axios.get(`/training_camp/backtest/cache`, {
         params: { startDate, endDate, strategy },
       });
       if (r.data?.success && r.data.cached && r.data.result) {
@@ -2003,7 +2003,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
     taskIdRef.current = taskId;
     pollRef.current = setInterval(async () => {
       try {
-        const r = await axios.get(`http://${local_ip}:3000/training_camp/backtest/status/${taskId}`);
+        const r = await axios.get(`/training_camp/backtest/status/${taskId}`);
         const s = r.data;
         if (s.elapsedSec != null) setElapsedSec(s.elapsedSec); // 运行中实时刷新，结束时为总耗时
         if (s.status === 'running') {
@@ -2052,7 +2052,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
     setElapsedSec(null); // 重置上一次回测耗时
     setRunning(true);
     try {
-      const r = await axios.post(`http://${local_ip}:3000/training_camp/backtest`, { startDate, endDate, strategy, force });
+      const r = await axios.post(`/training_camp/backtest`, { startDate, endDate, strategy, force });
       if (r.data?.success && r.data.taskId) {
         startPolling(r.data.taskId);
       } else if (r.data?.success && r.data.cached && r.data.result) {
@@ -2109,7 +2109,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
     setProgress({ current: 0, total: 0, date: '', status: '' });
     setRunning(true);
     try {
-      const r = await axios.post(`http://${local_ip}:3000/training_camp/backtest`, {
+      const r = await axios.post(`/training_camp/backtest`, {
         startDate,
         endDate,
         strategy,
@@ -2142,7 +2142,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
     stopWorkerPolling();
     workerPollRef.current = setInterval(async () => {
       try {
-        const r = await axios.get(`http://${local_ip}:3000/training_camp/backtest/worker/status`);
+        const r = await axios.get(`/training_camp/backtest/worker/status`);
         const s = r.data || {};
         const logs = Array.isArray(s.logs) ? s.logs : [];
         const rawLog = logs[logs.length - 1] || '';
@@ -2196,7 +2196,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
     handleStrategyChange(first.value);
     setActiveCategory(cat.key);
     try {
-      const r = await axios.post(`http://${local_ip}:3000/training_camp/backtest/worker`, {
+      const r = await axios.post(`/training_camp/backtest/worker`, {
         startDate, endDate, strategies: cat.ids,
       });
       if (r.data?.success) {
@@ -2223,7 +2223,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
   const handleSaveDaily = async () => {
     setDailySaving(true);
     try {
-      const r = await axios.post(`http://${local_ip}:3000/training_camp/backtest/daily_strategies`, { ids: dailyEditSelected });
+      const r = await axios.post(`/training_camp/backtest/daily_strategies`, { ids: dailyEditSelected });
       if (r.data?.success) {
         const saved = Array.isArray(r.data.ids) ? r.data.ids : dailyEditSelected;
         setDailyIds(saved);
@@ -2263,7 +2263,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
       return;
     }
     try {
-      const r = await axios.post(`http://${local_ip}:3000/training_camp/backtest/worker`, { startDate, endDate });
+      const r = await axios.post(`/training_camp/backtest/worker`, { startDate, endDate });
       if (r.data?.success) {
         setWorkerMode('all');
         setActiveCategory(null);
@@ -2283,7 +2283,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
   useEffect(() => {
     if (!isOpen) return;
     let cancelled = false;
-    axios.get(`http://${local_ip}:3000/training_camp/backtest/worker/status`).then((r) => {
+    axios.get(`/training_camp/backtest/worker/status`).then((r) => {
       if (cancelled) return;
       const s = r.data || {};
       if (s.status === 'running') {
@@ -2313,7 +2313,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
       let kline = {};
       if (codes.length > 0) {
         try {
-          const kr = await axios.post(`http://${local_ip}:3000/data_center/stocks_kline`, { codes, limit: 100 });
+          const kr = await axios.post(`/data_center/stocks_kline`, { codes, limit: 100 });
           if (kr.data?.success) {
             // 清除单只获取失败的错误占位，避免混入 JSON
             Object.entries(kr.data.data || {}).forEach(([code, arr]) => {
@@ -2335,7 +2335,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
       for (const opt of STRATEGY_OPTIONS) {
         if (opt.value === 'all') continue;
         try {
-          const r = await axios.get(`http://${local_ip}:3000/training_camp/backtest/cache`, {
+          const r = await axios.get(`/training_camp/backtest/cache`, {
             params: { startDate, endDate, strategy: opt.value },
           });
           const cached = r.data?.cached && r.data?.result ? r.data.result : null;
@@ -2450,7 +2450,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
       let latest = displayResult;
       if (!latest) {
         try {
-          const r = await axios.get(`http://${local_ip}:3000/training_camp/backtest/cache`, {
+          const r = await axios.get(`/training_camp/backtest/cache`, {
             params: { startDate, endDate, strategy },
           });
           if (r.data?.success && r.data.cached && r.data.result) latest = r.data.result;
@@ -2542,7 +2542,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
       // 3) 回测随笔：读取后端保存的 Markdown 原文
       let noteContent = '';
       try {
-        const nr = await axios.get(`http://${local_ip}:3000/training_camp/backtest/note`, { params: { strategyId: strategy } });
+        const nr = await axios.get(`/training_camp/backtest/note`, { params: { strategyId: strategy } });
         noteContent = String(nr.data?.content || '').trim();
       } catch { /* 随笔获取失败不阻塞其它内容复制 */ }
       lines.push('【回测随笔】');

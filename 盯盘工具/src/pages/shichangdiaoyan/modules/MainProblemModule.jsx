@@ -19,7 +19,7 @@ const MainProblemModule = () => {
   const fetchMainProblems = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(`http://${local_ip}:3000/get_main_problem`);
+      const response = await axios.get(`/get_main_problem`);
       if (response.data) {
         setMainProblemList(response.data.mainProblemData || []);
       }
@@ -37,7 +37,7 @@ const MainProblemModule = () => {
 
   const handleAddOrUpdateMainProblem = async (id, title, content) => {
     try {
-      await axios.post(`http://${local_ip}:3000/update_main_problem`, { id, title, content });
+      await axios.post(`/update_main_problem`, { id, title, content });
       toast.success('消息面保存成功');
       fetchMainProblems();
       handleModalClose();
@@ -72,7 +72,7 @@ const MainProblemModule = () => {
 
   const handleDelete = async (id) => {
     try {
-      await axios.post(`http://${local_ip}:3000/del_main_problem`, { id });
+      await axios.post(`/del_main_problem`, { id });
       toast.success('删除成功');
       fetchMainProblems();
     } catch (error) {
@@ -83,7 +83,7 @@ const MainProblemModule = () => {
 
   const updateMainProblemSequence = async (seqIds) => {
     try {
-      await axios.post(`http://${local_ip}:3000/update_main_problem_seq`, { seq_ids: seqIds });
+      await axios.post(`/update_main_problem_seq`, { seq_ids: seqIds });
       toast.success('消息面顺序更新成功');
     } catch (error) {
       console.error('Error updating main problem sequence:', error);

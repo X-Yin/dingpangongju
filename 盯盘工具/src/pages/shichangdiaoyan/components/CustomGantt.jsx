@@ -103,8 +103,8 @@ const SortableGanttBar = ({ event, isThumbnail, totalContentWidth, cellWidth, ti
 };
 
 const CustomGantt = ({
-  fetchUrl = `http://${local_ip}:3000/get_market_rhythm_gantt`,
-  saveUrl = `http://${local_ip}:3000/update_market_rhythm_gantt`,
+  fetchUrl = `/get_market_rhythm_gantt`,
+  saveUrl = `/update_market_rhythm_gantt`,
   syncUrl = null,
   syncTimelineUrl = null,
   title = "节奏推演甘特图"

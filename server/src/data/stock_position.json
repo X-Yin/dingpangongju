@@ -1,32 +1,32 @@
 [
   {
-    "id": "sh688361_1795743564589_p57g",
+    "id": "sh688630_1796175150743_fs0o",
+    "code": "sh688630",
+    "name": "芯基微装",
+    "buyDate": "2026-12-02",
+    "buyTime": "09:32",
+    "weight": 25,
+    "costPrice": 316.59,
+    "sellStrategy": "ice_rebound"
+  },
+  {
+    "id": "sh688361_1796175759707_cyez",
     "code": "sh688361",
     "name": "中科飞测",
-    "buyDate": "2026-11-27",
-    "buyTime": "09:39",
+    "buyDate": "2026-12-02",
+    "buyTime": "09:42",
     "weight": 50,
-    "costPrice": 231.57,
+    "costPrice": 291.6,
     "sellStrategy": "ice_rebound"
   },
   {
-    "id": "sh688629_1796002286239_0abd",
-    "code": "sh688629",
-    "name": "华丰科技",
-    "buyDate": "2026-11-30",
-    "buyTime": "09:31",
+    "id": "sh688025_1796176175422_nyps",
+    "code": "sh688025",
+    "name": "杰普特",
+    "buyDate": "2026-12-02",
+    "buyTime": "09:49",
     "weight": 50,
-    "costPrice": 119.4,
+    "costPrice": 320,
     "sellStrategy": "ice_rebound"
-  },
-  {
-    "id": "sh688585_1796006902682_dqqt",
-    "code": "sh688585",
-    "name": "上纬新材",
-    "buyDate": "2026-11-30",
-    "buyTime": "10:48",
-    "weight": 50,
-    "costPrice": 207.6,
-    "sellStrategy": "extreme_win_pro"
   }
 ]

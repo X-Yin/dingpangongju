@@ -73,9 +73,9 @@ const Block = ({ embedded = false }) => {
   const fetchData = useCallback(async () => {
     try {
       const [blockResponse, historyResponse, dayHistoryResponse] = await Promise.all([
-        axios.get(`http://${local_ip}:3000/block`),
-        axios.get(`http://${local_ip}:3000/block_history`),
-        axios.get(`http://${local_ip}:3000/block_day_history`)
+        axios.get(`/block`),
+        axios.get(`/block_history`),
+        axios.get(`/block_day_history`)
       ]);
       
       setBlocks(blockResponse.data);
@@ -493,9 +493,9 @@ const Block = ({ embedded = false }) => {
   const updateDayHistory = async () => {
     try {
       setUpdatingDayHistory(true);
-      await axios.post(`http://${local_ip}:3000/update_block_day_history`);
+      await axios.post(`/update_block_day_history`);
       // 重新获取数据
-      const response = await axios.get(`http://${local_ip}:3000/block_day_history`);
+      const response = await axios.get(`/block_day_history`);
       setDayHistoryData(response.data);
       setLastUpdated(dayjs().format('HH:mm:ss'));
     } catch (error) {

@@ -693,7 +693,7 @@ const addStockPosition = (code, name, weight, extras = null) => {
         // 记录买入日期与买入时间：卖点诊断买入当日不生效，次日起生效
         const extraFields = extras && typeof extras === 'object' ? extras : {};
         const costNum = Number(extraFields.costPrice);
-        stock_positions.push({
+        const newPosition = {
             id: `${code}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
             code,
             name,
@@ -702,9 +702,11 @@ const addStockPosition = (code, name, weight, extras = null) => {
             weight: normalizedWeight,
             ...(Number.isFinite(costNum) && costNum > 0 ? { costPrice: round(costNum, 2) } : {}),
             ...(extraFields.mirror && typeof extraFields.mirror === 'object' ? { mirror: extraFields.mirror } : {}),
-        });
+        };
+        stock_positions.push(newPosition);
         writeJsonFile(stock_position_path, stock_positions);
-        return { success: true };
+        // 回传新建的持仓记录：前端可先行插入列表，不必等待 /get_stock_position（含外部资金接口）返回
+        return { success: true, position: newPosition };
     } catch (error) {
         console.error('添加持仓失败:', error);
         return { success: false, message: '添加失败' };
