@@ -1,40 +1,37 @@
 {
-  "prev_day_volume_price_bottom": {
-    "triggeredToday": "2026-12-02"
+  "volume_shrink_stagnation": {
+    "lastTriggeredTime": "2026-12-03 13:00:32"
   },
   "overnight_crisis_escape": {
-    "lastCheckedTime": "2026-12-02 10:52:27",
-    "lastTriggeredTime": "2026-12-02 10:42:11"
-  },
-  "ebb_tide_direct_reversal": {
-    "triggeredToday": "2026-12-02"
+    "lastCheckedTime": "2026-12-03 10:53:04",
+    "lastTriggeredTime": "2026-12-03 10:53:04"
   },
   "high_open_high_walk": {
-    "advisoryToday": "2026-12-02",
+    "advisoryToday": "2026-12-03",
     "preconditionMet": false,
-    "triggerIndexCode": "sz399006",
-    "triggerIndexName": "创业板指",
-    "checkedToday": "2026-12-02"
+    "triggerIndexCode": null,
+    "triggerIndexName": null,
+    "checkedToday": "2026-12-03"
   },
   "high_open_max_half_position": {
-    "triggeredToday": "2026-12-02"
+    "triggeredToday": "2026-12-03"
+  },
+  "outflow_fake_rally": {
+    "lastTriggeredTime": "2026-12-03 09:34:50"
   },
   "opening_net_inflow": {
-    "triggeredToday": "2026-12-02"
-  },
-  "inflow_rise_volume_shrink": {
-    "lastTriggeredTime": "2026-12-02 14:56:48"
-  },
-  "volume_shrink_stagnation": {
-    "lastTriggeredTime": "2026-12-02 09:42:16"
+    "triggeredToday": "2026-12-03"
   },
   "panic_outflow": {
-    "lastTriggeredTime": "2026-12-02 10:25:16"
+    "lastTriggeredTime": "2026-12-03 10:32:04"
   },
-  "volume_price_surge": {
-    "lastTriggeredTime": "2026-12-02 13:32:26"
+  "inflow_rise_volume_shrink": {
+    "lastTriggeredTime": "2026-12-03 14:57:48"
+  },
+  "straight_rise_no_volume": {
+    "lastTriggeredTime": "2026-12-03 13:00:32"
   },
   "tail_dip_buying": {
-    "checkedToday": "2026-12-02"
+    "checkedToday": "2026-12-03"
   }
 }

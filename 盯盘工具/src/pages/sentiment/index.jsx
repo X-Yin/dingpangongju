@@ -246,6 +246,21 @@ const Sentiment = () => {
   const [hoveredStrengthGap, setHoveredStrengthGap] = useState(0);
   const [isFixed, setIsFixed] = useState(false);
 
+  // 按时间筛选范围过滤后的科技情绪数据：同时驱动折线图与统计卡片
+  // 必须在依赖它的 useEffect 之前声明（避免 TDZ）
+  const filteredTechIndexData = useMemo(() => {
+    if (!sumDateRange || sumDateRange.length !== 2 || techIndexData.length === 0) {
+      return techIndexData;
+    }
+    const [startDate, endDate] = sumDateRange;
+    const startStr = startDate.format('YYYYMMDD');
+    const endStr = endDate.format('YYYYMMDD');
+    return techIndexData.filter(item => {
+      const itemDate = String(item.date);
+      return itemDate >= startStr && itemDate <= endStr;
+    });
+  }, [sumDateRange, techIndexData]);
+
   // ============ 连板情绪 ============
   const [lianbanSeries, setLianbanSeries] = useState([]);
   const [lianbanHoverDate, setLianbanHoverDate] = useState(null);
@@ -479,7 +494,7 @@ const Sentiment = () => {
         renderChart(data);
       }
       if (techIndexData.length > 0 && techContainerRef.current) {
-        renderTechChart(techIndexData);
+        renderTechChart(filteredTechIndexData);
       }
       if (techIndexData.length > 0 && !sumDateRange) {
         const dates = techIndexData.map(item => item.date).sort();
@@ -488,7 +503,7 @@ const Sentiment = () => {
         setSumDateRange([minDate, maxDate]);
       }
     }
-  }, [loading, data, techIndexData, sumDateRange]);
+  }, [loading, data, techIndexData, filteredTechIndexData, sumDateRange]);
 
   // 连板情绪 tab：渲染上证指数K线 + 连板情绪折线（数据就绪且 tab 激活时渲染）
   useEffect(() => {

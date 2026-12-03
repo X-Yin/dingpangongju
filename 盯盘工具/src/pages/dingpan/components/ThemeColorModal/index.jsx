@@ -228,15 +228,17 @@ const ThemeColorModal = ({ open, onCancel, onOk, onPreview, value, packs, onAddP
         }
     };
 
-    // 删除主题包；若删除的是当前选中/预览中的主题，回退到默认主题
+    // 删除主题包；删除后自动定位到剩余主题包的最后一个（若无可定位则回退到默认主题）
     const handleDelete = async (id) => {
         setDeletingId(id);
         try {
+            // 预计算：从当前 packList 中移除待删项后，剩余列表的最后一个 id 即为删除后应定位的目标
+            const remaining = packList.filter(p => p.id !== id);
+            const targetId = remaining.length > 0 ? remaining[remaining.length - 1].id : '';
+
             await onDeletePack(id);
-            if ((draft.pack || '') === id) {
-                updateField('pack', '');
-                onPreview && onPreview('');
-            }
+            updateField('pack', targetId);
+            onPreview && onPreview(targetId);
             toast.success('主题包已删除');
         } catch (err) {
             toast.error(err?.response?.data?.message || err?.message || '删除主题包失败');

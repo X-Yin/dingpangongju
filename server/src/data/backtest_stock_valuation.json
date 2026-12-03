@@ -3834,5 +3834,19 @@
     "marketValue": 20176013990,
     "circulatingMarketValue": 19558456376,
     "updatedAt": "2026-12-01 09:24:35"
+  },
+  {
+    "code": "sh603708",
+    "name": "家家悦  ",
+    "marketValue": 6958778798,
+    "circulatingMarketValue": 6958778798,
+    "updatedAt": "2026-12-03 09:05:30"
+  },
+  {
+    "code": "sh688535",
+    "name": "华海诚科",
+    "marketValue": 15058519535,
+    "circulatingMarketValue": 14823529862,
+    "updatedAt": "2026-12-03 15:42:06"
   }
 ]

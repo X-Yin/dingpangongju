@@ -2607,5 +2607,44 @@ exports.default = [
         "blockName": "光刻机",
         "code": "sh688503",
         "name": "聚和材料"
+    },
+    {
+        "blockName": "华为",
+        "code": "sh688535",
+        "name": "华海诚科"
+    },
+    {
+        "blockName": "特种化工",
+        "code": "sz002246",
+        "name": "北化股份",
+        "tag": "中性"
+    },
+    {
+        "blockName": "特种化工",
+        "code": "sz002226",
+        "name": "江南化工",
+        "tag": "中性"
+    },
+    {
+        "blockName": "特种化工",
+        "code": "sz300522",
+        "name": "世名科技",
+        "tag": "中性"
+    },
+    {
+        "blockName": "特种化工",
+        "code": "sz002254",
+        "name": "泰和新材",
+        "tag": "中性"
+    },
+    {
+        "blockName": "半导体材料",
+        "code": "sz002768",
+        "name": "国恩股份"
+    },
+    {
+        "blockName": "半导体材料",
+        "code": "sz002254",
+        "name": "泰和新材"
     }
 ]

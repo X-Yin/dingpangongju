@@ -208,7 +208,7 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
     // 国产/海外算力 tag：hover 展示该组板块涨幅排名，点击固定展开，点板块名跳转重点板块页
     const renderComputeTag = (key, label, group) => {
         const hasValue = Number.isFinite(group.avg);
-        const cls = !hasValue ? 'neutral' : group.avg >= 0 ? 'up' : 'down';
+        const valueCls = !hasValue ? '' : group.avg >= 0 ? 'up' : 'down';
         const opened = computePopover === key;
         const content = (
             <div className="kb-compute-pop">
@@ -250,7 +250,7 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
                 content={content}
             >
                 <span
-                    className={`kb-compute-tag ${cls}`}
+                    className="kb-compute-tag"
                     onMouseEnter={() => setComputePopover(key)}
                     onMouseLeave={() => {
                         if (computePinned !== key) setComputePopover(null);
@@ -266,7 +266,7 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
                         }
                     }}
                 >
-                    {label}:{hasValue ? pct(group.avg) : '--'}
+                    {label}:<span className={`kb-compute-tag-value ${valueCls}`.trimEnd()}>{hasValue ? pct(group.avg) : '--'}</span>
                 </span>
             </Popover>
         );

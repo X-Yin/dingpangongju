@@ -1,305 +1,365 @@
 {
-  "date": "20261202",
+  "date": "20261203",
   "prices": {
     "sh688347": {
       "name": "华虹",
-      "open_px": 215.11,
-      "trade_date": 20261201
+      "open_px": 216,
+      "trade_date": 20261202
     },
     "sh688072": {
       "name": "拓荆科技",
-      "open_px": 582.61,
-      "trade_date": 20261201
+      "open_px": 592.98,
+      "trade_date": 20261202
     },
     "sh688256": {
       "name": "寒武纪",
-      "open_px": 1114,
-      "trade_date": 20261201
+      "open_px": 1078,
+      "trade_date": 20261202
     },
     "sz301018": {
       "name": "申菱环境",
-      "open_px": 66.98,
-      "trade_date": 20261201
+      "open_px": 70.67,
+      "trade_date": 20261202
     },
     "sz300757": {
       "name": "罗博特科",
-      "open_px": 267.26,
-      "trade_date": 20261201
+      "open_px": 275,
+      "trade_date": 20261202
     },
     "sz300394": {
       "name": "天孚通信",
-      "open_px": 155.43,
-      "trade_date": 20261201
+      "open_px": 157,
+      "trade_date": 20261202
     },
     "sz300308": {
       "name": "中际旭创",
-      "open_px": 514,
-      "trade_date": 20261201
+      "open_px": 505.01,
+      "trade_date": 20261202
     },
     "sz301217": {
       "name": "铜冠铜箔",
-      "open_px": 71.01,
-      "trade_date": 20261201
+      "open_px": 71.5,
+      "trade_date": 20261202
     },
     "sh688008": {
       "name": "澜起科技",
-      "open_px": 152,
-      "trade_date": 20261201
+      "open_px": 154.4,
+      "trade_date": 20261202
     },
     "sh688041": {
       "name": "海光信息",
-      "open_px": 194.43,
-      "trade_date": 20261201
+      "open_px": 198.5,
+      "trade_date": 20261202
     },
     "sh688313": {
       "name": "仕佳光子",
-      "open_px": 97,
-      "trade_date": 20261201
+      "open_px": 99.53,
+      "trade_date": 20261202
     },
     "sz002384": {
       "name": "东山精密",
-      "open_px": 87.67,
-      "trade_date": 20261201
+      "open_px": 90.01,
+      "trade_date": 20261202
     },
     "sz300408": {
       "name": "三环集团",
-      "open_px": 80.05,
-      "trade_date": 20261201
+      "open_px": 81.81,
+      "trade_date": 20261202
     },
     "sz301526": {
       "name": "国际复材",
-      "open_px": 19.73,
-      "trade_date": 20261201
+      "open_px": 20,
+      "trade_date": 20261202
     },
     "sh688362": {
       "name": "甬矽电子",
-      "open_px": 43.94,
-      "trade_date": 20261201
+      "open_px": 43.73,
+      "trade_date": 20261202
     },
     "sh600584": {
       "name": "长电科技",
-      "open_px": 58.5,
-      "trade_date": 20261201
+      "open_px": 60.31,
+      "trade_date": 20261202
     },
     "sz002156": {
       "name": "通富微电",
-      "open_px": 44.1,
-      "trade_date": 20261201
+      "open_px": 44.7,
+      "trade_date": 20261202
     },
     "sz002536": {
       "name": "飞龙股份",
-      "open_px": 28.61,
-      "trade_date": 20261201
+      "open_px": 28.95,
+      "trade_date": 20261202
+    },
+    "sh600176": {
+      "name": "中国巨石",
+      "open_px": 31.2,
+      "trade_date": 20261203
     },
     "sh688629": {
       "name": "华丰科技",
-      "open_px": 131,
-      "trade_date": 20261201
+      "open_px": 138.94,
+      "trade_date": 20261202
+    },
+    "sz001309": {
+      "name": "德明利",
+      "open_px": 194,
+      "trade_date": 20261203
     },
     "sz300285": {
       "name": "国瓷材料",
-      "open_px": 40.33,
-      "trade_date": 20261201
+      "open_px": 41.91,
+      "trade_date": 20261202
+    },
+    "sz000636": {
+      "name": "风华高科",
+      "open_px": 34.29,
+      "trade_date": 20261203
+    },
+    "sh688702": {
+      "name": "盛科通信",
+      "open_px": 234.7,
+      "trade_date": 20261203
     },
     "sz301165": {
       "name": "锐捷网络",
-      "open_px": 80.37,
-      "trade_date": 20261201
+      "open_px": 80.88,
+      "trade_date": 20261202
     },
     "sz000977": {
       "name": "浪潮信息",
-      "open_px": 49.14,
-      "trade_date": 20261201
+      "open_px": 49.85,
+      "trade_date": 20261203
     },
     "sh688361": {
       "name": "中科飞测",
-      "open_px": 280.91,
-      "trade_date": 20261201
+      "open_px": 282.6,
+      "trade_date": 20261202
     },
     "sz002126": {
       "name": "银轮股份",
-      "open_px": 26.48,
-      "trade_date": 20261201
+      "open_px": 26.8,
+      "trade_date": 20261203
     },
     "sh600105": {
       "name": "永鼎股份",
-      "open_px": 23.08,
-      "trade_date": 20261201
+      "open_px": 23.36,
+      "trade_date": 20261202
     },
     "sh688825": {
       "name": "长鑫科技",
-      "open_px": 39,
-      "trade_date": 20261201
+      "open_px": 39.78,
+      "trade_date": 20261202
     },
     "sh603228": {
       "name": "景旺电子",
-      "open_px": 67.01,
-      "trade_date": 20261201
+      "open_px": 68.18,
+      "trade_date": 20261202
+    },
+    "sz002428": {
+      "name": "云南锗业",
+      "open_px": 74.7,
+      "trade_date": 20261203
     },
     "sh603083": {
       "name": "剑桥科技",
-      "open_px": 112.02,
-      "trade_date": 20261201
+      "open_px": 114.24,
+      "trade_date": 20261202
     },
     "sh688519": {
       "name": "南亚新材",
-      "open_px": 175.01,
-      "trade_date": 20261201
+      "open_px": 196.11,
+      "trade_date": 20261202
     },
     "sz002080": {
       "name": "中材科技",
-      "open_px": 36,
-      "trade_date": 20261202
+      "open_px": 36.52,
+      "trade_date": 20261203
     },
     "sh603186": {
       "name": "华正新材",
-      "open_px": 147.42,
-      "trade_date": 20261201
+      "open_px": 158.87,
+      "trade_date": 20261202
     },
     "sz002050": {
       "name": "三花智控",
-      "open_px": 35.35,
-      "trade_date": 20261202
+      "open_px": 34.71,
+      "trade_date": 20261203
     },
     "sz000725": {
       "name": "京东方",
-      "open_px": 4.56,
-      "trade_date": 20261202
+      "open_px": 4.55,
+      "trade_date": 20261203
+    },
+    "sh600601": {
+      "name": "方正科技",
+      "open_px": 10,
+      "trade_date": 20261203
     },
     "sz300548": {
       "name": "长芯博创",
-      "open_px": 132.14,
-      "trade_date": 20261201
+      "open_px": 135.95,
+      "trade_date": 20261202
     },
     "sz002636": {
       "name": "金安国纪",
-      "open_px": 54.89,
-      "trade_date": 20261201
+      "open_px": 57.21,
+      "trade_date": 20261203
     },
     "sz000823": {
       "name": "超声电子",
-      "open_px": 21.46,
-      "trade_date": 20261201
+      "open_px": 23.54,
+      "trade_date": 20261203
     },
     "sz002008": {
       "name": "大族激光",
-      "open_px": 54.5,
-      "trade_date": 20261202
+      "open_px": 55.88,
+      "trade_date": 20261203
     },
     "sh603650": {
       "name": "彤程新材",
-      "open_px": 52.26,
-      "trade_date": 20261201
+      "open_px": 53.44,
+      "trade_date": 20261202
     },
     "sz002409": {
       "name": "雅克科技",
-      "open_px": 90,
-      "trade_date": 20261201
+      "open_px": 92.88,
+      "trade_date": 20261203
     },
     "sh601208": {
       "name": "东材科技",
-      "open_px": 32,
-      "trade_date": 20261201
+      "open_px": 32.37,
+      "trade_date": 20261202
+    },
+    "sh603002": {
+      "name": "宏昌电子",
+      "open_px": 13.42,
+      "trade_date": 20261203
     },
     "sz301269": {
       "name": "华大九天",
-      "open_px": 106.5,
-      "trade_date": 20261201
+      "open_px": 104.45,
+      "trade_date": 20261202
     },
     "sz002938": {
       "name": "鹏鼎控股",
-      "open_px": 51.55,
-      "trade_date": 20261201
+      "open_px": 52.47,
+      "trade_date": 20261203
+    },
+    "sz300489": {
+      "name": "光智科技",
+      "open_px": 181.44,
+      "trade_date": 20261203
     },
     "sh601595": {
       "name": "上海电影",
-      "open_px": 35,
-      "trade_date": 20261201
+      "open_px": 32.7,
+      "trade_date": 20261202
     },
     "sz301183": {
       "name": "东田微",
-      "open_px": 147.5,
-      "trade_date": 20261201
+      "open_px": 149.54,
+      "trade_date": 20261202
+    },
+    "sh603626": {
+      "name": "科森科技",
+      "open_px": 29,
+      "trade_date": 20261203
     },
     "sh688322": {
       "name": "奥比中光-W",
-      "open_px": 108,
-      "trade_date": 20261201
+      "open_px": 109.01,
+      "trade_date": 20261203
     },
     "sh688469": {
       "name": "芯联集成-U",
-      "open_px": 7.4,
-      "trade_date": 20261201
+      "open_px": 7.33,
+      "trade_date": 20261202
     },
     "sz002913": {
       "name": "奥士康",
-      "open_px": 72.63,
-      "trade_date": 20261202
-    },
-    "sh605488": {
-      "name": "福莱新材",
-      "open_px": 56.57,
-      "trade_date": 20261202
+      "open_px": 75.01,
+      "trade_date": 20261203
     },
     "sz003021": {
       "name": "兆威机电",
-      "open_px": 92.46,
-      "trade_date": 20261202
+      "open_px": 91.23,
+      "trade_date": 20261203
     },
     "sh688686": {
       "name": "奥普特",
       "open_px": 157.99,
       "trade_date": 20261202
     },
+    "sh688836": {
+      "name": "宇树科技-W",
+      "open_px": 752,
+      "trade_date": 20261203
+    },
     "sh688585": {
       "name": "上纬新材",
-      "open_px": 199.99,
-      "trade_date": 20261201
+      "open_px": 203.22,
+      "trade_date": 20261202
     },
     "sz300413": {
       "name": "芒果超媒",
-      "open_px": 31.3,
-      "trade_date": 20261201
+      "open_px": 29.06,
+      "trade_date": 20261203
     },
     "sz300720": {
       "name": "海川智能",
-      "open_px": 48.43,
-      "trade_date": 20261201
+      "open_px": 46.74,
+      "trade_date": 20261203
     },
     "sz002149": {
       "name": "西部材料",
-      "open_px": 30.75,
-      "trade_date": 20261202
+      "open_px": 32.32,
+      "trade_date": 20261203
+    },
+    "sh600118": {
+      "name": "中国卫星",
+      "open_px": 52.8,
+      "trade_date": 20261203
+    },
+    "sz002565": {
+      "name": "顺灏股份",
+      "open_px": 10.98,
+      "trade_date": 20261203
     },
     "sh603278": {
       "name": "大业股份",
-      "open_px": 12.8,
-      "trade_date": 20261201
+      "open_px": 12.59,
+      "trade_date": 20261202
     },
     "sz301313": {
       "name": "凡拓数创",
-      "open_px": 89.14,
-      "trade_date": 20261201
+      "open_px": 93.01,
+      "trade_date": 20261203
+    },
+    "sh601698": {
+      "name": "中国卫通",
+      "open_px": 20.75,
+      "trade_date": 20261203
     },
     "sz002865": {
       "name": "钧达股份",
-      "open_px": 32.4,
-      "trade_date": 20261202
+      "open_px": 33.22,
+      "trade_date": 20261203
     },
     "sh603667": {
       "name": "五洲新春",
-      "open_px": 54,
-      "trade_date": 20261202
+      "open_px": 53.8,
+      "trade_date": 20261203
     },
     "sz301021": {
       "name": "英诺激光",
-      "open_px": 49.95,
-      "trade_date": 20261201
+      "open_px": 51,
+      "trade_date": 20261203
     },
     "sz001326": {
       "name": "联域股份",
-      "open_px": 62.99,
-      "trade_date": 20261202
+      "open_px": 64.26,
+      "trade_date": 20261203
     },
     "sh688279": {
       "name": "峰岹科技",
@@ -308,53 +368,53 @@
     },
     "sh603893": {
       "name": "瑞芯微",
-      "open_px": 231,
-      "trade_date": 20261202
+      "open_px": 230,
+      "trade_date": 20261203
     },
     "sz301629": {
       "name": "矽电股份",
-      "open_px": 187.37,
-      "trade_date": 20261201
+      "open_px": 193.02,
+      "trade_date": 20261203
     },
     "sh603466": {
       "name": "风语筑",
-      "open_px": 16.27,
-      "trade_date": 20261202
+      "open_px": 16.35,
+      "trade_date": 20261203
     },
     "sz300133": {
       "name": "华策影视",
-      "open_px": 8.37,
-      "trade_date": 20261202
+      "open_px": 8.4,
+      "trade_date": 20261203
     },
     "sz300843": {
       "name": "胜蓝股份",
-      "open_px": 115.77,
-      "trade_date": 20261202
+      "open_px": 113.74,
+      "trade_date": 20261203
     },
     "sh688090": {
       "name": "瑞松科技",
-      "open_px": 58.01,
-      "trade_date": 20261201
+      "open_px": 57.9,
+      "trade_date": 20261203
     },
     "sh688433": {
       "name": "华曙高科",
-      "open_px": 57.1,
-      "trade_date": 20261201
+      "open_px": 54.88,
+      "trade_date": 20261202
     },
     "sh688333": {
       "name": "铂力特",
-      "open_px": 67.1,
-      "trade_date": 20261201
+      "open_px": 65.9,
+      "trade_date": 20261202
     },
     "sz002520": {
       "name": "日发精机",
-      "open_px": 7.02,
-      "trade_date": 20261202
+      "open_px": 7,
+      "trade_date": 20261203
     },
     "sz002131": {
       "name": "利欧股份",
-      "open_px": 3.89,
-      "trade_date": 20261202
+      "open_px": 3.99,
+      "trade_date": 20261203
     },
     "sh600410": {
       "name": "华胜天成",
@@ -363,77 +423,97 @@
     },
     "sz002897": {
       "name": "意华股份",
-      "open_px": 52,
-      "trade_date": 20261202
+      "open_px": 51.93,
+      "trade_date": 20261203
     },
     "sh600246": {
       "name": "万通发展",
-      "open_px": 10.2,
-      "trade_date": 20261201
+      "open_px": 10.3,
+      "trade_date": 20261202
     },
     "sh688135": {
       "name": "利扬芯片",
-      "open_px": 31.86,
-      "trade_date": 20261201
-    },
-    "sh603657": {
-      "name": "春光科技",
-      "open_px": 29.6,
+      "open_px": 31.55,
       "trade_date": 20261202
+    },
+    "sz300017": {
+      "name": "网宿科技",
+      "open_px": 17.27,
+      "trade_date": 20261203
     },
     "sz300442": {
       "name": "润泽科技",
-      "open_px": 51.53,
-      "trade_date": 20261202
+      "open_px": 52.61,
+      "trade_date": 20261203
     },
     "sz002242": {
       "name": "九阳股份",
-      "open_px": 41.3,
-      "trade_date": 20261202
+      "open_px": 40.32,
+      "trade_date": 20261203
     },
     "sz301717": {
       "name": "超纯应材",
-      "open_px": 289.15,
-      "trade_date": 20261202
+      "open_px": 291.18,
+      "trade_date": 20261203
     },
     "sh688502": {
       "name": "茂莱光学",
-      "open_px": 521,
-      "trade_date": 20261202
+      "open_px": 522.88,
+      "trade_date": 20261203
     },
     "sz002685": {
       "name": "华东重机",
-      "open_px": 7.43,
-      "trade_date": 20261202
+      "open_px": 7.5,
+      "trade_date": 20261203
     },
     "sh688372": {
       "name": "伟测科技",
-      "open_px": 107,
-      "trade_date": 20261201
+      "open_px": 111.46,
+      "trade_date": 20261202
+    },
+    "sh688820": {
+      "name": "盛合晶微",
+      "open_px": 153,
+      "trade_date": 20261203
+    },
+    "sh688757": {
+      "name": "胜科纳米",
+      "open_px": 37.6,
+      "trade_date": 20261203
     },
     "sz000158": {
       "name": "常山北明",
-      "open_px": 20.33,
-      "trade_date": 20261202
+      "open_px": 22.36,
+      "trade_date": 20261203
     },
     "sz002741": {
       "name": "光华科技",
-      "open_px": 19.44,
-      "trade_date": 20261202
+      "open_px": 19.7,
+      "trade_date": 20261203
     },
     "sz300903": {
       "name": "科翔股份",
-      "open_px": 71.01,
-      "trade_date": 20261202
+      "open_px": 70.23,
+      "trade_date": 20261203
+    },
+    "sz301316": {
+      "name": "慧博云通",
+      "open_px": 51.8,
+      "trade_date": 20261203
     },
     "sz301391": {
       "name": "卡莱特",
-      "open_px": 74.77,
-      "trade_date": 20261202
+      "open_px": 71.55,
+      "trade_date": 20261203
     },
     "sz300454": {
       "name": "深信服",
-      "open_px": 125.9,
+      "open_px": 134.8,
+      "trade_date": 20261203
+    },
+    "sh688030": {
+      "name": "山石网科",
+      "open_px": 13.93,
       "trade_date": 20261202
     }
   }

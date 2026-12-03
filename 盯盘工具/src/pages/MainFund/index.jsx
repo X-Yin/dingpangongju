@@ -1374,29 +1374,26 @@ export const MainFundContent = () => {
     return normalizeHistoryData(historyData.fund5min, historyData.amount10min);
   }, [historyData]);
 
-  // 用 ref 持有最新数据，避免轮询数据变化时取消 chart 创建的 rAF
+  // 用 ref 持有最新数据，chart 创建 effect 仅依赖 activeTab，避免轮询数据变化反复触发创建
   const todayChartDataRef = useRef(todayChartData);
   todayChartDataRef.current = todayChartData;
 
   // chart 创建/重建：仅依赖 activeTab，不依赖轮询数据
+  // 同步创建，不放进 requestAnimationFrame：窗口被遮挡/最小化时 rAF 会被挂起，回调不执行导致折线图空白
   useEffect(() => {
     if (activeTab !== 'today') return;
     if (!chartContainerRef.current) return;
-    const rafId = requestAnimationFrame(() => {
-      if (!chartContainerRef.current) return;
-      try {
-        renderChartToContainers(
-          todayChartDataRef.current,
-          chartContainerRef.current,
-          volumeChartContainerRef.current,
-          chartRef,
-          volumeChartRef
-        );
-      } catch (e) {
-        console.error('[MainFund] chart creation error:', e);
-      }
-    });
-    return () => cancelAnimationFrame(rafId);
+    try {
+      renderChartToContainers(
+        todayChartDataRef.current,
+        chartContainerRef.current,
+        volumeChartContainerRef.current,
+        chartRef,
+        volumeChartRef
+      );
+    } catch (e) {
+      console.error('[MainFund] chart creation error:', e);
+    }
   }, [activeTab, renderChartToContainers]);
 
   // 数据更新（轮询）：chart 已存在时只更新 series 数据，不会取消上面的创建 rAF
@@ -1415,11 +1412,8 @@ export const MainFundContent = () => {
   useEffect(() => {
     if (activeTab !== 'history') return;
     if (!historyChartContainerRef.current) return;
-    const rafId = requestAnimationFrame(() => {
-      if (!historyChartContainerRef.current) return;
-      renderChartToContainers(historyChartData, historyChartContainerRef.current, historyVolumeChartContainerRef.current, historyChartRef, historyVolumeChartRef);
-    });
-    return () => cancelAnimationFrame(rafId);
+    // 同步创建（同上，rAF 在被遮挡窗口中会挂起）
+    renderChartToContainers(historyChartData, historyChartContainerRef.current, historyVolumeChartContainerRef.current, historyChartRef, historyVolumeChartRef);
   }, [historyChartData, activeTab, renderChartToContainers]);
 
   // 从最新一帧数据提取全部板块列表
@@ -3259,6 +3253,8 @@ export const MainFundContent = () => {
             key: 'today',
             label: '当天数据',
             children: renderTodayContent(),
+            // 强制在初始渲染时挂载：否则首次切入时 pane 晚一拍才挂载，chart 创建 effect 读到 null ref 直接空跑，折线图永远画不出来
+            forceRender: true,
           },
           {
             key: 'blockStrength',
@@ -3269,6 +3265,7 @@ export const MainFundContent = () => {
             key: 'history',
             label: '历史数据',
             children: renderHistoryContent(),
+            forceRender: true,
           },
         ]}
       />

@@ -1,5 +1,24 @@
 [
   {
+    "date": "2026-12-03",
+    "operations": [
+      {
+        "id": "1796262359325_4tcs",
+        "action": "sell",
+        "stockName": "中科飞测",
+        "stockCode": "sh688361",
+        "position": "",
+        "time": "09:45"
+      }
+    ],
+    "totalReturn": null,
+    "principleViolated": false,
+    "score": null,
+    "review": "",
+    "createdAt": "2026-12-03T01:46:02.925Z",
+    "updatedAt": "2026-12-03T01:46:02.925Z"
+  },
+  {
     "date": "2026-12-02",
     "operations": [
       {

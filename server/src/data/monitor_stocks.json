@@ -1515,5 +1515,27 @@
     "watchMarketCap": true,
     "watchPE": true,
     "addedAt": "2026-12-02 12:47:09"
+  },
+  {
+    "code": "sh688535",
+    "name": "华海诚科",
+    "isImportant": false,
+    "blockName": "华为",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-02 21:06:41"
+  },
+  {
+    "code": "sz002254",
+    "name": "泰和新材",
+    "isImportant": false,
+    "blockName": "半导体材料",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-03 12:34:42"
   }
 ]

@@ -1,5 +1,16 @@
 [
   {
+    "id": "1796262359314_hzoqkd",
+    "type": "delete",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "date": "2026-12-03",
+    "time": "09:45:59",
+    "detail": "删除持仓：中科飞测（sh688361）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-03T01:45:59.314Z"
+  },
+  {
     "id": "1796176175428_tso419",
     "type": "buy",
     "code": "sh688025",
