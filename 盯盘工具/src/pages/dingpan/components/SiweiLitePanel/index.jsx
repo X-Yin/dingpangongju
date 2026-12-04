@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Card, Empty, Popover, Spin } from 'antd';
+import { Button, Card, Empty, Popover, Select, Spin } from 'antd';
 import { ReloadOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import dayjs from 'dayjs';
-import { local_ip } from '../../../../constant';
 import { getThemeColor } from '../../../../utils/theme';
 import { isTradingDay } from '../../../../utils/tradingDay';
 import './index.scss';
@@ -12,6 +11,15 @@ import toast from '../../../../components/Toast';
 const API_BASE = ``;
 // 每 5 分钟轮询一次最新连板网数据
 const POLL_INTERVAL = 5 * 60 * 1000;
+// 「即时异动」视图每 1 分钟轮询一次
+const MOVEMENT_POLL_INTERVAL = 60 * 1000;
+// 视图筛选：即时异动（默认）/ 大盘题材
+const VIEW_MOVEMENT = 'movement';
+const VIEW_THEME = 'theme';
+const VIEW_OPTIONS = [
+    { value: VIEW_MOVEMENT, label: '即时异动' },
+    { value: VIEW_THEME, label: '大盘题材' },
+];
 const CHART_DAYS = 10;
 const TOP_THEME_COUNT = 4;
 
@@ -146,8 +154,10 @@ const TempLineChart = ({ data }) => {
     );
 };
 
-// 简版四维立体：大盘情绪温度 + 自己勾选的置顶题材 + 当日涨停家数最多的四个题材
+// 简版四维立体：即时异动（默认）+ 大盘情绪温度 + 自己勾选的置顶题材 + 当日涨停家数最多的四个题材
 const SiweiLitePanel = ({ onStockClick, height }) => {
+    // 卡片视图筛选：即时异动 / 大盘题材（默认即时异动）
+    const [viewMode, setViewMode] = useState(VIEW_MOVEMENT);
     const [state, setState] = useState({
         temperature: [],
         themes: [],
@@ -161,6 +171,44 @@ const SiweiLitePanel = ({ onStockClick, height }) => {
     const [error, setError] = useState('');
     const inFlightRef = useRef(false);
     const mountedRef = useRef(true);
+
+    // 即时异动数据（国产算力 / 海外算力 两组）
+    const [movement, setMovement] = useState({ groups: [], updatedAt: '', minMarketCapYi: 300, minDiffPct: 1 });
+    const [movementLoading, setMovementLoading] = useState(true);
+    const [movementRefreshing, setMovementRefreshing] = useState(false);
+    const movementInFlightRef = useRef(false);
+    const movementMountedRef = useRef(true);
+
+    const fetchMovement = useCallback(async (manual = false) => {
+        if (movementInFlightRef.current) return;
+        movementInFlightRef.current = true;
+        if (manual) setMovementRefreshing(true);
+        try {
+            const res = await axios.get(`${API_BASE}/api/block_movement`, { timeout: 30 * 1000 });
+            const data = res.data || {};
+            if (!movementMountedRef.current) return;
+            setMovement({
+                groups: Array.isArray(data.groups) ? data.groups : [],
+                updatedAt: data.updatedAt || '',
+                minMarketCapYi: data.minMarketCapYi ?? 300,
+                minDiffPct: data.minDiffPct ?? 1,
+            });
+            if (manual) {
+                if (data.success) toast.success('即时异动数据已刷新');
+                else toast.error('即时异动刷新失败，请稍后重试');
+            }
+        } catch (err) {
+            if (movementMountedRef.current && manual) {
+                toast.error('即时异动刷新失败: ' + (err.response?.data?.message || err.message));
+            }
+        } finally {
+            movementInFlightRef.current = false;
+            if (movementMountedRef.current) {
+                setMovementLoading(false);
+                setMovementRefreshing(false);
+            }
+        }
+    }, []);
 
     const fetchAll = useCallback(async (manual = false) => {
         if (inFlightRef.current) return;
@@ -244,6 +292,8 @@ const SiweiLitePanel = ({ onStockClick, height }) => {
 
     useEffect(() => {
         mountedRef.current = true;
+        // 大盘题材视图才轮询连板网数据（接口较重），即时异动视图下暂停，切回时立即拉取
+        if (viewMode !== VIEW_THEME) return undefined;
         // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchAll();
         const timer = setInterval(() => fetchAll(), POLL_INTERVAL);
@@ -251,7 +301,20 @@ const SiweiLitePanel = ({ onStockClick, height }) => {
             mountedRef.current = false;
             clearInterval(timer);
         };
-    }, [fetchAll]);
+    }, [fetchAll, viewMode]);
+
+    // 即时异动视图：每 1 分钟轮询一次后端接口
+    useEffect(() => {
+        if (viewMode !== VIEW_MOVEMENT) return undefined;
+        movementMountedRef.current = true;
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        fetchMovement();
+        const timer = setInterval(() => fetchMovement(), MOVEMENT_POLL_INTERVAL);
+        return () => {
+            movementMountedRef.current = false;
+            clearInterval(timer);
+        };
+    }, [fetchMovement, viewMode]);
 
     // 当日各题材涨停家数与涨停股明细（lianban_day 快照）
     const todayThemeMap = useMemo(() => {
@@ -389,6 +452,49 @@ const SiweiLitePanel = ({ onStockClick, height }) => {
         </Popover>
     );
 
+    // 即时异动单行：名称 | 现涨幅（一行两个；拉升差值/开盘涨幅/总市值放 hover 提示）
+    const renderMovementRow = (stock) => {
+        const up = stock.change >= 0;
+        return (
+            <div
+                key={stock.code}
+                className="slp-row slp-mv-row"
+                title={`${stock.name} · 现涨幅 ${fmtPct(stock.change)} · 开盘涨幅 ${fmtPct(stock.openChange)} · 拉升 ${fmtPct(stock.diff)} · 总市值 ${stock.marketCapYi != null ? Math.round(stock.marketCapYi) : '--'} 亿 · 点击查看 K 线`}
+                onClick={() => onStockClick?.({ code: stock.code, name: stock.name, change: stock.change })}
+            >
+                <span className="slp-row-name">
+                    <span className="slp-row-name-text">{stock.name}</span>
+                </span>
+                <span className={`slp-mv-change ${up ? 'up' : 'down'}`}>{fmtPct(stock.change)}</span>
+            </div>
+        );
+    };
+
+    // 即时异动视图：国产算力 / 海外算力 两组列表
+    const renderMovementBody = () => (
+        <div className="slp-movement">
+            {movement.groups.map((group) => (
+                <div key={group.key} className="slp-movement-group">
+                    <div className="slp-section-head">
+                        <span>{group.label}</span>
+                        <span className="slp-section-hint">
+                            异动 {group.stocks.length} / 监控 {group.monitoredCount}
+                        </span>
+                    </div>
+                    <div className="slp-list">
+                        {group.stocks.length
+                            ? group.stocks.map(renderMovementRow)
+                            : <div className="slp-empty-line">暂无差值 ≥ {movement.minDiffPct}% 的异动股票</div>}
+                    </div>
+                </div>
+            ))}
+            <div className="slp-foot">
+                <span>总市值 &gt; {movement.minMarketCapYi}亿 · 差值≥{movement.minDiffPct}%</span>
+                <span>{movement.updatedAt ? `更新 ${movement.updatedAt.slice(11)}` : ''}</span>
+            </div>
+        </div>
+    );
+
     return (
         <div
             className="siwei-lite-panel"
@@ -398,65 +504,88 @@ const SiweiLitePanel = ({ onStockClick, height }) => {
                 title={(
                     <div className="slp-title">
                         <ThunderboltOutlined style={{ color: getThemeColor() }} />
-                        <span>大盘题材</span>
+                        <span>{viewMode === VIEW_MOVEMENT ? '即时异动' : '大盘题材'}</span>
                     </div>
                 )}
                 extra={(
-                    <Button
-                        type="text"
-                        size="small"
-                        className="slp-refresh-btn"
-                        title="刷新最新连板网数据"
-                        icon={<ReloadOutlined spin={refreshing} />}
-                        disabled={refreshing}
-                        onClick={() => fetchAll(true)}
-                    />
+                    <div className="slp-extra">
+                        <Select
+                            size="small"
+                            className="slp-view-select"
+                            popupClassName="slp-view-dropdown"
+                            value={viewMode}
+                            onChange={setViewMode}
+                            options={VIEW_OPTIONS}
+                            popupMatchSelectWidth={false}
+                        />
+                        <Button
+                            type="text"
+                            size="small"
+                            className="slp-refresh-btn"
+                            title={viewMode === VIEW_MOVEMENT ? '实时刷新即时异动' : '刷新最新连板网数据'}
+                            icon={<ReloadOutlined spin={viewMode === VIEW_MOVEMENT ? movementRefreshing : refreshing} />}
+                            disabled={viewMode === VIEW_MOVEMENT ? movementRefreshing : refreshing}
+                            onClick={() => (viewMode === VIEW_MOVEMENT ? fetchMovement(true) : fetchAll(true))}
+                        />
+                    </div>
                 )}
                 className="monitor-card compact-head-card siwei-lite-card"
                 variant="borderless"
                 bodyStyle={{ padding: '10px 12px 12px' }}
             >
-                {loading && !hasData ? (
-                    <div className="slp-loading"><Spin size="small" /></div>
-                ) : error && !hasData ? (
-                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={error} />
+                {viewMode === VIEW_MOVEMENT ? (
+                    movementLoading && !movement.groups.length ? (
+                        <div className="slp-loading"><Spin size="small" /></div>
+                    ) : movement.groups.length ? (
+                        renderMovementBody()
+                    ) : (
+                        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无即时异动数据" />
+                    )
                 ) : (
                     <>
-                        <div className="slp-chart-head">
-                            <span className="slp-chart-title">大盘情绪温度 · 近10日</span>
-                            {latest && (
-                                <span className="slp-chart-latest">
-                                    <b>{Number(latest.value).toFixed(0)}°</b>
-                                    {latest.phase && <em>{latest.phase}</em>}
-                                </span>
-                            )}
-                        </div>
-                        <TempLineChart data={state.temperature} />
+                        {loading && !hasData ? (
+                            <div className="slp-loading"><Spin size="small" /></div>
+                        ) : error && !hasData ? (
+                            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={error} />
+                        ) : (
+                            <>
+                                <div className="slp-chart-head">
+                                    <span className="slp-chart-title">大盘情绪温度 · 近10日</span>
+                                    {latest && (
+                                        <span className="slp-chart-latest">
+                                            <b>{Number(latest.value).toFixed(0)}°</b>
+                                            {latest.phase && <em>{latest.phase}</em>}
+                                        </span>
+                                    )}
+                                </div>
+                                <TempLineChart data={state.temperature} />
 
-                        <div className="slp-section-head">
-                            <span>默认题材</span>
-                            <span className="slp-section-hint">默认勾选</span>
-                        </div>
-                        <div className="slp-list">
-                            {pinnedThemes.length
-                                ? pinnedThemes.map((theme) => renderThemeRow(theme, true))
-                                : <div className="slp-empty-line">在「四维立体」勾选题材后会置顶展示</div>}
-                        </div>
+                                <div className="slp-section-head">
+                                    <span>默认题材</span>
+                                    <span className="slp-section-hint">默认勾选</span>
+                                </div>
+                                <div className="slp-list">
+                                    {pinnedThemes.length
+                                        ? pinnedThemes.map((theme) => renderThemeRow(theme, true))
+                                        : <div className="slp-empty-line">在「四维立体」勾选题材后会置顶展示</div>}
+                                </div>
 
-                        <div className="slp-section-head">
-                            <span>涨停最多 TOP{TOP_THEME_COUNT}</span>
-                            <span className="slp-section-hint">已剔除置顶题材</span>
-                        </div>
-                        <div className="slp-list">
-                            {topThemes.length
-                                ? topThemes.map((theme) => renderThemeRow(theme, false))
-                                : <div className="slp-empty-line">暂无题材涨停数据</div>}
-                        </div>
+                                <div className="slp-section-head">
+                                    <span>涨停最多 TOP{TOP_THEME_COUNT}</span>
+                                    <span className="slp-section-hint">已剔除置顶题材</span>
+                                </div>
+                                <div className="slp-list">
+                                    {topThemes.length
+                                        ? topThemes.map((theme) => renderThemeRow(theme, false))
+                                        : <div className="slp-empty-line">暂无题材涨停数据</div>}
+                                </div>
 
-                        <div className="slp-foot">
-                            <span>{state.dataDate ? `数据 ${formatYmd(state.dataDate)}` : ''}</span>
-                            <span>{state.updatedAt ? `更新 ${state.updatedAt}` : ''}</span>
-                        </div>
+                                <div className="slp-foot">
+                                    <span>{state.dataDate ? `数据 ${formatYmd(state.dataDate)}` : ''}</span>
+                                    <span>{state.updatedAt ? `更新 ${state.updatedAt}` : ''}</span>
+                                </div>
+                            </>
+                        )}
                     </>
                 )}
             </Card>

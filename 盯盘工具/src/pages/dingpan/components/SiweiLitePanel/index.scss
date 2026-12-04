@@ -47,6 +47,103 @@
     }
   }
 
+  /* 视图筛选下拉：胶囊形浅色底 + 主题色 hover，与卡片整体质感统一
+     （antd v6 Select 无 .ant-select-selector，样式直接落在根元素 .ant-select 上） */
+  .slp-extra {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .slp-view-select.ant-select {
+    height: 24px;
+    padding: 0 10px 0 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid rgba(var(--theme-color-rgb, 22, 119, 255), 0.14);
+    border-radius: 999px;
+    background: rgba(var(--theme-color-rgb, 22, 119, 255), 0.07);
+    box-shadow: none !important;
+    outline: none !important;
+    transition: background 0.2s ease, border-color 0.2s ease;
+    cursor: pointer;
+
+    .ant-select-content {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--dp-item-title-color, #12213a);
+    }
+
+    .ant-select-suffix {
+      display: inline-flex;
+      align-items: center;
+      margin-inline-start: 0;
+      font-size: 9px;
+      color: rgba(var(--theme-color-rgb, 22, 119, 255), 0.55);
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    &:hover {
+      background: rgba(var(--theme-color-rgb, 22, 119, 255), 0.13);
+      border-color: rgba(var(--theme-color-rgb, 22, 119, 255), 0.32);
+
+      .ant-select-suffix {
+        color: var(--theme-color, #1677ff);
+        transform: translateY(1px);
+      }
+    }
+
+    &.ant-select-focused {
+      background: rgba(var(--theme-color-rgb, 22, 119, 255), 0.13);
+      border-color: rgba(var(--theme-color-rgb, 22, 119, 255), 0.32);
+    }
+  }
+
+  /* 即时异动视图：国产/海外算力上下各占一半，内容超出组内滚动 */
+  .slp-movement {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .slp-movement-group {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .slp-movement .slp-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    align-content: start;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .slp-mv-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+  }
+
+  .slp-mv-change {
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+
+    &.up { color: #e11d48; }
+    &.down { color: #059669; }
+  }
+
   .slp-chart-head {
     display: flex;
     align-items: baseline;
@@ -280,4 +377,39 @@
   padding: 8px 4px;
   font-size: 12px;
   color: #8a97ad;
+}
+
+/* 视图筛选下拉面板（挂载在 body 下，单独声明） */
+.slp-view-dropdown.ant-select-dropdown {
+  min-width: 96px !important;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid rgba(18, 33, 58, 0.06);
+  box-shadow: 0 8px 24px rgba(18, 33, 58, 0.12);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+
+  .ant-select-item {
+    min-height: 28px;
+    padding: 5px 10px !important;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--dp-item-title-color, #12213a);
+    transition: background 0.15s ease, color 0.15s ease;
+
+    &:hover {
+      background: rgba(var(--theme-color-rgb, 22, 119, 255), 0.09);
+    }
+  }
+
+  .ant-select-item-option-selected {
+    font-weight: 600;
+    color: var(--theme-color, #1677ff);
+    background: rgba(var(--theme-color-rgb, 22, 119, 255), 0.12);
+
+    .ant-select-item-option-state {
+      color: var(--theme-color, #1677ff);
+    }
+  }
 }

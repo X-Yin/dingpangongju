@@ -1207,6 +1207,60 @@ exports.default = [
         "tag": "防御"
     },
     {
+        "blockName": "AI 安全",
+        "code": "sz300017",
+        "name": "网宿科技",
+        "tag": "防御"
+    },
+    {
+        "blockName": "AI 安全",
+        "code": "sz300579",
+        "name": "数字认证",
+        "tag": "防御"
+    },
+    {
+        "blockName": "AI 安全",
+        "code": "sz003029",
+        "name": "吉大正元",
+        "tag": "防御"
+    },
+    {
+        "blockName": "AI 安全",
+        "code": "sh603232",
+        "name": "格尔软件",
+        "tag": "防御"
+    },
+    {
+        "blockName": "AI 安全",
+        "code": "sh688489",
+        "name": "三未信安",
+        "tag": "防御"
+    },
+    {
+        "blockName": "AI 安全",
+        "code": "sz002268",
+        "name": "电科网安",
+        "tag": "防御"
+    },
+    {
+        "blockName": "AI 安全",
+        "code": "sh688262",
+        "name": "国芯科技",
+        "tag": "防御"
+    },
+    {
+        "blockName": "AI 安全",
+        "code": "sz300188",
+        "name": "国投智能",
+        "tag": "防御"
+    },
+    {
+        "blockName": "AI 安全",
+        "code": "sh688201",
+        "name": "信安世纪",
+        "tag": "防御"
+    },
+    {
         "blockName": "AI-EDA",
         "code": "sz301269",
         "name": "华大九天",
@@ -2646,5 +2700,29 @@ exports.default = [
         "blockName": "半导体材料",
         "code": "sz002254",
         "name": "泰和新材"
+    },
+    {
+        "blockName": "量子科技",
+        "code": "sh688826",
+        "name": "频准激光",
+        "tag": "中性"
+    },
+    {
+        "blockName": "量子科技",
+        "code": "sh688828",
+        "name": "国仪公司-U",
+        "tag": "中性"
+    },
+    {
+        "blockName": "量子科技",
+        "code": "sh688027",
+        "name": "国盾量子",
+        "tag": "中性"
+    },
+    {
+        "blockName": "量子科技",
+        "code": "sh688337",
+        "name": "普源精电",
+        "tag": "中性"
     }
 ]

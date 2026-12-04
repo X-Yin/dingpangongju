@@ -1,5 +1,49 @@
 [
   {
+    "id": "1796362927843_dsnhsu",
+    "type": "delete",
+    "code": "sh688025",
+    "name": "杰普特",
+    "date": "2026-12-04",
+    "time": "13:42:07",
+    "detail": "删除持仓：杰普特（sh688025）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-04T05:42:07.843Z"
+  },
+  {
+    "id": "1796347991122_8ebi3u",
+    "type": "buy",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "date": "2026-12-04",
+    "time": "09:33:11",
+    "detail": "新增持仓：中科飞测（sh688361）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-04T01:33:11.122Z"
+  },
+  {
+    "id": "1796347984770_yb0sf9",
+    "type": "delete",
+    "code": "sh688630",
+    "name": "芯基微装",
+    "date": "2026-12-04",
+    "time": "09:33:04",
+    "detail": "删除持仓：芯基微装（sh688630）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-04T01:33:04.770Z"
+  },
+  {
+    "id": "1796347845784_6sovsr",
+    "type": "buy",
+    "code": "sz300604",
+    "name": "长川科技",
+    "date": "2026-12-04",
+    "time": "09:30:45",
+    "detail": "新增持仓：长川科技（sz300604）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-04T01:30:45.784Z"
+  },
+  {
     "id": "1796262359314_hzoqkd",
     "type": "delete",
     "code": "sh688361",

@@ -415,11 +415,6 @@
     "TotalShares": 1010182943
   },
   {
-    "secu_code": "sh603002",
-    "secu_name": "宏昌电子",
-    "TotalShares": 1134078509
-  },
-  {
     "secu_code": "sz301269",
     "secu_name": "华大九天",
     "TotalShares": 547874648
@@ -530,11 +525,6 @@
     "TotalShares": 102333400
   },
   {
-    "secu_code": "sh601698",
-    "secu_name": "中国卫通",
-    "TotalShares": 4224385412
-  },
-  {
     "secu_code": "sz002865",
     "secu_name": "钧达股份",
     "TotalShares": 311266052
@@ -595,11 +585,6 @@
     "TotalShares": 416270341
   },
   {
-    "secu_code": "sh688333",
-    "secu_name": "铂力特  ",
-    "TotalShares": 274322174
-  },
-  {
     "secu_code": "sz002520",
     "secu_name": "日发精机",
     "TotalShares": 750245171
@@ -638,11 +623,6 @@
     "secu_code": "sz300017",
     "secu_name": "网宿科技",
     "TotalShares": 2495684777
-  },
-  {
-    "secu_code": "sh603657",
-    "secu_name": "春光科技",
-    "TotalShares": 135190050
   },
   {
     "secu_code": "sz300442",
@@ -725,8 +705,38 @@
     "TotalShares": 144376985
   },
   {
-    "secu_code": "sz002254",
-    "secu_name": "泰和新材",
-    "TotalShares": 851528183
+    "secu_code": "sz002443",
+    "secu_name": "金洲管道",
+    "TotalShares": 520535520
+  },
+  {
+    "secu_code": "sh688027",
+    "secu_name": "国盾量子",
+    "TotalShares": 102861001
+  },
+  {
+    "secu_code": "sz000062",
+    "secu_name": "深圳华强",
+    "TotalShares": 1045909322
+  },
+  {
+    "secu_code": "sz002268",
+    "secu_name": "电科网安",
+    "TotalShares": 845636083
+  },
+  {
+    "secu_code": "sz300369",
+    "secu_name": "绿盟科技",
+    "TotalShares": 821688647
+  },
+  {
+    "secu_code": "sz300602",
+    "secu_name": "飞荣达",
+    "TotalShares": 586443631
+  },
+  {
+    "secu_code": "sh603038",
+    "secu_name": "华立股份",
+    "TotalShares": 268677106
   }
 ]

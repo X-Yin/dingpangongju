@@ -449,6 +449,124 @@ app.get('/api/key_blocks_realtime', async (req, res) => {
   }
 });
 
+// ==================== 算力即时异动（大盘题材卡「即时异动」视图） ====================
+// 覆盖重点板块中的 11 个算力板块，监控其中总市值 > 300 亿的成分股：
+// 即时异动幅度 = 当前涨幅 - 开盘涨幅，差值 >= 1% 视为异动，按差值从高到低排序，分为国产/海外算力两组。
+// 数据源：腾讯批量实时行情（~ 分隔字段：3=最新价、4=昨收、5=今开、32=涨跌%、45=总市值(亿)），
+// 单次批量请求即拿到涨幅/开盘价/市值，无需逐股估值接口，可支撑前端 1 分钟轮询与手动实时刷新。
+const MOVEMENT_GROUP_DEFS = [
+  { key: 'domestic', label: '国产算力', blocks: ['华为', '国产超节点', '半导体'] },
+  { key: 'overseas', label: '海外算力', blocks: ['MPO', 'pcb', '光纤', 'CCL', '光通信', '电子布', '铜箔', '先进封装'] },
+];
+const MOVEMENT_MIN_MARKET_CAP_YI = 300; // 总市值下限（亿元）
+const MOVEMENT_MIN_DIFF_PCT = 1;        // 涨幅 - 开盘涨幅 的最小差值（%）
+
+// 腾讯批量实时行情：返回 Map<带前缀代码, { name, price, prevClose, open, changePct, marketCapYi }>
+const MOVEMENT_QUOTE_BATCH = 60;
+const fetchTencentMovementQuotes = async (codes = []) => {
+  const result = new Map();
+  const uniqueCodes = Array.from(new Set((codes || []).filter(Boolean)));
+  const batches = [];
+  for (let i = 0; i < uniqueCodes.length; i += MOVEMENT_QUOTE_BATCH) {
+    batches.push(uniqueCodes.slice(i, i + MOVEMENT_QUOTE_BATCH));
+  }
+  await Promise.allSettled(batches.map(async (batch) => {
+    const query = batch.map((c) => (/^(sh|sz|bj)/i.test(c) ? c : (/^6/.test(c) ? `sh${c}` : `sz${c}`))).join(',');
+    const resp = await axios.get(`https://qt.gtimg.cn/q=${query}`, {
+      timeout: 5000,
+      responseType: 'arraybuffer',
+      headers: { Referer: 'https://gu.qq.com/' },
+    });
+    const text = Buffer.from(resp.data).toString('latin1');
+    const re = /v_(?:sh|sz|bj)(\d{6,})="([^"]*)"/g;
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      const fields = m[2].split('~');
+      const num = (idx) => {
+        const v = Number(fields[idx]);
+        return Number.isFinite(v) ? v : null;
+      };
+      const price = num(3);
+      if (!(price > 0)) continue; // 停牌 / 无行情
+      // 注意：腾讯接口名称为 GBK 编码，latin1 解码会乱码，这里不取名称字段（fields[1]），由板块配置提供
+      result.set(m[1], {
+        price,
+        prevClose: num(4),
+        open: num(5),
+        changePct: num(32),
+        marketCapYi: num(45), // 总市值（亿元）
+      });
+    }
+  }));
+  return result;
+};
+
+app.get('/api/block_movement', async (req, res) => {
+  try {
+    // 1) 从板块配置里取各组监控的成分股（组内跨板块按代码去重）
+    const blockCodeList = getBlocksConfig();
+    const groups = MOVEMENT_GROUP_DEFS.map((def) => {
+      const seen = new Set();
+      const stocks = [];
+      for (const item of blockCodeList) {
+        if (!def.blocks.includes(item.blockName)) continue;
+        if (!item.code || item.code === '__block_placeholder__' || seen.has(item.code)) continue;
+        seen.add(item.code);
+        stocks.push({ code: item.code, name: item.name, blockName: item.blockName });
+      }
+      return { ...def, stocks };
+    });
+
+    // 2) 批量拉取实时行情
+    const allCodes = Array.from(new Set(groups.flatMap((g) => g.stocks.map((s) => s.code))));
+    const quoteMap = await fetchTencentMovementQuotes(allCodes);
+
+    // 3) 过滤总市值 + 计算开盘涨幅与差值 + 排序
+    const result = groups.map((def) => ({
+      key: def.key,
+      label: def.label,
+      blocks: def.blocks,
+      monitoredCount: def.stocks.length,
+      stocks: def.stocks
+        .map((s) => {
+          const pureCode = String(s.code).replace(/^[a-zA-Z]+/, '');
+          const q = quoteMap.get(pureCode);
+          if (!q) return null;
+          const openChange = (q.open > 0 && q.prevClose > 0)
+            ? Number((((q.open - q.prevClose) / q.prevClose) * 100).toFixed(2))
+            : null;
+          if (openChange == null) return null;
+          const change = Number.isFinite(q.changePct) ? q.changePct : null;
+          if (change == null) return null;
+          return {
+            code: s.code,
+            name: s.name,
+            blockName: s.blockName,
+            change,
+            openChange,
+            diff: Number((change - openChange).toFixed(2)),
+            marketCapYi: q.marketCapYi,
+          };
+        })
+        .filter(Boolean)
+        .filter((s) => s.marketCapYi != null && s.marketCapYi > MOVEMENT_MIN_MARKET_CAP_YI)
+        .filter((s) => s.diff >= MOVEMENT_MIN_DIFF_PCT)
+        .sort((a, b) => b.diff - a.diff),
+    }));
+
+    res.json({
+      success: true,
+      updatedAt: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+      minMarketCapYi: MOVEMENT_MIN_MARKET_CAP_YI,
+      minDiffPct: MOVEMENT_MIN_DIFF_PCT,
+      groups: result,
+    });
+  } catch (error) {
+    console.error('获取算力即时异动失败:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 // ==================== 盯盘页自动跳转专注交易设置 ====================
 // 持久化到 data/dingpan_settings.json：{ stayLimitMinutes: 1 }
 // 盯盘页在交易时段停留超过 stayLimitMinutes 分钟后自动跳转 /opening_battle；
@@ -1260,11 +1378,13 @@ const fetchBenchmarkIndexKlines = async (indexCode, dayYmd) => {
   } catch (error) {
     console.error(`[themeMonitor] 获取基准指数 ${indexCode} 日K失败:`, error.message);
   }
-  abnormalIndexKlineCache.data.set(indexCode, klines);
+  // 拉取失败（空数组）不写入缓存：避免瞬时抖动把指数基准整日缓存为空，下次请求重试
+  if (klines.length > 0) abnormalIndexKlineCache.data.set(indexCode, klines);
   return klines;
 };
 
 let abnormalBasisCache = { day: '', data: new Map() };
+let abnormalBasisFailAt = new Map(); // code -> 上次基准拉取失败时间戳（配合 TTL 决定是否重拉）
 
 const fetchAbnormalBasis = async (marketCode, dayYmd) => {
   // 该接口返回按日期倒序的日 K，先转升序，最后一条为最新交易日
@@ -1326,11 +1446,41 @@ const fetchAbnormalBasis = async (marketCode, dayYmd) => {
 };
 
 // 确保一批标的的异动基准已加载（按自然日缓存；日 K 接口较慢，限制并发避免压垮数据源）
+// 拉取失败（null）不再整日缓存：短暂记录失败时间，TTL 过期后允许重新拉取，避免数据源瞬时
+// 抖动把「暂无基准」钉死一整天；单只标的内部再重试 2 次覆盖连续抖动
+const ABNORMAL_BASIS_ATTEMPTS = 3;        // 单标的基准拉取总尝试次数
+const ABNORMAL_BASIS_RETRY_DELAY = 400;   // 重试间隔（ms）
+const ABNORMAL_BASIS_FAIL_TTL = 60 * 1000; // 失败结果缓存有效期，过期后重新拉取
+const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const fetchAbnormalBasisWithRetry = async (code, dayYmd) => {
+  let lastErr = null;
+  for (let i = 0; i < ABNORMAL_BASIS_ATTEMPTS; i++) {
+    try {
+      const basis = await fetchAbnormalBasis(code, dayYmd);
+      if (basis) return basis;
+    } catch (error) {
+      lastErr = error;
+    }
+    if (i < ABNORMAL_BASIS_ATTEMPTS - 1) await sleepMs(ABNORMAL_BASIS_RETRY_DELAY);
+  }
+  if (lastErr) console.error(`[themeMonitor] 获取 ${code} 异动基准失败:`, lastErr.message);
+  return null;
+};
+
 const ensureAbnormalBases = async (codes, dayYmd) => {
   if (abnormalBasisCache.day !== dayYmd) {
     abnormalBasisCache = { day: dayYmd, data: new Map() };
+    abnormalBasisFailAt = new Map();
   }
-  const missing = codes.filter((c) => !abnormalBasisCache.data.has(c));
+  const missing = codes.filter((c) => {
+    if (!abnormalBasisCache.data.has(c)) return true;
+    // 之前拉取失败（null）：TTL 内视为命中不再重拉，过期后允许重新拉取
+    if (abnormalBasisCache.data.get(c) === null) {
+      return Date.now() - (abnormalBasisFailAt.get(c) || 0) >= ABNORMAL_BASIS_FAIL_TTL;
+    }
+    return false;
+  });
   if (missing.length === 0) return;
   // 先按标的所属板块把用到的基准指数日 K 拉一遍，避免并发重复请求
   const indexCodes = [...new Set(missing.map(getBenchmarkIndexCode).filter(Boolean))];
@@ -1338,12 +1488,9 @@ const ensureAbnormalBases = async (codes, dayYmd) => {
   const chunkSize = 10;
   for (let i = 0; i < missing.length; i += chunkSize) {
     await Promise.all(missing.slice(i, i + chunkSize).map(async (code) => {
-      try {
-        abnormalBasisCache.data.set(code, await fetchAbnormalBasis(code, dayYmd));
-      } catch (error) {
-        console.error(`[themeMonitor] 获取 ${code} 异动基准失败:`, error.message);
-        abnormalBasisCache.data.set(code, null);
-      }
+      const basis = await fetchAbnormalBasisWithRetry(code, dayYmd);
+      abnormalBasisCache.data.set(code, basis);
+      if (!basis) abnormalBasisFailAt.set(code, Date.now());
     }));
   }
 };

@@ -7,7 +7,7 @@ import StockSearchInput from '../StockSearchInput';
 import StockTimeLine from '../StockTimeLine';
 import { local_ip } from '../../constant';
 import { getThemeColor } from '../../utils/theme';
-import { showAbnormalQuery, fetchAbnormalBasis, fetchIndexQuotes } from '../../utils/abnormalAlert';
+import { showAbnormalQuery, fetchAbnormalBasis, fetchIndexQuotes, buildBasisFromKlines } from '../../utils/abnormalAlert';
 import './index.scss';
 import toast from '../Toast';
 
@@ -580,6 +580,13 @@ const FloatingStockViewer = () => {
             ]);
             const basis = basisData?.[code];
             if (!basis) {
+                // 兜底：后端基准缺失时（数据源瞬时故障），用已加载的 K 线本地计算基准继续展示
+                // 局限：无指数基准可扣，偏离值退化为个股区间涨跌幅（弹窗中指数涨幅显示 '--'）
+                const fallbackBasis = buildBasisFromKlines(kData, code);
+                if (fallbackBasis) {
+                    showAbnormalQuery({ name: stockName }, quoteRes?.data?.[code], fallbackBasis, indexQuotes?.[fallbackBasis.indexCode]);
+                    return;
+                }
                 toast.warning('暂无该股异动基准数据');
                 return;
             }

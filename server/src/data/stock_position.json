@@ -1,22 +1,22 @@
 [
   {
-    "id": "sh688630_1796175150743_fs0o",
-    "code": "sh688630",
-    "name": "芯基微装",
-    "buyDate": "2026-12-03",
-    "buyTime": "13:50",
-    "weight": 25,
-    "costPrice": 316.59,
+    "id": "sz300604_1796347845783_1fwq",
+    "code": "sz300604",
+    "name": "长川科技",
+    "buyDate": "2026-12-04",
+    "buyTime": "09:30",
+    "weight": 50,
+    "costPrice": 240.82,
     "sellStrategy": "ice_rebound"
   },
   {
-    "id": "sh688025_1796176175422_nyps",
-    "code": "sh688025",
-    "name": "杰普特",
-    "buyDate": "2026-12-02",
-    "buyTime": "09:49",
-    "weight": 25,
-    "costPrice": 320,
+    "id": "sh688361_1796347991122_7k6j",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "buyDate": "2026-12-04",
+    "buyTime": "09:33",
+    "weight": 50,
+    "costPrice": 298.79,
     "sellStrategy": "ice_rebound"
   }
 ]

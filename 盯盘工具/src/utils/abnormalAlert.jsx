@@ -29,14 +29,73 @@ const formatPct = (v, { sign = true } = {}) => {
   return `${prefix}${num.toFixed(2)}%`;
 };
 
+// 各股对应的「分类指数」（交易所偏离值口径）：沪市主板→上证综指、科创板→科创50、
+// 深市主板→深证成指、创业板→创业板指
+export const getBenchmarkIndexCode = (marketCode) => {
+  const m = /^(sh|sz)(\d{6})$/.exec(String(marketCode || '').toLowerCase());
+  if (!m) return null;
+  const [, exchange, pureCode] = m;
+  if (exchange === 'sh') return /^(688|689)/.test(pureCode) ? 'sh000688' : 'sh000001';
+  if (/^399/.test(pureCode)) return 'sz399001';
+  return /^(300|301)/.test(pureCode) ? 'sz399006' : 'sz399001';
+};
+
 // 异动阈值基准（个股 + 对应指数的 10/30 交易日基准点位），后端按自然日缓存
+// 请求失败（网络抖动 / 后端 500）自动重试，降低瞬时故障导致的「暂无基准数据」概率
 export const fetchAbnormalBasis = async (marketCodes) => {
   const codes = [...new Set((Array.isArray(marketCodes) ? marketCodes : [marketCodes])
     .map((c) => String(c || '').trim().toLowerCase())
     .filter((c) => /^(sh|sz)\d{6}$/.test(c)))];
   if (codes.length === 0) return {};
-  const res = await axios.get(`${API_BASE}/theme_monitor_alert_basis`, { params: { codes: codes.join(',') } });
-  return res.data || {};
+  const request = () => axios.get(`${API_BASE}/theme_monitor_alert_basis`, { params: { codes: codes.join(',') }, timeout: 20000 });
+  let res = null;
+  let lastErr = null;
+  for (let i = 0; i < 3; i++) {
+    try {
+      res = (await request()).data || {};
+      break;
+    } catch (error) {
+      lastErr = error;
+      if (i < 2) await new Promise((r) => setTimeout(r, 600 * (i + 1)));
+    }
+  }
+  if (!res) throw lastErr || new Error('获取异动基准失败');
+  return res;
+};
+
+// 兜底：用前端已加载的日 K 数据本地计算异动基准（口径与后端 fetchAbnormalBasis 一致）。
+// 无法取指数基准（indexBase10/30 为空），偏离值会退化为仅个股区间涨跌幅，展示时已扣除指数涨幅显示 '--'
+export const buildBasisFromKlines = (klineData, marketCode) => {
+  const klines = (Array.isArray(klineData) ? klineData : [])
+    .map((item) => ({ trade_date: Number(item.trade_date), close_px: Number(item.close_px) }))
+    .filter((item) => Number.isFinite(item.trade_date) && Number.isFinite(item.close_px) && item.close_px > 0)
+    .sort((a, b) => a.trade_date - b.trade_date);
+  if (klines.length < 11) return null;
+  // 盘中且日 K 尚未包含当日（数据源未生成当日 K）时，窗口起点前移一个交易日，保证期初与实时期末相隔 N 个交易日
+  const todayYmd = Number(new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' }).replace(/\D/g, ''));
+  const now = new Date();
+  const timeVal = now.getHours() * 60 + now.getMinutes();
+  const weekday = now.getDay() >= 1 && now.getDay() <= 5;
+  const offset = weekday && timeVal >= 555 && klines[klines.length - 1].trade_date !== todayYmd ? 1 : 0;
+  const closeBack = (back) => {
+    const v = Number(klines[klines.length - 1 - back]?.close_px);
+    return Number.isFinite(v) && v > 0 ? v : null;
+  };
+  const base10 = closeBack(10 - offset);
+  const base30 = closeBack(30 - offset);
+  if (!base10 && !base30) return null;
+  const lastItem = klines[klines.length - 1];
+  const lastClose = Number(lastItem.close_px);
+  return {
+    base10,
+    base30,
+    lastDate: lastItem.trade_date,
+    lastClose: Number.isFinite(lastClose) && lastClose > 0 ? lastClose : null,
+    indexCode: getBenchmarkIndexCode(marketCode),
+    indexBase10: null,
+    indexBase30: null,
+    indexLastClose: null,
+  };
 };
 
 // 基准指数实时点位（上证综指 / 深证成指 / 创业板指 / 科创50）

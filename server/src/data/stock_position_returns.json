@@ -1,5 +1,48 @@
 [
   {
+    "date": "2026-12-04",
+    "operations": [
+      {
+        "id": "1796347845792_6njt",
+        "action": "buy",
+        "stockName": "长川科技",
+        "stockCode": "sz300604",
+        "position": "",
+        "time": "09:30"
+      },
+      {
+        "id": "1796347984782_ieth",
+        "action": "sell",
+        "stockName": "芯基微装",
+        "stockCode": "sh688630",
+        "position": "",
+        "time": "09:33"
+      },
+      {
+        "id": "1796347991127_07nf",
+        "action": "buy",
+        "stockName": "中科飞测",
+        "stockCode": "sh688361",
+        "position": "",
+        "time": "09:33"
+      },
+      {
+        "id": "1796362927849_vmvn",
+        "action": "sell",
+        "stockName": "杰普特",
+        "stockCode": "sh688025",
+        "position": "",
+        "time": "13:42"
+      }
+    ],
+    "totalReturn": null,
+    "principleViolated": false,
+    "score": null,
+    "review": "",
+    "createdAt": "2026-12-04T01:30:59.796Z",
+    "updatedAt": "2026-12-04T05:42:15.129Z"
+  },
+  {
     "date": "2026-12-03",
     "operations": [
       {

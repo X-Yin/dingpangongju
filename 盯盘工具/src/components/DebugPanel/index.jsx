@@ -788,6 +788,24 @@ const DebugPanel = () => {
             </Button>
           </Card>
 
+          {/* 模块十六：大盘跳水风险预警弹窗 */}
+          <Card size="small" title="16. 大盘跳水风险预警弹窗">
+            <Paragraph type="secondary" style={{ marginBottom: 12, fontSize: 12 }}>
+              实盘触发条件：交易日 10:00 后（至 15:00），每 30s 监测最近 5 分钟——大盘主力资金
+              5min 净流出 ≥ 20 亿，或量能（今日成交额较昨日同期差值）5min 降低 ≥ 100 亿，即弹窗提示
+              「大盘有向下跳水的风险，请及时减仓」。数据源 /amount_history（后端 10s 轮询落盘）。
+              此按钮直接弹出调试弹窗。
+            </Paragraph>
+            <Button
+              type="primary"
+              icon={<FallOutlined />}
+              onClick={() => window.dispatchEvent(new CustomEvent('market-dive-alert-test'))}
+              style={{ background: '#dc2626', borderColor: '#dc2626' }}
+            >
+              触发大盘跳水预警弹窗
+            </Button>
+          </Card>
+
           <Text type="secondary" style={{ fontSize: 12 }}>
             提示：MOCK 触发不受 5 分钟时间桶频控限制，点击即刻推送。
           </Text>

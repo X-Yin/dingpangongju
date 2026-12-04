@@ -24,6 +24,7 @@ import ClosePipeline from './components/ClosePipeline';
 import GlobalDiagnosisAlert from './components/GlobalDiagnosisAlert';
 import BlockStrengthAlert from './components/BlockStrengthAlert';
 import MarketSurgeAlert from './components/MarketSurgeAlert';
+import MarketDiveAlert from './components/MarketDiveAlert';
 import PeriodThinkingReminder from './components/PeriodThinkingReminder';
 import dayjs from 'dayjs';
 import './App.scss';
@@ -1837,6 +1838,8 @@ function App() {
       <BlockStrengthAlert />
       {/* 大盘放量 + 创业板/科创板 1 分钟急拉 全局弹窗：实时并行重算 20 个重点板块涨幅 */}
       <MarketSurgeAlert />
+      {/* 大盘跳水风险预警：交易日 10:00 后每 30s 监测 5min 内主力资金净流出超 20 亿或量能降低超 100 亿 */}
+      <MarketDiveAlert />
       {/* 周期思考提醒：每个交易日 14:30（Debug 可改）弹出，思考当下周期与是否提前拿先手 */}
       <PeriodThinkingReminder />
       {/* 龙二波：情绪游资-极致胜率候选监控，命中「强度−差劲 ≥ 30」自动弹抽屉提示 */}
