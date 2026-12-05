@@ -250,6 +250,61 @@ const createResearchReport = (parentId, name, type, content = '') => {
   return newItem;
 };
 
+// Chrome 扩展导入：一次读取/写入菜单，避免「查找今日文件夹 + 创建研报」两次读写之间互相覆盖。
+// 日期文件夹兼容 YYYYMMDD 与 YYYY-MM-DD；不存在时创建在根目录。
+const importResearchReportToDate = ({ title, content, folderName, sourceUrl = '' }) => {
+  const menu = getMenu();
+  const dashedName = /^\d{8}$/.test(folderName)
+    ? `${folderName.slice(0, 4)}-${folderName.slice(4, 6)}-${folderName.slice(6)}`
+    : null;
+  const folderNames = new Set([folderName, dashedName].filter(Boolean));
+
+  let dateFolder = null;
+  const findDateFolder = (items) => {
+    for (const item of items || []) {
+      if (item?.type === 'folder' && folderNames.has(item.name)) {
+        dateFolder = item;
+        return true;
+      }
+      if (item?.children?.length && findDateFolder(item.children)) return true;
+    }
+    return false;
+  };
+  findDateFolder(menu);
+
+  const now = new Date().toISOString();
+  if (!dateFolder) {
+    dateFolder = {
+      id: generateUniqueId(),
+      name: folderName,
+      type: 'folder',
+      isImportant: false,
+      isHidden: false,
+      createdAt: now,
+      updatedAt: now,
+      children: [],
+    };
+    menu.push(dateFolder);
+  }
+  if (!Array.isArray(dateFolder.children)) dateFolder.children = [];
+
+  const report = {
+    id: generateUniqueId(),
+    name: title,
+    type: 'report',
+    isImportant: false,
+    isHidden: false,
+    createdAt: now,
+    updatedAt: now,
+    ...(sourceUrl ? { sourceUrl } : {}),
+  };
+  dateFolder.children.push(report);
+  writeMenu(menu);
+  saveReportContent(report.id, content);
+
+  return { report, folder: dateFolder };
+};
+
 const updateResearchReport = (id, updates) => {
   const menu = getMenu();
   const item = findItemById(menu, id);
@@ -347,6 +402,7 @@ module.exports = {
   getResearchReportsPage,
   getResearchReportById,
   createResearchReport,
+  importResearchReportToDate,
   updateResearchReport,
   deleteResearchReport,
   deleteResearchReports,

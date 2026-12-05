@@ -1,6 +1,5 @@
 import { Modal } from 'antd';
 import axios from 'axios';
-import { local_ip } from '../constant';
 
 const API_BASE = ``;
 
@@ -183,45 +182,53 @@ export const getAbnormalWindowRows = (basis, price, indexQuote) => {
   });
 };
 
-// 「异动查询」弹窗：同时展示 10 日 / 30 日两个窗口的触发状态
-// stock: { name }，quote: { price }，basis: 后端基准数据，indexQuote: 对应指数的实时点位
-export const showAbnormalQuery = (stock, quote, basis, indexQuote) => {
+// 异动查询明细：单个弹窗与批量股票卡片共用，保证两种入口展示的口径和内容完全一致
+// quote: { price }，basis: 后端基准数据，indexQuote: 对应指数的实时点位
+export const AbnormalQueryContent = ({ quote, basis, indexQuote }) => {
   const price = Number(quote?.price);
   const hasPrice = Number.isFinite(price) && price > 0;
   const rows = getAbnormalWindowRows(basis, hasPrice ? price : null, indexQuote);
   const indexName = basis?.indexCode ? INDEX_BENCHMARK_NAMES[basis.indexCode] || basis.indexCode : null;
-  let content;
   if (!hasPrice) {
-    content = <div>当前无实时行情（停牌或未开盘），暂无法计算异动偏离值。</div>;
-  } else if (rows.length === 0) {
-    content = <div>暂无历史基准数据，无法计算异动偏离值。</div>;
-  } else {
-    content = (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div>当前价：<b>{price.toFixed(2)}</b>{indexName ? `，对应基准指数：${indexName}` : ''}</div>
-        {rows.map((row) => (
-          <div key={row.days} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <div>
-              连续 {row.days} 个交易日累计偏离值达 {formatPct(row.threshold, { sign: false })}：
-              {row.triggered
-                ? <b style={{ color: '#cf1322' }}>已触发</b>
-                : <b style={{ color: row.near ? '#d46b08' : '#595959' }}>{row.near ? '临近（未触发）' : '未触发'}</b>}
-              <span style={{ marginLeft: 8 }}>当前偏离值 <b>{formatPct(row.deviationPct)}</b></span>
-            </div>
-            <div style={{ fontSize: 12, color: '#8c8c8c' }}>
-              个股区间涨跌幅 {formatPct(row.stockPct)}，
-              已扣除{indexName || '对应指数'}区间涨跌幅 {formatPct(row.indexCum)}
-            </div>
-            {!row.triggered && row.targetPrice != null && (
-              <div style={{ fontSize: 12, color: '#8c8c8c' }}>
-                未来异动价 <b style={{ color: '#595959' }}>{row.targetPrice.toFixed(2)}</b>，
-                还需涨幅 <b style={{ color: '#cf1322' }}>{formatPct(row.needPct)}</b>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-    );
+    return <div>当前无实时行情（停牌或未开盘），暂无法计算异动偏离值。</div>;
   }
-  Modal.info({ title: `${stock?.name || '个股'} 异动查询`, content, okText: '知道了' });
+  if (rows.length === 0) {
+    return <div>暂无历史基准数据，无法计算异动偏离值。</div>;
+  }
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div>当前价：<b>{price.toFixed(2)}</b>{indexName ? `，对应基准指数：${indexName}` : ''}</div>
+      {rows.map((row) => (
+        <div key={row.days} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <div>
+            连续 {row.days} 个交易日累计偏离值达 {formatPct(row.threshold, { sign: false })}：
+            {row.triggered
+              ? <b style={{ color: '#cf1322' }}>已触发</b>
+              : <b style={{ color: row.near ? '#d46b08' : '#595959' }}>{row.near ? '临近（未触发）' : '未触发'}</b>}
+            <span style={{ marginLeft: 8 }}>当前偏离值 <b>{formatPct(row.deviationPct)}</b></span>
+          </div>
+          <div style={{ fontSize: 12, color: '#8c8c8c' }}>
+            个股区间涨跌幅 {formatPct(row.stockPct)}，
+            已扣除{indexName || '对应指数'}区间涨跌幅 {formatPct(row.indexCum)}
+          </div>
+          {!row.triggered && row.targetPrice != null && (
+            <div style={{ fontSize: 12, color: '#8c8c8c' }}>
+              未来异动价 <b style={{ color: '#595959' }}>{row.targetPrice.toFixed(2)}</b>，
+              还需涨幅 <b style={{ color: '#cf1322' }}>{formatPct(row.needPct)}</b>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+// 「异动查询」弹窗：同时展示 10 日 / 30 日两个窗口的触发状态
+// stock: { name }，quote: { price }，basis: 后端基准数据，indexQuote: 对应指数的实时点位
+export const showAbnormalQuery = (stock, quote, basis, indexQuote) => {
+  Modal.info({
+    title: `${stock?.name || '个股'} 异动查询`,
+    content: <AbnormalQueryContent quote={quote} basis={basis} indexQuote={indexQuote} />,
+    okText: '知道了',
+  });
 };

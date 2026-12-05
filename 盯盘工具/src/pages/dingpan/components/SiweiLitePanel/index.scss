@@ -37,6 +37,26 @@
     font-weight: 600;
   }
 
+  .slp-title-clickable {
+    cursor: pointer;
+    user-select: none;
+
+    &:hover {
+      color: var(--theme-color, #1677ff);
+    }
+  }
+
+  .slp-title-expand {
+    font-size: 11px;
+    opacity: 0.45;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .slp-title-clickable:hover .slp-title-expand {
+    opacity: 0.9;
+    transform: scale(1.08);
+  }
+
   .slp-refresh-btn {
     padding: 0 4px;
     height: 24px;
@@ -142,6 +162,30 @@
 
     &.up { color: #e11d48; }
     &.down { color: #059669; }
+  }
+
+  /* 底部：9:32 监控开关 + 更新时间（更新时间用卡片标题色） */
+  .slp-mv-foot {
+    align-items: center;
+  }
+
+  .slp-monitor-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .slp-monitor-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--dp-item-title-color, #12213a);
+    white-space: nowrap;
+  }
+
+  .slp-mv-update {
+    font-weight: 600;
+    color: var(--dp-item-title-color, #12213a);
   }
 
   .slp-chart-head {
@@ -412,4 +456,161 @@
       color: var(--theme-color, #1677ff);
     }
   }
+}
+
+/* 放大版即时异动详情弹窗（挂载在 body 下，单独声明） */
+.slp-detail-modal.ant-modal {
+  .ant-modal-content {
+    padding: 18px 22px 20px;
+    border-radius: 16px;
+  }
+
+  .ant-modal-header {
+    margin-bottom: 14px;
+  }
+
+  .ant-modal-body {
+    max-height: 68vh;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+}
+
+.slp-detail-modal-title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  > span:first-child {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--dp-item-title-color, #12213a);
+  }
+}
+
+.slp-detail-modal-sub {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--dp-desc-color, #8a97ad);
+}
+
+.slp-detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.slp-detail-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+
+.slp-detail-group-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dp-item-title-color, #12213a);
+
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 13px;
+    margin-right: 7px;
+    border-radius: 2px;
+    background: var(--theme-color, #1677ff);
+    vertical-align: -2px;
+  }
+}
+
+.slp-detail-group-count {
+  font-size: 11px;
+  color: var(--dp-desc-color, #8a97ad);
+  font-variant-numeric: tabular-nums;
+}
+
+.slp-detail-table {
+  border: 1px solid var(--dp-item-border-color, rgba(18, 33, 58, 0.08));
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.slp-detail-thead,
+.slp-detail-tr {
+  display: grid;
+  grid-template-columns: 1.2fr 0.9fr 1fr 1fr 0.9fr;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+}
+
+.slp-detail-thead {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--dp-desc-color, #71809c);
+  background: rgba(var(--theme-color-rgb, 22, 119, 255), 0.05);
+  border-bottom: 1px solid var(--dp-item-border-color, rgba(18, 33, 58, 0.08));
+
+  span:nth-child(n+3) {
+    text-align: right;
+  }
+}
+
+.slp-detail-tr {
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  & + .slp-detail-tr {
+    border-top: 1px dashed var(--dp-item-border-color, rgba(18, 33, 58, 0.06));
+  }
+
+  &:hover {
+    background: rgba(var(--theme-color-rgb, 22, 119, 255), 0.07);
+  }
+}
+
+.slp-detail-tbody {
+  max-height: 30vh;
+  overflow-y: auto;
+}
+
+.slp-detail-name {
+  font-weight: 600;
+  color: var(--dp-item-title-color, #12213a);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slp-detail-block {
+  justify-self: start;
+  padding: 1px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  color: #6366f1;
+  background: rgba(99, 102, 241, 0.1);
+  white-space: nowrap;
+}
+
+.slp-detail-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+
+  &.up { color: #e11d48; }
+  &.down { color: #059669; }
+}
+
+.slp-detail-diff {
+  font-weight: 700;
+}
+
+.slp-detail-empty {
+  padding: 18px 14px;
+  text-align: center;
+  font-size: 12px;
+  color: #94a3b8;
 }

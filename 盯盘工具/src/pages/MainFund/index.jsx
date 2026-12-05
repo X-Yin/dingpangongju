@@ -154,6 +154,15 @@ const aggregateToInterval = (data, intervalMinutes) => {
   return result;
 };
 
+// Tab 首次挂载时面板可能仍是 display:none，clientWidth/clientHeight 为 0。
+// 此时 fitContent 会让 lightweight-charts 以宽度 0 计算柱间距并留下错误的可见范围；
+// 等容器真正可见、尺寸同步到图表后再 fit 一次，避免折线挤在右侧或 canvas 宽度为 0。
+const fitMainFundChart = (chart, container) => {
+  if (!chart || !container || container.clientWidth <= 0 || container.clientHeight <= 0) return;
+  chart.resize(container.clientWidth, container.clientHeight);
+  chart.timeScale().fitContent();
+};
+
 const normalizeHistoryData = (fund5min, amount10min) => {
   const map = new Map();
   (fund5min || []).forEach(item => {
@@ -1148,8 +1157,8 @@ export const MainFundContent = () => {
       }
 
       // 数据更新后重新 fitContent，确保时间轴始终包含全天范围（dummy series 已覆盖 9:30-15:00）
-      chart.timeScale().fitContent();
-      if (volChart) volChart.timeScale().fitContent();
+      fitMainFundChart(chart, mainContainer);
+      if (volChart) fitMainFundChart(volChart, volContainer);
 
       return;
     }
@@ -1273,8 +1282,8 @@ export const MainFundContent = () => {
     series.createPriceLine({ price: -100, color: 'red', lineStyle: LineStyle.Dashed });
     chart._mainSeries = series;
 
-    // dummy series 始终包含全天时间点（09:30-15:00），始终 fitContent 以确保时间轴从 9:30 开始
-    chart.timeScale().fitContent();
+    // 仅在容器已有真实尺寸时适配；否则交给 ResizeObserver 在 Tab 可见后处理
+    fitMainFundChart(chart, mainContainer);
 
     if (volContainer) {
       const volumeChart = createChart(volContainer, {
@@ -1342,8 +1351,7 @@ export const MainFundContent = () => {
       volumeSeries.setData(vData);
       volumeChart._volSeries = volumeSeries;
 
-      // dummy series 始终包含全天时间点，始终 fitContent
-      volumeChart.timeScale().fitContent();
+      fitMainFundChart(volumeChart, volContainer);
     }
   }, []);
 
@@ -2264,13 +2272,8 @@ export const MainFundContent = () => {
         { ref: historyChartRef, container: historyChartContainerRef },
         { ref: historyVolumeChartRef, container: historyVolumeChartContainerRef },
       ].forEach(({ ref, container }) => {
-        if (ref.current && container.current) {
-          // 同时设置 width 与 height，修复 tab 切换后 canvas 高度异常
-          ref.current.applyOptions({
-            width: container.current.clientWidth,
-            height: container.current.clientHeight,
-          });
-        }
+        // 同时恢复画布尺寸与全天时间范围；隐藏容器会被 helper 跳过
+        fitMainFundChart(ref.current, container.current);
       });
       // 板块资金图表 resize
       if (blockChartRef.current && blockChartContainerRef.current) {
@@ -2282,32 +2285,69 @@ export const MainFundContent = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, [updateBlockRightAxisLabels]);
 
-  // 用 ResizeObserver 监听主力资金图容器尺寸变化（tab 切换 display:none→block 时触发）
+  // 监听当天/历史图表容器：Tab 从 display:none 切回可见时，ResizeObserver 会触发。
+  // 除了恢复 canvas 尺寸，还必须重新 fitContent，纠正隐藏期间按 0 宽度算出的柱间距/偏移。
   useEffect(() => {
-    const container = chartContainerRef.current;
-    if (!container || typeof ResizeObserver === 'undefined') return;
-    let prevW = container.clientWidth;
-    let prevH = container.clientHeight;
-    const ro = new ResizeObserver(() => {
-      const w = container.clientWidth;
-      const h = container.clientHeight;
-      // 尺寸从 0 恢复为非 0 时，说明 tab 切回来了，调用 chart.applyOptions 恢复 canvas 尺寸
-      if ((prevW === 0 && w > 0) || (prevH === 0 && h > 0)) {
-        if (chartRef.current) {
-          chartRef.current.applyOptions({ width: w, height: h });
-          if (volumeChartRef.current && volumeChartContainerRef.current) {
-            volumeChartRef.current.applyOptions({
-              width: volumeChartContainerRef.current.clientWidth,
-              height: volumeChartContainerRef.current.clientHeight,
-            });
+    const pairs = [
+      { chartRef, containerRef: chartContainerRef },
+      { chartRef: volumeChartRef, containerRef: volumeChartContainerRef },
+      { chartRef: historyChartRef, containerRef: historyChartContainerRef },
+      { chartRef: historyVolumeChartRef, containerRef: historyVolumeChartContainerRef },
+    ];
+    const prevSizes = pairs.map(({ containerRef }) => ({
+      w: containerRef.current?.clientWidth || 0,
+      h: containerRef.current?.clientHeight || 0,
+    }));
+    let frameId = null;
+    let initialFitPending = true;
+
+    const restoreVisibleCharts = () => {
+      if (frameId !== null) cancelAnimationFrame(frameId);
+      // 等本轮 DOM 布局完成后再读取尺寸，确保图表内部 timeScale 也能同步到新宽度
+      frameId = requestAnimationFrame(() => {
+        frameId = null;
+        const refitCharts = [];
+        pairs.forEach(({ chartRef: ref, containerRef: containerRefObject }, index) => {
+          const container = containerRefObject.current;
+          const chart = ref.current;
+          const w = container?.clientWidth || 0;
+          const h = container?.clientHeight || 0;
+          const wasHidden = prevSizes[index].w === 0 || prevSizes[index].h === 0;
+          const isVisible = w > 0 && h > 0;
+          const sizeChanged = prevSizes[index].w !== w || prevSizes[index].h !== h;
+          if (isVisible && (initialFitPending || wasHidden || sizeChanged)) {
+            fitMainFundChart(chart, container);
+            refitCharts.push({ chart, container });
           }
+          prevSizes[index] = { w, h };
+        });
+        initialFitPending = false;
+        // 图表内部价格轴/时间轴可能在首次绘制后才稳定，下一帧再 fit 一次避免首尾被裁切
+        if (refitCharts.length > 0) {
+          requestAnimationFrame(() => {
+            refitCharts.forEach(({ chart, container }) => fitMainFundChart(chart, container));
+          });
         }
-      }
-      prevW = w;
-      prevH = h;
-    });
-    ro.observe(container);
-    return () => ro.disconnect();
+      });
+    };
+
+    const observers = [];
+    if (typeof ResizeObserver !== 'undefined') {
+      pairs.forEach(({ containerRef }) => {
+        if (!containerRef.current) return;
+        const observer = new ResizeObserver(restoreVisibleCharts);
+        observer.observe(containerRef.current);
+        observers.push(observer);
+      });
+    } else {
+      window.addEventListener('resize', restoreVisibleCharts);
+    }
+
+    return () => {
+      if (frameId !== null) cancelAnimationFrame(frameId);
+      observers.forEach(observer => observer.disconnect());
+      if (observers.length === 0) window.removeEventListener('resize', restoreVisibleCharts);
+    };
   }, []);
 
   const getAccelerationStatus = (currentValue, previousValue) => {

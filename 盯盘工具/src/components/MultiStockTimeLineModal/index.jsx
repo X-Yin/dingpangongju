@@ -1,7 +1,6 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { createPortal } from 'react-dom';
-import { Modal, Spin, Tag, Button, Input, Checkbox, Empty, Card, Popconfirm, Switch } from 'antd';
-import { LineChartOutlined, PlusOutlined, SearchOutlined, CloseOutlined, GroupOutlined, EditOutlined, DeleteOutlined, StarOutlined, ApiOutlined, CaretUpOutlined, CaretDownOutlined, ReloadOutlined, FullscreenOutlined, ZoomInOutlined, ZoomOutOutlined } from '@ant-design/icons';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { Modal, Spin, Tag, Button, Input, Checkbox, Empty, Card, Switch } from 'antd';
+import { LineChartOutlined, PlusOutlined, SearchOutlined, GroupOutlined, CaretUpOutlined, CaretDownOutlined, ReloadOutlined, FullscreenOutlined, ZoomInOutlined, ZoomOutOutlined } from '@ant-design/icons';
 import { createChart, ColorType, LineStyle } from 'lightweight-charts';
 import dayjs from 'dayjs';
 import { isTradingDay } from '../../utils/tradingDay';
@@ -11,7 +10,6 @@ import { getThemeColor } from '../../utils/theme';
 import { calculateReplayResilience, ensureReplayMinuteTlineByDate, getReplayMinuteTlineByDate, subscribeMinuteTlineUpdate } from '../../utils/replayResilience';
 import BlockMoneyCurve from '../../pages/dingpan/components/BlockMoneyCurve';
 import './index.scss';
-import toast from '../Toast';
 
 const hexToRgba = (hex, alpha = 1) => {
   if (!hex || !hex.startsWith('#')) return hex;
@@ -143,337 +141,28 @@ const formatTimestamp = (minute) => {
   return dayjs(`${today} ${hh}:${mm}`).unix();
 };
 
-// 计算一组股票的平均涨幅（优先使用自选股全量监控的实时 change，缺失时回退到保存时的 change）
-const computeAvgChange = (stocks, changeMap) => {
-  const changes = (stocks || [])
-    .map((s) => {
-      const live = changeMap ? changeMap[s.code] : undefined;
-      const val = live != null ? Number(live) : (s.change != null ? Number(s.change) : NaN);
-      return val;
-    })
-    .filter((v) => !Number.isNaN(v));
-  if (!changes.length) return null;
-  return changes.reduce((a, b) => a + b, 0) / changes.length;
+// 当前价是否高于开盘价（开盘价取分时首分钟成交价），供「上下分组」拆分使用；
+// 价格缺失或两者相等时返回 null（归入下方分组，避免股票被隐藏）
+const isAboveOpenPrice = (openPx, currentPx) => {
+  const open = Number(openPx);
+  const current = Number(currentPx);
+  if (!Number.isFinite(open) || !Number.isFinite(current) || open <= 0) return null;
+  return current > open;
 };
 
-const formatAvgChange = (avg) => {
-  if (avg == null) return '--';
-  return `${avg > 0 ? '+' : ''}${avg.toFixed(2)}%`;
-};
-
-const avgChangeClass = (avg) => {
-  if (avg == null) return 'neutral';
-  if (avg > 0) return 'up';
-  if (avg < 0) return 'down';
-  return 'neutral';
-};
-
-// 叠加分时股票分组管理弹窗
-const OverlayStockGroupModal = ({
-  visible,
-  onCancel,
-  groups,
-  onSaveGroup,
-  onDeleteGroup,
-  stockChangeMap = {},
-}) => {
-  const [mode, setMode] = useState('list'); // list | edit
-  const [editingGroup, setEditingGroup] = useState(null);
-  const [name, setName] = useState('');
-  const [selectedCodes, setSelectedCodes] = useState([]);
-  const [watchlist, setWatchlist] = useState([]);
-  const [watchlistLoading, setWatchlistLoading] = useState(false);
-  const [search, setSearch] = useState('');
-
-  const loadWatchlist = async () => {
-    setWatchlistLoading(true);
-    try {
-      const res = await axios.get(`/get_all_stock_data`);
-      setWatchlist(mergeUniqueStocks(res.data || []));
-    } catch (error) {
-      console.error('获取自选股列表失败:', error);
-    } finally {
-      setWatchlistLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (!visible) return;
-    setMode('list');
-    setEditingGroup(null);
-    setName('');
-    setSelectedCodes([]);
-    setSearch('');
-    loadWatchlist();
-  }, [visible]);
-
-  const startCreate = () => {
-    setEditingGroup(null);
-    setName('');
-    setSelectedCodes([]);
-    setMode('edit');
-  };
-
-  const startEdit = (group) => {
-    setEditingGroup(group);
-    setName(group.name || '');
-    setSelectedCodes((group.stocks || []).map((s) => s.code));
-    setMode('edit');
-  };
-
-  const handleToggleStock = (code) => {
-    setSelectedCodes((prev) =>
-      prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]
-    );
-  };
-
-  const handleSave = () => {
-    if (!name.trim()) {
-      toast.warning('请输入分组名称');
-      return;
-    }
-    const stocks = watchlist
-      .filter((s) => selectedCodes.includes(s.code))
-      .map((s) => ({ code: s.code, stockName: s.stockName, change: s.change }));
-    onSaveGroup({ id: editingGroup?.id, name, stocks });
-    setMode('list');
-    setEditingGroup(null);
-  };
-
-  const filteredWatchlist = search
-    ? watchlist.filter((s) =>
-        (s.stockName || '').toLowerCase().includes(search.toLowerCase()) ||
-        (s.code || '').toLowerCase().includes(search.toLowerCase())
-      )
-    : watchlist;
-
-  const renderGroupList = () => (
-    <div className="mtlm-group-mgr-list">
-      {groups.length === 0 ? (
-        <div className="mtlm-group-mgr-empty">
-          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无自定义分组" />
-        </div>
-      ) : (
-        groups.map((group) => {
-          const avg = computeAvgChange(group.stocks, stockChangeMap);
-          return (
-            <div key={group.id} className="mtlm-group-mgr-item">
-              <div className="mtlm-group-mgr-item-info">
-                <div className="mtlm-group-mgr-item-head">
-                  <div className="mtlm-group-mgr-item-name">{group.name}</div>
-                  <span className={`mtlm-group-mgr-item-avg ${avgChangeClass(avg)}`}>
-                    平均 {formatAvgChange(avg)}
-                  </span>
-                </div>
-                <div className="mtlm-group-mgr-item-count">
-                  共 {(group.stocks || []).length} 只股票
-                </div>
-                <div className="mtlm-group-mgr-stock-chips">
-                  {(group.stocks || []).length === 0 ? (
-                    <span className="mtlm-group-mgr-chip-empty">暂无股票</span>
-                  ) : (
-                    (group.stocks || []).map((s) => (
-                      <span key={s.code} className="mtlm-group-mgr-chip">
-                        {s.stockName || s.code}
-                      </span>
-                    ))
-                  )}
-                </div>
-              </div>
-              <div className="mtlm-group-mgr-item-actions">
-                <Button
-                  size="small"
-                  icon={<EditOutlined />}
-                  className="mtlm-group-mgr-btn"
-                  onClick={() => startEdit(group)}
-                >
-                  编辑
-                </Button>
-                <Popconfirm
-                  title="确定删除该分组？"
-                  okText="删除"
-                  cancelText="取消"
-                  onConfirm={() => onDeleteGroup(group.id)}
-                >
-                  <Button
-                    size="small"
-                    danger
-                    icon={<DeleteOutlined />}
-                    className="mtlm-group-mgr-btn"
-                  >
-                    删除
-                  </Button>
-                </Popconfirm>
-              </div>
-            </div>
-          );
-        })
-      )}
-    </div>
-  );
-
-  const renderEditForm = () => {
-    const selectedStocks = selectedCodes
-      .map((code) => watchlist.find((w) => w.code === code))
-      .filter(Boolean);
-    const selectedAvg = computeAvgChange(selectedStocks, stockChangeMap);
-    return (
-    <div className="mtlm-group-mgr-edit">
-      <div className="mtlm-group-mgr-edit-field">
-        <span className="mtlm-group-mgr-edit-label">分组名称</span>
-        <Input
-          placeholder="请输入分组名称"
-          value={name}
-          maxLength={20}
-          onChange={(e) => setName(e.target.value)}
-          className="mtlm-group-mgr-edit-input"
-        />
-      </div>
-      <div className="mtlm-group-mgr-edit-selected">
-        <div className="mtlm-group-mgr-edit-selected-head">
-          <span className="mtlm-group-mgr-edit-selected-label">
-            当前已选
-            <span className="mtlm-group-mgr-edit-selected-count">{selectedCodes.length}</span>
-          </span>
-          <span className={`mtlm-group-mgr-edit-selected-avg ${avgChangeClass(selectedAvg)}`}>
-            平均 {formatAvgChange(selectedAvg)}
-          </span>
-        </div>
-        <div className="mtlm-group-mgr-edit-selected-chips">
-          {selectedCodes.length === 0 ? (
-            <span className="mtlm-group-mgr-chip-empty">尚未选择股票，在下方勾选加入分组</span>
-          ) : (
-            selectedCodes.map((code) => {
-              const s = watchlist.find((w) => w.code === code);
-              const change = stockChangeMap[code] != null ? Number(stockChangeMap[code]) : s?.change;
-              return (
-                <span key={code} className="mtlm-group-mgr-sel-chip">
-                  <span className="mtlm-group-mgr-sel-chip-name">{s?.stockName || code}</span>
-                  <span className={`mtlm-group-mgr-sel-chip-change ${avgChangeClass(change)}`}>
-                    {change != null ? (change > 0 ? '+' : '') + change.toFixed(2) + '%' : '--'}
-                  </span>
-                  <span
-                    className="mtlm-group-mgr-sel-chip-remove"
-                    onClick={() => handleToggleStock(code)}
-                  >
-                    <CloseOutlined />
-                  </span>
-                </span>
-              );
-            })
-          )}
-        </div>
-      </div>
-      <div className="mtlm-group-mgr-edit-stocks">
-        <div className="mtlm-group-mgr-edit-stocks-header">
-          <span>选择股票（已选 {selectedCodes.length} 只）</span>
-          <Input
-            placeholder="搜索股票名称或代码"
-            prefix={<SearchOutlined style={{ color: '#94a3b8' }} />}
-            allowClear
-            size="small"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="mtlm-group-mgr-edit-search"
-          />
-        </div>
-        <div className="mtlm-group-mgr-edit-stocks-body">
-          {watchlistLoading ? (
-            <div className="mtlm-group-mgr-edit-loading">
-              <Spin size="small" />
-            </div>
-          ) : filteredWatchlist.length === 0 ? (
-            <div className="mtlm-group-mgr-edit-empty">
-              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无股票" />
-            </div>
-          ) : (
-            filteredWatchlist.map((s) => {
-              const checked = selectedCodes.includes(s.code);
-              return (
-                <div
-                  key={s.code}
-                  className={`mtlm-group-mgr-stock-item ${checked ? 'checked' : ''}`}
-                  onClick={() => {
-                    setSelectedCodes((prev) =>
-                      checked ? prev.filter((c) => c !== s.code) : [...prev, s.code]
-                    );
-                  }}
-                >
-                  <Checkbox checked={checked} />
-                  <span className="mtlm-group-mgr-stock-name">{s.stockName || s.code}</span>
-                  <span className="mtlm-group-mgr-stock-code">{s.code}</span>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </div>
-      <div className="mtlm-group-mgr-edit-footer">
-        <Button
-          className="mtlm-group-mgr-btn"
-          onClick={() => {
-            setMode('list');
-            setEditingGroup(null);
-          }}
-        >
-          取消
-        </Button>
-        <Button
-          type="primary"
-          className="mtlm-group-mgr-btn"
-          onClick={handleSave}
-        >
-          保存分组
-        </Button>
-      </div>
-    </div>
-    );
-  };
-
-  return (
-    <Modal
-      title={
-        <span>
-          <ApiOutlined style={{ color: getThemeColor(), marginRight: '8px' }} />
-          叠加分时分组管理
-        </span>
-      }
-      open={visible}
-      onCancel={onCancel}
-      footer={null}
-      width={720}
-      centered
-      styles={{
-        body: {
-          padding: '20px 24px',
-          height: 'calc(80vh - 60px)',
-          background: 'linear-gradient(180deg, #f8fafc 0%, #ffffff 100%)',
-        },
-      }}
-      zIndex={10050}
-    >
-      <div className="mtlm-group-mgr">
-        <div className="mtlm-group-mgr-header">
-          <span className="mtlm-group-mgr-tip">
-            基础分组为当前叠加分时观察的实时股票，不可在此编辑；自定义分组可自由增删改。
-          </span>
-          {mode === 'list' && (
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              className="mtlm-group-mgr-add-btn"
-              onClick={startCreate}
-            >
-              新增分组
-            </Button>
-          )}
-        </div>
-        <div className="mtlm-group-mgr-body">
-          {mode === 'list' ? renderGroupList() : renderEditForm()}
-        </div>
-      </div>
-    </Modal>
-  );
+// 把分时数据按槽位拆分：未开启上下分组时全部归入槽位 0；
+// 开启后槽位 0 为当前价高于开盘价的股票，槽位 1 为其余（低于/等于开盘价）股票
+const buildSlotData = (data, split) => {
+  const { alignedLines, infoList, aboveOpenList } = data;
+  if (!split) return [{ lines: alignedLines, infoList }, null];
+  const up = { lines: [], infoList: [] };
+  const down = { lines: [], infoList: [] };
+  alignedLines.forEach((line, idx) => {
+    const target = aboveOpenList?.[idx] === true ? up : down;
+    target.lines.push(line);
+    target.infoList.push(infoList[idx]);
+  });
+  return [up, down];
 };
 
 const MultiStockTimeLineModal = ({
@@ -511,19 +200,24 @@ const MultiStockTimeLineModal = ({
   const remoteSearchSeqRef = useRef(0); // 请求序号，丢弃过期响应
   const [watchlistCorrectedCodeSet, setWatchlistCorrectedCodeSet] = useState(() => new Set()); // /search_stock 纠错命中但本地子串未命中的自选股代码
   const [chartData, setChartData] = useState(null);
-  const [rightAxisLabels, setRightAxisLabels] = useState([]);
   const [replayVersion, setReplayVersion] = useState(0);
   const [minuteTlineVersion, setMinuteTlineVersion] = useState(0); // 分钟级分时缓存更新版本号，拉取完成后触发回放重算
   useEffect(() => subscribeMinuteTlineUpdate(() => setMinuteTlineVersion(v => v + 1)), []);
   const fetchIdRef = useRef(0);
   const refreshingRef = useRef(false); // 手动刷新进行中标记，防止重复触发
-  const chartRef = useRef(null);
-  const containerRef = useRef(null);
-  const tooltipRef = useRef(null);
-  const seriesRef = useRef([]);
-  const infoListRef = useRef([]);
-  const lastValuesRef = useRef([]);
-  const minuteDeltaRef = useRef([]); // 每只股票过去一分钟的涨幅（最新价 - 上一分钟价）
+  // 分时图槽位：0 = 未开启上下分组时的唯一图表 / 开启后的上方图表（当前价高于开盘价），
+  // 1 = 开启上下分组后的下方图表（当前价低于开盘价）
+  const slotRefs = useRef([
+    { chart: null, series: [], infoList: [], lastValues: [], minuteDelta: [], forcedPriceRange: null },
+    { chart: null, series: [], infoList: [], lastValues: [], minuteDelta: [], forcedPriceRange: null },
+  ]);
+  const containerRefTop = useRef(null);
+  const containerRefBottom = useRef(null);
+  const tooltipRefTop = useRef(null);
+  const tooltipRefBottom = useRef(null);
+  const getSlotContainer = useCallback((slotIdx) => (slotIdx === 0 ? containerRefTop.current : containerRefBottom.current), []);
+  const getSlotTooltip = useCallback((slotIdx) => (slotIdx === 0 ? tooltipRefTop.current : tooltipRefBottom.current), []);
+  const [slotLabels, setSlotLabels] = useState([[], []]); // 各槽位右侧坐标轴标签
   const mainFundMapRef = useRef({});
   const importantCodesRef = useRef(new Set()); // 全量自选股中被标记为重点的股票代码集合
   const chartPausedRef = useRef(false); // 鼠标按住右侧 label 期间冻结分时图更新（轮询继续但不应用新数据）
@@ -543,26 +237,18 @@ const MultiStockTimeLineModal = ({
     }
   }, []);
 
-  // 分组相关状态
-  const [groups, setGroups] = useState([]);
-  const [activeGroupId, setActiveGroupId] = useState('basic');
-  const activeGroupIdRef = useRef('basic');
-  const [basicStocks, setBasicStocks] = useState(() => readPersistedStocks(storageKey, stocks || [], includeDefaultIndex));
-  const basicStocksRef = useRef(basicStocks);
-  const [groupDropdownOpen, setGroupDropdownOpen] = useState(false);
-  const [groupModalVisible, setGroupModalVisible] = useState(false);
-  const groupBtnRef = useRef(null);
-  const [menuPos, setMenuPos] = useState(null);
-  const hoverTimerRef = useRef(null);
   const [hoveredCode, setHoveredCode] = useState(null);
   const hoveredCodeRef = useRef(null);
   const clickTimerRef = useRef(null);
 
+  // 上下分组：点击后分时图拆成上下两张（上方为当前价高于开盘价的股票，下方为低于开盘价的股票），
+  // 叠加分时容器高度同时 +170px；再次点击恢复单张分时图
+  const [splitByOpen, setSplitByOpen] = useState(false);
+
   // tag 区域折叠相关：折叠时分时图高度固定增加 100px，并整体重建图表
   const [tagsCollapsed, setTagsCollapsed] = useState(true);
   const [chartReloadVersion, setChartReloadVersion] = useState(0);
-  const chartReloadVersionRef = useRef(0); // 对比 chartReloadVersion 判断是否强制重建（弹窗切换/折叠/轴缩放）
-  const forcedPriceRangeRef = useRef(null); // 坐标轴放大模式下的固定价格范围，由 autoscaleInfoProvider 读取
+  const chartReloadVersionRef = useRef(0); // 对比 chartReloadVersion 判断是否强制重建（弹窗切换/折叠/轴缩放/上下分组）
 
   // 放大查看：打开后分时图整体移入 90% 宽高的大弹窗展示，关闭后移回卡片
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
@@ -588,69 +274,121 @@ const MultiStockTimeLineModal = ({
     }
   };
 
-  // 悬浮 tag 时高亮对应股票曲线，其他曲线虚化
+  // 悬浮 tag 时高亮对应股票曲线，其他曲线虚化（上下分组时两张图同步高亮）
   const applyHoverHighlight = useCallback((code) => {
-    seriesRef.current.forEach((series, idx) => {
-      const stockInfo = infoListRef.current[idx];
-      if (!stockInfo) return;
-      const isIndex = INDEX_CODE_SET.has(stockInfo.code);
-      if (code && stockInfo.code === code) {
-        series.applyOptions({
-          color: stockInfo.color,
-          lineWidth: 4,
-          lineStyle: LineStyle.Solid,
-        });
-      } else if (code) {
-        series.applyOptions({
-          color: hexToRgba(stockInfo.color, 0.12),
-          lineWidth: 1,
-          lineStyle: isIndex ? LineStyle.Dashed : LineStyle.Solid,
-        });
-      } else {
-        series.applyOptions({
-          color: stockInfo.color,
-          lineWidth: isIndex ? 2 : 2,
-          lineStyle: isIndex ? LineStyle.Dashed : LineStyle.Solid,
-        });
-      }
+    slotRefs.current.forEach((slot) => {
+      slot.series.forEach((series, idx) => {
+        const stockInfo = slot.infoList[idx];
+        if (!stockInfo) return;
+        const isIndex = INDEX_CODE_SET.has(stockInfo.code);
+        if (code && stockInfo.code === code) {
+          series.applyOptions({
+            color: stockInfo.color,
+            lineWidth: 4,
+            lineStyle: LineStyle.Solid,
+          });
+        } else if (code) {
+          series.applyOptions({
+            color: hexToRgba(stockInfo.color, 0.12),
+            lineWidth: 1,
+            lineStyle: isIndex ? LineStyle.Dashed : LineStyle.Solid,
+          });
+        } else {
+          series.applyOptions({
+            color: stockInfo.color,
+            lineWidth: isIndex ? 2 : 2,
+            lineStyle: isIndex ? LineStyle.Dashed : LineStyle.Solid,
+          });
+        }
+      });
     });
   }, []);
 
-  useEffect(() => {
-    return () => clearTimeout(hoverTimerRef.current);
-  }, []);
+  const updateRightAxisLabels = useCallback((slotIdx = 0) => {
+    const slot = slotRefs.current[slotIdx];
+    const container = getSlotContainer(slotIdx);
+    if (!slot || !slot.chart || !container) return;
+    const containerHeight = container.clientHeight;
+    const infoList = slot.infoList;
+    const lastValues = slot.lastValues;
 
-  const fetchGroups = useCallback(async () => {
-    try {
-      const res = await axios.get(`/overlayStockGroup/list`);
-      setGroups(res.data?.data || []);
-    } catch (error) {
-      console.error('获取叠加分时分组失败:', error);
+    const labels = [];
+    slot.series.forEach((series, idx) => {
+      const stockInfo = infoList[idx];
+      const lastValue = lastValues[idx];
+      if (!stockInfo || lastValue == null) return;
+      const y = series.priceToCoordinate(lastValue);
+      if (y == null) return;
+      const change = lastValue;
+      const minuteChange = slot.minuteDelta[idx];
+      const fundRaw = mainFundMapRef.current[stockInfo.code];
+      const fundNum = (fundRaw !== undefined && fundRaw !== null) ? Number(fundRaw) : NaN;
+      const fundStr = Number.isNaN(fundNum) ? null : `${fundNum > 0 ? '+' : ''}${fundNum}亿`;
+      const fundClass = Number.isNaN(fundNum) ? 'neutral' : (fundNum > 0 ? 'up' : fundNum < 0 ? 'down' : 'neutral');
+      labels.push({
+        key: stockInfo.code,
+        name: stockInfo.stockName,
+        color: stockInfo.color,
+        isImportant: importantCodesRef.current.has(stockInfo.code),
+        change,
+        minuteChange,
+        rank: null,
+        changeStr: `${change > 0 ? '+' : ''}${change.toFixed(2)}%`,
+        changeClass: change > 0 ? 'up' : change < 0 ? 'down' : 'neutral',
+        fundStr,
+        fundClass,
+        y,
+      });
+    });
+
+    // 按纵向位置排序并处理重叠
+    labels.sort((a, b) => a.y - b.y);
+    const minGap = 18;
+    for (let i = 1; i < labels.length; i++) {
+      if (labels[i].y - labels[i - 1].y < minGap) {
+        labels[i].y = labels[i - 1].y + minGap;
+      }
     }
-  }, []);
+    labels.forEach(label => {
+      label.y = Math.max(10, Math.min(containerHeight - 10, label.y));
+    });
 
-  useEffect(() => {
-    fetchGroups();
-  }, [fetchGroups]);
+    const visibleLabels = labels.filter(i => i.name !== '科创指数' && i.name !== '创业板指数');
+    // 统计过去一分钟内涨幅最高的前三名股票，标注 1/2/3 序号
+    visibleLabels
+      .filter(l => l.minuteChange != null && l.minuteChange > 0)
+      .sort((a, b) => b.minuteChange - a.minuteChange)
+      .slice(0, 3)
+      .forEach((lbl, idx) => {
+        lbl.rank = idx + 1;
+      });
+    setSlotLabels((prev) => {
+      const next = [...prev];
+      next[slotIdx] = visibleLabels;
+      return next;
+    });
+  }, [getSlotContainer]);
 
-  // 自选股全量监控的实时涨幅，用于计算各分组平均涨幅
-  const [stockChangeMap, setStockChangeMap] = useState({});
+  // 刷新所有已渲染槽位的右侧坐标轴标签
+  const updateAllAxisLabels = useCallback(() => {
+    slotRefs.current.forEach((slot, idx) => {
+      if (slot.chart && getSlotContainer(idx)) updateRightAxisLabels(idx);
+    });
+  }, [getSlotContainer, updateRightAxisLabels]);
+
   useEffect(() => {
     axios
       .get(`/get_all_stock_data`)
       .then((res) => {
-        const map = {};
         const importantCodes = new Set();
         (res.data || []).forEach((s) => {
-          if (s.code) map[s.code] = s.change;
           if (s.code && s.isImportant) importantCodes.add(s.code);
         });
-        setStockChangeMap(map);
         importantCodesRef.current = importantCodes;
-        requestAnimationFrame(() => updateRightAxisLabels());
+        requestAnimationFrame(() => updateAllAxisLabels());
       })
-      .catch((error) => console.error('获取自选股涨幅失败:', error));
-  }, []);
+      .catch((error) => console.error('获取自选股重点标记失败:', error));
+  }, [updateAllAxisLabels]);
 
   // 主力资金净流入：交易时段轮询，用于右侧标签展示
   const fetchMainFund = useCallback(() => {
@@ -663,11 +401,11 @@ const MultiStockTimeLineModal = ({
           if (item && item.code) map[item.code] = item.mainFund;
         });
         mainFundMapRef.current = map;
-        requestAnimationFrame(() => updateRightAxisLabels());
+        requestAnimationFrame(() => updateAllAxisLabels());
       })
       .catch((error) => console.error('获取主力资金净流入失败:', error))
       .finally(() => endTimelineRefresh());
-  }, [beginTimelineRefresh, endTimelineRefresh]);
+  }, [beginTimelineRefresh, endTimelineRefresh, updateAllAxisLabels]);
 
   useEffect(() => {
     if (!isActive) return undefined;
@@ -684,71 +422,12 @@ const MultiStockTimeLineModal = ({
     return () => window.clearInterval(timer);
   }, [isActive, fetchMainFund]);
 
-  // 更新基础分组（当前叠加分时观察的实时股票），若当前处于基础分组视图则同步刷新图表
-  const updateBasicStocks = useCallback((updater) => {
-    const next = updater(basicStocksRef.current);
-    basicStocksRef.current = next;
-    setBasicStocks(next);
-    if (activeGroupIdRef.current === 'basic') {
-      setCurrentStocks(next);
-    }
-  }, []);
-
-  // 切换分组视图
-  const selectGroup = useCallback((groupId) => {
-    clearTimeout(hoverTimerRef.current);
-    setGroupDropdownOpen(false);
-    setMenuPos(null);
-    activeGroupIdRef.current = groupId;
-    setActiveGroupId(groupId);
-    if (groupId === 'basic') {
-      setCurrentStocks(basicStocksRef.current);
-    } else {
-      const group = groups.find((x) => x.id === groupId);
-      if (group) {
-        const groupStocks = includeDefaultIndex
-          ? mergeUniqueStocks(DEFAULT_INDEX_STOCKS, group.stocks || [])
-          : (group.stocks || []).filter(s => !INDEX_CODE_SET.has(s.code));
-        setCurrentStocks(groupStocks);
-      }
-    }
-  }, [groups, includeDefaultIndex]);
-
-  const handleSaveGroup = useCallback(async (payload) => {
-    try {
-      await axios.post(`/overlayStockGroup/save`, payload);
-      toast.success('分组已保存');
-      await fetchGroups();
-    } catch (error) {
-      console.error('保存分组失败:', error);
-      toast.error('保存分组失败');
-    }
-  }, [fetchGroups]);
-
-  const handleDeleteGroup = useCallback(async (id) => {
-    try {
-      await axios.delete(`/overlayStockGroup/delete?id=${id}`);
-      toast.success('分组已删除');
-      if (activeGroupIdRef.current === id) {
-        selectGroup('basic');
-      }
-      await fetchGroups();
-    } catch (error) {
-      console.error('删除分组失败:', error);
-      toast.error('删除分组失败');
-    }
-  }, [fetchGroups, selectGroup]);
-
   useEffect(() => {
     if (!embedded && visible) {
       const initial = includeDefaultIndex
         ? buildInitialStocks(stocks || [])
         : (stocks || []).filter(s => !INDEX_CODE_SET.has(s.code));
       setCurrentStocks(initial);
-      basicStocksRef.current = initial;
-      setBasicStocks(initial);
-      activeGroupIdRef.current = 'basic';
-      setActiveGroupId('basic');
       setShowBatchPanel(false);
       setSelectedNewStocks({});
       setPanelSearch('');
@@ -793,17 +472,17 @@ const MultiStockTimeLineModal = ({
 
   useEffect(() => {
     if (!externalAddStock?.code) return;
-    // 右键 / 增量添加默认加入基础分组
-    updateBasicStocks((prev) => mergeUniqueStocks(prev, [externalAddStock]));
-  }, [externalAddStock, updateBasicStocks]);
+    // 右键 / 增量添加直接加入当前叠加分时
+    setCurrentStocks((prev) => mergeUniqueStocks(prev, [externalAddStock]));
+  }, [externalAddStock]);
 
   useEffect(() => {
-    if (!chartData || !containerRef.current) return;
-    // chartReloadVersion 变化（弹窗开合/标签折叠/轴缩放切换）时强制整体重建，
+    if (!chartData) return;
+    // chartReloadVersion 变化（弹窗开合/标签折叠/轴缩放切换/上下分组切换）时强制整体重建，
     // 其余情况（3s 轮询）由 updateChart 内部判断，默认走增量更新
     const force = chartReloadVersionRef.current !== chartReloadVersion;
     chartReloadVersionRef.current = chartReloadVersion;
-    updateChart(chartData.alignedLines, chartData.infoList, force);
+    updateChart(chartData, force);
   }, [chartData, chartReloadVersion]);
 
   useEffect(() => {
@@ -835,6 +514,13 @@ const MultiStockTimeLineModal = ({
         .filter(p => p.minute != null && p.minute <= currentMinute)
         .sort((a, b) => a.minute - b.minute)
         .map(p => ({ minute: p.minute, change: p.change }));
+    });
+    // 当前价与开盘价（分时首分钟成交价）对比，供「上下分组」拆分
+    const aboveOpenList = filtered.map((s) => {
+      const points = (s.tlinePoints || [])
+        .filter(p => p.minute != null && p.minute <= currentMinute)
+        .sort((a, b) => a.minute - b.minute);
+      return isAboveOpenPrice(points[0]?.lastPx, points[points.length - 1]?.lastPx);
     });
     // 基准指数分时序列（实时抗分歧指数计算用）
     const indexSeriesMap = new Map();
@@ -902,7 +588,7 @@ const MultiStockTimeLineModal = ({
     // 鼠标按住右侧 label 期间冻结回放图更新，松开后由 release 逻辑触发重算
     if (chartPausedRef.current) return;
     setStockInfoList(infoList);
-    setChartData({ alignedLines, infoList });
+    setChartData({ alignedLines, infoList, aboveOpenList });
   }, [replayMode, replayStocks, replayCurrentTimeKey, replayVersion, replayDate, minuteTlineVersion]);
 
   const fetchTimeLineData = useCallback(async (stocksToFetch = currentStocks) => {
@@ -914,7 +600,7 @@ const MultiStockTimeLineModal = ({
 
     beginTimelineRefresh();
     const fetchId = ++fetchIdRef.current;
-    const shouldShowLoading = !seriesRef.current.length;
+    const shouldShowLoading = !slotRefs.current.some((slot) => slot.series.length > 0);
     if (shouldShowLoading) {
       setLoading(true);
     }
@@ -959,6 +645,13 @@ const MultiStockTimeLineModal = ({
         }));
       });
 
+      // 当前价与开盘价（分时首分钟成交价）对比，供「上下分组」拆分
+      const aboveOpenList = timeLineData.map((data) => {
+        const line = data?.line || [];
+        if (line.length === 0) return null;
+        return isAboveOpenPrice(line[0]?.last_px, line[line.length - 1]?.last_px);
+      });
+
       const resilienceMap = new Map(
         (batchRes.data?.resilience || []).map((item) => [item.code, item])
       );
@@ -996,7 +689,7 @@ const MultiStockTimeLineModal = ({
       // 鼠标按住右侧 label 期间冻结分时图：轮询继续，但暂不应用新数据，避免 label 随涨幅变化乱跑
       if (chartPausedRef.current) return;
       setStockInfoList(infoList);
-      setChartData({ alignedLines, infoList });
+      setChartData({ alignedLines, infoList, aboveOpenList });
 
     } catch (error) {
       console.error('获取分时数据失败:', error);
@@ -1011,34 +704,22 @@ const MultiStockTimeLineModal = ({
     }
   }, [currentStocks, beginTimelineRefresh, endTimelineRefresh]);
 
-  // 手动刷新：重新拉取当前分组所有股票的分时数据并重绘图表，同时刷新自选股涨幅与主力资金
+  // 手动刷新：重新拉取当前叠加股票的分时数据并重绘图表，同时刷新主力资金
   // 刷新期间在组件内容上显示蒙层，避免重复点击
   const handleRefresh = useCallback(async () => {
     if (refreshingRef.current) return;
     refreshingRef.current = true;
     setRefreshing(true);
     try {
-      beginTimelineRefresh();
       await Promise.all([
         fetchMainFund(),
-        axios
-          .get(`/get_all_stock_data`)
-          .then((res) => {
-            const map = {};
-            (res.data || []).forEach((s) => {
-              if (s.code) map[s.code] = s.change;
-            });
-            setStockChangeMap(map);
-          })
-          .catch((error) => console.error('获取自选股涨幅失败:', error))
-          .finally(() => endTimelineRefresh()),
         fetchTimeLineData(currentStocks),
       ]);
     } finally {
       refreshingRef.current = false;
       setRefreshing(false);
     }
-  }, [currentStocks, fetchMainFund, fetchTimeLineData, beginTimelineRefresh, endTimelineRefresh]);
+  }, [currentStocks, fetchMainFund, fetchTimeLineData]);
 
   // 按住右侧 label：高亮对应折线（效果同悬浮 tag），并冻结分时图更新，避免 label 随涨幅变化乱跑；松开后恢复
   const handleLabelMouseDown = (e, code) => {
@@ -1072,65 +753,6 @@ const MultiStockTimeLineModal = ({
     window.addEventListener('blur', release);
   };
 
-  const updateRightAxisLabels = useCallback(() => {
-    if (!chartRef.current || !containerRef.current) return;
-    const containerHeight = containerRef.current.clientHeight;
-    const infoList = infoListRef.current;
-    const lastValues = lastValuesRef.current;
-
-    const labels = [];
-    seriesRef.current.forEach((series, idx) => {
-      const stockInfo = infoList[idx];
-      const lastValue = lastValues[idx];
-      if (!stockInfo || lastValue == null) return;
-      const y = series.priceToCoordinate(lastValue);
-      if (y == null) return;
-      const change = lastValue;
-      const minuteChange = minuteDeltaRef.current[idx];
-      const fundRaw = mainFundMapRef.current[stockInfo.code];
-      const fundNum = (fundRaw !== undefined && fundRaw !== null) ? Number(fundRaw) : NaN;
-      const fundStr = Number.isNaN(fundNum) ? null : `${fundNum > 0 ? '+' : ''}${fundNum}亿`;
-      const fundClass = Number.isNaN(fundNum) ? 'neutral' : (fundNum > 0 ? 'up' : fundNum < 0 ? 'down' : 'neutral');
-      labels.push({
-        key: stockInfo.code,
-        name: stockInfo.stockName,
-        color: stockInfo.color,
-        isImportant: importantCodesRef.current.has(stockInfo.code),
-        change,
-        minuteChange,
-        rank: null,
-        changeStr: `${change > 0 ? '+' : ''}${change.toFixed(2)}%`,
-        changeClass: change > 0 ? 'up' : change < 0 ? 'down' : 'neutral',
-        fundStr,
-        fundClass,
-        y,
-      });
-    });
-
-    // 按纵向位置排序并处理重叠
-    labels.sort((a, b) => a.y - b.y);
-    const minGap = 18;
-    for (let i = 1; i < labels.length; i++) {
-      if (labels[i].y - labels[i - 1].y < minGap) {
-        labels[i].y = labels[i - 1].y + minGap;
-      }
-    }
-    labels.forEach(label => {
-      label.y = Math.max(10, Math.min(containerHeight - 10, label.y));
-    });
-
-    const visibleLabels = labels.filter(i => i.name !== '科创指数' && i.name !== '创业板指数');
-    // 统计过去一分钟内涨幅最高的前三名股票，标注 1/2/3 序号
-    visibleLabels
-      .filter(l => l.minuteChange != null && l.minuteChange > 0)
-      .sort((a, b) => b.minuteChange - a.minuteChange)
-      .slice(0, 3)
-      .forEach((lbl, idx) => {
-        lbl.rank = idx + 1;
-      });
-    setRightAxisLabels(visibleLabels);
-  }, []);
-
   // 坐标轴放大模式：右侧价格轴固定为各股票当前（最新分时点）涨幅的最小值~最大值，
   // 使涨幅相近的股票最大限度在可视区纵向展开；随每次轮询重算，历史高低点超出范围即被裁掉。
   // 全部涨幅相同时向两侧各扩 0.5%，避免 min===max 的无效区间
@@ -1146,27 +768,33 @@ const MultiStockTimeLineModal = ({
     return { minValue: minChange - pad, maxValue: maxChange + pad };
   };
 
-  // 完整重建图表（仅在必要时：首次创建、股票数量变化、弹窗/折叠/轴缩放导致容器切换）。
+  // 完整重建图表（仅在必要时：首次创建、股票数量变化、弹窗/折叠/轴缩放/上下分组导致容器切换）。
   // 原实现每次轮询（3s）都 remove + createChart 整个图表并重新订阅事件，长时间盯盘会
   // 累积大量 canvas 内存与 GC 压力（Chrome 标签页内存可达 2GB），现改为默认增量更新
-  const rebuildChart = (alignedLines, infoList) => {
-    if (!containerRef.current) return;
+  const rebuildChart = (slotIdx, alignedLines, infoList) => {
+    const slot = slotRefs.current[slotIdx];
+    const container = getSlotContainer(slotIdx);
+    if (!container) return;
 
-    if (chartRef.current) {
-      try { chartRef.current.remove(); } catch { /* noop */ }
-      chartRef.current = null;
+    if (slot.chart) {
+      try { slot.chart.remove(); } catch { /* noop */ }
+      slot.chart = null;
     }
-    seriesRef.current = [];
-    setRightAxisLabels([]);
+    slot.series = [];
+    setSlotLabels((prev) => {
+      const next = [...prev];
+      next[slotIdx] = [];
+      return next;
+    });
 
-    const chart = createChart(containerRef.current, {
+    const chart = createChart(container, {
       layout: {
         background: { type: ColorType.Solid, color: '#ffffff' },
         textColor: '#6b7890',
         fontSize: 11,
       },
-      width: containerRef.current.clientWidth || 800,
-      height: containerRef.current.clientHeight || 400,
+      width: container.clientWidth || 800,
+      height: container.clientHeight || 400,
       grid: {
         vertLines: { color: 'rgba(157, 176, 207, 0.12)', style: LineStyle.Dotted },
         horzLines: { color: 'rgba(157, 176, 207, 0.12)', style: LineStyle.Dotted },
@@ -1221,7 +849,7 @@ const MultiStockTimeLineModal = ({
       },
     });
 
-    chartRef.current = chart;
+    slot.chart = chart;
 
     alignedLines.forEach((line, idx) => {
       const stockInfo = infoList[idx];
@@ -1235,15 +863,15 @@ const MultiStockTimeLineModal = ({
           formatter: (value) => `${value > 0 ? '+' : ''}${value.toFixed(2)}%`,
         },
         lastValueVisible: false,
-        // 坐标轴放大模式：每条序列都返回同一固定范围（forcedPriceRangeRef 增量更新时刷新），
+        // 坐标轴放大模式：每条序列都返回同一固定范围（slot.forcedPriceRange 增量更新时刷新），
         // 图表取并集后即为该范围；返回 null 时回退默认自动缩放
-        autoscaleInfoProvider: () => (forcedPriceRangeRef.current
-          ? { priceRange: forcedPriceRangeRef.current }
+        autoscaleInfoProvider: () => (slot.forcedPriceRange
+          ? { priceRange: slot.forcedPriceRange }
           : null),
       });
 
       lineSeries.setData(formatSeriesData(line));
-      seriesRef.current.push(lineSeries);
+      slot.series.push(lineSeries);
     });
 
     chart.timeScale().fitContent();
@@ -1255,8 +883,8 @@ const MultiStockTimeLineModal = ({
       rightOffset: 0,
     });
 
-    // crosshair tooltip 每张图只挂一次（序列/信息经 ref 读取，增量更新后仍取最新值）
-    attachCrosshairTooltip(chart);
+    // crosshair tooltip 每张图只挂一次（序列/信息经 slot 读取，增量更新后仍取最新值）
+    attachCrosshairTooltip(chart, slotIdx);
   };
 
   // 将某只股票的分时序列格式化为 lightweight-charts 数据（时间排序 + 去重）
@@ -1277,28 +905,32 @@ const MultiStockTimeLineModal = ({
     return deduplicated;
   };
 
-  // 给图表挂 crosshair tooltip（每张图只挂一次；序列/信息经 ref 读取，增量更新后仍取最新值）
-  const attachCrosshairTooltip = (chart) => {
-    const tooltip = tooltipRef.current;
+  // 给图表挂 crosshair tooltip（每张图只挂一次；序列/信息经 slot 读取，增量更新后仍取最新值）
+  const attachCrosshairTooltip = (chart, slotIdx) => {
+    const slot = slotRefs.current[slotIdx];
     const TOOLTIP_MARGIN = 15;
     chart.subscribeCrosshairMove(param => {
+      const container = getSlotContainer(slotIdx);
+      const tooltip = getSlotTooltip(slotIdx);
       if (
         !param.point ||
         !param.time ||
+        !container ||
+        !tooltip ||
         param.point.x < 0 ||
-        param.point.x > containerRef.current.clientWidth ||
+        param.point.x > container.clientWidth ||
         param.point.y < 0 ||
-        param.point.y > containerRef.current.clientHeight
+        param.point.y > container.clientHeight
       ) {
-        tooltip.style.display = 'none';
+        if (tooltip) tooltip.style.display = 'none';
       } else {
         tooltip.style.display = 'block';
         const seriesData = [];
 
-        seriesRef.current.forEach((series, idx) => {
+        slot.series.forEach((series, idx) => {
           const data = param.seriesData.get(series);
           if (data) {
-            const stockInfo = infoListRef.current[idx];
+            const stockInfo = slot.infoList[idx];
             seriesData.push({
               name: stockInfo.stockName,
               value: data.value,
@@ -1325,8 +957,8 @@ const MultiStockTimeLineModal = ({
         // 动态测量tooltip实际尺寸
         const tooltipWidth = tooltip.offsetWidth;
         const tooltipHeight = tooltip.offsetHeight;
-        const containerWidth = containerRef.current.clientWidth;
-        const containerHeight = containerRef.current.clientHeight;
+        const containerWidth = container.clientWidth;
+        const containerHeight = container.clientHeight;
 
         let x = param.point.x;
         let y = param.point.y;
@@ -1359,73 +991,105 @@ const MultiStockTimeLineModal = ({
   };
 
   // 应用最新分时数据：默认增量更新（仅 setData + 颜色重排），force 或容器变化时整体重建
-  const updateChart = (alignedLines, infoList, force = false) => {
-    if (!containerRef.current) return;
+  const updateChart = (data, force = false) => {
+    const slotDataList = buildSlotData(data, splitByOpen);
 
-    // 保存当前 infoList 和各序列最新值，供右侧坐标轴标签计算使用
-    infoListRef.current = infoList;
-    lastValuesRef.current = alignedLines.map(line =>
-      line && line.length > 0 ? line[line.length - 1].change : null
-    );
-    minuteDeltaRef.current = alignedLines.map(line =>
-      line && line.length >= 2 ? line[line.length - 1].change - line[line.length - 2].change : null
-    );
-    forcedPriceRangeRef.current = computeForcedPriceRange(alignedLines);
-
-    // 容器为空说明图表随 renderBody 在卡片/弹窗间迁移后 React 换了新容器节点，需要重建
-    const containerIsEmpty = containerRef.current.childElementCount === 0;
-    const needRebuild = force
-      || containerIsEmpty
-      || !chartRef.current
-      || seriesRef.current.length !== alignedLines.length;
-
-    if (needRebuild) {
-      rebuildChart(alignedLines, infoList);
-    } else {
-      // 增量更新：仅刷新颜色（按涨幅排名动态重排）与数据，不重建图表实例
-      seriesRef.current.forEach((series, idx) => {
-        const stockInfo = infoList[idx];
-        if (stockInfo) {
-          series.applyOptions({ color: stockInfo.color });
+    slotRefs.current.forEach((slot, slotIdx) => {
+      const slotData = slotDataList[slotIdx];
+      if (!slotData) {
+        // 该槽位未渲染（未开启上下分组）：释放可能残留的图表实例
+        if (slot.chart) {
+          try { slot.chart.remove(); } catch { /* noop */ }
+          slot.chart = null;
         }
-        series.setData(formatSeriesData(alignedLines[idx] || []));
-      });
-      chartRef.current.timeScale().fitContent();
-    }
+        slot.series = [];
+        slot.infoList = [];
+        slot.lastValues = [];
+        slot.minuteDelta = [];
+        slot.forcedPriceRange = null;
+        return;
+      }
+      const container = getSlotContainer(slotIdx);
+      if (!container) return;
+
+      const { lines, infoList } = slotData;
+      // 保存当前 infoList 和各序列最新值，供右侧坐标轴标签计算使用
+      slot.infoList = infoList;
+      slot.lastValues = lines.map(line =>
+        line && line.length > 0 ? line[line.length - 1].change : null
+      );
+      slot.minuteDelta = lines.map(line =>
+        line && line.length >= 2 ? line[line.length - 1].change - line[line.length - 2].change : null
+      );
+      slot.forcedPriceRange = computeForcedPriceRange(lines);
+
+      // 容器为空说明图表随 renderBody 在卡片/弹窗间迁移后 React 换了新容器节点，需要重建
+      const containerIsEmpty = container.childElementCount === 0;
+      const needRebuild = force
+        || containerIsEmpty
+        || !slot.chart
+        || slot.series.length !== lines.length;
+
+      if (needRebuild) {
+        rebuildChart(slotIdx, lines, infoList);
+      } else {
+        // 增量更新：仅刷新颜色（按涨幅排名动态重排）与数据，不重建图表实例
+        slot.series.forEach((series, idx) => {
+          const stockInfo = infoList[idx];
+          if (stockInfo) {
+            series.applyOptions({ color: stockInfo.color });
+          }
+          series.setData(formatSeriesData(lines[idx] || []));
+        });
+        slot.chart.timeScale().fitContent();
+      }
+    });
 
     // 恢复悬浮高亮状态（增量刷新会重置颜色，需在其后重新应用）
     if (hoveredCodeRef.current) {
       applyHoverHighlight(hoveredCodeRef.current);
     }
 
-    requestAnimationFrame(() => updateRightAxisLabels());
+    requestAnimationFrame(() => updateAllAxisLabels());
   };
 
-  // 容器尺寸变化：更新图表宽度并重算右侧标签（窗口缩放、批量面板展开/收起都会触发）
+  // 容器尺寸变化：更新图表宽高并重算右侧标签（窗口缩放、批量面板展开/收起、上下分组都会触发）
   useEffect(() => {
     const handleResize = () => {
-      if (chartRef.current && containerRef.current) {
-        chartRef.current.applyOptions({ width: containerRef.current.clientWidth });
-        requestAnimationFrame(() => updateRightAxisLabels());
-      }
+      slotRefs.current.forEach((slot, slotIdx) => {
+        const container = getSlotContainer(slotIdx);
+        if (slot.chart && container) {
+          slot.chart.applyOptions({
+            width: container.clientWidth,
+            height: container.clientHeight,
+          });
+          requestAnimationFrame(() => updateRightAxisLabels(slotIdx));
+        }
+      });
     };
     window.addEventListener('resize', handleResize);
     const observer = new ResizeObserver(handleResize);
-    if (containerRef.current) observer.observe(containerRef.current);
+    [0, 1].forEach((slotIdx) => {
+      const container = getSlotContainer(slotIdx);
+      if (container) observer.observe(container);
+    });
     return () => {
       window.removeEventListener('resize', handleResize);
       observer.disconnect();
     };
-  }, [updateRightAxisLabels]);
+  }, [getSlotContainer, updateRightAxisLabels, splitByOpen]);
 
   // 组件卸载：移除图表实例，释放 canvas 内存
   useEffect(() => {
+    const slots = slotRefs.current;
     return () => {
-      if (chartRef.current) {
-        try { chartRef.current.remove(); } catch { /* noop */ }
-        chartRef.current = null;
-      }
-      seriesRef.current = [];
+      slots.forEach((slot) => {
+        if (slot.chart) {
+          try { slot.chart.remove(); } catch { /* noop */ }
+          slot.chart = null;
+        }
+        slot.series = [];
+      });
     };
   }, []);
 
@@ -1545,14 +1209,13 @@ const MultiStockTimeLineModal = ({
       setReplayVersion(v => v + 1);
       return;
     }
-    const current = basicStocksRef.current;
     const newStocks = selectedStocks
-      .filter(s => !current.some(c => c.code === s.code))
+      .filter(s => !currentStocks.some(c => c.code === s.code))
       .map(s => (s.isSearchResult
         ? { code: s.code, stockName: s.stockName }
         : { code: s.code, stockName: s.stockName, change: s.change }));
     if (newStocks.length > 0) {
-      updateBasicStocks(prev => [...prev, ...newStocks]);
+      setCurrentStocks(prev => [...prev, ...newStocks]);
     }
     setSelectedNewStocks({});
     closeBatchPanel();
@@ -1567,11 +1230,7 @@ const MultiStockTimeLineModal = ({
       setReplayVersion(v => v + 1);
       return;
     }
-    if (activeGroupIdRef.current === 'basic') {
-      updateBasicStocks(prev => prev.filter(s => s.code !== code));
-    } else {
-      setCurrentStocks(prev => prev.filter(s => s.code !== code));
-    }
+    setCurrentStocks(prev => prev.filter(s => s.code !== code));
   };
 
   const getChangeClass = (value) => {
@@ -1579,6 +1238,71 @@ const MultiStockTimeLineModal = ({
     if (num > 0) return 'up';
     if (num < 0) return 'down';
     return 'neutral';
+  };
+
+  // 各槽位当前应展示的分时数据（上下分组开启时拆成上下两组）
+  const slotDataList = useMemo(
+    () => (chartData ? buildSlotData(chartData, splitByOpen) : [null, null]),
+    [chartData, splitByOpen]
+  );
+
+  // 单个分时图槽位：图表容器 + crosshair tooltip + 右侧坐标轴标签 + 加载/空数据占位
+  const renderChartBlock = (slotIdx) => {
+    const slotData = slotDataList[slotIdx];
+    const isSlotEmpty = !slotData || slotData.infoList.length === 0;
+    return (
+      <div className="mtlm-chart-block">
+        {splitByOpen && (
+          <div className={`mtlm-chart-block-title ${slotIdx === 0 ? 'up' : 'down'}`}>
+            {slotIdx === 0 ? '高于开盘价' : '低于开盘价'}
+            <span className="mtlm-chart-block-count">{slotData ? slotData.infoList.length : 0}</span>
+          </div>
+        )}
+        <div className="mtlm-lw-chart-container">
+          <div ref={slotIdx === 0 ? containerRefTop : containerRefBottom} className="mtlm-lw-chart" />
+          <div ref={slotIdx === 0 ? tooltipRefTop : tooltipRefBottom} className="mtlm-lw-tooltip" />
+          <div className="mtlm-right-axis-labels">
+            {slotLabels[slotIdx].map(label => (
+              <div
+                key={label.key}
+                className={`mtlm-right-label ${label.isImportant ? 'label-important' : ''} ${hoveredCode && hoveredCode !== label.key ? 'label-dimmed' : ''} ${hoveredCode === label.key ? 'label-highlighted' : ''}`}
+                style={{ top: `${label.y}px`, borderColor: label.color }}
+                onMouseDown={(e) => handleLabelMouseDown(e, label.key)}
+                onDoubleClick={() => onStockClick({
+                  code: label.key,
+                  stockName: label.name,
+                  name: label.name,
+                  change: label.changeStr,
+                })}
+              >
+                <span className="mtlm-right-label-name" style={label.isImportant ? { color: '#ffffff', background: label.color } : { color: label.color }}>
+                  {label.rank && <span className={`mtlm-right-label-rank rank-${label.rank}`}>{label.rank}</span>}
+                  {label.name.length > 4 ? label.name.slice(0, 4) : label.name}
+                </span>
+                <span className={`mtlm-right-label-change ${label.changeClass}`}>
+                  {label.changeStr}
+                </span>
+                {label.fundStr && (
+                  <span className={`mtlm-right-label-fund ${label.fundClass}`}>
+                    {label.fundStr}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+        {loading && (
+          <div className="mtlm-loading">
+            <Spin size="large" tip="加载中..." />
+          </div>
+        )}
+        {!loading && isSlotEmpty && (
+          <div className="mtlm-empty">
+            暂无分时数据
+          </div>
+        )}
+      </div>
+    );
   };
 
   const renderBody = (isFullscreen = false) => {
@@ -1653,50 +1377,9 @@ const MultiStockTimeLineModal = ({
 
       <div className="mtlm-body">
         <div className="mtlm-chart-area">
-          <div className={`mtlm-chart-inner ${tagsCollapsed ? 'collapsed' : ''} ${isFullscreen ? 'fullscreen' : ''}`}>
-            <div className="mtlm-lw-chart-container">
-              <div ref={containerRef} className="mtlm-lw-chart" />
-              <div ref={tooltipRef} className="mtlm-lw-tooltip" />
-              <div className="mtlm-right-axis-labels">
-                {rightAxisLabels.map(label => (
-                  <div
-                    key={label.key}
-                    className={`mtlm-right-label ${label.isImportant ? 'label-important' : ''} ${hoveredCode && hoveredCode !== label.key ? 'label-dimmed' : ''} ${hoveredCode === label.key ? 'label-highlighted' : ''}`}
-                    style={{ top: `${label.y}px`, borderColor: label.color }}
-                    onMouseDown={(e) => handleLabelMouseDown(e, label.key)}
-                    onDoubleClick={() => onStockClick({
-                      code: label.key,
-                      stockName: label.name,
-                      name: label.name,
-                      change: label.changeStr,
-                    })}
-                  >
-                    <span className="mtlm-right-label-name" style={label.isImportant ? { color: '#ffffff', background: label.color } : { color: label.color }}>
-                      {label.rank && <span className={`mtlm-right-label-rank rank-${label.rank}`}>{label.rank}</span>}
-                      {label.name.length > 4 ? label.name.slice(0, 4) : label.name}
-                    </span>
-                    <span className={`mtlm-right-label-change ${label.changeClass}`}>
-                      {label.changeStr}
-                    </span>
-                    {label.fundStr && (
-                      <span className={`mtlm-right-label-fund ${label.fundClass}`}>
-                        {label.fundStr}
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-            {loading && (
-              <div className="mtlm-loading">
-                <Spin size="large" tip="加载中..." />
-              </div>
-            )}
-            {!loading && stockInfoList.length === 0 && (
-              <div className="mtlm-empty">
-                暂无分时数据
-              </div>
-            )}
+          <div className={`mtlm-chart-inner ${tagsCollapsed ? 'collapsed' : ''} ${isFullscreen ? 'fullscreen' : ''} ${splitByOpen ? 'split' : ''}`}>
+            {renderChartBlock(0)}
+            {splitByOpen && renderChartBlock(1)}
           </div>
         </div>
 
@@ -1798,17 +1481,6 @@ const MultiStockTimeLineModal = ({
     );
   };
 
-  const renderGroupModal = () => (
-    <OverlayStockGroupModal
-      visible={groupModalVisible}
-      onCancel={() => setGroupModalVisible(false)}
-      groups={groups}
-      onSaveGroup={handleSaveGroup}
-      onDeleteGroup={handleDeleteGroup}
-      stockChangeMap={stockChangeMap}
-    />
-  );
-
   // 放大查看弹窗：宽高各占屏幕 90%，分时图填满弹窗内容区
   // 注意 renderBody（含图表容器 ref）同一时间只能渲染一处：弹窗打开时渲染在弹窗内，卡片显示占位
   // 弹窗内容由 rc-motion 延迟挂载，打开动画结束后（容器已可见）再触发图表在新容器重建；
@@ -1842,31 +1514,7 @@ const MultiStockTimeLineModal = ({
     </Modal>
   );
 
-  const openGroupDropdown = () => {
-    clearTimeout(hoverTimerRef.current);
-    const el = groupBtnRef.current;
-    if (el) {
-      const rect = el.getBoundingClientRect();
-      setMenuPos({ left: rect.left, top: rect.bottom + 6 });
-    }
-    setGroupDropdownOpen(true);
-  };
-
-  // 基础分组的平均涨幅（排除基准指数）
-  const basicAvgChange = computeAvgChange(
-    basicStocks.filter((s) => !INDEX_CODE_SET.has(s.code)),
-    stockChangeMap
-  );
-
-  const scheduleCloseGroupDropdown = () => {
-    clearTimeout(hoverTimerRef.current);
-    hoverTimerRef.current = setTimeout(() => {
-      setGroupDropdownOpen(false);
-      setMenuPos(null);
-    }, 150);
-  };
-
-  // tag 折叠按钮：放在「分组」按钮左侧
+  // tag 折叠按钮：放在「上下分组」按钮左侧
   const hasDisplayTags = hideIndexTags
     ? stockInfoList.some((item) => !INDEX_CODE_SET.has(item.code))
     : stockInfoList.length > 0;
@@ -1874,7 +1522,7 @@ const MultiStockTimeLineModal = ({
   const renderTagsToggle = () => (
     hasDisplayTags && (
       <Button
-        className="mtlm-group-btn mtlm-tags-toggle-btn"
+        className="mtlm-tags-toggle-btn"
         icon={tagsCollapsed ? <CaretDownOutlined /> : <CaretUpOutlined />}
         title={tagsCollapsed ? '展开股票标签' : '折叠股票标签'}
         onClick={() => {
@@ -1886,61 +1534,22 @@ const MultiStockTimeLineModal = ({
     )
   );
 
-  const renderGroupToolbar = () => (
-    <>
-      <div
-        className="mtlm-group-dropdown"
-        onMouseEnter={openGroupDropdown}
-        onMouseLeave={scheduleCloseGroupDropdown}
-      >
-        <Button
-          ref={groupBtnRef}
-          className="mtlm-group-btn"
-          icon={<GroupOutlined />}
-          onClick={() => setGroupModalVisible(true)}
-        >
-          分组
-        </Button>
-      </div>
-      {groupDropdownOpen && groups.length > 0 && menuPos && createPortal(
-        <div
-          className="mtlm-group-dropdown-menu"
-          style={{ position: 'fixed', left: menuPos.left, top: menuPos.top, minWidth: 200 }}
-          onMouseEnter={() => {
-            clearTimeout(hoverTimerRef.current);
-            setGroupDropdownOpen(true);
-          }}
-          onMouseLeave={scheduleCloseGroupDropdown}
-        >
-          <div
-            className={`mtlm-group-dropdown-item ${activeGroupId === 'basic' ? 'active' : ''}`}
-            onClick={() => selectGroup('basic')}
-          >
-            <StarOutlined className="mtlm-group-dropdown-icon" />
-            <span className="mtlm-group-dropdown-name">基础分组</span>
-            <span className={`mtlm-group-dropdown-avg ${avgChangeClass(basicAvgChange)}`}>
-              {formatAvgChange(basicAvgChange)}
-            </span>
-          </div>
-          {groups.map((group) => {
-            const avg = computeAvgChange(group.stocks, stockChangeMap);
-            return (
-              <div
-                key={group.id}
-                className={`mtlm-group-dropdown-item ${activeGroupId === group.id ? 'active' : ''}`}
-                onClick={() => selectGroup(group.id)}
-              >
-                <span className="mtlm-group-dropdown-name">{group.name}</span>
-                <span className={`mtlm-group-dropdown-avg ${avgChangeClass(avg)}`}>
-                  {formatAvgChange(avg)}
-                </span>
-              </div>
-            );
-          })}
-        </div>,
-        document.body
-      )}
-    </>
+  // 上下分组按钮：分时图拆成上下两张（上方高于开盘价、下方低于开盘价），容器高度 +170px；再点一次恢复
+  const renderSplitToggle = () => (
+    <Button
+      className={`mtlm-split-btn${splitByOpen ? ' active' : ''}`}
+      icon={<GroupOutlined />}
+      title={splitByOpen
+        ? '已开启上下分组（上方高于开盘价、下方低于开盘价），点击恢复单张分时图'
+        : '上下分组：分时图拆成上下两张，上方为当前价高于开盘价的股票，下方为低于开盘价的股票'}
+      onClick={() => {
+        setSplitByOpen((v) => !v);
+        // 切换后容器结构变化，整体重建图表
+        setChartReloadVersion((v) => v + 1);
+      }}
+    >
+      上下分组
+    </Button>
   );
 
   if (embedded) {
@@ -1999,7 +1608,7 @@ const MultiStockTimeLineModal = ({
                   className="mtlm-refresh-btn"
                 />
                 {renderTagsToggle()}
-                {renderGroupToolbar()}
+                {renderSplitToggle()}
                 <Button
                       type="primary"
                       icon={<PlusOutlined />}
@@ -2024,7 +1633,6 @@ const MultiStockTimeLineModal = ({
             <BlockMoneyCurve ref={fundCurveRef} onRefreshingChange={setFundCurveRefreshing} />
           ) : renderBody()}
         </Card>
-        {renderGroupModal()}
         {renderFullscreenModal()}
       </>
     );
@@ -2038,7 +1646,7 @@ const MultiStockTimeLineModal = ({
             <span><LineChartOutlined style={{ color: getThemeColor(), marginRight: '8px' }} />{title}</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               {renderTagsToggle()}
-              {renderGroupToolbar()}
+              {renderSplitToggle()}
               <Button
                     type="primary"
                     icon={<PlusOutlined />}
@@ -2060,7 +1668,6 @@ const MultiStockTimeLineModal = ({
       >
         {renderBody()}
       </Modal>
-      {renderGroupModal()}
     </>
   );
 };

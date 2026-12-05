@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Layout, Menu, Button, Modal, ColorPicker, Select, Tooltip, Switch } from 'antd';
-import { DesktopOutlined, AppstoreOutlined, MenuFoldOutlined, MenuUnfoldOutlined, BookOutlined, CoffeeOutlined, StockOutlined, AreaChartOutlined, FileTextOutlined, CalendarOutlined, BarChartOutlined, GlobalOutlined, BellOutlined, AlertOutlined, ThunderboltOutlined, BgColorsOutlined, CheckOutlined, WarningOutlined, HistoryOutlined, RobotOutlined, RocketOutlined, TrophyOutlined, FireOutlined } from '@ant-design/icons';
+import { DesktopOutlined, AppstoreOutlined, MenuFoldOutlined, MenuUnfoldOutlined, BookOutlined, CoffeeOutlined, StockOutlined, AreaChartOutlined, FileTextOutlined, CalendarOutlined, BarChartOutlined, GlobalOutlined, BellOutlined, AlertOutlined, ThunderboltOutlined, BgColorsOutlined, CheckOutlined, WarningOutlined, HistoryOutlined, RobotOutlined, RocketOutlined, TrophyOutlined, FireOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import { local_ip } from './constant';
 import { getThemeColor } from './utils/theme';
@@ -8,7 +8,7 @@ import { getThemePack } from './pages/dingpan/utils/themePacks';
 import { isTradingDay, isAfterMarketClose, getNextTradingDay } from './utils/tradingDay';
 import { getStrategyMode } from './utils/strategyMode';
 import { syncStrategyMode, subscribeBuyPointBlockedPush } from './utils/buyPointWs';
-import PreMarketReading from './components/PreMarketReading';
+import OperationDiscipline from './components/OperationDiscipline';
 import TodayPlan from './components/TodayPlan';
 import FloatingStockPosition from './components/FloatingStockPosition';
 import FloatingMonitorAlarm from './components/FloatingMonitorAlarm';
@@ -592,7 +592,7 @@ function App() {
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(false);
   const [headerVisible, setHeaderVisible] = useState(false);
-  const [preMarketVisible, setPreMarketVisible] = useState(false);
+  const [disciplineVisible, setDisciplineVisible] = useState(false);
   const [globalAnalysisVisible, setGlobalAnalysisVisible] = useState(false);
   const [globalAnalysisBlinking, setGlobalAnalysisBlinking] = useState(false);
   const [todayPlanVisible, setTodayPlanVisible] = useState(false);
@@ -696,9 +696,6 @@ function App() {
   const [etfVolumeAlertInfo, setEtfVolumeAlertInfo] = useState(null); // { timeA, amountA, timeB, amountB }
   const etfVolumeCooldownEndRef = useRef(0); // 「不再提示（30分钟）」冷却截止时间戳
   const etfVolumeAlertedMinuteRef = useRef(null); // 上次已提示的最近分钟号（同一放量对不重复弹窗）
-
-  // 意志力锻炼弹窗：交易日每 5 分钟整点弹出，展示 15s 后自动关闭
-  const [willpowerModalVisible, setWillpowerModalVisible] = useState(false);
 
   // 买点屏蔽通知（2026-10-19 新增）：快进快出强卖当日禁买——当日其余买点前置条件全部通过、
   // 仅被「快进快出强卖当日禁买」规则拦截时，后端经 WS 推送 buy_point_blocked（open:true 实时弹窗）
@@ -1177,160 +1174,6 @@ function App() {
     };
   }, []);
 
-  // 意志力锻炼弹窗调度：交易日交易时段按可配置间隔弹出（默认 5min，localStorage 可调），展示 15s
-  useEffect(() => {
-    let timer = null;
-    let cancelled = false;
-
-    const STORAGE_KEY = 'willpower_interval_min';
-    const MIN_INTERVAL = 1;   // 最小 1 分钟
-    const MAX_INTERVAL = 60;  // 最大 60 分钟
-
-    const readInterval = () => {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const n = raw ? parseInt(raw, 10) : 5;
-        if (Number.isFinite(n) && n >= MIN_INTERVAL && n <= MAX_INTERVAL) return n;
-      } catch (_) { /* ignore */ }
-      return 5;
-    };
-
-    // 按指定间隔生成一天内所有触发时刻（锚点 9:30）
-    const buildTriggerSlots = (baseDay, interval) => {
-      const slots = [];
-      // 上午窗口：9:30 ~ 11:30
-      const amStart = baseDay.hour(9).minute(30).second(0).millisecond(0);
-      const amEnd = baseDay.hour(11).minute(30).second(0).millisecond(0);
-      // 下午窗口：13:00 ~ 15:00
-      const pmStart = baseDay.hour(13).minute(0).second(0).millisecond(0);
-      const pmEnd = baseDay.hour(15).minute(0).second(0).millisecond(0);
-
-      const fill = (from, to) => {
-        let cur = from;
-        while (cur.isBefore(to) || cur.isSame(to)) {
-          slots.push(cur);
-          cur = cur.add(interval, 'minute');
-        }
-      };
-      fill(amStart, amEnd);
-      fill(pmStart, pmEnd);
-      return slots;
-    };
-
-    const scheduleNext = () => {
-      if (cancelled) return;
-      const now = dayjs();
-      const interval = readInterval();
-
-      if (!isTradingDay(now)) {
-        const nextDay = getNextTradingDay(now);
-        const target = nextDay.hour(9).minute(30).second(0).millisecond(0);
-        const diff = target.diff(now);
-        if (diff <= 0) { scheduleNext(); return; }
-        timer = setTimeout(scheduleNext, diff);
-        return;
-      }
-
-      const todaySlots = buildTriggerSlots(now, interval);
-      for (const slot of todaySlots) {
-        const diff = slot.diff(now);
-        if (diff > 0) {
-          timer = setTimeout(() => {
-            if (cancelled) return;
-            setWillpowerModalVisible(true);
-            scheduleNext();
-          }, diff);
-          return;
-        }
-      }
-
-      // 今天所有时段已过 → 下一个交易日 9:30
-      const nextDay = getNextTradingDay(now);
-      const target = nextDay.hour(9).minute(30).second(0).millisecond(0);
-      timer = setTimeout(scheduleNext, target.diff(now));
-    };
-
-    const reschedule = () => {
-      if (timer) clearTimeout(timer);
-      scheduleNext();
-    };
-
-    scheduleNext();
-    window.addEventListener('willpower-interval-changed', reschedule);
-
-    return () => {
-      cancelled = true;
-      if (timer) clearTimeout(timer);
-      window.removeEventListener('willpower-interval-changed', reschedule);
-    };
-  }, []);
-
-  // Debug 抽屉手动触发：监听 willpower-modal-test 事件，弹出弹窗（点击页面或按空格关闭）
-  useEffect(() => {
-    const handler = () => {
-      setWillpowerModalVisible(true);
-    };
-    window.addEventListener('willpower-modal-test', handler);
-    return () => {
-      window.removeEventListener('willpower-modal-test', handler);
-    };
-  }, []);
-
-  // 弹窗关闭交互：弹窗展示期间，点击页面任意处或敲击空格即关闭
-  useEffect(() => {
-    if (!willpowerModalVisible) return;
-    const close = () => setWillpowerModalVisible(false);
-    const onKeyDown = (e) => {
-      if (e.key === ' ') {
-        e.preventDefault();
-        close();
-      }
-    };
-    window.addEventListener('pointerdown', close);
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('pointerdown', close);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [willpowerModalVisible]);
-
-  // 快捷键触发：双击 Command（400ms 内连按两次，中间无其他普通按键）弹出意志力弹窗（点击页面或按空格关闭）
-  // 类似 Spotlight 的唤起手势；单次长按 / Cmd+C 等常规快捷键不会误触
-  useEffect(() => {
-    const DOUBLE_PRESS_GAP = 400;
-    let lastMetaDown = 0;
-
-    const onKeyDown = (e) => {
-      if (e.repeat) return;
-      if (e.key === 'Meta') {
-        const now = Date.now();
-        if (lastMetaDown && now - lastMetaDown <= DOUBLE_PRESS_GAP) {
-          lastMetaDown = 0;
-          setWillpowerModalVisible(true);
-        } else {
-          lastMetaDown = now;
-        }
-        return;
-      }
-      // 两次 Cmd 之间夹了普通按键（如 Cmd+C → Cmd+V 连续操作）不算双击
-      if (!['Shift', 'Control', 'Alt', 'CapsLock'].includes(e.key)) {
-        lastMetaDown = 0;
-      }
-    };
-
-    // 切走应用后回来，不把切走前的那次按下计入双击
-    const onBlur = () => {
-      lastMetaDown = 0;
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('blur', onBlur);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('blur', onBlur);
-    };
-  }, []);
-
   // 个人感受记录轮询：9:40 起每隔 20 分钟弹出，午休和收盘后不执行
   useEffect(() => {
     let timer = null;
@@ -1661,7 +1504,6 @@ function App() {
                 </Select>
               </div>
               <Button
-                type="primary"
                 icon={<GlobalOutlined />}
                 onClick={() => setGlobalAnalysisVisible(true)}
                 className={`global-analysis-btn${globalAnalysisBlinking ? ' global-analysis-btn-blinking' : ''}`}
@@ -1669,15 +1511,13 @@ function App() {
                 全局分析
               </Button>
               <Button
-                type="primary"
-                icon={<BookOutlined />}
-                onClick={() => setPreMarketVisible(true)}
-                className="pre-market-btn"
+                icon={<SafetyCertificateOutlined />}
+                onClick={() => setDisciplineVisible(true)}
+                className="discipline-btn"
               >
-                盘前必读
+                操作纪律
               </Button>
               <Button
-                type="primary"
                 icon={<CalendarOutlined />}
                 onClick={() => setTodayPlanVisible(true)}
                 className="today-plan-btn"
@@ -1685,38 +1525,19 @@ function App() {
                 今日计划
               </Button>
               <Button
-                type="primary"
                 icon={<BellOutlined />}
                 onClick={() => setMajorEventReminderVisible(true)}
                 className="major-event-btn"
               >
                 大事提醒
               </Button>
-              <span className="debug-switch" style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                cursor: 'pointer',
-                userSelect: 'none',
-                padding: '4px 8px',
-                borderRadius: '6px',
-                transition: 'background-color 0.2s ease',
-              }}
-              >
+              <span className="debug-switch">
                 <Switch
                   size="small"
                   checked={debugEnabled}
                   onChange={setDebugEnabled}
-                  style={{
-                    backgroundColor: debugEnabled ? '#1677ff' : '#dcdfe6',
-                  }}
                 />
-                <span className="debug-switch-label" style={{
-                  fontSize: 12,
-                  color: '#4e5969',
-                  fontWeight: 500,
-                  letterSpacing: '0.3px',
-                }}>
+                <span className="debug-switch-label">
                   Debug
                 </span>
               </span>
@@ -1731,15 +1552,15 @@ function App() {
       </Layout>
 
       <Modal
-        title={<span><BookOutlined style={{ color: getThemeColor(), marginRight: '8px' }} />盘前必读精华</span>}
-        open={preMarketVisible}
-        onCancel={() => setPreMarketVisible(false)}
+        title={<span><SafetyCertificateOutlined style={{ color: getThemeColor(), marginRight: '8px' }} />操作纪律</span>}
+        open={disciplineVisible}
+        onCancel={() => setDisciplineVisible(false)}
         footer={null}
-        width={1400}
+        width={1480}
         centered
-        className="pre-market-modal"
+        className="discipline-modal"
       >
-        <PreMarketReading />
+        <OperationDiscipline />
       </Modal>
       <Modal
         title={<span><GlobalOutlined style={{ color: getThemeColor(), marginRight: '8px' }} />全局分析</span>}
@@ -1851,43 +1672,6 @@ function App() {
       {debugEnabled && <DebugPanel />}
       <FloatingTechEmotion />
       <ClosePipeline />
-
-      {/* 意志力锻炼弹窗：全屏遮罩 + 居中大字，15 秒自动关闭 */}
-      {willpowerModalVisible && (
-        <div className="willpower-modal-overlay">
-          <div className="willpower-modal-content">
-            <div className="willpower-modal-title" style={{ fontSize: 38, fontWeight: 'bold', marginBottom: 16, color: 'green' }}>
-              亏损的来源是你不敢让自己踏空！
-            </div>
-            <div className="willpower-modal-subtitle" style={{ fontSize: 22, marginBottom: 16, color: '#666' }}>
-              盈亏同源：赔率越大的时候胜率越小，亏损的概率越高。你需要牺牲一些赔率来换取更高的胜率，这就是耐心和定力的重要性！
-            </div>
-            <div className="willpower-modal-subtitle" style={{ fontSize: 24, marginBottom: 16, color: '#ccc' }}>
-              患得当先患失：毛选中的主动性和灵活性的前提就是要敢于放手、敢于舍弃。什么都不想放手，就没有主动权！要集中注意力，敢于抓住一端，放掉另外一端。
-            </div>
-            <div className="willpower-modal-text"  style={{ fontSize: 24 }}>
-              短线之道，在于两点；先寻辨识，再看择时；<br/>
-              辨识候选，研报涨幅；盘中择时，以赔换胜；<br/>
-              科技择时，大盘瞬爆；龙头择时，自身节奏；<br/>
-              主线龙头，拒绝杂毛；敢于追高，惯性漂移；<br/>
-              耐心定力，确定收敛；情绪周期，一周一次；<br/>
-              场外利好，提高胜率；模式信号，运动游击；<br/>
-              既要又要，虚假安全；极致审美，非它不可！
-            </div>
-            <div className="willpower-modal-desc">
-              极其确定的个股、极其确定的行情、极其确定的模式。等大盘极其确定的拉升、等模式给出信号、等研报极其确定的推荐个股这三种情况再出手。运动游击战，短时间内打完就走，一般持仓最多也就 3-4 天。
-              <br />
-              <br />
-              锚定主线，不看支线。锚定龙头，不看补涨。 <br />
-              把每一笔交易都做好，<span style={{ fontWeight: 'bold', color: 'purple' }}>以胜率为主，不要被赔率诱惑</span>，能吃到多少利润算多少，积小胜为大胜。
-               <br />把确定性拉满，不要被噪音蛊惑，<span style={{ fontWeight: 'bold', color: 'purple' }}>一周最多出手两次</span>。
-               <br /><br />
-               大盘放量大涨 or 最近赚钱较多的时候就会放松警惕，随意出手，这个一定要警惕！
-            </div>
-            <div className="willpower-modal-tip">点击页面任意处或按空格键关闭</div>
-          </div>
-        </div>
-      )}
 
       {/* 主力资金流出警告弹窗 */}
       <Modal

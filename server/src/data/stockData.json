@@ -3246,5 +3246,25 @@
       }
     ],
     "isImportant": false
+  },
+  "sz002179": {
+    "stockName": "中航光电",
+    "kline": [
+      {
+        "trade_date": 20261204,
+        "open_px": 36.05,
+        "high_px": 37.16,
+        "low_px": 36.05,
+        "close_px": 36.2,
+        "business_amount": 36281021,
+        "business_balance": 1326790970,
+        "change": 0.89,
+        "ma5_px": 35.96,
+        "ma10_px": 34.68,
+        "ma20_px": 34.36,
+        "change_diff": 0
+      }
+    ],
+    "isImportant": false
   }
 }

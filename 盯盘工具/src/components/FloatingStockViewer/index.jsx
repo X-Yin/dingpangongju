@@ -1,13 +1,12 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { Drawer, Empty, Spin, Typography, Space, Switch, Button } from 'antd';
-import { EyeOutlined, AreaChartOutlined, LineChartOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { Drawer, Empty, Spin, Typography, Space, Switch, Button, Modal, Input } from 'antd';
+import { EyeOutlined, AreaChartOutlined, LineChartOutlined, ThunderboltOutlined, UnorderedListOutlined } from '@ant-design/icons';
 import { createChart, ColorType, LineStyle } from 'lightweight-charts';
 import axios from 'axios';
 import StockSearchInput from '../StockSearchInput';
 import StockTimeLine from '../StockTimeLine';
-import { local_ip } from '../../constant';
 import { getThemeColor } from '../../utils/theme';
-import { showAbnormalQuery, fetchAbnormalBasis, fetchIndexQuotes, buildBasisFromKlines } from '../../utils/abnormalAlert';
+import { showAbnormalQuery, AbnormalQueryContent, fetchAbnormalBasis, fetchIndexQuotes, buildBasisFromKlines } from '../../utils/abnormalAlert';
 import './index.scss';
 import toast from '../Toast';
 
@@ -19,6 +18,42 @@ const MA_LINES = [
     { key: 'ma5', color: '#ff9800', label: 'MA5' },
     { key: 'ma10', color: '#2196f3', label: 'MA10' },
 ];
+
+const BATCH_ABNORMAL_MAX = 50;
+const BATCH_SEARCH_CONCURRENCY = 5;
+
+// 支持空格、换行、中英文逗号、顿号、分号等混合分隔；去掉空项并忽略重复输入
+const parseBatchStockTokens = (text) => [
+    ...new Set(
+        String(text || '')
+            .split(/[\s,，、;；]+/)
+            .map((item) => item.trim())
+            .filter(Boolean)
+    ),
+];
+
+// 限制名称搜索并发，避免一次性粘贴几十只股票时瞬间打出大量请求
+const mapWithConcurrency = async (list, limit, worker) => {
+    let cursor = 0;
+    const results = new Array(list.length);
+    const runnerCount = Math.min(limit, list.length);
+    await Promise.all(Array.from({ length: runnerCount }, async () => {
+        while (cursor < list.length) {
+            const index = cursor++;
+            results[index] = await worker(list[index], index);
+        }
+    }));
+    return results;
+};
+
+// 纯 6 位代码可直接确定沪深市场；带 sh/sz 前缀的代码保持原样，其余输入走搜索接口匹配名称
+const normalizeStockToken = (token) => {
+    const prefixed = /^(sh|sz)(\d{6})$/i.exec(token);
+    if (prefixed) return `${prefixed[1].toLowerCase()}${prefixed[2]}`;
+    const pure = /^(\d{6})$/.exec(token);
+    if (pure) return `${pure[1].startsWith('6') ? 'sh' : 'sz'}${pure[1]}`;
+    return '';
+};
 
 /**
  * 看股 K 线图：K 线 + 成交额 + 3/5/10 日均线，点击 K 线柱回调对应日期（YYYY-MM-DD）
@@ -429,6 +464,16 @@ const FloatingStockViewer = () => {
     // 异动查询（与题材盯盘同一套偏离值口径）
     const [abnormalLoading, setAbnormalLoading] = useState(false);
 
+    // 批量异动查询：先解析名称/代码，再批量取基准和实时行情，结果以卡片展示
+    const [batchOpen, setBatchOpen] = useState(false);
+    const [batchInput, setBatchInput] = useState('');
+    const [batchLoading, setBatchLoading] = useState(false);
+    const [batchStage, setBatchStage] = useState('');
+    const [batchItems, setBatchItems] = useState([]);
+    const [batchNotFound, setBatchNotFound] = useState([]);
+    const [batchQueried, setBatchQueried] = useState(false);
+    const batchReqSeqRef = useRef(0);
+
     // 点击 K 线后展示的当日分时
     const [selectedDay, setSelectedDay] = useState('');
     const [dayTlineData, setDayTlineData] = useState([]);
@@ -599,6 +644,127 @@ const FloatingStockViewer = () => {
         }
     };
 
+    // 批量查询：名称搜索与代码解析完成后，复用异动查询的同一套基准、行情和指数数据
+    const handleBatchAbnormalQuery = async () => {
+        const tokens = parseBatchStockTokens(batchInput);
+        if (tokens.length === 0) {
+            toast.warning('请输入股票名称或代码');
+            return;
+        }
+        if (tokens.length > BATCH_ABNORMAL_MAX) {
+            toast.warning(`一次最多查询 ${BATCH_ABNORMAL_MAX} 只股票，当前输入 ${tokens.length} 只`);
+            return;
+        }
+
+        const seq = batchReqSeqRef.current + 1;
+        batchReqSeqRef.current = seq;
+        setBatchLoading(true);
+        setBatchItems([]);
+        setBatchNotFound([]);
+        setBatchQueried(false);
+        setBatchStage(`正在匹配 ${tokens.length} 只股票...`);
+
+        try {
+            const resolved = await mapWithConcurrency(tokens, BATCH_SEARCH_CONCURRENCY, async (token) => {
+                const directCode = normalizeStockToken(token);
+                if (directCode) return { token, name: token, code: directCode };
+                try {
+                    const { data } = await axios.get(`/search_stock`, { params: { query: token } });
+                    const list = Array.isArray(data?.data) ? data.data : [];
+                    // 优先精确匹配股票名称，否则取搜索结果第一项（与手动回车选中第一项一致）
+                    const matched = list.find((item) => item.name === token) || list[0];
+                    return matched
+                        ? { token, name: matched.name, code: matched.code }
+                        : { token, name: token, code: '' };
+                } catch (e) {
+                    console.error(`批量异动查询：搜索 ${token} 失败:`, e);
+                    return { token, name: token, code: '' };
+                }
+            });
+            if (seq !== batchReqSeqRef.current) return;
+
+            const notFound = resolved.filter((item) => !item.code).map((item) => item.token);
+            const stockMap = new Map();
+            resolved.filter((item) => item.code).forEach((item) => {
+                if (!stockMap.has(item.code)) stockMap.set(item.code, item);
+            });
+            const stocks = [...stockMap.values()];
+            setBatchNotFound(notFound);
+            if (stocks.length === 0) {
+                toast.warning('未匹配到可查询的沪深 A 股');
+                return;
+            }
+
+            setBatchStage(`正在获取 ${stocks.length} 只股票的行情与异动基准...`);
+            const codes = stocks.map((item) => item.code);
+            const codesParam = codes.join(',');
+            const [basisData, indexQuotes, quoteData] = await Promise.all([
+                fetchAbnormalBasis(codes).catch((e) => {
+                    console.error('批量获取异动基准失败:', e);
+                    return {};
+                }),
+                fetchIndexQuotes().catch(() => ({})),
+                axios.get(`/theme_monitor_quotes`, { params: { codes: codesParam } })
+                    .then((res) => res.data || {})
+                    .catch((e) => {
+                        console.error('批量获取实时行情失败:', e);
+                        return {};
+                    }),
+            ]);
+            if (seq !== batchReqSeqRef.current) return;
+
+            // 与单个查询一致：后端基准缺失时，用日 K 本地兜底计算（指数区间涨幅无法扣除）
+            const fallbackCodes = codes.filter((code) => !basisData?.[code]);
+            let fallbackBasisMap = {};
+            if (fallbackCodes.length > 0) {
+                setBatchStage(`正在补充 ${fallbackCodes.length} 只股票的历史 K 线...`);
+                const fallbackList = await mapWithConcurrency(fallbackCodes, 3, async (code) => {
+                    try {
+                        const res = await axios.get(`/stock_data`, { params: { code, limit: 100 } });
+                        return [code, buildBasisFromKlines(res.data, code)];
+                    } catch (e) {
+                        console.error(`批量异动查询：获取 ${code} 日 K 失败:`, e);
+                        return [code, null];
+                    }
+                });
+                if (seq !== batchReqSeqRef.current) return;
+                fallbackBasisMap = Object.fromEntries(fallbackList.filter(([, basis]) => basis));
+            }
+
+            const items = stocks.map((stock) => {
+                const code = String(stock.code).toLowerCase();
+                const basis = basisData?.[code] || fallbackBasisMap[code] || null;
+                return {
+                    ...stock,
+                    quote: quoteData?.[code] || null,
+                    basis,
+                    indexQuote: basis?.indexCode ? indexQuotes?.[basis.indexCode] : null,
+                };
+            });
+            setBatchItems(items);
+        } catch (e) {
+            console.error('批量异动查询失败:', e);
+            toast.error('批量异动查询失败');
+        } finally {
+            if (seq === batchReqSeqRef.current) {
+                setBatchLoading(false);
+                setBatchStage('');
+                setBatchQueried(true);
+            }
+        }
+    };
+
+    const closeBatchAbnormal = () => {
+        // 使仍在途的批量请求失效，避免关闭弹窗后回填旧结果
+        batchReqSeqRef.current += 1;
+        setBatchLoading(false);
+        setBatchStage('');
+        setBatchItems([]);
+        setBatchNotFound([]);
+        setBatchQueried(false);
+        setBatchOpen(false);
+    };
+
     // 当前 K 线区间（最旧~最新交易日）：用于判断换股/新增交易日时是否需要重算强度分/差劲分
     const klineRangeKey = useMemo(() => {
         const dates = kData
@@ -660,7 +826,20 @@ const FloatingStockViewer = () => {
             </div>
 
             <Drawer
-                title={<span><LineChartOutlined style={{ color: getThemeColor(), marginRight: 8 }} />看股</span>}
+                title={(
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 12 }}>
+                        <span>
+                            <LineChartOutlined style={{ color: getThemeColor(), marginRight: 8 }} />看股
+                        </span>
+                        <Button
+                            size="small"
+                            icon={<UnorderedListOutlined />}
+                            onClick={() => setBatchOpen(true)}
+                        >
+                            批量异动查询
+                        </Button>
+                    </span>
+                )}
                 placement="right"
                 open={drawerOpen}
                 onClose={() => {
@@ -776,6 +955,98 @@ const FloatingStockViewer = () => {
                     </div>
                 )}
             </Drawer>
+
+            <Modal
+                title={(
+                    <Space size={8}>
+                        <UnorderedListOutlined style={{ color: getThemeColor() }} />
+                        <span>批量异动查询</span>
+                    </Space>
+                )}
+                open={batchOpen}
+                onCancel={closeBatchAbnormal}
+                width={1100}
+                footer={null}
+                centered
+                destroyOnHidden
+                className="fsv-batch-abnormal-modal"
+            >
+                <div className="fsv-batch-input-panel">
+                    <Input.TextArea
+                        value={batchInput}
+                        onChange={(e) => setBatchInput(e.target.value)}
+                        placeholder="请输入股票名称或代码，支持空格、换行、逗号、顿号、分号分隔，例如：&#10;贵州茅台 宁德时代、中际旭创，新易盛;300308"
+                        autoSize={{ minRows: 3, maxRows: 6 }}
+                        disabled={batchLoading}
+                        onPressEnter={(e) => {
+                            // Ctrl/Cmd + Enter 直接查询；普通 Enter 保留换行，方便批量粘贴
+                            if ((e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing) {
+                                e.preventDefault();
+                                handleBatchAbnormalQuery();
+                            }
+                        }}
+                    />
+                    <div className="fsv-batch-input-actions">
+                        <span className="fsv-batch-input-tip">
+                            一次最多 {BATCH_ABNORMAL_MAX} 只，支持名称与 6 位代码混合输入；Ctrl/Cmd + Enter 查询
+                        </span>
+                        <Space>
+                            <Button onClick={closeBatchAbnormal} disabled={batchLoading}>关闭</Button>
+                            <Button
+                                type="primary"
+                                icon={<ThunderboltOutlined />}
+                                loading={batchLoading}
+                                onClick={handleBatchAbnormalQuery}
+                            >
+                                {batchLoading ? '查询中' : '开始查询'}
+                            </Button>
+                        </Space>
+                    </div>
+                </div>
+
+                {batchNotFound.length > 0 && (
+                    <div className="fsv-batch-not-found">
+                        未匹配：{batchNotFound.join('、')}
+                    </div>
+                )}
+
+                {batchLoading && (
+                    <div className="fsv-batch-status">
+                        <Spin size="large" />
+                        <div>{batchStage || '正在查询...'}</div>
+                    </div>
+                )}
+
+                {!batchLoading && batchItems.length > 0 && (
+                    <div className="fsv-batch-result">
+                        <div className="fsv-batch-result-count">
+                            共 {batchItems.length} 只股票
+                            {batchNotFound.length > 0 ? `，${batchNotFound.length} 只未匹配` : ''}
+                        </div>
+                        <div className="fsv-batch-grid">
+                            {batchItems.map((item) => (
+                                <div className="fsv-batch-card" key={item.code}>
+                                    <div className="fsv-batch-card-header">
+                                        <span className="fsv-batch-card-name">{item.name}</span>
+                                        <span className="fsv-batch-card-code">{item.code}</span>
+                                    </div>
+                                    <div className="fsv-batch-card-body">
+                                        <AbnormalQueryContent
+                                            quote={item.quote}
+                                            basis={item.basis}
+                                            indexQuote={item.indexQuote}
+                                        />
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                {!batchLoading && batchQueried && batchItems.length === 0 && (
+                    <Empty description="没有可展示的异动查询结果" style={{ marginTop: 40 }} />
+                )}
+            </Modal>
         </>
     );
 };

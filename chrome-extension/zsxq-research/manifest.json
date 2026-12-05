@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "知识星球研报收藏",
+  "version": "1.0.1",
+  "description": "把知识星球主题正文转为 Markdown，保存到盯盘工具「近期研报」的今天日期分组。",
+  "permissions": ["storage", "downloads", "tabs"],
+  "host_permissions": [
+    "https://wx.zsxq.com/*",
+    "http://127.0.0.1:3000/*",
+    "http://localhost:3000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://wx.zsxq.com/*"],
+      "js": ["markdown.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "知识星球研报收藏"
+  }
+}

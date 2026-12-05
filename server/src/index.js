@@ -41,6 +41,7 @@ const {
   getResearchReportsPage,
   getResearchReportById,
   createResearchReport,
+  importResearchReportToDate,
   updateResearchReport,
   deleteResearchReport,
   deleteResearchReports,
@@ -2756,11 +2757,86 @@ app.get('/get_research_report', async (req, res) => {
   res.json(report);
 });
 
+// 读取运行后端这台机器的系统剪贴板文本，供「新建研报」自动带入正文。
+// 浏览器 Clipboard API 在非安全上下文（如局域网 IP 访问）下不可用，此接口作为兜底。
+app.get('/read_clipboard_text', async (req, res) => {
+  // 剪贴板属于敏感内容：只允许浏览器发起的同源请求读取，拒绝跨站/跨域来源
+  const fetchSite = req.get('sec-fetch-site');
+  let allowed = !fetchSite || fetchSite === 'same-origin' || fetchSite === 'none';
+  const origin = req.get('origin');
+  if (allowed && !fetchSite && origin) {
+    try {
+      allowed = new URL(origin).hostname === req.hostname;
+    } catch {
+      allowed = false;
+    }
+  }
+  if (!allowed) {
+    res.removeHeader('Access-Control-Allow-Origin');
+    return res.status(403).json({ success: false, message: '禁止跨域读取剪贴板' });
+  }
+
+  let command;
+  if (process.platform === 'darwin') {
+    command = 'pbpaste -Prefer txt';
+  } else if (process.platform === 'win32') {
+    command = 'powershell -NoProfile -Command "Get-Clipboard -Format Text"';
+  } else {
+    command = 'xclip -selection clipboard -o 2>/dev/null || xsel --clipboard --output';
+  }
+
+  try {
+    const { stdout } = await execAsync(command, {
+      encoding: 'utf8',
+      timeout: 3000,
+      maxBuffer: 10 * 1024 * 1024,
+    });
+    res.json({ success: true, text: stdout || '' });
+  } catch (error) {
+    console.warn('读取系统剪贴板失败:', error.message);
+    res.status(500).json({ success: false, message: '读取系统剪贴板失败' });
+  }
+});
+
 // 创建研报/文件夹
 app.post('/create_research_report', async (req, res) => {
   const { parentId, name, type, content } = req.body;
   const newItem = createResearchReport(parentId, name, type, content);
   res.json({ message: '创建成功', data: newItem });
+});
+
+// Chrome 扩展「知识星球研报收藏」导入：自动放入今天的日期文件夹。
+app.post('/import_zsxq_research', (req, res) => {
+  try {
+    const title = String(req.body?.title || req.body?.name || '').trim();
+    const content = String(req.body?.content || req.body?.markdown || '').trim();
+    const requestedDate = String(req.body?.folderName || '').trim();
+    const sourceUrl = String(req.body?.sourceUrl || '').trim();
+
+    if (!title) return res.status(400).json({ success: false, message: '研报标题不能为空' });
+    if (!content) return res.status(400).json({ success: false, message: '研报正文不能为空' });
+
+    const folderName = /^\d{8}$/.test(requestedDate)
+      ? requestedDate
+      : beijingToday();
+    if (!/^\d{8}$/.test(folderName)) {
+      return res.status(400).json({ success: false, message: 'folderName 必须为 YYYYMMDD' });
+    }
+
+    const result = importResearchReportToDate({ title, content, folderName, sourceUrl });
+    res.json({
+      success: true,
+      message: '添加成功',
+      data: {
+        report: result.report,
+        folderId: result.folder.id,
+        folderName: result.folder.name,
+      },
+    });
+  } catch (error) {
+    console.error('导入知识星球研报失败:', error);
+    res.status(500).json({ success: false, message: error.message || '导入失败' });
+  }
 });
 
 // 更新研报/文件夹

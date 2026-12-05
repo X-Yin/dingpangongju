@@ -38,6 +38,41 @@ const removeMarkdownFirstLine = (content) => {
   return content;
 };
 
+// 新建研报时读取剪贴板：优先浏览器 Clipboard API；非安全上下文（如局域网 IP 访问）
+// 或权限被拒时，退回到本机后端读取系统剪贴板。读取失败不阻断新建，返回空字符串即可。
+const readClipboardForNewReport = async () => {
+  if (navigator.clipboard?.readText && window.isSecureContext) {
+    let timeoutId;
+    try {
+      // 权限弹窗或浏览器异常可能让 readText 一直 pending，超时后走后端兜底，避免阻塞新建
+      const readPromise = navigator.clipboard.readText();
+      const timeoutPromise = new Promise((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error('读取剪贴板超时')), 1500);
+      });
+      const text = await Promise.race([readPromise, timeoutPromise]);
+      if (text && text.trim()) {
+        return removeMarkdownFirstLine(text);
+      }
+    } catch (error) {
+      console.warn('浏览器读取剪贴板失败，尝试后端读取:', error?.message || error);
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  try {
+    const response = await axios.get('/read_clipboard_text', { timeout: 3000 });
+    const text = response.data?.text;
+    if (typeof text === 'string' && text.trim()) {
+      return removeMarkdownFirstLine(text);
+    }
+  } catch (error) {
+    console.warn('后端读取剪贴板失败:', error?.message || error);
+  }
+
+  return '';
+};
+
 // 左侧菜单分页（2026-10-12 用户要求）：首屏只加载前 10 个顶层项，点「加载更多」再取剩余全量
 const MENU_PAGE_SIZE = 10;
 
@@ -114,6 +149,12 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
   const renameTargetIdRef = useRef(null);
   // 快捷新建研报的「后台创建完成」信号：弹窗先开、创建后台进行，确认重命名时等待该信号拿到新研报 id
   const quickCreateReadyRef = useRef(null);
+  // 新建研报时在点击入口的瞬间启动剪贴板读取（保留浏览器用户手势），确认创建时再等待结果
+  const newReportClipboardPromiseRef = useRef(null);
+  // 快捷新建的研报在树刷新后才被选中，用该 ref 把已随创建接口保存的剪贴板内容带给编辑器
+  const pendingNewReportContentRef = useRef('');
+  // 防止确认新建时因等待剪贴板而重复提交
+  const createSubmittingRef = useRef(false);
 
   // 编辑器就绪后聚焦：Vditor 初始化与 DOM 渲染均为异步，需轮询等待挂载完成；
   // 聚焦后再校验焦点是否真的落在编辑器内（setValue 等异步操作可能抢占焦点），未成功则重试
@@ -749,7 +790,26 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
     });
   };
 
+  const beginNewReportClipboardRead = (type) => {
+    newReportClipboardPromiseRef.current = type === 'report'
+      ? readClipboardForNewReport()
+      : Promise.resolve('');
+  };
+
+  const consumeNewReportClipboard = async () => {
+    const promise = newReportClipboardPromiseRef.current;
+    newReportClipboardPromiseRef.current = null;
+    if (!promise) return '';
+    try {
+      return await promise;
+    } catch (error) {
+      console.warn('读取新建研报剪贴板内容失败:', error);
+      return '';
+    }
+  };
+
   const handleCreateInFolder = (folderId, type) => {
+    beginNewReportClipboardRead(type);
     setNewItemType(type);
     setNewItemName('');
     setContextMenuParentId(folderId);
@@ -808,6 +868,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
   };
 
   const handleCreate = (type) => {
+    beginNewReportClipboardRead(type);
     setNewItemType(type);
     setNewItemName('');
     setContextMenuParentId(selectedKey && findItemById(treeData, selectedKey)?.type === 'folder' ? selectedKey : null);
@@ -870,10 +931,15 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
   };
 
   const confirmCreate = async () => {
+    if (createSubmittingRef.current) return;
     if (!newItemName.trim()) {
       toast.error('请输入名称');
       return;
     }
+
+    createSubmittingRef.current = true;
+    // 研报内容使用打开新建弹窗时读取到的剪贴板文本；文件夹不需要正文
+    const clipboardContent = newItemType === 'report' ? await consumeNewReportClipboard() : '';
 
     // 保存当前的 openKeys 和 contextMenuParentId
     const savedOpenKeys = [...openKeys];
@@ -887,7 +953,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
         parentId: parentIdToKeep,
         name: newItemName,
         type: newItemType,
-        content: ''
+        content: clipboardContent
       });
 
       const newItem = response.data.data;
@@ -906,14 +972,14 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
         }
         setOpenKeys(keysToKeep);
 
-        // 如果是新创建的研报，就选中它
+        // 如果是新创建的研报，就选中它并填入已读取的剪贴板内容
         if (newItem.type === 'report') {
           shouldFocusEditorRef.current = true;
-          // 先清空编辑器和内容状态
-          setCurrentContent('');
+          setCurrentContent(clipboardContent);
+          // 内容已在创建时持久化，不属于未保存修改；无需再点一次保存
           setIsModified(false);
           if (editorInstance.current) {
-            editorInstance.current.setValue('');
+            editorInstance.current.setValue(clipboardContent);
           }
 
           // 从新获取的数据中找到完整的 item
@@ -934,6 +1000,8 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       console.error('创建失败', error);
       toast.error('创建失败');
       isRefreshingRef.current = false;
+    } finally {
+      createSubmittingRef.current = false;
     }
   };
 
@@ -1223,7 +1291,10 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
     if (quickCreateBusyRef.current || createModalVisible || renameModalVisible) return;
     quickCreateBusyRef.current = true;
 
-    // 立即弹出标题输入弹窗，并准备好「创建完成」信号供 confirmRename 等待
+    // 立即读取剪贴板（快捷键本身是用户手势），并弹出标题输入弹窗；创建时等待读取结果
+    const clipboardPromise = readClipboardForNewReport();
+    pendingNewReportContentRef.current = '';
+
     let resolveReady;
     const readyPromise = new Promise((resolve) => { resolveReady = resolve; });
     quickCreateReadyRef.current = { promise: readyPromise, resolve: resolveReady };
@@ -1231,6 +1302,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
     setRenameModalVisible(true);
 
     try {
+      const clipboardContent = await clipboardPromise;
       // 取全量树定位今日日期文件夹，避免分页窗口漏掉
       const items = await loadReportsTree(true);
       const todayPath = findTodayFolderPath(items);
@@ -1252,7 +1324,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
         parentId: dateFolderId,
         name: QUICK_NEW_REPORT_NAME,
         type: 'report',
-        content: ''
+        content: clipboardContent
       });
       const newItem = response.data.data;
 
@@ -1260,6 +1332,7 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
       setTreeData(newTreeData);
 
       // 树刷新后自动选中新建的研报（其所在日期文件夹会随 selectedKey 自动展开）
+      pendingNewReportContentRef.current = clipboardContent;
       pendingSelectReportIdRef.current = newItem.id;
 
       // 输入完成后回车或点确定即完成重命名
@@ -1306,9 +1379,12 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
     const item = findItemById(treeData, pendingId);
     if (!item) return;
     pendingSelectReportIdRef.current = null;
+    const newReportContent = pendingNewReportContentRef.current;
+    pendingNewReportContentRef.current = '';
     setSelectedKey(item.id);
     setCurrentItem(item);
-    setCurrentContent('');
+    setCurrentContent(newReportContent);
+    // 剪贴板内容已在创建时写入文件，这里只是回显，不标记为未保存
     setIsModified(false);
   }, [treeData]);
 
@@ -1573,7 +1649,11 @@ const ResearchReportModule = ({ expandTodayRequest }) => {
         })()}
         open={createModalVisible}
         onOk={confirmCreate}
-        onCancel={() => setCreateModalVisible(false)}
+        onCancel={() => {
+          setCreateModalVisible(false);
+          // 取消新建后丢弃本次剪贴板读取结果，避免旧内容被下一次新建误用
+          newReportClipboardPromiseRef.current = null;
+        }}
       >
         <Input
           ref={createInputRef}

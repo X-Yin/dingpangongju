@@ -1559,5 +1559,16 @@
     "watchMarketCap": true,
     "watchPE": true,
     "addedAt": "2026-12-03 23:13:07"
+  },
+  {
+    "code": "sz002179",
+    "name": "中航光电",
+    "isImportant": false,
+    "blockName": "华为昇腾",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-05 16:33:25"
   }
 ]

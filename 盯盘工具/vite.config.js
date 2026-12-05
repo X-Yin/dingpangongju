@@ -110,6 +110,7 @@ const BACKEND_PREFIXES = [
   'refresh_monitor_stock_data',
   'refresh_rihan_data',
   'refresh_tech_block_crowd',
+  'read_clipboard_text',
   'research_reports_context',
   'rihan_data',
   'save_position_return',

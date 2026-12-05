@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>知识星球研报收藏</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { width: 340px; margin: 0; color: #1f2937; background: #fff; font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    main { padding: 18px; }
+    h1 { margin: 0 0 5px; font-size: 17px; }
+    .desc { margin: 0 0 16px; color: #6b7280; font-size: 12px; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px; }
+    input { width: 100%; height: 38px; padding: 0 10px; border: 1px solid #d1d5db; border-radius: 7px; outline: none; font: inherit; }
+    input:focus { border-color: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,.12); }
+    .row { display: flex; gap: 8px; margin-top: 10px; }
+    button { min-height: 36px; padding: 0 13px; border-radius: 7px; border: 1px solid #d1d5db; background: #fff; color: #374151; font: inherit; font-weight: 600; cursor: pointer; }
+    button.primary { color: #fff; border-color: #15803d; background: #15803d; }
+    button:hover { filter: brightness(.97); }
+    .status { min-height: 20px; margin: 10px 0 0; color: #6b7280; font-size: 12px; white-space: pre-wrap; }
+    .status.ok { color: #15803d; }
+    .status.error { color: #b42318; }
+    ol { margin: 15px 0 0; padding-left: 20px; color: #4b5563; font-size: 12px; }
+    li { margin: 4px 0; }
+    .open { width: 100%; margin-top: 14px; }
+    code { padding: 1px 4px; border-radius: 4px; background: #f3f4f6; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>知识星球研报收藏</h1>
+    <p class="desc">在主题底部点击「添加研报」，确认标题后按 Enter。</p>
+
+    <label for="api-base">本地研报服务地址</label>
+    <input id="api-base" type="url" spellcheck="false" placeholder="http://127.0.0.1:3000" />
+    <div class="row">
+      <button id="save" class="primary" type="button">保存设置</button>
+      <button id="test" type="button">测试连接</button>
+    </div>
+    <p id="status" class="status"></p>
+
+    <ol>
+      <li>先启动盯盘工具的 <code>server</code>，端口为 3000。</li>
+      <li>打开 <code>wx.zsxq.com/group/数字ID</code>，必要时展开帖子全文。</li>
+      <li>保存后刷新「近期研报」，在今天的日期文件夹中查看。</li>
+    </ol>
+    <button id="open-reports" class="open" type="button">打开近期研报</button>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

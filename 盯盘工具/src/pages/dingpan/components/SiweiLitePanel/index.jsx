@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Card, Empty, Popover, Select, Spin } from 'antd';
-import { ReloadOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { Button, Card, Empty, Modal, Popover, Select, Spin, Switch, Tooltip } from 'antd';
+import { ExpandOutlined, ReloadOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import { getThemeColor } from '../../../../utils/theme';
-import { isTradingDay } from '../../../../utils/tradingDay';
+import { isTradingDay, getNextTradingDay } from '../../../../utils/tradingDay';
 import './index.scss';
 import toast from '../../../../components/Toast';
 
@@ -22,6 +22,17 @@ const VIEW_OPTIONS = [
 ];
 const CHART_DAYS = 10;
 const TOP_THEME_COUNT = 4;
+// 「9:32 异动监控」开关：持久化到 localStorage，开启后每个交易日 9:32 自动弹出放大版异动详情
+const MOVEMENT_MONITOR_KEY = 'movement_monitor_enabled';
+const MOVEMENT_POP_TIME = { hour: 9, minute: 32 };
+
+const readMonitorEnabled = () => {
+    try {
+        return localStorage.getItem(MOVEMENT_MONITOR_KEY) === '1';
+    } catch {
+        return false;
+    }
+};
 
 // 题材情绪周期阶段配色（与四维立体页面一致）
 const PHASE_COLORS = {
@@ -178,6 +189,10 @@ const SiweiLitePanel = ({ onStockClick, height }) => {
     const [movementRefreshing, setMovementRefreshing] = useState(false);
     const movementInFlightRef = useRef(false);
     const movementMountedRef = useRef(true);
+    // 放大版异动详情弹窗（点击卡片标题打开）
+    const [detailOpen, setDetailOpen] = useState(false);
+    // 9:32 异动监控开关（持久化，开启后每交易日 9:32 自动弹出详情）
+    const [monitorEnabled, setMonitorEnabled] = useState(readMonitorEnabled);
 
     const fetchMovement = useCallback(async (manual = false) => {
         if (movementInFlightRef.current) return;
@@ -452,14 +467,71 @@ const SiweiLitePanel = ({ onStockClick, height }) => {
         </Popover>
     );
 
-    // 即时异动单行：名称 | 现涨幅（一行两个；拉升差值/开盘涨幅/总市值放 hover 提示）
+    // 9:32 异动监控：开关开启时，每个交易日 9:32 自动切换到即时异动并弹出放大版详情。
+    // 每次触发记录日期，避免页面长时间开着或定时器漂移导致同一天重复弹出。
+    useEffect(() => {
+        if (!monitorEnabled) return undefined;
+        let timer = null;
+        let cancelled = false;
+        let lastTriggerDate = '';
+
+        const clearTriggeredDate = () => {
+            try {
+                if (localStorage.getItem('movement_monitor_last_pop') === dayjs().format('YYYYMMDD')) {
+                    lastTriggerDate = dayjs().format('YYYYMMDD');
+                }
+            } catch { /* ignore */ }
+        };
+        clearTriggeredDate();
+
+        const scheduleNext = () => {
+            if (cancelled) return;
+            const now = dayjs();
+            let target;
+            const todayTarget = now.hour(MOVEMENT_POP_TIME.hour).minute(MOVEMENT_POP_TIME.minute).second(0).millisecond(0);
+            if (isTradingDay(now) && now.isBefore(todayTarget)) {
+                target = todayTarget;
+            } else {
+                const nextDay = getNextTradingDay(now);
+                target = nextDay.hour(MOVEMENT_POP_TIME.hour).minute(MOVEMENT_POP_TIME.minute).second(0).millisecond(0);
+            }
+            timer = setTimeout(() => {
+                if (cancelled) return;
+                const today = dayjs().format('YYYYMMDD');
+                if (isTradingDay(dayjs()) && lastTriggerDate !== today) {
+                    lastTriggerDate = today;
+                    try { localStorage.setItem('movement_monitor_last_pop', today); } catch { /* ignore */ }
+                    setViewMode(VIEW_MOVEMENT);
+                    setDetailOpen(true);
+                    fetchMovement();
+                }
+                scheduleNext();
+            }, Math.max(target.diff(now), 1000));
+        };
+
+        scheduleNext();
+        return () => {
+            cancelled = true;
+            if (timer) clearTimeout(timer);
+        };
+    }, [monitorEnabled, fetchMovement]);
+
+    const handleMonitorChange = (checked) => {
+        setMonitorEnabled(checked);
+        try {
+            localStorage.setItem(MOVEMENT_MONITOR_KEY, checked ? '1' : '0');
+        } catch { /* ignore */ }
+        toast.success(checked ? '已开启异动监控：每交易日 9:32 自动弹出详情' : '已关闭异动监控');
+    };
+
+    // 即时异动单行：名称 | 现涨幅（一行两个；竞价涨幅/差值/总市值放 hover 提示）
     const renderMovementRow = (stock) => {
         const up = stock.change >= 0;
         return (
             <div
                 key={stock.code}
                 className="slp-row slp-mv-row"
-                title={`${stock.name} · 现涨幅 ${fmtPct(stock.change)} · 开盘涨幅 ${fmtPct(stock.openChange)} · 拉升 ${fmtPct(stock.diff)} · 总市值 ${stock.marketCapYi != null ? Math.round(stock.marketCapYi) : '--'} 亿 · 点击查看 K 线`}
+                title={`${stock.name} · 当前涨幅 ${fmtPct(stock.change)} · 竞价涨幅 ${fmtPct(stock.openChange)} · 差值 ${fmtPct(stock.diff)} · 总市值 ${stock.marketCapYi != null ? Math.round(stock.marketCapYi) : '--'} 亿 · 点击查看 K 线`}
                 onClick={() => onStockClick?.({ code: stock.code, name: stock.name, change: stock.change })}
             >
                 <span className="slp-row-name">
@@ -481,16 +553,67 @@ const SiweiLitePanel = ({ onStockClick, height }) => {
                             异动 {group.stocks.length} / 监控 {group.monitoredCount}
                         </span>
                     </div>
-                    <div className="slp-list">
+                    <div className="slp-list" style={{ whiteSpace: 'nowrap' }}>
                         {group.stocks.length
                             ? group.stocks.map(renderMovementRow)
                             : <div className="slp-empty-line">暂无差值 ≥ {movement.minDiffPct}% 的异动股票</div>}
                     </div>
                 </div>
             ))}
-            <div className="slp-foot">
-                <span>总市值 &gt; {movement.minMarketCapYi}亿 · 差值≥{movement.minDiffPct}%</span>
-                <span>{movement.updatedAt ? `更新 ${movement.updatedAt.slice(11)}` : ''}</span>
+            <div className="slp-foot slp-mv-foot">
+                <Tooltip title="开启后，每个交易日 9:32 自动弹出放大版异动详情">
+                    <span className="slp-monitor-switch" onClick={(e) => e.stopPropagation()}>
+                        <span className="slp-monitor-label">9:32 监控</span>
+                        <Switch
+                            size="small"
+                            checked={monitorEnabled}
+                            onChange={handleMonitorChange}
+                        />
+                    </span>
+                </Tooltip>
+                <span className="slp-mv-update">{movement.updatedAt ? `更新 ${movement.updatedAt.slice(11)}` : ''}</span>
+            </div>
+        </div>
+    );
+
+    // 放大版异动详情：国产/海外两组，表格展示 名称 / 板块 / 当前涨幅 / 竞价涨幅 / 差值
+    const renderDetailGroup = (group) => (
+        <div key={group.key} className="slp-detail-group">
+            <div className="slp-detail-group-head">
+                <span className="slp-detail-group-title">{group.label}</span>
+                <span className="slp-detail-group-count">
+                    异动 {group.stocks.length} / 监控 {group.monitoredCount}
+                </span>
+            </div>
+            <div className="slp-detail-table">
+                <div className="slp-detail-thead">
+                    <span>股票名称</span>
+                    <span>板块</span>
+                    <span>当前涨幅</span>
+                    <span>竞价涨幅</span>
+                    <span>差值</span>
+                </div>
+                <div className="slp-detail-tbody">
+                    {group.stocks.length ? group.stocks.map((stock) => (
+                        <div
+                            key={stock.code}
+                            className="slp-detail-tr"
+                            title={`总市值 ${stock.marketCapYi != null ? Math.round(stock.marketCapYi) : '--'} 亿 · 点击查看 K 线`}
+                            onClick={() => {
+                                setDetailOpen(false);
+                                onStockClick?.({ code: stock.code, name: stock.name, change: stock.change });
+                            }}
+                        >
+                            <span className="slp-detail-name">{stock.name}</span>
+                            <span className="slp-detail-block">{stock.blockName}</span>
+                            <span className={`slp-detail-num ${stock.change >= 0 ? 'up' : 'down'}`}>{fmtPct(stock.change)}</span>
+                            <span className={`slp-detail-num ${stock.openChange >= 0 ? 'up' : 'down'}`}>{fmtPct(stock.openChange)}</span>
+                            <span className={`slp-detail-num slp-detail-diff ${stock.diff >= 0 ? 'up' : 'down'}`}>{fmtPct(stock.diff)}</span>
+                        </div>
+                    )) : (
+                        <div className="slp-detail-empty">暂无差值 ≥ {movement.minDiffPct}% 的异动股票</div>
+                    )}
+                </div>
             </div>
         </div>
     );
@@ -502,9 +625,18 @@ const SiweiLitePanel = ({ onStockClick, height }) => {
         >
             <Card
                 title={(
-                    <div className="slp-title">
+                    <div
+                        className={`slp-title${viewMode === VIEW_MOVEMENT ? ' slp-title-clickable' : ''}`}
+                        title={viewMode === VIEW_MOVEMENT ? '点击查看放大版即时异动详情' : undefined}
+                        onClick={() => {
+                            if (viewMode !== VIEW_MOVEMENT) return;
+                            setDetailOpen(true);
+                            fetchMovement();
+                        }}
+                    >
                         <ThunderboltOutlined style={{ color: getThemeColor() }} />
                         <span>{viewMode === VIEW_MOVEMENT ? '即时异动' : '大盘题材'}</span>
+                        {viewMode === VIEW_MOVEMENT && <ExpandOutlined className="slp-title-expand" />}
                     </div>
                 )}
                 extra={(
@@ -589,6 +721,33 @@ const SiweiLitePanel = ({ onStockClick, height }) => {
                     </>
                 )}
             </Card>
+
+            {/* 放大版即时异动详情弹窗 */}
+            <Modal
+                open={detailOpen}
+                onCancel={() => setDetailOpen(false)}
+                footer={null}
+                width={860}
+                centered
+                className="slp-detail-modal"
+                title={(
+                    <div className="slp-detail-modal-title">
+                        <span>即时异动详情</span>
+                        <span className="slp-detail-modal-sub">
+                            总市值 &gt; {movement.minMarketCapYi}亿 · 差值≥{movement.minDiffPct}%
+                            {movement.updatedAt ? ` · 更新 ${movement.updatedAt.slice(11)}` : ''}
+                        </span>
+                    </div>
+                )}
+            >
+                {movementLoading && !movement.groups.length ? (
+                    <div className="slp-loading"><Spin size="small" /></div>
+                ) : (
+                    <div className="slp-detail-body">
+                        {movement.groups.map(renderDetailGroup)}
+                    </div>
+                )}
+            </Modal>
         </div>
     );
 };
