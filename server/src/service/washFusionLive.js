@@ -771,6 +771,51 @@ const scanSecondBoardBurstHit = (t, cand, nowMinute) => {
 };
 
 // ============================================================
+// 训练营回放：按交易日整天复算首板/二板买点信号
+//   与线上 3s 轮询共用同一套候选池（computePools）、逐分钟扫描（scanFirstBoardBurstHit /
+//   scanSecondBoardBurstHit）、市值复核（mvOverLimitAtBuy）与买点卡片条件（buildBuyChecks），
+//   因此训练营在某一分钟命中时，线上同数据同一分钟也必然命中。
+//   仅训练营调用；线上实时链路不经过本函数（默认行为不变）。
+// ============================================================
+const scanWashFusionDaySignals = async (dateStr) => {
+  // 直接调用 computePools（不走 getPools）：避免把线上「今天」的候选池缓存覆盖成历史日期
+  const pools = await computePools(dateStr);
+  const all = [...(pools.firstBoard || []), ...(pools.secondBoard || [])];
+  const signals = [];
+  await batchParallel(all, async (c) => {
+    let t = null;
+    try { t = await loadTlinePointsStrict(c.code, Number(dateStr)); } catch (e) { t = null; }
+    if (!t || !(t.preclose > 0) || !Array.isArray(t.points) || t.points.length === 0) return null;
+    const p0 = t.points.find((p) => p.lastPx > 0);
+    const auctionGap = p0 ? ((p0.lastPx - t.preclose) / t.preclose) * 100 : null;
+    // 扫描到当日收盘（nowMinute 用 HHMM 口径），取当日首个命中分钟
+    const hit = c.source === SOURCE_A
+      ? scanFirstBoardBurstHit(t, c, 1500)
+      : scanSecondBoardBurstHit(t, c, 1500);
+    if (!hit || hit.limitOpen || hit.gapDown) return null;
+    if (mvOverLimitAtBuy(c, hit.px)) return null;
+    const mode = hit.auction ? 'auction' : 'burst';
+    const checks = buildBuyChecks({ cand: c, mode, minute: hit.minute, price: hit.px, change: hit.chg, auctionGap });
+    signals.push({
+      minute: hit.minute,
+      mode,
+      checks,
+      allPassed: true,
+      passedCount: checks.filter((x) => x.passed).length,
+      totalCheckCount: checks.length,
+      conclusion: `${c.sourceLabel} · ${c.name}（${c.code}）${mode === 'auction'
+        ? `9:30 竞价高开 ${gainText(auctionGap)} 按竞价开盘价直接买入`
+        : `盘中 ${fmtMinute(hit.minute)} 分时涨幅 ${gainText(hit.chg)} 首次达到 +${BUY_TRIGGER_PCT}%`}，${positionHint}`,
+      sellStrategy: c.source === SOURCE_A ? 'first_board_wash' : 'second_board_wash',
+      stocks: [{ code: c.code, name: c.name, price: round2(hit.px), change: round2(hit.chg) }],
+    });
+    return null;
+  }, 4);
+  signals.sort((a, b) => a.minute - b.minute);
+  return signals;
+};
+
+// ============================================================
 // 主循环（每 3s；仅交易日 09:10-15:00，且仅在情绪游资-极致赔率模式下运行）
 // ============================================================
 const tick = async () => {
@@ -1062,6 +1107,7 @@ module.exports = {
   getDisplayData,
   getSnapshot,
   buildBuyChecks,
+  scanWashFusionDaySignals,
   emitBuySignal,
   buildRules,
   // 常量导出便于前端文案/调试面板/回测对照

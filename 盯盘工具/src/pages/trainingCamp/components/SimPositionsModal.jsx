@@ -1,5 +1,6 @@
 import { Modal, Button, Empty, Tag, Tooltip, Popconfirm } from 'antd';
 import { DeleteOutlined, RadarChartOutlined, WalletOutlined, UndoOutlined } from '@ant-design/icons';
+import { getCampModeLabel } from '../utils/campStrategyMode';
 
 const toNumber = (v) => {
   const n = Number(v);
@@ -66,6 +67,7 @@ const SimPositionsModal = ({ open, onClose, positions = [], currentBucket, onSel
             ) : (
               <Tag color="blue" style={{ marginLeft: 4 }}>持有中</Tag>
             )}
+            {p.buyMode ? <Tag color="geekblue">{getCampModeLabel(p.buyMode)}</Tag> : null}
           </div>
           <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 2 }}>
             买入价 {formatPrice(buyPrice)} @ {p.buyDate ? `${formatDate(p.buyDate)} ` : ''}{p.buyDisplayTime || '--'}

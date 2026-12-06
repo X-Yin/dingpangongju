@@ -6,7 +6,7 @@
 //   抽屉（FloatingStockPosition）与页面内诊断卡片的数据展示不受影响，本组件只负责全局提醒。
 import { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
-import { Button, Modal } from 'antd';
+import { Button, Modal, InputNumber, Select } from 'antd';
 import {
   ThunderboltOutlined,
   WarningOutlined,
@@ -21,12 +21,14 @@ import {
   BulbOutlined,
   SyncOutlined,
   RiseOutlined,
+  PlusOutlined,
 } from '@ant-design/icons';
 import { local_ip } from '../../constant';
 import { getStrategyMode, MODE_TECH_ATTACK, MODE_EXTREME_WIN, MODE_ATTACK_DEFENSE, MODE_WASH_FUSION, MODE_ICE_REBOUND } from '../../utils/strategyMode';
 import { createChart, ColorType, LineStyle, CrosshairMode } from 'lightweight-charts';
 import { subscribeBuyPointPush, subscribeSellPointPush, subscribeIceDelayWaitPush, subscribeWashFusionBuyPush, subscribeIceReboundBuyPush, subscribeStrategySignalPush, subscribeEmotionResonancePush, subscribeBuyPointPreheatPush } from '../../utils/buyPointWs';
 import { isTradingDay } from '../../utils/tradingDay';
+import { subscribeReplayDiagnosis, getReplaySimPositionHandler } from './replayBridge';
 import './index.scss';
 import toast from '../Toast';
 
@@ -490,11 +492,63 @@ const GlobalDiagnosisAlert = () => {
     return () => { unsubBuy(); unsubSell(); unsubIce(); unsubWf(); unsubIr(); unsubStrategy(); unsubResonance(); unsubPreheat(); };
   }, [fetchBuyStocks, collectEmbeddedStocks, decorateStocks]);
 
+  // 训练营回放注入（2026-12-06 用户要求）：回放命中买点/卖点时也走这张全局卡片，
+  // 与线上推送共用同一套组件与诊断结构；注入的卡片带 replay/replayClose，关闭时回调训练营恢复播放。
+  useEffect(() => subscribeReplayDiagnosis((a) => {
+    if (!a) return;
+    // 训练营处理完最后一笔持仓后要求收起卖点卡片（不回调 onClose，避免重复恢复播放）
+    if (a.kind === 'sell-close') {
+      setSellAlert(null);
+      return;
+    }
+    if (a.kind === 'buy-close') {
+      setBuyAlert(null);
+      return;
+    }
+    if (a.kind === 'sell') {
+      if (!Array.isArray(a.results) || a.results.length === 0) return;
+      setSellAlert({ results: a.results, ts: a.ts ?? Date.now(), replay: true, replayClose: a.onClose });
+      return;
+    }
+    // 注入买点卡片时收起其它来源的同类卡片，避免叠卡
+    setWfAlert(null);
+    setIrAlert(null);
+    setIceAlert(null);
+    setPreheatAlert(null);
+    setBuyAlert({
+      mode: a.mode,
+      data: a.data || {},
+      bucket: a.bucket ?? null,
+      ts: a.ts ?? Date.now(),
+      stocks: Array.isArray(a.stocks) ? a.stocks : [],
+      loading: false,
+      replay: true,
+      replayClose: a.onClose,
+      replayMeta: {
+        targetDate: a.targetDate || null,
+        timeKey: a.timeKey || '',
+        displayTime: a.displayTime || '',
+        sellStrategy: a.sellStrategy || null,
+      },
+    });
+  }), []);
+
   const buyCardAlert = buyAlert || wfAlert || irAlert;
   const closeBuyCard = () => {
+    const replayClose = buyAlert?.replay ? buyAlert.replayClose : null;
     if (buyAlert) setBuyAlert(null);
     if (wfAlert) setWfAlert(null);
     if (irAlert) setIrAlert(null);
+    if (typeof replayClose === 'function') {
+      try { replayClose(); } catch (e) { /* 回放恢复失败不影响关闭卡片 */ }
+    }
+  };
+  const closeSellCard = () => {
+    const replayClose = sellAlert?.replay ? sellAlert.replayClose : null;
+    setSellAlert(null);
+    if (typeof replayClose === 'function') {
+      try { replayClose(); } catch (e) { /* 回放恢复失败不影响关闭卡片 */ }
+    }
   };
 
   // 弹窗类提醒使用 antd Modal portal，不依赖 gda-container 渲染；
@@ -511,7 +565,7 @@ const GlobalDiagnosisAlert = () => {
         />
       )}
       {preheatAlert && <PreheatCard alert={preheatAlert} onClose={() => setPreheatAlert(null)} />}
-      {sellAlert && <SellCard alert={sellAlert} onClose={() => setSellAlert(null)} />}
+      {sellAlert && <SellCard alert={sellAlert} onClose={closeSellCard} />}
       {/* 策略中心命中提醒：与买点诊断同风格的右下角全局卡片 */}
       {strategyAlert && <StrategySignalCard alert={strategyAlert} onClose={() => setStrategyAlert(null)} />}
       {/* 大盘 × 板块情绪共振：大盘情绪 ≥60 且板块全面高潮/一致加速时弹出 */}
@@ -663,6 +717,17 @@ const WfCandidatesModal = ({ data, onClose }) => {
 const BuyAlertCard = ({ alert, onClose }) => {
   const { mode, data, stocks, loading, bucket, remind, provisional } = alert;
   const [expanded, setExpanded] = useState(false);
+  // 训练营回放：卡片内直接「增加模拟持仓」（持仓仍由训练营页面持有，通过 bridge 读写）
+  const replay = alert.replay === true;
+  const replayMeta = alert.replayMeta || {};
+  const simHandler = replay ? getReplaySimPositionHandler() : null;
+  const firstReplayStock = (stocks || [])[0];
+  const initialReplayPrice = firstReplayStock
+    ? (firstReplayStock.buyPrice != null ? Number(firstReplayStock.buyPrice) : (firstReplayStock.price != null ? Number(firstReplayStock.price) : null))
+    : null;
+  const [simCode, setSimCode] = useState(firstReplayStock?.code || null);
+  const [simPrice, setSimPrice] = useState(initialReplayPrice != null && initialReplayPrice > 0 ? Number(initialReplayPrice.toFixed(2)) : null);
+  const [simAdded, setSimAdded] = useState([]);
 
   const isExtreme = mode === MODE_EXTREME_WIN;
   const isDefense = mode === MODE_ATTACK_DEFENSE;
@@ -777,6 +842,38 @@ const BuyAlertCard = ({ alert, onClose }) => {
     onClose();
   };
 
+  // 训练营回放：把本次买点对应的股票加入模拟持仓（买入模式 = 当前命中模式，卖点按该模式诊断）
+  const handleAddSimPosition = () => {
+    if (!simHandler?.add) {
+      toast.warning('当前不在训练营回放页，暂不能加入模拟持仓');
+      return;
+    }
+    const stock = (stocks || []).find((s) => s.code === simCode);
+    if (!stock) {
+      toast.warning('请选择股票');
+      return;
+    }
+    if (!simPrice || Number(simPrice) <= 0) {
+      toast.warning('请输入有效的买入价格');
+      return;
+    }
+    const buyPrice = Number(Number(simPrice).toFixed(2));
+    const timeKey = String(replayMeta.timeKey || '').padStart(6, '0');
+    simHandler.add({
+      code: stock.code,
+      stockName: stock.stockName || stock.name || stock.code,
+      buyPrice,
+      buyDate: replayMeta.targetDate,
+      buyTimeKey: replayMeta.timeKey,
+      buyMinute: timeKey.length >= 4 ? parseInt(timeKey.substring(0, 4), 10) : null,
+      buyDisplayTime: replayMeta.displayTime,
+      buyMode: mode,
+      sellStrategy: replayMeta.sellStrategy || null,
+    });
+    setSimAdded((prev) => [...prev, { code: stock.code, name: stock.stockName || stock.name || stock.code, buyPrice }]);
+    toast.success(`已加入模拟持仓：${stock.stockName || stock.name || stock.code}（买入价 ${buyPrice.toFixed(2)}）`);
+  };
+
   return (
     <div className={`gda-card gda-buy${provisional ? ' gda-provisional' : ''}`}>
       <div className="gda-header">
@@ -864,6 +961,55 @@ const BuyAlertCard = ({ alert, onClose }) => {
                 <span className="gda-pos-why">{wfPos.why}</span>
               </div>
             )}
+          </div>
+        )}
+        {/* 训练营回放：在全局买点卡片内直接增加模拟持仓（与线上卡片同一组件） */}
+        {replay && (
+          <div className="gda-section">
+            <div className="gda-section-title">增加模拟持仓</div>
+            <div className="gda-sim-add-row">
+              <Select
+                size="small"
+                showSearch
+                value={simCode || undefined}
+                onChange={(v) => {
+                  setSimCode(v);
+                  const s = (stocks || []).find((x) => x.code === v);
+                  const px = s?.buyPrice != null ? s.buyPrice : s?.price;
+                  if (px != null && Number(px) > 0) setSimPrice(Number(Number(px).toFixed(2)));
+                }}
+                placeholder="选择股票"
+                optionFilterProp="label"
+                style={{ minWidth: 220, flex: 1 }}
+                options={(stocks || []).map((s) => ({ label: `${s.stockName || s.name} ${s.code}`, value: s.code }))}
+              />
+              <InputNumber
+                size="small"
+                min={0}
+                precision={2}
+                value={simPrice}
+                onChange={setSimPrice}
+                placeholder="买入价"
+                addonBefore="价"
+                style={{ width: 130 }}
+              />
+              <Button size="small" type="primary" icon={<PlusOutlined />} onClick={handleAddSimPosition}>
+                加入
+              </Button>
+              <span className="gda-sim-count">
+                当前模拟持仓 {simHandler?.count ? simHandler.count() : 0} 只
+              </span>
+            </div>
+            {simAdded.length > 0 && (
+              <div className="gda-sim-added">
+                {simAdded.map((x, i) => (
+                  <span key={`${x.code}-${i}`}>
+                    ✅ {x.name} · 买入 {x.buyPrice.toFixed(2)}
+                  </span>
+                ))}
+              </div>
+            )}
+            {!simHandler && <div className="gda-empty">当前不在训练营回放页，加入持仓不可用</div>}
           </div>
         )}
       </div>
@@ -955,11 +1101,15 @@ const BuyAlertCard = ({ alert, onClose }) => {
             : <CaretDownOutlined className="gda-expand-arrow" />}
           <span>条件明细</span>
         </span>
-        {!provisional && (
+        {!provisional && (replay ? (
+          <Button type="primary" size="small" onClick={onClose}>
+            继续回放
+          </Button>
+        ) : (
           <Button type="primary" size="small" icon={<CheckOutlined />} onClick={handleConfirm}>
             确认买入
           </Button>
-        )}
+        ))}
         {provisional && (
           <span className="gda-provisional-status">
             <SyncOutlined spin />
@@ -974,6 +1124,9 @@ const BuyAlertCard = ({ alert, onClose }) => {
 // ==================== 卖点卡片 ====================
 const SellCard = ({ alert, onClose }) => {
   const { results, ts } = alert;
+  // 训练营回放：卖点卡片同样走这张全局卡片；持仓确认卖出由训练营通过 bridge 处理
+  const replay = alert.replay === true;
+  const simHandler = replay ? getReplaySimPositionHandler() : null;
   const fmtReturn = (r) => {
     const close = r.detail?.closePrice;
     const cost = r.costPrice;
@@ -1038,6 +1191,18 @@ const SellCard = ({ alert, onClose }) => {
                   ))
                 )}
               </div>
+              {replay && simHandler?.sell && (
+                <div className="gda-sim-add-row" style={{ justifyContent: 'flex-end', marginTop: 8 }}>
+                  <Button
+                    type="primary"
+                    size="small"
+                    danger
+                    onClick={() => simHandler.sell(r.positionId, r)}
+                  >
+                    确认卖出
+                  </Button>
+                </div>
+              )}
             </div>
           );
         })}

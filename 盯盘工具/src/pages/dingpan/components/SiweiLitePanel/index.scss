@@ -46,15 +46,15 @@
     }
   }
 
-  .slp-title-expand {
-    font-size: 11px;
+  .slp-title-question {
+    font-size: 12px;
     opacity: 0.45;
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    cursor: help;
+    transition: opacity 0.2s ease;
   }
 
-  .slp-title-clickable:hover .slp-title-expand {
+  .slp-title-clickable:hover .slp-title-question {
     opacity: 0.9;
-    transform: scale(1.08);
   }
 
   .slp-refresh-btn {
@@ -455,6 +455,17 @@
     .ant-select-item-option-state {
       color: var(--theme-color, #1677ff);
     }
+  }
+}
+
+/* 即时异动标题问号 Tooltip（挂载在 body 下，单独声明） */
+.slp-mv-tip {
+  max-width: 300px;
+  font-size: 12px;
+  line-height: 1.7;
+
+  > div + div {
+    margin-top: 2px;
   }
 }
 

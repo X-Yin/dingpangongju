@@ -113,7 +113,9 @@ const { getActiveProvider, getHeaders, buildRequestBody } = require('./utils/aiP
 const aiSettings = require('./service/aiSettings');
 const { getMainFundAiSummary, getMainFundAiContext } = require('./service/mainFundAi');
 const { getAllGroups: getAllIndexOverlayGroups, saveGroup: saveIndexOverlayGroup, deleteGroup: deleteIndexOverlayGroup } = require('./service/indexOverlayGroup');
-const { getTrainingCampDates, loadTrainingCampData, getTrainingCampGroups, saveTrainingCampGroup, deleteTrainingCampGroup, getDailyBacktestStrategies, saveDailyBacktestStrategies, getBacktestNote, saveBacktestNote, getTrainingCampBlockStocks } = require('./service/trainingCamp');
+const { getTrainingCampDates, loadTrainingCampData, getTrainingCampGroups, saveTrainingCampGroup, deleteTrainingCampGroup, getDailyBacktestStrategies, saveDailyBacktestStrategies, getBacktestNote, saveBacktestNote, getTrainingCampBlockStocks, getTrainingCampMode, getTrainingCampMultiModes, isTrainingCampMultiMode, setTrainingCampMode, setTrainingCampModes } = require('./service/trainingCamp');
+// 训练营买卖点诊断（与线上同一套逻辑，2026-12-06）
+const { getTrainingCampBuySignals, getTrainingCampBuyDiagnosis, diagnoseTrainingCampSell } = require('./service/trainingCampDiagnose');
 const beijingToday = () => new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10).replace(/-/g, ''); // 北京今天 YYYYMMDD
 const { runRangeBacktest, STRATEGIES, readCachedBacktest, writeCachedBacktest, attachHoldingDays, attachBuyDayReturn, getStockRecentReports, queryLiveIndexGate } = require('./service/buySellBacktest');
 const { startRandomSim, getRandomSimStatus, getRandomSimDetail } = require('./service/randomSim');
@@ -502,66 +504,72 @@ const fetchTencentMovementQuotes = async (codes = []) => {
   return result;
 };
 
+const buildBlockMovement = async () => {
+  // 1) 从板块配置里取各组监控的成分股（组内跨板块按代码去重）
+  const blockCodeList = getBlocksConfig();
+  const groups = MOVEMENT_GROUP_DEFS.map((def) => {
+    const seen = new Set();
+    const stocks = [];
+    for (const item of blockCodeList) {
+      if (!def.blocks.includes(item.blockName)) continue;
+      if (!item.code || item.code === '__block_placeholder__' || seen.has(item.code)) continue;
+      seen.add(item.code);
+      stocks.push({ code: item.code, name: item.name, blockName: item.blockName });
+    }
+    return { ...def, stocks };
+  });
+
+  // 2) 批量拉取实时行情
+  const allCodes = Array.from(new Set(groups.flatMap((g) => g.stocks.map((s) => s.code))));
+  const quoteMap = await fetchTencentMovementQuotes(allCodes);
+
+  // 3) 过滤总市值 + 计算开盘涨幅与差值 + 排序
+  const result = groups.map((def) => ({
+    key: def.key,
+    label: def.label,
+    blocks: def.blocks,
+    monitoredCount: def.stocks.length,
+    stocks: def.stocks
+      .map((s) => {
+        const pureCode = String(s.code).replace(/^[a-zA-Z]+/, '');
+        const q = quoteMap.get(pureCode);
+        if (!q) return null;
+        const openChange = (q.open > 0 && q.prevClose > 0)
+          ? Number((((q.open - q.prevClose) / q.prevClose) * 100).toFixed(2))
+          : null;
+        if (openChange == null) return null;
+        const change = Number.isFinite(q.changePct) ? q.changePct : null;
+        if (change == null) return null;
+        return {
+          code: s.code,
+          name: s.name,
+          blockName: s.blockName,
+          change,
+          openChange,
+          diff: Number((change - openChange).toFixed(2)),
+          marketCapYi: q.marketCapYi,
+        };
+      })
+      .filter(Boolean)
+      .filter((s) => s.marketCapYi != null && s.marketCapYi > MOVEMENT_MIN_MARKET_CAP_YI)
+      .filter((s) => s.diff >= MOVEMENT_MIN_DIFF_PCT)
+      .sort((a, b) => b.diff - a.diff),
+  }));
+
+  return {
+    success: true,
+    updatedAt: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+    minMarketCapYi: MOVEMENT_MIN_MARKET_CAP_YI,
+    minDiffPct: MOVEMENT_MIN_DIFF_PCT,
+    groups: result,
+  };
+};
+
+// 即时异动独立数据源：由前端按与「板块涨跌幅前十」相同的频率（10s）轮询本接口，自行批量取行情计算，
+// 不复用自选股全量监控的数据，也不与其共用请求
 app.get('/api/block_movement', async (req, res) => {
   try {
-    // 1) 从板块配置里取各组监控的成分股（组内跨板块按代码去重）
-    const blockCodeList = getBlocksConfig();
-    const groups = MOVEMENT_GROUP_DEFS.map((def) => {
-      const seen = new Set();
-      const stocks = [];
-      for (const item of blockCodeList) {
-        if (!def.blocks.includes(item.blockName)) continue;
-        if (!item.code || item.code === '__block_placeholder__' || seen.has(item.code)) continue;
-        seen.add(item.code);
-        stocks.push({ code: item.code, name: item.name, blockName: item.blockName });
-      }
-      return { ...def, stocks };
-    });
-
-    // 2) 批量拉取实时行情
-    const allCodes = Array.from(new Set(groups.flatMap((g) => g.stocks.map((s) => s.code))));
-    const quoteMap = await fetchTencentMovementQuotes(allCodes);
-
-    // 3) 过滤总市值 + 计算开盘涨幅与差值 + 排序
-    const result = groups.map((def) => ({
-      key: def.key,
-      label: def.label,
-      blocks: def.blocks,
-      monitoredCount: def.stocks.length,
-      stocks: def.stocks
-        .map((s) => {
-          const pureCode = String(s.code).replace(/^[a-zA-Z]+/, '');
-          const q = quoteMap.get(pureCode);
-          if (!q) return null;
-          const openChange = (q.open > 0 && q.prevClose > 0)
-            ? Number((((q.open - q.prevClose) / q.prevClose) * 100).toFixed(2))
-            : null;
-          if (openChange == null) return null;
-          const change = Number.isFinite(q.changePct) ? q.changePct : null;
-          if (change == null) return null;
-          return {
-            code: s.code,
-            name: s.name,
-            blockName: s.blockName,
-            change,
-            openChange,
-            diff: Number((change - openChange).toFixed(2)),
-            marketCapYi: q.marketCapYi,
-          };
-        })
-        .filter(Boolean)
-        .filter((s) => s.marketCapYi != null && s.marketCapYi > MOVEMENT_MIN_MARKET_CAP_YI)
-        .filter((s) => s.diff >= MOVEMENT_MIN_DIFF_PCT)
-        .sort((a, b) => b.diff - a.diff),
-    }));
-
-    res.json({
-      success: true,
-      updatedAt: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-      minMarketCapYi: MOVEMENT_MIN_MARKET_CAP_YI,
-      minDiffPct: MOVEMENT_MIN_DIFF_PCT,
-      groups: result,
-    });
+    res.json(await buildBlockMovement());
   } catch (error) {
     console.error('获取算力即时异动失败:', error);
     res.status(500).json({ success: false, message: error.message });
@@ -4604,6 +4612,79 @@ app.get('/training_camp/block_stocks', async (req, res) => {
   } catch (error) {
     console.error('获取训练营板块成分股失败:', error);
     res.status(500).json({ success: false, message: error.message || '获取训练营板块成分股失败' });
+  }
+});
+
+// 训练营 - 模式筛选（独立存储，2026-12-06）：与线上 /get_strategy_modes 完全隔离，
+// 只影响训练营回放页的买卖点卡片提醒，不改变线上诊断/飞书所用的策略模式
+app.get('/training_camp/strategy_mode', (req, res) => {
+  res.json({
+    success: true,
+    data: {
+      mode: getTrainingCampMode(),
+      // modes 为多选列表原始值（空数组表示单模式），避免前端把单模式误判为多选
+      modes: getTrainingCampMultiModes(),
+      multi: isTrainingCampMultiMode(),
+    },
+  });
+});
+
+app.post('/training_camp/strategy_mode', (req, res) => {
+  try {
+    const mode = setTrainingCampMode(req.body?.mode);
+    res.json({ success: true, data: { mode, modes: getTrainingCampMultiModes(), multi: isTrainingCampMultiMode() } });
+  } catch (error) {
+    console.error('设置训练营策略模式失败:', error);
+    res.status(500).json({ success: false, message: error.message || '设置失败' });
+  }
+});
+
+app.post('/training_camp/strategy_modes', (req, res) => {
+  try {
+    const modes = setTrainingCampModes(req.body?.modes);
+    res.json({ success: true, data: { modes, multi: modes.length > 0, mode: getTrainingCampMode() } });
+  } catch (error) {
+    console.error('设置训练营多选模式失败:', error);
+    res.status(500).json({ success: false, message: error.message || '设置失败' });
+  }
+});
+
+// 训练营 - 当日买点信号（按所选模式逐个复用线上买点逻辑，返回全天命中时点供回放弹卡）
+app.post('/training_camp/buy_signals', async (req, res) => {
+  try {
+    const { date, modes } = req.body || {};
+    if (!date) return res.status(400).json({ success: false, message: '缺少回放日期' });
+    const signals = await getTrainingCampBuySignals(String(date), modes);
+    res.json({ success: true, signals });
+  } catch (error) {
+    console.error('训练营买点信号诊断失败:', error);
+    res.status(500).json({ success: false, message: error.message || '买点信号诊断失败' });
+  }
+});
+
+// 训练营 - 当前时点各模式买点诊断（手动诊断按钮）
+app.post('/training_camp/buy_diagnosis', async (req, res) => {
+  try {
+    const { date, minute, modes } = req.body || {};
+    if (!date || minute == null) return res.status(400).json({ success: false, message: '缺少日期或时点' });
+    const results = await getTrainingCampBuyDiagnosis(String(date), Number(minute), modes);
+    res.json({ success: true, results });
+  } catch (error) {
+    console.error('训练营买点诊断失败:', error);
+    res.status(500).json({ success: false, message: error.message || '买点诊断失败' });
+  }
+});
+
+// 训练营 - 模拟持仓卖点诊断（极致胜率 / 首板·二板起爆复用线上卖点函数，按回放日期+分钟评估）
+app.post('/training_camp/sell_diagnosis', async (req, res) => {
+  try {
+    const { date, minute, positions } = req.body || {};
+    if (!date || minute == null) return res.status(400).json({ success: false, message: '缺少日期或时点' });
+    const results = await diagnoseTrainingCampSell(String(date), Number(minute), positions);
+    res.json({ success: true, results });
+  } catch (error) {
+    console.error('训练营卖点诊断失败:', error);
+    res.status(500).json({ success: false, message: error.message || '卖点诊断失败' });
   }
 });
 

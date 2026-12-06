@@ -24,6 +24,9 @@ const getBlockCodeStocks = () => {
 };
 
 const groupsFile = path.resolve(__dirname, '../data/training_camp_groups.json');
+// 训练营模式筛选独立存储（2026-12-06 用户要求）：与线上 strategy_mode.json 完全隔离，
+// 训练营切换模式只影响回放页的买卖点卡片提醒，不改变线上诊断/飞书的模式。
+const campModeFile = path.resolve(__dirname, '../data/training_camp_strategy_mode.json');
 // 日常回测策略配置：用户在「策略分类 → 日常回测」弹窗中勾选的策略 id 列表（点该 Tag 时只回测这些策略）
 const dailyStrategiesFile = path.resolve(__dirname, '../data/daily_backtest_strategies.json');
 
@@ -234,6 +237,71 @@ const deleteTrainingCampGroup = (id) => {
   ensureGroupsFile();
   const groups = getTrainingCampGroups().filter(g => g.id !== id);
   fs.writeFileSync(groupsFile, JSON.stringify(groups, null, 2));
+};
+
+// ===== 训练营模式筛选（独立存储，与线上 strategy_mode.json 互不影响）=====
+// 口径与线上完全一致：单模式 mode + 多选列表 modes（非空时按列表并行诊断），
+// 合法值 tech_attack / hot_money_extreme_win / wash_fusion_extreme_odds / ice_rebound
+const CAMP_MODES = ['tech_attack', 'hot_money_extreme_win', 'wash_fusion_extreme_odds', 'ice_rebound'];
+const normalizeCampMode = (value) => (CAMP_MODES.includes(value) ? value : 'tech_attack');
+const normalizeCampModeList = (list) => {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  const out = [];
+  list.forEach((m) => {
+    const next = normalizeCampMode(m);
+    if (CAMP_MODES.includes(m) && !seen.has(next)) {
+      seen.add(next);
+      out.push(next);
+    }
+  });
+  return out;
+};
+
+const readCampModeState = () => {
+  try {
+    if (fs.existsSync(campModeFile)) {
+      const raw = JSON.parse(fs.readFileSync(campModeFile, 'utf-8') || '{}');
+      return raw && typeof raw === 'object' ? raw : {};
+    }
+  } catch (e) {
+    console.error('读取训练营策略模式状态失败:', e.message);
+  }
+  return {};
+};
+
+const writeCampModeState = (mode, modes) => {
+  try {
+    const tmpFile = `${campModeFile}.${process.pid}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify({ mode, modes, updatedAt: new Date().toISOString() }, null, 2));
+    fs.renameSync(tmpFile, campModeFile);
+  } catch (e) {
+    console.error('写入训练营策略模式状态失败:', e.message);
+  }
+};
+
+const initialCampMode = readCampModeState();
+let campMode = normalizeCampMode(initialCampMode.mode);
+let campModes = normalizeCampModeList(initialCampMode.modes);
+
+const getTrainingCampMode = () => campMode;
+// 多选列表原始值（为空表示单模式）；供前端回显下拉与多选弹窗
+const getTrainingCampMultiModes = () => [...campModes];
+// 生效模式集合：多选列表非空时按列表，否则按单模式
+const getTrainingCampModes = () => (campModes.length > 0 ? [...campModes] : [campMode]);
+const isTrainingCampMultiMode = () => campModes.length > 0;
+
+const setTrainingCampMode = (mode) => {
+  campMode = normalizeCampMode(mode);
+  writeCampModeState(campMode, campModes);
+  return campMode;
+};
+
+const setTrainingCampModes = (list) => {
+  campModes = normalizeCampModeList(list);
+  if (campModes.length > 0) campMode = campModes[0];
+  writeCampModeState(campMode, campModes);
+  return [...campModes];
 };
 
 // 读取日常回测策略 id 列表（文件不存在/损坏时返回空数组）
@@ -795,4 +863,12 @@ module.exports = {
   calcDailyMaInfo, // 供重点板块策略为非自选股持仓合成卖出诊断所需的日K衍生字段（口径与自选股完全一致）
   getKlineCached,
   getTrainingCampBlockStocks,
+  // 训练营模式筛选（独立于线上策略模式）
+  CAMP_MODES,
+  getTrainingCampMode,
+  getTrainingCampMultiModes,
+  getTrainingCampModes,
+  isTrainingCampMultiMode,
+  setTrainingCampMode,
+  setTrainingCampModes,
 };

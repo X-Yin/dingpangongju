@@ -82,19 +82,25 @@ const maxConsecutiveBelow = (points, threshold) => {
   return { maxRun, maxStart };
 };
 
-const checkWashSellPointDetailed = async (code, costPrice, buyDate, strategy = 'first_board_wash') => {
+const checkWashSellPointDetailed = async (code, costPrice, buyDate, strategy = 'first_board_wash', opts = {}) => {
   const meta = STRATEGY_META[strategy] || STRATEGY_META.first_board_wash;
   const isSecondBoard = strategy === 'second_board_wash';
   try {
-    const targetDay = dayjs();
+    // 回放参数（训练营）：按指定历史交易日 + 分钟评估，不传时保持线上「今天/当前时钟」口径
+    const replayDate = opts.replayDate && /^\d{8}$/.test(String(opts.replayDate).replace(/-/g, ''))
+      ? String(opts.replayDate).replace(/-/g, '') : null;
+    const replayMinute = Number.isFinite(Number(opts.replayMinute)) && Number(opts.replayMinute) > 0
+      ? Number(opts.replayMinute) : null;
+    const targetDay = replayDate ? dayjs(replayDate) : dayjs();
     const dateNum = Number(targetDay.format('YYYYMMDD'));
     const dateStr = targetDay.format('YYYYMMDD');
-    const nowMinute = targetDay.hour() * 100 + targetDay.minute();
+    const nowMinute = replayMinute != null ? replayMinute : (targetDay.hour() * 100 + targetDay.minute());
 
-    // 1) 今日分时（现价 / 昨收 / 分钟序列）
+    // 1) 今日分时（现价 / 昨收 / 分钟序列）；回放时截断到回放分钟
     let t = null;
     try { t = await loadTlinePoints(code, dateNum); } catch (e) { t = null; }
-    const points = (t && Array.isArray(t.points) ? t.points : []).filter((p) => p.lastPx > 0);
+    const points = (t && Array.isArray(t.points) ? t.points : [])
+      .filter((p) => p.lastPx > 0 && (replayMinute == null || p.minute == null || p.minute <= replayMinute));
     const preclose = t && t.preclose > 0 ? Number(t.preclose) : null;
     if (points.length === 0 || preclose == null) {
       return {
@@ -217,7 +223,8 @@ const checkWashSellPointDetailed = async (code, costPrice, buyDate, strategy = '
     ));
 
     const closeEvalNow = nowMinute >= CLOSE_EVAL_MINUTE;
-    const closePx = todayIdx >= 0 ? Number(bars[todayIdx].c) : lastPx;
+    // 回放时不使用「当日已收盘K线收盘价」近似（历史日期的日K已是收盘价），改用回放分钟现价
+    const closePx = (todayIdx >= 0 && replayMinute == null) ? Number(bars[todayIdx].c) : lastPx;
     const todayPct = preclose > 0 && closePx > 0 ? round2(((closePx - preclose) / preclose) * 100) : null;
     const todayLimitUp = todayPct != null && todayPct >= thr;
 
@@ -306,12 +313,12 @@ const checkWashSellPointDetailed = async (code, costPrice, buyDate, strategy = '
   }
 };
 
-const checkFirstBoardWashSellPointDetailed = (code, costPrice = null, buyDate = null) => (
-  checkWashSellPointDetailed(code, costPrice, buyDate, 'first_board_wash')
+const checkFirstBoardWashSellPointDetailed = (code, costPrice = null, buyDate = null, opts = {}) => (
+  checkWashSellPointDetailed(code, costPrice, buyDate, 'first_board_wash', opts)
 );
 
-const checkSecondBoardWashSellPointDetailed = (code, costPrice = null, buyDate = null) => (
-  checkWashSellPointDetailed(code, costPrice, buyDate, 'second_board_wash')
+const checkSecondBoardWashSellPointDetailed = (code, costPrice = null, buyDate = null, opts = {}) => (
+  checkWashSellPointDetailed(code, costPrice, buyDate, 'second_board_wash', opts)
 );
 
 module.exports = {

@@ -1457,3 +1457,48 @@ $gda-mono: 'SF Mono', 'JetBrains Mono', Monaco, Consolas, monospace;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 18px rgba(251, 146, 60, 0.45);
   }
 }
+
+/* 训练营回放：全局买点卡片内的「增加模拟持仓」模块（与线上卡片同一组件） */
+.gda-sim-add-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gda-sim-count {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* 卡片是深色渐变底，输入框/前缀/下拉统一保证可读对比度 */
+.gda-sim-add-row .ant-input-number {
+  background: #fff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.gda-sim-add-row .ant-input-number-input {
+  color: #12213a;
+}
+
+.gda-sim-add-row .ant-input-number-group-addon,
+.gda-sim-add-row .ant-input-number-addon {
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #12213a !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  font-weight: 600;
+}
+
+.gda-sim-add-row .ant-select-selector {
+  background: #fff !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+.gda-sim-added {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #fde68a;
+}

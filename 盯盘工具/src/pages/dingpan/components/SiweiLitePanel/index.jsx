@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Card, Empty, Modal, Popover, Select, Spin, Switch, Tooltip } from 'antd';
-import { ExpandOutlined, ReloadOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { QuestionCircleOutlined, ReloadOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import { getThemeColor } from '../../../../utils/theme';
@@ -11,11 +11,12 @@ import toast from '../../../../components/Toast';
 const API_BASE = ``;
 // 每 5 分钟轮询一次最新连板网数据
 const POLL_INTERVAL = 5 * 60 * 1000;
-// 「即时异动」视图每 1 分钟轮询一次
-const MOVEMENT_POLL_INTERVAL = 60 * 1000;
+// 「即时异动」独立数据源，与「板块涨跌幅前十」同频（10s）轮询计算
+const MOVEMENT_POLL_INTERVAL = 10 * 1000;
 // 视图筛选：即时异动（默认）/ 大盘题材
 const VIEW_MOVEMENT = 'movement';
 const VIEW_THEME = 'theme';
+const EMPTY_MOVEMENT = { groups: [], updatedAt: '', minMarketCapYi: 300, minDiffPct: 1 };
 const VIEW_OPTIONS = [
     { value: VIEW_MOVEMENT, label: '即时异动' },
     { value: VIEW_THEME, label: '大盘题材' },
@@ -183,8 +184,9 @@ const SiweiLitePanel = ({ onStockClick, height }) => {
     const inFlightRef = useRef(false);
     const mountedRef = useRef(true);
 
-    // 即时异动数据（国产算力 / 海外算力 两组）
-    const [movement, setMovement] = useState({ groups: [], updatedAt: '', minMarketCapYi: 300, minDiffPct: 1 });
+    // 即时异动数据（国产算力 / 海外算力 两组）：独立数据源，与「板块涨跌幅前十」同频（10s）轮询计算，
+    // 不复用自选股全量监控的数据与请求
+    const [movement, setMovement] = useState(EMPTY_MOVEMENT);
     const [movementLoading, setMovementLoading] = useState(true);
     const [movementRefreshing, setMovementRefreshing] = useState(false);
     const movementInFlightRef = useRef(false);
@@ -194,6 +196,7 @@ const SiweiLitePanel = ({ onStockClick, height }) => {
     // 9:32 异动监控开关（持久化，开启后每交易日 9:32 自动弹出详情）
     const [monitorEnabled, setMonitorEnabled] = useState(readMonitorEnabled);
 
+    // 手动刷新按钮触发（manual=true 时带提示与转圈）
     const fetchMovement = useCallback(async (manual = false) => {
         if (movementInFlightRef.current) return;
         movementInFlightRef.current = true;
@@ -318,7 +321,7 @@ const SiweiLitePanel = ({ onStockClick, height }) => {
         };
     }, [fetchAll, viewMode]);
 
-    // 即时异动视图：每 1 分钟轮询一次后端接口
+    // 即时异动视图：与「板块涨跌幅前十」同频（10s）独立轮询
     useEffect(() => {
         if (viewMode !== VIEW_MOVEMENT) return undefined;
         movementMountedRef.current = true;
@@ -627,16 +630,36 @@ const SiweiLitePanel = ({ onStockClick, height }) => {
                 title={(
                     <div
                         className={`slp-title${viewMode === VIEW_MOVEMENT ? ' slp-title-clickable' : ''}`}
-                        title={viewMode === VIEW_MOVEMENT ? '点击查看放大版即时异动详情' : undefined}
                         onClick={() => {
                             if (viewMode !== VIEW_MOVEMENT) return;
                             setDetailOpen(true);
-                            fetchMovement();
                         }}
                     >
                         <ThunderboltOutlined style={{ color: getThemeColor() }} />
-                        <span>{viewMode === VIEW_MOVEMENT ? '即时异动' : '大盘题材'}</span>
-                        {viewMode === VIEW_MOVEMENT && <ExpandOutlined className="slp-title-expand" />}
+                        <span title={viewMode === VIEW_MOVEMENT ? '点击查看放大版即时异动详情' : undefined}>
+                            {viewMode === VIEW_MOVEMENT ? '即时异动' : '大盘题材'}
+                        </span>
+                        {viewMode === VIEW_MOVEMENT && (
+                            <Tooltip
+                                placement="bottom"
+                                title={(
+                                    <div className="slp-mv-tip">
+                                        <div>监控重点板块中的算力成分股：</div>
+                                        <div>· 国产算力：华为 / 国产超节点 / 半导体</div>
+                                        <div>· 海外算力：MPO / PCB / 光纤 / CCL / 光通信 / 电子布 / 铜箔 / 先进封装</div>
+                                        <div>· 仅保留总市值 &gt; {movement.minMarketCapYi} 亿的股票</div>
+                                        <div>· 异动幅度 = 当前涨幅 − 开盘涨幅，差值 ≥ {movement.minDiffPct}% 视为异动，按差值从高到低排序</div>
+                                        <div>· 开启底部「9:32 监控」开关后，每个交易日 9:32 自动切换到即时异动并弹出放大版详情</div>
+                                        <div>每 10 秒刷新一次（与板块涨跌幅前十同频）；点击标题可查看放大版详情。</div>
+                                    </div>
+                                )}
+                            >
+                                <QuestionCircleOutlined
+                                    className="slp-title-question"
+                                    onClick={(e) => e.stopPropagation()}
+                                />
+                            </Tooltip>
+                        )}
                     </div>
                 )}
                 extra={(

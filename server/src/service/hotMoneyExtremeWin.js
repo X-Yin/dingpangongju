@@ -146,12 +146,15 @@ const resolveTargetDay = (targetDate) => {
 // ============================================================
 // 共享上下文：池 + 死叉信息 + 盘中实时打分（一次算出供列表 / 买点诊断复用）
 // ============================================================
-const fetchExtremeWinContext = async (targetDate = null, buyCutoffMinute = BUY_CUTOFF_MINUTE) => {
+const fetchExtremeWinContext = async (targetDate = null, buyCutoffMinute = BUY_CUTOFF_MINUTE, opts = {}) => {
   const targetDay = resolveTargetDay(targetDate);
   const dateStr = targetDay.format('YYYYMMDD');
   const dateNum = Number(dateStr);
   const isToday = dateStr === dayjs().format('YYYYMMDD');
-  const afterClose = !isToday || isAfterMarketClose();
+  // 回放分钟（训练营历史回放用）：传入后按该分钟逐桶复算，历史日期也按盘中口径评估（不按收盘定格）
+  const replayMinute = Number.isFinite(Number(opts && opts.replayMinute)) && Number(opts.replayMinute) > 0
+    ? Number(opts.replayMinute) : null;
+  const afterClose = replayMinute != null ? false : (!isToday || isAfterMarketClose());
 
   // 1) 候选池（过去 10/20 交易日连板准入：流通市值 > 100 亿元者两连板（连板数 ≥ 2）+ 含该连板日的 5 日累计涨幅 > 45%，其余需四连板及以上；
   //    10 日最大涨幅窗口「从第一天涨停的前一交易日收盘价起算」（2026-10-31 与回测同口径）；
@@ -221,7 +224,15 @@ const fetchExtremeWinContext = async (targetDate = null, buyCutoffMinute = BUY_C
         if (Number.isFinite(m) && m > maxMinute) maxMinute = m;
       }
     }
-    if (maxMinute > 0) {
+    if (replayMinute != null) {
+      // 回放：口径分钟取回放分钟对齐到的 3 分钟桶，最新分时分钟取「截至回放分钟的最后一条」
+      for (const t of tlineList) {
+        for (const p of ((t && t.points) || [])) {
+          if (p.minute <= replayMinute && p.minute > latestTlineMinute) latestTlineMinute = p.minute;
+        }
+      }
+      minute = resolveEvalMinute(replayMinute) || resolveEvalMinute(latestTlineMinute) || replayMinute;
+    } else if (maxMinute > 0) {
       latestTlineMinute = maxMinute;
       minute = resolveEvalMinute(currentClockMinute())
         || resolveEvalMinute(maxMinute)
@@ -236,78 +247,17 @@ const fetchExtremeWinContext = async (targetDate = null, buyCutoffMinute = BUY_C
   let indexSlope = null;
   try { indexSlope = await getIceMa3SlopeIntraday(dateStr, minute); } catch (e) { indexSlope = null; }
 
-  const rows = poolStocks.map((s, i) => {
-    const code = s.code;
-    const t = tlineList[i] || { preclose: null, points: [] };
-    const points = t.points || [];
-    const preclose = t.preclose;
-    const stockMinute = afterClose
-      ? CLOSE_MINUTE
-      : (points.length > 0 ? minute : CLOSE_MINUTE);
-
-    let avg3Vol = null;
-    try { avg3Vol = stockPriorAvgVolume(code, dateNum, 3); } catch (e) { avg3Vol = null; }
-
-    const diff = points.length > 0 ? diffAtMinute(points, preclose, code, stockMinute, avg3Vol) : null;
-    const idxT = idxTlineMap.get(iceResilienceIndexCode(code)) || { points: [] };
-    const strength = points.length > 0 ? strengthAtMinute(t, stockMinute, code, idxT.points) : null;
-    const delta = (diff && strength) ? round2(strength.score - diff.score) : null;
-
-    const atPt = points.length > 0 ? priceAtMinute(points, stockMinute) : null;
-    const px = atPt ? round2(atPt.lastPx) : null;
-    const change = (preclose > 0 && px != null) ? round2(((px - preclose) / preclose) * 100) : null;
-    const aRaw = strength ? strength.aRaw : null;
-    const isLimitUp = strength
-      ? !!strength.limitUp
-      : (change != null && change > limitUpThresholdOf(code));
-    const abnormalWarn = evalAbnormalWarn(abnormalBases.get(code), px);
-
-    const cross = crossInfos[i] || null;
-    // 买点前置：死叉 + 未被历史消耗 + 上个交易日 delta>30 时须放量
-    const crossPassed = !!(cross && cross.hasCross && !cross.consumed && cross.prevDayVolumeOk);
-    // 竞价低开门禁：上个交易日强度分 > 60 时，当日竞价低开须 ≥ -3%
-    const gatePassed = !cross
-      || cross.prevDayStrength == null
-      || cross.prevDayStrength <= PREV_STRENGTH_GAP_GATE
-      || (aRaw != null && aRaw >= OPEN_GAP_MIN_PCT);
-    // 龙头列表口径 = 池筛选 + 死叉前置 + 竞价门禁（除 delta≥30 与上证斜率>0 外全部满足）
-    const listPassed = crossPassed && gatePassed;
-    const deltaOk = delta != null && delta >= DELTA_MIN;
-    // 2026-10-20 用户新增：买入截止后不买——买入窗口关闭时买点一律不命中（与回测引擎同口径）
-    // 2026-11-02 用户新增：临近严重异动（剩余空间 ≤ 10%）不买
-    // 与回测 evalBucket → 买入分支同口径：涨停不可买（回测 finalPick 明确跳过 limitUp）
-    const buyPointHit = listPassed && deltaOk && !isLimitUp && indexSlope != null && indexSlope > 0 && buyWindowOpen && !abnormalWarn.blocked;
-
-    return {
-      code,
-      stockName: s.name || code,
-      name: s.name || code,
-      board: s.board || '',
-      lianbanCount: s.lianbanCount || 0,
-      preclose: round2(preclose),
-      px,
-      change,
-      aRaw,
-      isLimitUp,
-      diffScore: diff ? diff.score : null,
-      strengthScore: strength ? strength.score : null,
-      delta,
-      diffDetail: diff,
-      strengthDetail: strength,
-      crossInfo: cross ? {
-        crossDate: cross.crossIdx >= 0 ? cross.dates[cross.crossIdx] : null,
-        hitCount: cross.hitCount,
-        prevDayDelta: cross.prevDayDelta,
-        prevDayVolumeOk: cross.prevDayVolumeOk,
-        prevDayStrength: cross.prevDayStrength,
-        deltas: cross.deltas,
-        dates: cross.dates,
-      } : null,
-      listPassed,
-      buyPointHit,
-      abnormalWarn,
-      minute: stockMinute,
-    };
+  const rows = buildExtremeWinRows({
+    poolStocks,
+    tlineList,
+    idxTlineMap,
+    crossInfos,
+    abnormalBases,
+    dateNum,
+    minute,
+    buyWindowOpen,
+    indexSlope,
+    useCloseMinute: afterClose,
   });
 
   return {
@@ -322,8 +272,92 @@ const fetchExtremeWinContext = async (targetDate = null, buyCutoffMinute = BUY_C
     indexSlope,
     pool,
     rows,
+    // 逐分钟复算（训练营回放）复用的上下文原料
+    poolStocks,
+    tlineList,
+    idxTlineMap,
+    crossInfos,
+    abnormalBases,
   };
 };
+
+// 单分钟打分：按 poolStocks 逐只计算差劲分/强度分/delta 与买点命中（线上实时与回放共用同一份口径）
+const buildExtremeWinRows = ({
+  poolStocks, tlineList, idxTlineMap, crossInfos, abnormalBases, dateNum,
+  minute, buyWindowOpen, indexSlope, useCloseMinute,
+}) => (poolStocks || []).map((s, i) => {
+  const code = s.code;
+  const t = tlineList[i] || { preclose: null, points: [] };
+  const points = t.points || [];
+  const preclose = t.preclose;
+  const stockMinute = useCloseMinute
+    ? CLOSE_MINUTE
+    : (points.length > 0 ? minute : CLOSE_MINUTE);
+
+  let avg3Vol = null;
+  try { avg3Vol = stockPriorAvgVolume(code, dateNum, 3); } catch (e) { avg3Vol = null; }
+
+  const diff = points.length > 0 ? diffAtMinute(points, preclose, code, stockMinute, avg3Vol) : null;
+  const idxT = idxTlineMap.get(iceResilienceIndexCode(code)) || { points: [] };
+  const strength = points.length > 0 ? strengthAtMinute(t, stockMinute, code, idxT.points) : null;
+  const delta = (diff && strength) ? round2(strength.score - diff.score) : null;
+
+  const atPt = points.length > 0 ? priceAtMinute(points, stockMinute) : null;
+  const px = atPt ? round2(atPt.lastPx) : null;
+  const change = (preclose > 0 && px != null) ? round2(((px - preclose) / preclose) * 100) : null;
+  const aRaw = strength ? strength.aRaw : null;
+  const isLimitUp = strength
+    ? !!strength.limitUp
+    : (change != null && change > limitUpThresholdOf(code));
+  const abnormalWarn = evalAbnormalWarn(abnormalBases.get(code), px);
+
+  const cross = crossInfos[i] || null;
+  // 买点前置：死叉 + 未被历史消耗 + 上个交易日 delta>30 时须放量
+  const crossPassed = !!(cross && cross.hasCross && !cross.consumed && cross.prevDayVolumeOk);
+  // 竞价低开门禁：上个交易日强度分 > 60 时，当日竞价低开须 ≥ -3%
+  const gatePassed = !cross
+    || cross.prevDayStrength == null
+    || cross.prevDayStrength <= PREV_STRENGTH_GAP_GATE
+    || (aRaw != null && aRaw >= OPEN_GAP_MIN_PCT);
+  // 龙头列表口径 = 池筛选 + 死叉前置 + 竞价门禁（除 delta≥30 与上证斜率>0 外全部满足）
+  const listPassed = crossPassed && gatePassed;
+  const deltaOk = delta != null && delta >= DELTA_MIN;
+  // 2026-10-20 用户新增：买入截止后不买——买入窗口关闭时买点一律不命中（与回测引擎同口径）
+  // 2026-11-02 用户新增：临近严重异动（剩余空间 ≤ 10%）不买
+  // 与回测 evalBucket → 买入分支同口径：涨停不可买（回测 finalPick 明确跳过 limitUp）
+  const buyPointHit = listPassed && deltaOk && !isLimitUp && indexSlope != null && indexSlope > 0 && buyWindowOpen && !abnormalWarn.blocked;
+
+  return {
+    code,
+    stockName: s.name || code,
+    name: s.name || code,
+    board: s.board || '',
+    lianbanCount: s.lianbanCount || 0,
+    preclose: round2(preclose),
+    px,
+    change,
+    aRaw,
+    isLimitUp,
+    diffScore: diff ? diff.score : null,
+    strengthScore: strength ? strength.score : null,
+    delta,
+    diffDetail: diff,
+    strengthDetail: strength,
+    crossInfo: cross ? {
+      crossDate: cross.crossIdx >= 0 ? cross.dates[cross.crossIdx] : null,
+      hitCount: cross.hitCount,
+      prevDayDelta: cross.prevDayDelta,
+      prevDayVolumeOk: cross.prevDayVolumeOk,
+      prevDayStrength: cross.prevDayStrength,
+      deltas: cross.deltas,
+      dates: cross.dates,
+    } : null,
+    listPassed,
+    buyPointHit,
+    abnormalWarn,
+    minute: stockMinute,
+  };
+});
 
 const byDeltaDesc = (a, b) => ((b.delta == null ? -Infinity : b.delta) - (a.delta == null ? -Infinity : a.delta));
 
@@ -1002,6 +1036,55 @@ const getExtremeWinBuyPointChecks = async (targetDate = null, refresh = false, b
 };
 
 // ============================================================
+// 训练营回放：按 3 分钟桶逐桶复算当日买点命中（与线上实时共用 buildExtremeWinRows / buildExtremeWinChecks，
+// 因此训练营能命中的时点线上同数据也必然命中）；返回当日每次「由未命中转为命中」的信号，
+// 供训练营回放在对应分钟弹买点卡片。仅训练营调用，线上实时链路不经过本函数（默认行为不变）。
+// ============================================================
+const scanExtremeWinDaySignals = async (targetDate, opts = {}) => {
+  const buyCutoffMinute = Number.isFinite(Number(opts.buyCutoffMinute)) ? Number(opts.buyCutoffMinute) : BUY_CUTOFF_MINUTE;
+  const ctx = await fetchExtremeWinContext(targetDate, buyCutoffMinute, { replayMinute: 930 });
+  const slots = THREE_MINUTE_SLOTS.filter((m) => m >= 930 && m <= buyCutoffMinute);
+  const signals = [];
+  let prevHit = false;
+  for (const minute of slots) {
+    let indexSlope = null;
+    try { indexSlope = await getIceMa3SlopeIntraday(ctx.dateStr, minute); } catch (e) { indexSlope = null; }
+    const rows = buildExtremeWinRows({
+      poolStocks: ctx.poolStocks,
+      tlineList: ctx.tlineList,
+      idxTlineMap: ctx.idxTlineMap,
+      crossInfos: ctx.crossInfos,
+      abnormalBases: ctx.abnormalBases,
+      dateNum: ctx.dateNum,
+      minute,
+      buyWindowOpen: true,
+      indexSlope,
+      useCloseMinute: false,
+    });
+    const hit = rows.some((r) => r.buyPointHit);
+    if (hit && !prevHit) {
+      const notLimitUp = rows.filter((r) => r.listPassed && !r.isLimitUp).sort(byDeltaDesc);
+      const candidate = notLimitUp[0] || rows.filter((r) => r.listPassed)[0] || rows[0] || null;
+      const checks = buildExtremeWinChecks({
+        ...ctx, minute, rows, indexSlope, buyWindowOpen: true, afterClose: false, buyGateMinute: minute, buyCutoffMinute,
+      }, candidate);
+      signals.push({
+        minute,
+        checks,
+        allPassed: true,
+        passedCount: checks.filter((c) => c.passed).length,
+        totalCheckCount: checks.length,
+        conclusion: '龙头池出现完整买点标的（强度分 − 差劲分 ≥ 30 且上证 3 日线斜率为正），可关注买入时机。分仓管理是最后一道防火墙。',
+        stocks: rows.filter((r) => r.buyPointHit).sort(byDeltaDesc).slice(0, 3)
+          .map((r) => ({ code: r.code, name: r.stockName, price: r.px, change: r.change })),
+      });
+    }
+    prevHit = hit;
+  }
+  return signals;
+};
+
+// ============================================================
 // 卖点诊断 10 条（完整龙头战法 9 条 + ⑪竞价大幅低开后冲高回落即卖）；不调用 buySellDiagnose.checkSellPointDetailed（口径不同）
 // ============================================================
 const mkCond = (name, satisfied, detail, extra = {}) => ({
@@ -1016,14 +1099,21 @@ const checkExtremeWinSellPointDetailed = async (code, costPrice = null, buyDate 
     const holdDays = 3;
     const weakCondName = `持仓第 ${holdDays} 日未拉开 +10%`;
     const modeName = '龙头战法';
-    const targetDay = resolveTargetDay(null);
+    // 回放参数（训练营）：按指定历史交易日 + 分钟评估，不传时保持线上「今天」口径
+    const replayDate = opts.replayDate && /^\d{8}$/.test(String(opts.replayDate).replace(/-/g, ''))
+      ? String(opts.replayDate).replace(/-/g, '') : null;
+    const replayMinute = Number.isFinite(Number(opts.replayMinute)) && Number(opts.replayMinute) > 0
+      ? Number(opts.replayMinute) : null;
+    const targetDay = replayDate ? dayjs(replayDate) : resolveTargetDay(null);
     const dateStr = targetDay.format('YYYYMMDD');
     const dateNum = Number(dateStr);
     const isToday = dateStr === dayjs().format('YYYYMMDD');
-    const afterClose = !isToday || isAfterMarketClose();
+    const afterClose = replayMinute != null ? false : (!isToday || isAfterMarketClose());
 
     const t = await loadTlinePointsStrict(code, dateNum);
-    const points = t.points || [];
+    const points = replayMinute != null
+      ? (t.points || []).filter(p => p.minute != null && p.minute <= replayMinute)
+      : (t.points || []);
     const preclose = t.preclose;
     const mins = points.filter(p => p.lastPx > 0);
 
@@ -1356,6 +1446,7 @@ module.exports = {
   ATTACK_DEFENSE_BUY_CUTOFF_MINUTE,
   getHotMoneyLeaderList,
   getExtremeWinBuyPointChecks,
+  scanExtremeWinDaySignals,
   checkExtremeWinSellPointDetailed,
   clearTodayTlineCache,
   // 2026-11-16 新增：线上路由每次重算龙头列表 / 候选股前清掉 stock.js 的实时分时缓存

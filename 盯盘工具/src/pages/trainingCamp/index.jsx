@@ -15,11 +15,15 @@ import StockChangeMonitor from '../dingpan/components/StockChangeMonitor';
 import MultiStockTimeLineModal from '../../components/MultiStockTimeLineModal';
 import StockKLineModal from '../../components/StockKLineModal';
 import BlockChangeBoard from './components/BlockChangeBoard';
-import BuyPointCheckModal from './components/BuyPointCheckModal';
-import SellPointCheckModal from './components/SellPointCheckModal';
 import SimPositionsModal from './components/SimPositionsModal';
-import runBuyPointDiagnosis from './utils/buyPointChecks';
+// 回放命中的买卖点统一走 App 根组件的全局诊断卡片（GlobalDiagnosisAlert），与线上同一组件
+import { pushReplayDiagnosis, registerReplaySimPositionHandler } from '../../components/GlobalDiagnosisAlert/replayBridge';
 import runSellPointDiagnosis from './utils/sellPointChecks';
+import {
+  useCampMode,
+  useCampModes,
+  loadCampModesFromBackend,
+} from './utils/campStrategyMode';
 import { ensureReplayMinuteTlineByDate, subscribeMinuteTlineUpdate } from '../../utils/replayResilience';
 import './index.scss';
 import toast from '../../components/Toast';
@@ -27,6 +31,41 @@ import toast from '../../components/Toast';
 const SIM_POSITIONS_KEY = 'trainingCamp_simPositions';
 const SELECTED_DATE_KEY = 'trainingCamp_selectedDate';
 const CURRENT_INDEX_KEY = 'trainingCamp_currentIndex';
+
+// 卖点策略与买点模式映射（与线上 sellPointPushService.resolveSellStrategy 完全一致）：
+//   极致胜率顺周期 extreme_win_pro / 首板起爆 first_board_wash / 二板起爆 second_board_wash 的诊断复用后端线上函数；
+//   科技进攻 tech_attack / 冰点反弹 ice_rebound 走回放镜像（冰点反弹 = 通用卖点 + 低于成本价即卖）
+const MODE_SELL_STRATEGY = {
+  tech_attack: 'tech_attack',
+  hot_money_extreme_win: 'extreme_win_pro',
+  wash_fusion_extreme_odds: 'first_board_wash',
+  ice_rebound: 'ice_rebound',
+};
+const BACKEND_SELL_STRATEGIES = ['extreme_win_pro', 'extreme_win_reverse', 'first_board_wash', 'second_board_wash'];
+const sellStrategyOf = (p) => p?.sellStrategy || MODE_SELL_STRATEGY[p?.buyMode] || 'tech_attack';
+const needsBackendSell = (p) => BACKEND_SELL_STRATEGIES.includes(sellStrategyOf(p));
+const sellOptsOf = (p) => (sellStrategyOf(p) === 'ice_rebound' ? { costLinePct: 0, disableCostLineSelfRescue: true } : {});
+
+// 卖点诊断结果 → 全局卖点卡片数据结构（全局卡片读 detail.closePrice / detail.change / costPrice）
+const toGlobalSellResult = (r, position) => ({
+  positionId: r.positionId || position?.id,
+  stockName: r.stockName,
+  code: r.code,
+  buyMode: r.buyMode || position?.buyMode || null,
+  detail: {
+    closePrice: r.closePrice != null ? r.closePrice : (r.detail?.closePrice ?? null),
+    change: r.change != null ? r.change : (r.detail?.change ?? null),
+  },
+  costPrice: r.costPrice != null ? r.costPrice : (position?.buyPrice ?? null),
+  buyDate: position?.buyDate || r.buyDate || null,
+  buyTime: position?.buyDisplayTime || r.buyTime || null,
+  returnRate: r.returnRate != null ? r.returnRate : null,
+  conditions: r.conditions || [],
+  conclusion: r.conclusion || '',
+  reasons: r.reasons,
+  displayTime: r.displayTime || '',
+  isSell: true,
+});
 
 const parseMoneyValue = (val) => {
   if (typeof val === 'number') return val;
@@ -59,7 +98,6 @@ const TrainingCamp = () => {
   // 展开/收起时卸载并重新挂载主力资金与成交量图表（key 递增触发重渲染重建）
   const [chartEpoch, setChartEpoch] = useState(0);
   const prevExpandedRef = useRef(isMainMoneyExpanded);
-  const [buyPointModal, setBuyPointModal] = useState({ open: false, result: null });
   const buyPointWasPlayingRef = useRef(false);
   const isPlayingRef = useRef(false);
   // 模拟持仓（useState 初始化时从 localStorage 恢复，避免挂载时保存 effect 先写入空数组覆盖）
@@ -74,10 +112,25 @@ const TrainingCamp = () => {
     return [];
   });
   const simPositionsRef = useRef([]);
-  const [sellPointModal, setSellPointModal] = useState({ open: false, results: [] });
+  // 卖点卡片是否正在全局卡片中展示（避免同一时点重复注入）
   const sellPointModalRef = useRef({ open: false, results: [] });
+  const currentSellResultsRef = useRef([]);
   const [simPositionsModalOpen, setSimPositionsModalOpen] = useState(false);
   const sellAlertWasPlayingRef = useRef(false);
+  // 全局买点卡片是否正在展示（回放注入；关闭后恢复播放）
+  const buyAlertOpenRef = useRef(false);
+
+  // ===== 模式筛选（训练营独立存储，与线上开盘实战互不影响）=====
+  const campMode = useCampMode();
+  const campModes = useCampModes();
+  const activeModes = useMemo(() => (campModes.length > 0 ? campModes : [campMode]), [campModes, campMode]);
+  const activeModesKey = activeModes.join(',');
+  // 当日买点信号：按所选模式（含多选）从后端取，全部复用线上买点诊断逻辑（同数据线上也必然命中）
+  const [buySignals, setBuySignals] = useState([]);
+  const buySignalsRef = useRef([]);
+  // 待弹出的买点信号队列（同一时间桶可能多模式同时命中，逐个弹卡）
+  const pendingBuyRef = useRef([]);
+  const shownBuyKeysRef = useRef(new Set());
 
   const mainMoneyContainerRef = useRef(null);
   const mainMoneyChartRef = useRef(null);
@@ -101,7 +154,24 @@ const TrainingCamp = () => {
       if (list.length > 0) setSelectedDate(readSavedDate(list));
     }).catch(() => toast.error('获取可回放日期失败'));
     axios.get(`/training_camp/groups`).then(r => setGroups(Array.isArray(r.data) ? r.data : [])).catch(() => {});
+    // 训练营模式筛选与后端对账（保证「页面所选模式 = 实际诊断模式」）
+    loadCampModesFromBackend();
   }, []);
+
+  // 日期或模式变化时重新拉取当日买点信号（后端按模式复用线上买点逻辑，结果按日期+模式缓存）
+  useEffect(() => {
+    if (!selectedDate) return;
+    shownBuyKeysRef.current = new Set();
+    pendingBuyRef.current = [];
+    let alive = true;
+    axios.post('/training_camp/buy_signals', { date: selectedDate, modes: activeModes })
+      .then(r => { if (alive) setBuySignals(Array.isArray(r.data?.signals) ? r.data.signals : []); })
+      .catch(() => { if (alive) setBuySignals([]); });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedDate, activeModesKey]);
+
+  useEffect(() => { buySignalsRef.current = buySignals; }, [buySignals]);
 
   // 读取上次缓存的日期：若仍在可选日期列表内则恢复，否则回退到最新一天
   const readSavedDate = (list) => {
@@ -180,35 +250,122 @@ const TrainingCamp = () => {
     restoreRef.current = true;
   }, [campData, timeBuckets, selectedDate, seek]);
 
-  // 每切换到一个时间桶自动运行一次买点诊断，命中则弹出弹窗并暂停播放
-  useEffect(() => {
-    if (!campData || timeBuckets.length === 0 || currentIndex < 1) return;
-    const result = runBuyPointDiagnosis(timeBuckets, currentIndex, campData);
-    // 触发条件：前置检查全部通过（allPassed，与逻辑）；尾盘抄底或逻辑分支已移除
-    if (result?.data?.allPassed === true) {
-      buyPointWasPlayingRef.current = isPlayingRef.current;
-      if (isPlayingRef.current) pause();
-      setBuyPointModal({ open: true, result: result.data });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentIndex, campData, timeBuckets]);
+  // 把一条回放买点信号注入全局买点诊断卡片（GlobalDiagnosisAlert，与线上同一张卡片）
+  const pushBuyAlert = useCallback((signal) => {
+    const timeKey = String(signal.timeKey || '').padStart(6, '0');
+    const displayTime = signal.displayTime || '';
+    // 科技进攻命中信号不带个股（线上由后端补榜单）：回放用当前时间桶自选股兜底，便于在卡片里直接加入模拟持仓
+    const baseStocks = (signal.stocks && signal.stocks.length > 0)
+      ? signal.stocks
+      : (currentBucket?.stockChanges || []).map(s => ({ code: s.code, name: s.name, price: s.lastPx }));
+    buyAlertOpenRef.current = true;
+    pushReplayDiagnosis({
+      kind: 'buy',
+      mode: signal.mode,
+      bucket: timeKey,
+      targetDate: String(campData?.date || ''),
+      timeKey,
+      displayTime,
+      sellStrategy: signal.sellStrategy || null,
+      data: {
+        checks: signal.checks || [],
+        allPassed: true,
+        passedCount: signal.passedCount,
+        totalCheckCount: signal.totalCheckCount,
+        conclusion: signal.conclusion || '',
+        timestamp: displayTime,
+        rules: {},
+        sourceLabel: signal.mode === 'ice_rebound' ? '冰点反弹' : undefined,
+      },
+      stocks: baseStocks.map((s) => {
+        const px = s.price != null ? Number(s.price) : null;
+        const isSecondBoard = signal.sellStrategy === 'second_board_wash';
+        const isFirstBoard = signal.sellStrategy === 'first_board_wash';
+        return {
+          code: s.code,
+          stockName: s.name || s.stockName || s.code,
+          name: s.name || s.stockName || s.code,
+          buyPrice: px,
+          price: px,
+          change: s.change != null ? Number(s.change) : null,
+          isTechPick: signal.mode === 'tech_attack',
+          minute: displayTime,
+          source: isSecondBoard ? 'second_board_wash' : (isFirstBoard ? 'first_board_wash' : undefined),
+          sourceLabel: isSecondBoard ? '二板起爆' : (isFirstBoard ? '首板起爆' : undefined),
+          event: signal.mode === 'ice_rebound'
+            ? { minute: Number(signal.minute), px, pct: s.change != null ? Number(s.change) : null }
+            : undefined,
+        };
+      }),
+      ts: Date.now(),
+      onClose: () => handleBuyAlertClosedRef.current(),
+    });
+  }, [campData, currentBucket]);
 
-  const handleBuyPointModalClose = () => {
-    setBuyPointModal({ open: false, result: null });
+  // 弹出队列中的下一条买点卡片（队列处理完由关闭回调恢复播放）
+  const openNextBuyModal = useCallback(() => {
+    if (pendingBuyRef.current.length === 0) return;
+    const next = pendingBuyRef.current.shift();
+    if (!buyPointWasPlayingRef.current) buyPointWasPlayingRef.current = isPlayingRef.current;
+    if (isPlayingRef.current) pause();
+    pushBuyAlert(next);
+  }, [pause, pushBuyAlert]);
+
+  // 全局买点卡片关闭：还有排队卡片则继续弹，否则恢复播放
+  const handleBuyAlertClosed = useCallback(() => {
+    buyAlertOpenRef.current = false;
+    if (pendingBuyRef.current.length > 0) {
+      window.setTimeout(() => openNextBuyModal(), 0);
+      return;
+    }
     if (buyPointWasPlayingRef.current) {
       buyPointWasPlayingRef.current = false;
       play();
     }
-  };
+  }, [openNextBuyModal, play]);
+  const handleBuyAlertClosedRef = useRef(() => {});
+  useEffect(() => { handleBuyAlertClosedRef.current = handleBuyAlertClosed; }, [handleBuyAlertClosed]);
 
-  // 手动买点诊断：对当前时间桶执行诊断并打开弹窗，查看各条件命中情况（不暂停播放）
-  const handleManualBuyPointDiagnosis = useCallback(() => {
-    if (!campData || timeBuckets.length === 0 || !currentBucket) return;
-    const result = runBuyPointDiagnosis(timeBuckets, currentIndex, campData);
-    if (result?.data) {
-      setBuyPointModal({ open: true, result: result.data });
+  // 回放推进到某个时间桶时，把「上一桶之后 ~ 当前桶」之间命中的买点信号按所选模式逐个弹卡（暂停播放）
+  useEffect(() => {
+    if (!campData || !currentBucket || currentIndex < 1 || timeBuckets.length === 0) return;
+    const minute = Number(currentBucket.minute);
+    // 第一个时间桶（09:30）也要覆盖：此时把「上一桶」视为起点之前
+    const prevMinute = currentIndex > 1 ? Number(timeBuckets[currentIndex - 1]?.minute) : -1;
+    const crossed = (buySignalsRef.current || []).filter((s) => {
+      const m = Number(s.minute);
+      return m > prevMinute && m <= minute && !shownBuyKeysRef.current.has(`${s.mode}|${m}`);
+    });
+    if (crossed.length === 0) return;
+    crossed.forEach((s) => shownBuyKeysRef.current.add(`${s.mode}|${Number(s.minute)}`));
+    // 拖动进度条一次跨越多桶时最多补弹 3 张，避免弹窗风暴
+    pendingBuyRef.current.push(...crossed.slice(0, 3));
+    if (!buyAlertOpenRef.current) openNextBuyModal();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentIndex, campData, currentBucket, buySignals]);
+
+  // 手动买点诊断：按当前所选模式（含多选）对当前时点执行诊断并注入全局买点卡片
+  const handleManualBuyPointDiagnosis = useCallback(async () => {
+    if (!campData || !currentBucket) return;
+    try {
+      const r = await axios.post('/training_camp/buy_diagnosis', {
+        date: String(campData.date || ''),
+        minute: currentBucket.minute,
+        modes: activeModes,
+      });
+      const results = Array.isArray(r.data?.results) ? r.data.results : [];
+      const hit = results.find(x => x.allPassed) || results[0];
+      if (!hit) {
+        toast.info('当前时点所选模式均未命中买点');
+        return;
+      }
+      pendingBuyRef.current = results.filter(x => x !== hit && x.allPassed);
+      pushBuyAlert(hit);
+    } catch (e) {
+      toast.error('买点诊断失败');
     }
-  }, [campData, timeBuckets, currentIndex, currentBucket]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [campData, currentBucket, activeModesKey]);
 
   // ===== 模拟持仓（localStorage 持久化，刷新页面仍保留）=====
   const replayStocksRef = useRef([]);
@@ -265,39 +422,86 @@ const TrainingCamp = () => {
   // 成交量图刷新：点击后重新触发图表加载
   const handleVolumeRefresh = useCallback(() => setVolumeRefreshKey(k => k + 1), []);
 
-  // 手动触发卖点诊断（查看模拟持仓弹窗中点击）
-  const handleManualSellDiagnosis = useCallback((position) => {
-    const result = runSellPointDiagnosis(position, currentBucket, replayStocksRef.current, timeBuckets, currentIndex, String(campData?.date || ''));
-    setSellPointModal({ open: true, results: [{ ...result, positionId: position.id }] });
+  // 手动触发卖点诊断（查看模拟持仓弹窗中点击）：按持仓模式选择前端镜像或后端线上函数
+  const handleManualSellDiagnosis = useCallback(async (position) => {
+    const replayDate = String(campData?.date || '');
+    let result = null;
+    if (needsBackendSell(position)) {
+      try {
+        const r = await axios.post('/training_camp/sell_diagnosis', {
+          date: replayDate,
+          minute: currentBucket?.minute,
+          positions: [{
+            id: position.id,
+            code: position.code,
+            stockName: position.stockName,
+            buyPrice: position.buyPrice,
+            buyDate: position.buyDate,
+            buyMode: position.buyMode,
+            sellStrategy: position.sellStrategy,
+          }],
+        });
+        result = (r.data?.results || [])[0] || null;
+      } catch (e) {
+        toast.error('卖点诊断失败');
+      }
+    } else {
+      result = runSellPointDiagnosis(position, currentBucket, replayStocksRef.current, timeBuckets, currentIndex, replayDate, sellOptsOf(position));
+    }
+    if (result) {
+      const merged = toGlobalSellResult({ ...result, positionId: position.id }, position);
+      currentSellResultsRef.current = [merged];
+      sellPointModalRef.current = { open: true, results: [merged] };
+      pushReplayDiagnosis({ kind: 'sell', results: [merged], ts: Date.now(), onClose: () => handleSellAlertClosedRef.current() });
+    }
   }, [currentBucket, timeBuckets, currentIndex, campData]);
 
-  // 确认卖出：标记对应持仓为已卖出并记录卖出价与收益率，弹窗内移除该股票卡片；
-  // 全部卡片处理完后关闭弹窗并恢复播放
-  const handleSellConfirmed = useCallback((result) => {
-    if (result?.positionId) {
-      setSimPositions(prev => prev.map(p => (
-        p.id === result.positionId
-          ? { ...p, status: 'sold', sellPrice: result.closePrice, sellTimeKey: result.displayTime, returnRate: result.returnRate, sellAlertActive: false }
-          : p
-      )));
-    }
-    const rest = (sellPointModalRef.current.results || []).filter(r => r.positionId !== result?.positionId);
-    sellPointModalRef.current = { open: rest.length > 0, results: rest };
-    setSellPointModal(sellPointModalRef.current);
-    if (rest.length === 0 && sellAlertWasPlayingRef.current) {
-      sellAlertWasPlayingRef.current = false;
-      play();
-    }
-  }, [play]);
-
-  const handleSellPointModalClose = useCallback(() => {
+  // 全局卖点卡片关闭：恢复播放
+  const handleSellAlertClosed = useCallback(() => {
     sellPointModalRef.current = { open: false, results: [] };
-    setSellPointModal({ open: false, results: [] });
+    currentSellResultsRef.current = [];
     if (sellAlertWasPlayingRef.current) {
       sellAlertWasPlayingRef.current = false;
       play();
     }
   }, [play]);
+  const handleSellAlertClosedRef = useRef(() => {});
+  useEffect(() => { handleSellAlertClosedRef.current = handleSellAlertClosed; }, [handleSellAlertClosed]);
+
+  // 全局卖点卡片「确认卖出」：标记持仓已卖出；还有其它触发持仓则重新注入卡片，否则关闭并恢复播放
+  const handleSellConfirmed = useCallback((positionId, result) => {
+    if (positionId) {
+      setSimPositions(prev => prev.map(p => (
+        p.id === positionId
+          ? {
+            ...p,
+            status: 'sold',
+            sellPrice: result?.closePrice != null ? result.closePrice : (result?.detail?.closePrice ?? undefined),
+            sellTimeKey: result?.displayTime || currentBucket?.timeKey,
+            returnRate: result?.returnRate,
+            sellAlertActive: false,
+          }
+          : p
+      )));
+    }
+    const rest = (currentSellResultsRef.current || []).filter(r => r.positionId !== positionId);
+    currentSellResultsRef.current = rest;
+    sellPointModalRef.current = { open: rest.length > 0, results: rest };
+    if (rest.length > 0) {
+      pushReplayDiagnosis({ kind: 'sell', results: rest, ts: Date.now(), onClose: () => handleSellAlertClosedRef.current() });
+    } else {
+      // 全部处理完：收起全局卖点卡片并恢复播放（卡片不再回调 onClose）
+      pushReplayDiagnosis({ kind: 'sell-close' });
+      handleSellAlertClosed();
+    }
+  }, [currentBucket, handleSellAlertClosed]);
+
+  // 训练营挂载期间，把模拟持仓能力注册给全局诊断卡片（全局买点卡片里的「增加模拟持仓」「确认卖出」）
+  useEffect(() => registerReplaySimPositionHandler({
+    add: (p) => handleAddSimPosition(p),
+    count: () => simPositionsRef.current.length,
+    sell: (positionId, result) => handleSellConfirmed(positionId, result),
+  }), [handleAddSimPosition, handleSellConfirmed]);
 
   useEffect(() => {
     if (currentBucket?.techEmotion != null) {
@@ -621,38 +825,74 @@ const TrainingCamp = () => {
     if (replayDate) {
       ensureReplayMinuteTlineByDate([...new Set([...holdings.map(p => p.code), 'sh000688', 'sz399006'])], replayDate);
     }
-    const updated = simPositionsRef.current.map(p => ({ ...p }));
-    const posById = new Map(updated.map(p => [p.id, p]));
-    const triggered = [];
-    for (const pos of holdings) {
-      const diagnosis = runSellPointDiagnosis(pos, currentBucket, replayStocksRef.current, timeBuckets, currentIndex, replayDate);
-      const cur = posById.get(pos.id);
-      if (!cur) continue;
-      if (diagnosis.isSell) {
-        if (!cur.sellAlertActive) {
-          cur.sellAlertActive = true;
-          triggered.push({ ...diagnosis, positionId: pos.id });
+    let cancelled = false;
+    const applyDiagnosis = (diagMap) => {
+      if (cancelled) return;
+      const updated = simPositionsRef.current.map(p => ({ ...p }));
+      const posById = new Map(updated.map(p => [p.id, p]));
+      const triggered = [];
+      for (const pos of holdings) {
+        const diagnosis = diagMap.get(pos.id);
+        if (!diagnosis) continue;
+        const cur = posById.get(pos.id);
+        if (!cur) continue;
+        if (diagnosis.isSell) {
+          if (!cur.sellAlertActive) {
+            cur.sellAlertActive = true;
+            triggered.push({ ...diagnosis, positionId: pos.id });
+          }
+        } else {
+          cur.sellAlertActive = false;
         }
-      } else {
-        cur.sellAlertActive = false;
       }
-    }
-    const changed = updated.some((p, i) => p.sellAlertActive !== simPositionsRef.current[i].sellAlertActive);
-    if (changed) setSimPositions(updated);
-    if (triggered.length > 0) {
-      sellAlertWasPlayingRef.current = isPlayingRef.current;
-      if (isPlayingRef.current) pause();
-      sellPointModalRef.current = { open: true, results: triggered };
-      setSellPointModal(sellPointModalRef.current);
-    }
+      const changed = updated.some((p, i) => p.sellAlertActive !== simPositionsRef.current[i].sellAlertActive);
+      if (changed) setSimPositions(updated);
+      if (triggered.length > 0) {
+        sellAlertWasPlayingRef.current = isPlayingRef.current;
+        if (isPlayingRef.current) pause();
+        const globalResults = triggered.map(t => toGlobalSellResult(t, holdings.find(h => h.id === t.positionId)));
+        sellPointModalRef.current = { open: true, results: globalResults };
+        currentSellResultsRef.current = globalResults;
+        // 卖点卡片同样走全局诊断卡片（与线上同一组件）
+        pushReplayDiagnosis({ kind: 'sell', results: globalResults, ts: Date.now(), onClose: () => handleSellAlertClosedRef.current() });
+      }
+    };
+    const run = async () => {
+      const diagMap = new Map();
+      // 科技进攻 / 冰点反弹：走回放镜像（冰点反弹 = 通用卖点 + 低于成本价即卖）
+      holdings.filter(p => !needsBackendSell(p)).forEach((pos) => {
+        diagMap.set(pos.id, runSellPointDiagnosis(
+          pos, currentBucket, replayStocksRef.current, timeBuckets, currentIndex, replayDate, sellOptsOf(pos),
+        ));
+      });
+      // 极致胜率 / 首板·二板起爆：复用后端线上卖点函数（按回放日期+分钟评估）
+      const backendHoldings = holdings.filter(p => needsBackendSell(p));
+      if (backendHoldings.length > 0) {
+        try {
+          const r = await axios.post('/training_camp/sell_diagnosis', {
+            date: replayDate,
+            minute: currentBucket?.minute,
+            positions: backendHoldings.map(p => ({
+              id: p.id,
+              code: p.code,
+              stockName: p.stockName,
+              buyPrice: p.buyPrice,
+              buyDate: p.buyDate,
+              buyMode: p.buyMode,
+              sellStrategy: p.sellStrategy,
+            })),
+          });
+          (r.data?.results || []).forEach((item) => {
+            if (item && item.positionId) diagMap.set(item.positionId, item);
+          });
+        } catch (e) { /* 单次诊断失败不阻塞回放 */ }
+      }
+      applyDiagnosis(diagMap);
+    };
+    run();
+    return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentIndex, campData, timeBuckets, currentBucket, pause, minuteTlineVersion]);
-
-  // 买点弹窗内可选择的模拟持仓股票列表（当前时间桶自选股）
-  const availableStocks = useMemo(() => {
-    const list = currentBucket?.stockChanges || [];
-    return list.map(s => ({ code: s.code, name: s.name, lastPx: s.lastPx }));
-  }, [currentBucket]);
 
   // 自选股全量列表（全部时间桶内出现过的股票去重，按出现顺序），供「个股指数对照」抽屉多选
   const watchlistOptions = useMemo(() => {
@@ -811,21 +1051,7 @@ const TrainingCamp = () => {
         onBuyPointDiagnosis={handleManualBuyPointDiagnosis}
       />
 
-      <BuyPointCheckModal
-        open={buyPointModal.open}
-        result={buyPointModal.result}
-        onClose={handleBuyPointModalClose}
-        availableStocks={availableStocks}
-        onAddPosition={handleAddSimPosition}
-        positionCount={simPositions.length}
-      />
-
-      <SellPointCheckModal
-        open={sellPointModal.open}
-        results={sellPointModal.results}
-        onClose={handleSellPointModalClose}
-        onSellConfirmed={handleSellConfirmed}
-      />
+      {/* 买卖点诊断卡片统一由 App 根组件的 GlobalDiagnosisAlert 渲染（与线上同一组件），训练营只负责注入信号 */}
 
       <SimPositionsModal
         open={simPositionsModalOpen}
