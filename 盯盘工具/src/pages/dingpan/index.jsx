@@ -93,6 +93,10 @@ const isInMiddayBreak = (time) => {
     return normalizedTime >= '113000' && normalizedTime < '130000';
 };
 
+// 传给 memo 化子组件的稳定 style 引用（内联字面量会让子组件 memo 失效）
+const MAIN_MONEY_STYLE = { marginTop: 12 };
+const STOCK_CHANGE_STYLE = { marginTop: 20 };
+
 const filterTradingSessionHistoryData = (records) => {
     if (!Array.isArray(records)) return [];
     return records.filter(([time]) => !isInMiddayBreak(time));
@@ -185,6 +189,8 @@ const DingPan = () => {
     const [overlayInlineAddStock, setOverlayInlineAddStock] = useState(null); // 首页叠加分时增量添加
     const notifiedStocks = useRef(new Set()); // 用于记录已通知的异动，防止重复提醒
     const prevAllStockDataRef = useRef({}); // 记录上一次的自选股数据，用于对比涨幅趋势
+    // fetchData 定义在组件后部，用 ref 转发引用，使前部的 handler 可以 useCallback([]) 稳定化
+    const fetchDataRef = useRef(null);
     const [newStockCode, setNewStockCode] = useState(''); // 新增股票代码
     const [newStockName, setNewStockName] = useState(''); // 新增股票名称
     const [newStockBlockName, setNewStockBlockName] = useState(''); // 新增股票板块
@@ -313,7 +319,7 @@ const DingPan = () => {
     }, [sortField]);
 
     // 表头排序：同字段循环 none→asc→desc→none，切换字段默认倒序（大到小）
-    const handleSortChange = (field) => {
+    const handleSortChange = useCallback((field) => {
         if (field === sortField) {
             if (sortOrder === 'none') setSortOrder('asc');
             else if (sortOrder === 'asc') setSortOrder('desc');
@@ -322,7 +328,7 @@ const DingPan = () => {
             setSortField(field);
             setSortOrder('desc');
         }
-    };
+    }, [sortField, sortOrder]);
 
     // 监听科技股筛选状态变化并存入 localStorage
     useEffect(() => {
@@ -330,9 +336,9 @@ const DingPan = () => {
     }, [techFilter]);
 
     // 循环切换科技股筛选：全量 → 只看科技股 → 只看非科技股 → 全量
-    const cycleTechFilter = () => {
+    const cycleTechFilter = useCallback(() => {
         setTechFilter(prev => (prev === 'all' ? 'tech' : prev === 'tech' ? 'nonTech' : 'all'));
-    };
+    }, []);
 
     // 监听主题色配置变化并存入 localStorage
     useEffect(() => {
@@ -382,14 +388,15 @@ const DingPan = () => {
     };
 
     // 从后端加载主题包列表；失败时保留当前列表（首次加载失败则使用本地静态列表）
-    const loadThemePacks = async () => {
+    // useCallback 稳定引用：作为 props 传给 memo 化的子组件时不触发其重渲染
+    const loadThemePacks = useCallback(async () => {
         try {
             const res = await axios.get(`/theme_packs/list`);
             if (res.data?.success) applyThemePacks(res.data.data);
         } catch (error) {
             console.error('加载主题包列表失败:', error);
         }
-    };
+    }, []);
 
     useEffect(() => {
         loadThemePacks();
@@ -398,23 +405,23 @@ const DingPan = () => {
     }, []);
 
     // 新增主题包：后端校验 JSON 结构，成功后刷新列表
-    const handleAddThemePack = async (pack) => {
+    const handleAddThemePack = useCallback(async (pack) => {
         const res = await axios.post(`/theme_packs/add`, { pack });
         if (!res.data?.success) throw new Error(res.data?.message || '新增主题包失败');
         applyThemePacks(res.data.data);
         return res.data.data;
-    };
+    }, []);
 
     // 更新主题包（编辑颜色后保存）：后端按 token 合并，成功后刷新列表
-    const handleUpdateThemePack = async (id, tokens) => {
+    const handleUpdateThemePack = useCallback(async (id, tokens) => {
         const res = await axios.post(`/theme_packs/update`, { id, pack: { tokens } });
         if (!res.data?.success) throw new Error(res.data?.message || '更新主题包失败');
         applyThemePacks(res.data.data);
         return res.data.data;
-    };
+    }, []);
 
     // 删除主题包；若删除的是当前生效主题，则回退到默认主题
-    const handleDeleteThemePack = async (id) => {
+    const handleDeleteThemePack = useCallback(async (id) => {
         const res = await axios.post(`/theme_packs/delete`, { id });
         if (!res.data?.success) throw new Error(res.data?.message || '删除主题包失败');
         applyThemePacks(res.data.data);
@@ -422,24 +429,24 @@ const DingPan = () => {
         setThemePreviewPack(prev => (prev === id ? '' : prev));
         setThemePreviewPackData(prev => (prev?.id === id ? null : prev));
         return res.data.data;
-    };
+    }, []);
 
-    const handleSaveThemeColor = (next) => {
+    const handleSaveThemeColor = useCallback((next) => {
         setThemeColor(next);
         setThemePreviewPack(null);
         setThemePreviewPackData(null);
         setThemeColorModalVisible(false);
-    };
+    }, []);
 
     // 关闭弹窗：未保存的预览失效，恢复已保存的主题
-    const handleCancelThemeColor = () => {
+    const handleCancelThemeColor = useCallback(() => {
         setThemePreviewPack(null);
         setThemePreviewPackData(null);
         setThemeColorModalVisible(false);
-    };
+    }, []);
 
     // 打开新增股票弹窗：清空上一次的残留输入，避免带着旧 code 直接提交
-    const handleOpenAddStockModal = () => {
+    const handleOpenAddStockModal = useCallback(() => {
         setEditingStockCode('');
         setNewStockCode('');
         setNewStockName('');
@@ -448,10 +455,10 @@ const DingPan = () => {
         setNewStockWatchMarketCap(true);
         setNewStockWatchPE(true);
         setAddStockModalVisible(true);
-    };
+    }, []);
 
     // 打开编辑股票弹窗（右键菜单「编辑」）：用该股现有内容预填，所有字段均可重新编辑
-    const handleOpenEditStockModal = (stock) => {
+    const handleOpenEditStockModal = useCallback((stock) => {
         setEditingStockCode(stock.code);
         setNewStockCode(stock.code);
         setNewStockName(stock.stockName || '');
@@ -460,10 +467,10 @@ const DingPan = () => {
         setNewStockWatchMarketCap(stock.watchMarketCap !== false);
         setNewStockWatchPE(stock.watchPE !== false);
         setAddStockModalVisible(true);
-    };
+    }, []);
 
     // 新增自选股（closeAfter=false 时保存后保留弹窗并清空输入，便于连续添加多只）
-    const handleAddStock = async (closeAfter) => {
+    const handleAddStock = useCallback(async (closeAfter) => {
         if (!newStockCode || !newStockName) {
             return;
         }
@@ -487,16 +494,16 @@ const DingPan = () => {
             if (closeAfter) {
                 setAddStockModalVisible(false);
             }
-            fetchData(); // 重新拉取数据
+            fetchDataRef.current?.(); // 重新拉取数据
         } catch (error) {
             console.error('Add stock failed:', error);
         } finally {
             setAddingStock(false);
         }
-    };
+    }, [newStockCode, newStockName, newStockBlockName, newStockIsTech, newStockWatchMarketCap, newStockWatchPE]);
 
     // 保存编辑自选股：代码/名称/板块/科技股/关注市值/关注 PE 全部可改
-    const handleEditStock = async () => {
+    const handleEditStock = useCallback(async () => {
         if (!editingStockCode || !newStockCode || !newStockName) {
             return;
         }
@@ -518,17 +525,17 @@ const DingPan = () => {
             toast.success(`已更新 ${newStockName}`);
             setAddStockModalVisible(false);
             setEditingStockCode('');
-            fetchData();
+            fetchDataRef.current?.();
         } catch (error) {
             console.error('Edit stock failed:', error);
             toast.error('保存失败');
         } finally {
             setAddingStock(false);
         }
-    };
+    }, [editingStockCode, newStockCode, newStockName, newStockBlockName, newStockIsTech, newStockWatchMarketCap, newStockWatchPE]);
 
     // 删除自选股
-    const handleDeleteStock = async (e, code) => {
+    const handleDeleteStock = useCallback(async (e, code) => {
         if (e && e.stopPropagation) e.stopPropagation(); // 阻止触发跳转 K 线
         Modal.confirm({
             title: '确认删除',
@@ -536,44 +543,44 @@ const DingPan = () => {
             onOk: async () => {
                 try {
                     await axios.post(`/delete_monitor_stock`, { code });
-                    fetchData();
+                    fetchDataRef.current?.();
                 } catch (error) {
                     console.error('Delete stock failed:', error);
                 }
             }
         });
-    };
+    }, []);
 
     // 切换重点标记
-    const handleToggleImportant = async (e, code) => {
+    const handleToggleImportant = useCallback(async (e, code) => {
         e.stopPropagation();
         try {
             await axios.post(`/toggle_stock_important`, { code });
-            fetchData();
+            fetchDataRef.current?.();
         } catch (error) {
             console.error('Toggle important failed:', error);
         }
-    };
+    }, []);
 
     // 切换置顶
-    const handleToggleStockTop = async (stock) => {
+    const handleToggleStockTop = useCallback(async (stock) => {
         try {
             await axios.post(`/toggle_stock_top`, { code: stock.code });
-            fetchData();
+            fetchDataRef.current?.();
         } catch (error) {
             console.error('Toggle top failed:', error);
         }
-    };
+    }, []);
 
     // 打开重命名弹窗
-    const handleOpenRenameModal = (stock) => {
+    const handleOpenRenameModal = useCallback((stock) => {
         setRenameStockCode(stock.code);
         setRenameStockName(stock.stockName);
         setRenameModalVisible(true);
-    };
+    }, []);
 
     // 确认重命名
-    const handleConfirmRename = async () => {
+    const handleConfirmRename = useCallback(async () => {
         if (!renameStockCode || !renameStockName.trim()) {
             return;
         }
@@ -583,55 +590,55 @@ const DingPan = () => {
                 name: renameStockName.trim()
             });
             setRenameModalVisible(false);
-            fetchData();
+            fetchDataRef.current?.();
         } catch (error) {
             console.error('Rename stock failed:', error);
         }
-    };
+    }, [renameStockCode, renameStockName]);
 
     // 打开暂时隐藏弹窗
-    const handleOpenTempHideModal = (stock) => {
+    const handleOpenTempHideModal = useCallback((stock) => {
         setTempHideStock(stock);
         setTempHideOpenTs(Date.now());
         setTempHideModalVisible(true);
-    };
+    }, []);
 
     // 确认暂时隐藏：n 个自然日后自动恢复显示
-    const handleConfirmTempHide = (days) => {
+    const handleConfirmTempHide = useCallback((days) => {
         if (!tempHideStock?.code) return;
         const nextMap = hideStock(tempHideStock.code, tempHideStock.stockName, days);
         setHiddenStockMap({ ...nextMap });
         setTempHideModalVisible(false);
         toast.success(`已暂时隐藏 ${tempHideStock.stockName || tempHideStock.code}，到期后自动恢复显示`);
-    };
+    }, [tempHideStock]);
 
     // 恢复显示被隐藏的股票
-    const handleUnhideStock = (code) => {
+    const handleUnhideStock = useCallback((code) => {
         const nextMap = unhideStock(code);
         setHiddenStockMap({ ...nextMap });
         toast.success('已恢复显示');
-    };
+    }, []);
 
     // 判断股票是否有匹配的利好研报
-    const hasGoodNews = (stockName) => {
+    const hasGoodNews = useCallback((stockName) => {
         if (!stockName || !jigouReports.length) return false;
         return jigouReports.some(report => {
             const titleMatch = report.title && report.title.includes(stockName);
             const textMatch = report.text && report.text.includes(stockName);
             return titleMatch || textMatch;
         });
-    };
+    }, [jigouReports]);
 
     // 高亮文本中的股票名称
-    const highlightStockName = (text, stockName) => {
+    const highlightStockName = useCallback((text, stockName) => {
         if (!text || !stockName) return text;
         const cleanedText = text.replace(/<e[^>]*>/g, '');
         const regex = new RegExp(`(${stockName})`, 'g');
         return cleanedText.replace(regex, '<span class="highlight-stock">$1</span>');
-    };
+    }, []);
 
     // 点击利好消息打开弹窗
-    const handleViewGoodNews = (stockName) => {
+    const handleViewGoodNews = useCallback((stockName) => {
         if (!stockName) return;
         const matched = jigouReports.filter(report => {
             const titleMatch = report.title && report.title.includes(stockName);
@@ -641,7 +648,7 @@ const DingPan = () => {
         setCurrentGoodNewsStock(stockName);
         setMatchedReports(matched);
         setShowGoodNewsModal(true);
-    };
+    }, [jigouReports]);
 
     // 从市场调研研报树中递归收集所有研报项
     const collectAllResearchReports = (treeItems) => {
@@ -668,16 +675,16 @@ const DingPan = () => {
     };
 
     // 研报视图：点击图标查看个股相关研报（使用预计算数据，无需重复拉取）
-    const handleViewYanbaoDetail = (stock) => {
+    const handleViewYanbaoDetail = useCallback((stock) => {
         if (!stock || !stock.stockName) return;
         setLogicExploreStock(stock);
         setJigouMatchedReports(stock.jigouReports || []);
         setResearchMatchedReports(stock.researchReports || []);
         setShowLogicExploreModal(true);
-    };
+    }, []);
 
     // 打开逻辑探查弹窗
-    const handleLogicExplore = async (stock) => {
+    const handleLogicExplore = useCallback(async (stock) => {
         if (!stock || !stock.stockName) return;
 
         setLogicExploreStock(stock);
@@ -773,7 +780,7 @@ const DingPan = () => {
         } finally {
             setLogicExploreLoading(false);
         }
-    };
+    }, [jigouReports]);
 
     // 资金与成交量趋势监控相关
     const [amountHistory, setAmountHistory] = useState([]);
@@ -832,14 +839,14 @@ const DingPan = () => {
     }, [loading]);
 
     // 打开 K 线弹窗（tab 可选：指定打开时展示的 tab，如盘口异动点击股票名传 quantTimeline）
-    const showKLine = (stock, tab) => {
+    const showKLine = useCallback((stock, tab) => {
         setSelectedStock(stock);
         setKlineInitialTab(tab || null);
         setKlineModalVisible(true);
-    };
+    }, []);
 
     // 把股票加入首页常驻叠加分时模块，并自动滚动到该区域
-    const handleOpenOverlayTimeLine = (stock) => {
+    const handleOpenOverlayTimeLine = useCallback((stock) => {
         setOverlayInlineAddStock({
             code: stock.code,
             stockName: stock.stockName,
@@ -850,7 +857,7 @@ const DingPan = () => {
         window.setTimeout(() => {
             overlayTimelineSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 80);
-    };
+    }, []);
 
     // 鼠标左键长按超过 300ms 时自动滚动到日韩涨跌监控区域
     // 叠加分时观察中的 tag 自带双击移除股票逻辑，长按 tag 时不触发滚动，避免冲突
@@ -959,12 +966,12 @@ const DingPan = () => {
     }, [scrollToRihanInstant, unlocked]);
 
     // 跳转到重点板块并定位
-    const jumpToBlock = (blockName) => {
+    const jumpToBlock = useCallback((blockName) => {
         navigate(`/block?blockName=${encodeURIComponent(blockName)}`);
-    };
+    }, [navigate]);
 
     // 打开个股买点诊断弹窗
-    const handleBuyPointDiagnosis = async (stock) => {
+    const handleBuyPointDiagnosis = useCallback(async (stock) => {
         if (!stock || !stock.code) return;
         setBuyPointDiagnosisStock(stock);
         setShowBuyPointDiagnosisModal(true);
@@ -982,10 +989,10 @@ const DingPan = () => {
         } finally {
             setBuyPointDiagnosisLoading(false);
         }
-    };
+    }, []);
 
     // 刷新个股买点诊断
-    const handleRefreshBuyPointDiagnosis = async () => {
+    const handleRefreshBuyPointDiagnosis = useCallback(async () => {
         if (!buyPointDiagnosisStock?.code) return;
         setBuyPointDiagnosisLoading(true);
         try {
@@ -1000,10 +1007,10 @@ const DingPan = () => {
         } finally {
             setBuyPointDiagnosisLoading(false);
         }
-    };
+    }, [buyPointDiagnosisStock]);
 
     // 渲染板块内部股票涨跌幅列表（悬浮窗内容）
-    const renderBlockStockList = (blockData) => {
+    const renderBlockStockList = useCallback((blockData) => {
         if (!blockData || !blockData.data || blockData.data.length === 0) {
             return <div style={{ padding: '8px', color: '#999' }}>暂无数据</div>;
         }
@@ -1024,7 +1031,7 @@ const DingPan = () => {
                 ))}
             </div>
         );
-    };
+    }, [showKLine]);
 
     // 请求通知权限
     useEffect(() => {
@@ -1267,8 +1274,10 @@ const DingPan = () => {
     }, [data.allStockData, filteredAllStockData]);
 
     // 研报视图：基于自选股 + 机构研报 + 近期研报，计算涨幅Top10、覆盖Top10及交集
+    // 仅在研报视图（stockViewMode === 'research'）下计算：对全量自选股 × 全量研报
+    // （含正文长文本）做嵌套扫描，10s 数据轮询每次重算代价高，非研报视图无需计算
     const reportStockData = useMemo(() => {
-        if (!researchReportsLoaded) return { topGain: [], topCoverage: [], intersection: [] };
+        if (!researchReportsLoaded || stockViewMode !== 'research') return { topGain: [], topCoverage: [], intersection: [] };
 
         const allStocks = Array.isArray(visibleAllStockData) ? visibleAllStockData : [];
 
@@ -1330,7 +1339,7 @@ const DingPan = () => {
         const intersection = topCoverage.filter(s => topGainCodes.has(s.code));
 
         return { topGain, topCoverage, intersection };
-    }, [visibleAllStockData, jigouReports, recentResearchReports, researchReportsLoaded]);
+    }, [visibleAllStockData, jigouReports, recentResearchReports, researchReportsLoaded, stockViewMode]);
 
     const moneyStatus = useMemo(() => {
         if (historyData.length < 2) return null;
@@ -1613,12 +1622,14 @@ const DingPan = () => {
             setLoading(false);
         }
     };
+    // 供前部 useCallback([]) 稳定化的 handler 复用（刷新/增删改股票后重新拉取）
+    fetchDataRef.current = fetchData;
 
-    const handleRefreshStockData = async () => {
+    const handleRefreshStockData = useCallback(async () => {
         setRefreshingStockData(true);
         try {
             await axios.post(`/refresh_monitor_stock_data`);
-            await fetchData();
+            await fetchDataRef.current?.();
             toast.success('自选股数据已刷新');
         } catch (error) {
             console.error('Refresh stock data failed:', error);
@@ -1626,14 +1637,14 @@ const DingPan = () => {
         } finally {
             setRefreshingStockData(false);
         }
-    };
+    }, []);
 
     // 强制刷新板块数据：请求后端所有板块成分股最新行情（非缓存），再重新拉取看板数据
-    const handleRefreshBlockData = async () => {
+    const handleRefreshBlockData = useCallback(async () => {
         setRefreshingBlockData(true);
         try {
             await axios.post(`/api/block/refresh`);
-            await fetchData();
+            await fetchDataRef.current?.();
             toast.success('板块数据已强制刷新');
         } catch (error) {
             console.error('Refresh block data failed:', error);
@@ -1641,11 +1652,11 @@ const DingPan = () => {
         } finally {
             setRefreshingBlockData(false);
         }
-    };
+    }, []);
 
     // 情绪周期：点击后同花顺 + 财联社并行取数（请求分工 7:3，目标 10s），按钮实时显示耗时，
     // 全部请求返回后再打开弹窗；弹窗直接复用预取结果，避免打开后长时间 loading
-    const handleOpenEmotionCycle = async () => {
+    const handleOpenEmotionCycle = useCallback(async () => {
         if (emotionCycleLoadingRef.current) return;
         emotionCycleLoadingRef.current = true;
         setEmotionCycleLoading(true);
@@ -1705,7 +1716,7 @@ const DingPan = () => {
             emotionCycleLoadingRef.current = false;
             setEmotionCycleLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => () => clearInterval(emotionCycleTimerRef.current), []);
 
@@ -2023,7 +2034,7 @@ const DingPan = () => {
         }
     };
 
-    const handleCopyContext = async () => {
+    const handleCopyContext = useCallback(async () => {
         setCopyContextLoading(true);
         const msgKey = 'copy-context';
         try {
@@ -2045,7 +2056,7 @@ const DingPan = () => {
         } finally {
             setCopyContextLoading(false);
         }
-    };
+    }, [historyData]);
 
     const fetchBlockHistory = async () => {
         try {
@@ -2521,6 +2532,46 @@ const DingPan = () => {
     const blockUpAlerts = blockAlerts.filter(item => item.type === 'up');
     const blockDownAlerts = blockAlerts.filter(item => item.type !== 'up');
 
+    // ===== 传给 memo 化子组件的稳定回调 / 派生对象 =====
+    // 原先渲染体里大量内联箭头函数与对象字面量，每次本页重渲染（每敲一个字的输入、每 10s 的数据轮询）
+    // 都会生成新引用，导致所有子组件（自选股监控、个股异动、各图表、各弹窗）整棵树跟着重渲染
+    const handleCloseAlert = useCallback((id) => setAlerts(prev => prev.filter(a => a.id !== id)), []);
+    const handleOpenThemeColorModal = useCallback(() => {
+        setThemePreviewPack(null);
+        setThemeColorModalVisible(true);
+        // 打开弹窗前拉取最新主题包，保证增删结果与后端一致
+        loadThemePacks();
+    }, [loadThemePacks]);
+    const handleViewMoreBlocks = useCallback(() => navigate('/block?tab=money'), [navigate]);
+    const handleCloseJingJia = useCallback(() => setShowJingJiaQiangChou(false), []);
+    const handleCloseKaiPanZhuDong = useCallback(() => setShowKaiPanZhuDong(false), []);
+    const handleCloseKaiPanXiaCuo = useCallback(() => setShowKaiPanXiaCuo(false), []);
+    const handleToggleMainMoneyExpand = useCallback(() => setIsMainMoneyExpanded(prev => !prev), []);
+    const handleMarketPulseStockClick = useCallback((stock) => showKLine(stock, 'quantTimeline'), [showKLine]);
+    const handleStockViewModeChange = useCallback((mode) => {
+        setStockViewMode(mode);
+        localStorage.setItem('dingpan_stockViewMode', mode);
+    }, []);
+    const handleOpenIndexOverlayFullscreen = useCallback(() => setIndexOverlayFullscreenVisible(true), []);
+    const handleCloseKlineModal = useCallback(() => setKlineModalVisible(false), []);
+    const handleCloseGoodNewsModal = useCallback(() => setShowGoodNewsModal(false), []);
+    const handleCloseLogicExploreModal = useCallback(() => setShowLogicExploreModal(false), []);
+    const handleCloseAddStockModal = useCallback(() => {
+        setAddStockModalVisible(false);
+        setEditingStockCode('');
+    }, []);
+    const handleAddStockOk = useCallback(() => (editingStockCode ? handleEditStock() : handleAddStock(true)), [editingStockCode, handleEditStock, handleAddStock]);
+    const handleAddStockContinue = useCallback(() => handleAddStock(false), [handleAddStock]);
+    const handleCloseRenameModal = useCallback(() => setRenameModalVisible(false), []);
+    const handleCloseTempHideModal = useCallback(() => setTempHideModalVisible(false), []);
+    const handleCloseIndexOverlayFullscreen = useCallback(() => setIndexOverlayFullscreenVisible(false), []);
+    const handleCloseBuyPointDiagnosis = useCallback(() => setShowBuyPointDiagnosisModal(false), []);
+    const handleBacktestNavigate = useCallback((stock) => navigate(`/stock_diagnosis?backtest=1&code=${encodeURIComponent(stock.code)}&name=${encodeURIComponent(stock.stockName || '')}`), [navigate]);
+    const klineStockInfo = useMemo(() => ({
+        name: selectedStock?.name,
+        change: selectedStock?.change || selectedStock?.changeValue
+    }), [selectedStock]);
+
     // 密码门禁：仅交易日的交易时段（9:15-11:30、13:00-15:00）需要解锁，其余时间直接放行
     // （所有 Hook 已在上方执行完毕，早退安全；数据轮询会持续触发重渲染，跨时段后条件自动重新生效）
     if (!unlocked && isWithinTradingHours()) {
@@ -2561,17 +2612,12 @@ const DingPan = () => {
                 alerts={alerts}
                 marketRiskWarning={marketRiskWarning}
                 kaiPanXiaCuoWarning={kaiPanXiaCuoWarning}
-                onCloseAlert={(id) => setAlerts(prev => prev.filter(a => a.id !== id))}
+                onCloseAlert={handleCloseAlert}
                 themeColor={effThemeColor}
             />
             <PageMeta
                 lastUpdated={lastUpdated}
-                onOpenThemeColor={() => {
-                    setThemePreviewPack(null);
-                    setThemeColorModalVisible(true);
-                    // 打开弹窗前拉取最新主题包，保证增删结果与后端一致
-                    loadThemePacks();
-                }}
+                onOpenThemeColor={handleOpenThemeColorModal}
             />
 
             <Row gutter={[24, 24]}>
@@ -2591,7 +2637,7 @@ const DingPan = () => {
                                         displayBlocks={DISPLAY_BLOCKS}
                                         bigChangeThreshold={BLOCK_MONEY_BIG_CHANGE_THRESHOLD}
                                         onBlockClick={jumpToBlock}
-                                        onViewMore={() => navigate('/block?tab=money')}
+                                        onViewMore={handleViewMoreBlocks}
                                         themeColor={effThemeColor}
                                     />
                                 </Col>
@@ -2618,9 +2664,9 @@ const DingPan = () => {
                                 showKaiPanZhuDong={showKaiPanZhuDong}
                                 showKaiPanXiaCuo={showKaiPanXiaCuo}
                                 emotionSuggestion={emotionSuggestion}
-                                onCloseJingJia={() => setShowJingJiaQiangChou(false)}
-                                onCloseKaiPanZhuDong={() => setShowKaiPanZhuDong(false)}
-                                onCloseKaiPanXiaCuo={() => setShowKaiPanXiaCuo(false)}
+                                onCloseJingJia={handleCloseJingJia}
+                                onCloseKaiPanZhuDong={handleCloseKaiPanZhuDong}
+                                onCloseKaiPanXiaCuo={handleCloseKaiPanXiaCuo}
                                 onStockClick={showKLine}
                                 themeColor={effThemeColor}
                             />
@@ -2668,7 +2714,7 @@ const DingPan = () => {
                             {/* 主力资金趋势监控（全宽，左右结构） - 置于叠加分时图下方、个股幅度异动上方 */}
                             <MainMoneyCharts
                                 isMainMoneyExpanded={isMainMoneyExpanded}
-                                onToggleExpand={() => setIsMainMoneyExpanded(!isMainMoneyExpanded)}
+                                onToggleExpand={handleToggleMainMoneyExpand}
                                 moneyStatus={moneyStatus}
                                 volumeStatus={volumeStatus}
                                 latestMoneyValue={latestMoneyValue}
@@ -2680,22 +2726,22 @@ const DingPan = () => {
                                 historyData={historyData}
                                 onCopyContext={handleCopyContext}
                                 copyContextLoading={copyContextLoading}
-                                style={{ marginTop: 12 }}
+                                style={MAIN_MONEY_STYLE}
                             />
 
                             {/* 行情脉搏面板：盘口异动 | 财联社快讯 | 同花顺热度榜（主力资金/成交量趋势下方） */}
                             <div style={{ marginTop: 16 }}>
                                 <MarketPulsePanel
-                                    onStockClick={(stock) => showKLine(stock, 'quantTimeline')}
+                                    onStockClick={handleMarketPulseStockClick}
                                     themeColor={effThemeColor}
                                 />
                             </div>
 
                             {/* 个股异动监控区 */}
                             <StockChangeMonitor
-                                style={{ marginTop: 20 }}
+                                style={STOCK_CHANGE_STYLE}
                                 stockViewMode={stockViewMode}
-                                onStockViewModeChange={(mode) => { setStockViewMode(mode); localStorage.setItem('dingpan_stockViewMode', mode); }}
+                                onStockViewModeChange={handleStockViewModeChange}
                                 stockData={stockData}
                                 fullStockData={fullStockData}
                                 marketRiskWarning={marketRiskWarning}
@@ -2752,7 +2798,7 @@ const DingPan = () => {
                                 onBuyPointDiagnosis={handleBuyPointDiagnosis}
                                 onLogicExplore={handleLogicExplore}
                                 onOpenOverlayTimeLine={handleOpenOverlayTimeLine}
-                                onBacktest={(stock) => navigate(`/stock_diagnosis?backtest=1&code=${encodeURIComponent(stock.code)}&name=${encodeURIComponent(stock.stockName || '')}`)}
+                                onBacktest={handleBacktestNavigate}
                                 onEdit={handleOpenEditStockModal}
                                 onRename={handleOpenRenameModal}
                                 onTempHideStock={handleOpenTempHideModal}
@@ -2810,8 +2856,8 @@ const DingPan = () => {
 
                             {/* 指数叠加分时模块 */}
                             <div style={{ marginTop: 16 }}>
-                                <IndexOverlayTline 
-                                    onTitleClick={() => setIndexOverlayFullscreenVisible(true)}
+                                <IndexOverlayTline
+                                    onTitleClick={handleOpenIndexOverlayFullscreen}
                                 />
                             </div>
                         </Col>
@@ -2820,20 +2866,17 @@ const DingPan = () => {
             {/* K 线图弹窗 */}
             <StockKLineModal
                 visible={klineModalVisible}
-                onCancel={() => setKlineModalVisible(false)}
+                onCancel={handleCloseKlineModal}
                 zIndex={1600}
                 code={selectedStock?.code}
-                stockInfo={{
-                    name: selectedStock?.name,
-                    change: selectedStock?.change || selectedStock?.changeValue
-                }}
+                stockInfo={klineStockInfo}
                 initialTab={klineInitialTab}
             />
 
             {/* 利好消息弹窗 */}
             <GoodNewsModal
                 open={showGoodNewsModal}
-                onCancel={() => setShowGoodNewsModal(false)}
+                onCancel={handleCloseGoodNewsModal}
                 currentGoodNewsStock={currentGoodNewsStock}
                 matchedReports={matchedReports}
                 highlightStockName={highlightStockName}
@@ -2843,7 +2886,7 @@ const DingPan = () => {
             {/* 逻辑探查弹窗 */}
             <LogicExploreModal
                 open={showLogicExploreModal}
-                onCancel={() => setShowLogicExploreModal(false)}
+                onCancel={handleCloseLogicExploreModal}
                 logicExploreStock={logicExploreStock}
                 logicExploreLoading={logicExploreLoading}
                 jigouMatchedReports={jigouMatchedReports}
@@ -2856,9 +2899,9 @@ const DingPan = () => {
             <AddStockModal
                 open={addStockModalVisible}
                 mode={editingStockCode ? 'edit' : 'add'}
-                onCancel={() => { setAddStockModalVisible(false); setEditingStockCode(''); }}
-                onOk={() => (editingStockCode ? handleEditStock() : handleAddStock(true))}
-                onContinue={() => handleAddStock(false)}
+                onCancel={handleCloseAddStockModal}
+                onOk={handleAddStockOk}
+                onContinue={handleAddStockContinue}
                 addLoading={addingStock}
                 newStockCode={newStockCode}
                 setNewStockCode={setNewStockCode}
@@ -2878,7 +2921,7 @@ const DingPan = () => {
             {/* 重命名股票弹窗 */}
             <RenameStockModal
                 open={renameModalVisible}
-                onCancel={() => setRenameModalVisible(false)}
+                onCancel={handleCloseRenameModal}
                 onOk={handleConfirmRename}
                 renameStockCode={renameStockCode}
                 renameStockName={renameStockName}
@@ -2890,7 +2933,7 @@ const DingPan = () => {
             <TempHideStockModal
                 open={tempHideModalVisible}
                 openTs={tempHideOpenTs}
-                onCancel={() => setTempHideModalVisible(false)}
+                onCancel={handleCloseTempHideModal}
                 onOk={handleConfirmTempHide}
                 stock={tempHideStock}
                 hiddenStockMap={hiddenStockMap}
@@ -2922,14 +2965,14 @@ const DingPan = () => {
             {/* 指数叠加分时全屏弹窗 */}
             <IndexOverlayFullscreenModal
                 open={indexOverlayFullscreenVisible}
-                onCancel={() => setIndexOverlayFullscreenVisible(false)}
+                onCancel={handleCloseIndexOverlayFullscreen}
                 themeColor={effThemeColor}
             />
 
             {/* 个股买点诊断弹窗 */}
             <BuyPointDiagnosisModal
                 open={showBuyPointDiagnosisModal}
-                onCancel={() => setShowBuyPointDiagnosisModal(false)}
+                onCancel={handleCloseBuyPointDiagnosis}
                 buyPointDiagnosisStock={buyPointDiagnosisStock}
                 buyPointDiagnosisData={buyPointDiagnosisData}
                 buyPointDiagnosisLoading={buyPointDiagnosisLoading}

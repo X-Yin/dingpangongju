@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, memo } from 'react';
 import { Button, Card, Empty, Modal, Popover, Select, Spin, Switch, Tooltip } from 'antd';
 import { QuestionCircleOutlined, ReloadOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import axios from 'axios';
@@ -775,4 +775,4 @@ const SiweiLitePanel = ({ onStockClick, height }) => {
     );
 };
 
-export default SiweiLitePanel;
+export default memo(SiweiLitePanel);

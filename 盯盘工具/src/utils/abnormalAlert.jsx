@@ -182,13 +182,64 @@ export const getAbnormalWindowRows = (basis, price, indexQuote) => {
   });
 };
 
+// 涨停幅度：创业板 / 科创板 20%，北交所 30%，主板 ST 股 5%，其余主板 10%
+export const getLimitUpPct = (marketCode, name) => {
+  const raw = String(marketCode || '').toLowerCase();
+  // 纯 6 位代码按沪深规则补前缀，避免创业板 / 科创板被误判为主板 10%
+  const pure = /^(\d{6})$/.exec(raw);
+  const code = pure ? `${pure[1].startsWith('6') ? 'sh' : 'sz'}${pure[1]}` : raw;
+  if (code === 'sh000688' || code === 'sz399006') return 20;
+  if (/^bj/.test(code)) return 30;
+  const indexCode = getBenchmarkIndexCode(code);
+  if (indexCode === 'sh000688' || indexCode === 'sz399006') return 20;
+  if (/^\*?\s*st/i.test(String(name || '').trim())) return 5;
+  return 10;
+};
+
+// 「假设明日涨停」测算：个股按涨停价收盘、所跟踪指数维持今日不变，
+// 计算明日收盘后的累计偏离值，以及距触发异动还差多少个百分点
+export const getLimitUpForecast = (basis, price, indexQuote, limitUpPct) => {
+  const last = Number(price);
+  const limit = Number(limitUpPct);
+  if (!basis || !Number.isFinite(last) || last <= 0 || !Number.isFinite(limit) || limit <= 0) return null;
+  const limitPrice = last * (1 + limit / 100);
+  const windows = ABNORMAL_ALERT_RULES.map(({ days, up }) => {
+    const calc = getDeviation(basis, limitPrice, days, indexQuote);
+    if (!calc) return null;
+    const base = Number(days === 10 ? basis.base10 : basis.base30);
+    const targetPrice = Number.isFinite(base) && base > 0
+      ? base * (1 + (up + (calc.indexCum || 0)) / 100)
+      : null;
+    const gap = up - calc.deviationPct;
+    return {
+      days,
+      threshold: up,
+      deviationPct: calc.deviationPct,
+      gap,
+      triggered: gap <= 0,
+      // 明涨停价离异动价还差多少（%），已触发时为负数
+      extraPct: targetPrice ? (targetPrice / limitPrice - 1) * 100 : null,
+    };
+  }).filter(Boolean);
+  if (windows.length === 0) return null;
+  return { limitUpPct: limit, limitPrice, windows };
+};
+
 // 异动查询明细：单个弹窗与批量股票卡片共用，保证两种入口展示的口径和内容完全一致
 // quote: { price }，basis: 后端基准数据，indexQuote: 对应指数的实时点位
-export const AbnormalQueryContent = ({ quote, basis, indexQuote }) => {
+// code / name：用于判断涨停幅度（板块 + ST），缺省时按基准指数推断
+export const AbnormalQueryContent = ({ quote, basis, indexQuote, code, name }) => {
   const price = Number(quote?.price);
   const hasPrice = Number.isFinite(price) && price > 0;
   const rows = getAbnormalWindowRows(basis, hasPrice ? price : null, indexQuote);
   const indexName = basis?.indexCode ? INDEX_BENCHMARK_NAMES[basis.indexCode] || basis.indexCode : null;
+  const forecast = getLimitUpForecast(
+    basis,
+    hasPrice ? price : null,
+    indexQuote,
+    getLimitUpPct(code || basis?.indexCode, name)
+  );
+  const forecastMap = new Map((forecast?.windows || []).map((item) => [item.days, item]));
   if (!hasPrice) {
     return <div>当前无实时行情（停牌或未开盘），暂无法计算异动偏离值。</div>;
   }
@@ -197,38 +248,57 @@ export const AbnormalQueryContent = ({ quote, basis, indexQuote }) => {
   }
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <div>当前价：<b>{price.toFixed(2)}</b>{indexName ? `，对应基准指数：${indexName}` : ''}</div>
-      {rows.map((row) => (
-        <div key={row.days} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <div>
-            连续 {row.days} 个交易日累计偏离值达 {formatPct(row.threshold, { sign: false })}：
-            {row.triggered
-              ? <b style={{ color: '#cf1322' }}>已触发</b>
-              : <b style={{ color: row.near ? '#d46b08' : '#595959' }}>{row.near ? '临近（未触发）' : '未触发'}</b>}
-            <span style={{ marginLeft: 8 }}>当前偏离值 <b>{formatPct(row.deviationPct)}</b></span>
-          </div>
-          <div style={{ fontSize: 12, color: '#8c8c8c' }}>
-            个股区间涨跌幅 {formatPct(row.stockPct)}，
-            已扣除{indexName || '对应指数'}区间涨跌幅 {formatPct(row.indexCum)}
-          </div>
-          {!row.triggered && row.targetPrice != null && (
-            <div style={{ fontSize: 12, color: '#8c8c8c' }}>
-              未来异动价 <b style={{ color: '#595959' }}>{row.targetPrice.toFixed(2)}</b>，
-              还需涨幅 <b style={{ color: '#cf1322' }}>{formatPct(row.needPct)}</b>
+      <div>
+        当前价：<b>{price.toFixed(2)}</b>{indexName ? `，对应基准指数：${indexName}` : ''}
+        {forecast ? <>，明日涨停价 <b style={{ color: '#cf1322' }}>{forecast.limitPrice.toFixed(2)}</b>（+{forecast.limitUpPct}%）</> : ''}
+      </div>
+      {rows.map((row) => {
+        const fc = forecastMap.get(row.days);
+        return (
+          <div key={row.days} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <div>
+              连续 {row.days} 个交易日累计偏离值达 {formatPct(row.threshold, { sign: false })}：
+              {row.triggered
+                ? <b style={{ color: '#cf1322' }}>已触发</b>
+                : <b style={{ color: row.near ? '#d46b08' : '#595959' }}>{row.near ? '临近（未触发）' : '未触发'}</b>}
+              <span style={{ marginLeft: 8 }}>当前偏离值 <b>{formatPct(row.deviationPct)}</b></span>
             </div>
-          )}
-        </div>
-      ))}
+            <div style={{ fontSize: 12, color: '#8c8c8c' }}>
+              个股区间涨跌幅 {formatPct(row.stockPct)}，
+              已扣除{indexName || '对应指数'}区间涨跌幅 {formatPct(row.indexCum)}
+            </div>
+            {!row.triggered && row.targetPrice != null && (
+              <div style={{ fontSize: 12, color: '#8c8c8c' }}>
+                未来异动价 <b style={{ color: '#595959' }}>{row.targetPrice.toFixed(2)}</b>，
+                还需涨幅 <b style={{ color: '#cf1322' }}>{formatPct(row.needPct)}</b>
+              </div>
+            )}
+            {fc && (
+              <div style={{ fontSize: 12, color: '#8c8c8c' }}>
+                假设明日涨停（所跟踪指数维持今日不变）：偏离值 <b style={{ color: '#595959' }}>{formatPct(fc.deviationPct)}</b>，
+                {fc.triggered
+                  ? <b style={{ color: '#cf1322' }}>{row.triggered ? '仍高于异动阈值' : '明日涨停即触发异动'}</b>
+                  : (
+                    <>
+                      距异动还差 <b style={{ color: '#cf1322' }}>{fc.gap.toFixed(2)} 个百分点</b>
+                      {fc.extraPct != null && fc.extraPct > 0 ? `（需自明日涨停价再涨 ${fc.extraPct.toFixed(2)}%）` : ''}
+                    </>
+                  )}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 };
 
 // 「异动查询」弹窗：同时展示 10 日 / 30 日两个窗口的触发状态
-// stock: { name }，quote: { price }，basis: 后端基准数据，indexQuote: 对应指数的实时点位
+// stock: { name, code }，quote: { price }，basis: 后端基准数据，indexQuote: 对应指数的实时点位
 export const showAbnormalQuery = (stock, quote, basis, indexQuote) => {
   Modal.info({
     title: `${stock?.name || '个股'} 异动查询`,
-    content: <AbnormalQueryContent quote={quote} basis={basis} indexQuote={indexQuote} />,
+    content: <AbnormalQueryContent quote={quote} basis={basis} indexQuote={indexQuote} code={stock?.code} name={stock?.name} />,
     okText: '知道了',
   });
 };

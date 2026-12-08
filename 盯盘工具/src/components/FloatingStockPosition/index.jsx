@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, memo } from 'react';
 import { Button, Spin, Tooltip, Tag, Drawer, InputNumber, Select, Modal, DatePicker } from 'antd';
 import { PlusOutlined, DeleteOutlined, FolderOpenOutlined, WarningOutlined, RadarChartOutlined, CheckCircleOutlined, CloseCircleOutlined, ThunderboltOutlined, ExperimentOutlined, ReloadOutlined, ClockCircleOutlined, DownOutlined, BookOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
@@ -126,6 +126,7 @@ const FloatingStockPosition = () => {
   const [fundFlowVisible, setFundFlowVisible] = useState(false);
   const [fundFlowStock, setFundFlowStock] = useState(null);
   const [changeMap, setChangeMap] = useState(() => readTodayLocalCache(CHANGE_CACHE_KEY) || {});
+  const changeMapRef = useRef(changeMap); // 与 changeMap 同步，用于「值未变化时跳过 setState + localStorage 写入」
   const [volumeDiffPercentMap, setVolumeDiffPercentMap] = useState(() => readTodayLocalCache(VOLDIFF_CACHE_KEY) || {});
   // 卖点诊断抽屉：抽屉内每个持仓股为一张大卡片，卡片内含该股的卖点诊断条件卡片
   const [sellDrawerOpen, setSellDrawerOpen] = useState(false);
@@ -371,8 +372,17 @@ const FloatingStockPosition = () => {
       results.forEach((item) => {
         newChangeMap[item.code] = item.change;
       });
-      setChangeMap(newChangeMap);
-      writeLocalCache(CHANGE_CACHE_KEY, newChangeMap);
+      // 涨幅值全部与上一轮相同时跳过 setState 与 localStorage 写入，
+      // 避免每轮轮询都触发整个持仓面板重渲染 + 缓存序列化
+      const prevMap = changeMapRef.current;
+      const codes = Object.keys(newChangeMap);
+      const changed = Object.keys(prevMap).length !== codes.length
+        || codes.some((c) => prevMap[c] !== newChangeMap[c]);
+      if (changed) {
+        changeMapRef.current = newChangeMap;
+        setChangeMap(newChangeMap);
+        writeLocalCache(CHANGE_CACHE_KEY, newChangeMap);
+      }
     } catch (error) {
       console.error('获取涨幅失败:', error);
     } finally {
@@ -449,6 +459,7 @@ const FloatingStockPosition = () => {
   useEffect(() => {
     positionsRef.current = positions;
     if (positions.length === 0) {
+      changeMapRef.current = {};
       setChangeMap({});
       setVolumeDiffPercentMap({});
     } else {
@@ -488,8 +499,9 @@ const FloatingStockPosition = () => {
       timers.push(timer);
       return timer;
     };
-    // 后端已加 5s TTL 缓存，3s 轮询每轮都能命中一次新鲜值且避免对外部行情接口造成压力
-    schedulePoll(fetchStockChanges, 1000);
+    // 后端该接口带 5s TTL 缓存：5s 轮询每轮都能拿到一次新鲜值，更高频率只会拿到
+    // 相同旧值，徒增请求量、setState 重渲染与 localStorage 写入（原为 1s 轮询）
+    schedulePoll(fetchStockChanges, 5000);
     return () => {
       timers.forEach(clearTimeout);
     };
@@ -1287,4 +1299,4 @@ const FloatingStockPosition = () => {
   );
 };
 
-export default FloatingStockPosition;
+export default memo(FloatingStockPosition);

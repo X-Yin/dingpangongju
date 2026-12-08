@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, memo } from 'react';
 import { Modal, Typography, Space, Tag, Spin, Empty, Segmented, Button, Switch, List } from 'antd';
 import { LineChartOutlined, BarChartOutlined, AreaChartOutlined, HistoryOutlined, RadarChartOutlined, StarOutlined, FileTextOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import axios from 'axios';
@@ -223,7 +223,7 @@ const StockKLineModal = ({
         toast.warning('暂无该股异动基准数据');
         return;
       }
-      showAbnormalQuery({ name: displayName }, quoteRes?.data?.[c], basis, indexQuotes?.[basis.indexCode]);
+      showAbnormalQuery({ name: displayName, code: c }, quoteRes?.data?.[c], basis, indexQuotes?.[basis.indexCode]);
     } catch (e) {
       console.error('异动查询失败:', e);
       toast.error('异动查询失败');
@@ -839,4 +839,4 @@ const StockKLineModal = ({
   );
 };
 
-export default StockKLineModal;
+export default memo(StockKLineModal);

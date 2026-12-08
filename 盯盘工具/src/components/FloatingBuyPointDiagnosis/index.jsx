@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, memo } from 'react';
 import { Drawer, Empty, Button, Space, Spin, Modal, Tooltip, Segmented, Input } from 'antd';
 import { ReloadOutlined, HistoryOutlined, CheckCircleFilled, CloseCircleFilled, StarFilled, InfoCircleOutlined, RobotOutlined, CopyOutlined, SnippetsOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
@@ -40,6 +40,16 @@ const slopeTurnText = (gate) => {
   return d === 0 ? '指数今日由正转负' : `指数由正转负第 ${d} 天`;
 };
 
+// 标题栏实时时钟：独立小组件，每秒只重渲染自己，避免整个抽屉每秒重渲染
+const LiveClock = memo(({ className }) => {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return <span className={className}>{now.toLocaleTimeString('zh-CN', { hour12: false })}</span>;
+});
+
 const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH_ATTACK }) => {
   const navigate = useNavigate();
   const isExtreme = mode === MODE_EXTREME_WIN;
@@ -50,7 +60,6 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
   const [stocksData, setStocksData] = useState(null);
   const [checksLoading, setChecksLoading] = useState(false);
   const [stocksLoading, setStocksLoading] = useState(false);
-  const [now, setNow] = useState(new Date());
   const [jigouReports, setJigouReports] = useState([]);
   const [showGoodNewsModal, setShowGoodNewsModal] = useState(false);
   const [matchedReports, setMatchedReports] = useState([]);
@@ -309,7 +318,6 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
 
   useEffect(() => {
     if (open) {
-      setNow(new Date());
       setChecksData(null);
       setStocksData(null);
       setGainersData(null);
@@ -329,11 +337,7 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
     }
   }, [open, mode, isExtreme, isDefense, fetchChecks, fetchGainers, fetchLeaders, fetchTechEmotion, fetchJigouReports]);
 
-  useEffect(() => {
-    if (!open) return;
-    const t = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(t);
-  }, [open]);
+  // 实时时间每秒更新已抽成 LiveClock 小组件（见文件头部）
 
   // 优选个股数据就绪后，把推荐买入行滚动到可视区域中部，打开抽屉即可直接下单
   // 列表不再内部滚动，滚动容器为抽屉 body
@@ -999,7 +1003,7 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
         title={
           <span>
             买点即时诊断
-            <span className="fbd-live-time">{now.toLocaleTimeString('zh-CN', { hour12: false })}</span>
+            <LiveClock className="fbd-live-time" />
           </span>
         }
         placement="right"

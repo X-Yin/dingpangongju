@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import MultiStockTimeLineModal from '../../../../components/MultiStockTimeLineModal';
 import './index.scss';
 
@@ -18,4 +19,4 @@ const OverlayTimelineSection = ({ overlayInlineAddStock, onStockClick, sectionRe
     </div>
 );
 
-export default OverlayTimelineSection;
+export default memo(OverlayTimelineSection);

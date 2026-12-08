@@ -3,7 +3,7 @@
 //   一、当下情绪周期所处阶段：拉升 → 分歧（冲高回落，高开低走，大幅度低开）→ 退潮 → 震荡
 //   二、是否需要在某个板块拿先手迂回绕后，提前预测下次拉升的主线板块
 // 弹出时间可在 Debug 面板修改（存 localStorage），每个交易日同一时间只弹一次。
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, memo } from 'react';
 import { Modal, Button } from 'antd';
 import { CompassOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -145,4 +145,4 @@ const PeriodThinkingReminder = () => {
   );
 };
 
-export default PeriodThinkingReminder;
+export default memo(PeriodThinkingReminder);

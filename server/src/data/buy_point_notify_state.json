@@ -1,12 +1,12 @@
 {
-  "date": "20261130",
+  "date": "20261208",
   "byMode": {
     "tech_attack": {
       "bucket": 785,
       "blocked": null
     },
     "hot_money_extreme_win": {
-      "bucket": 1342,
+      "bucket": null,
       "blocked": null
     }
   }

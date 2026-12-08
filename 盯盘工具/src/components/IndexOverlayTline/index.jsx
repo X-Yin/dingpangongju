@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react';
 import { Card, Tag, Empty, Spin, Segmented, Button, Tooltip } from 'antd';
 import { LineChartOutlined, ReloadOutlined } from '@ant-design/icons';
 import { createChart, ColorType, LineStyle } from 'lightweight-charts';
@@ -807,4 +807,4 @@ const IndexOverlayTline = ({
     );
 };
 
-export default IndexOverlayTline;
+export default memo(IndexOverlayTline);

@@ -2724,5 +2724,116 @@ exports.default = [
         "code": "sh688337",
         "name": "普源精电",
         "tag": "中性"
+    },
+    {
+        "blockName": "AI 安全",
+        "code": "sz300231",
+        "name": "银信科技"
+    },
+    {
+        "blockName": "灵巧手",
+        "code": "__block_placeholder__",
+        "name": "灵巧手",
+        "tag": "中性"
+    },
+    {
+        "blockName": "灵巧手",
+        "code": "sz301413",
+        "name": "安培龙"
+    },
+    {
+        "blockName": "灵巧手",
+        "code": "sz301225",
+        "name": "恒勃股份"
+    },
+    {
+        "blockName": "灵巧手",
+        "code": "sz301529",
+        "name": "福赛科技"
+    },
+    {
+        "blockName": "灵巧手",
+        "code": "sh605488",
+        "name": "福莱新材"
+    },
+    {
+        "blockName": "灵巧手",
+        "code": "sz000700",
+        "name": "模塑科技"
+    },
+    {
+        "blockName": "灵巧手",
+        "code": "sh601689",
+        "name": "拓普集团"
+    },
+    {
+        "blockName": "灵巧手",
+        "code": "sh603119",
+        "name": "浙江荣泰"
+    },
+    {
+        "blockName": "灵巧手",
+        "code": "sz003021",
+        "name": "兆威机电"
+    },
+    {
+        "blockName": "国产超节点",
+        "code": "sz300735",
+        "name": "光弘科技"
+    },
+    {
+        "blockName": "半导体",
+        "code": "sh688392",
+        "name": "骄成超声"
+    },
+    {
+        "blockName": "核聚变",
+        "code": "sh603011",
+        "name": "合锻智能"
+    },
+    {
+        "blockName": "核聚变",
+        "code": "sz002735",
+        "name": "王子新材"
+    },
+    {
+        "blockName": "核聚变",
+        "code": "sz300963",
+        "name": "中洲特材"
+    },
+    {
+        "blockName": "核聚变",
+        "code": "sh688719",
+        "name": "爱科赛博"
+    },
+    {
+        "blockName": "核聚变",
+        "code": "sh688122",
+        "name": "西部超导"
+    },
+    {
+        "blockName": "核聚变",
+        "code": "sz002318",
+        "name": "久立特材"
+    },
+    {
+        "blockName": "核聚变",
+        "code": "sz000969",
+        "name": "安泰科技"
+    },
+    {
+        "blockName": "核聚变",
+        "code": "sh601399",
+        "name": "国机重装"
+    },
+    {
+        "blockName": "核聚变",
+        "code": "sh688600",
+        "name": "皖仪科技"
+    },
+    {
+        "blockName": "核聚变",
+        "code": "sh600577",
+        "name": "精达股份"
     }
 ]

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Modal, Input, Typography, Button, Switch } from 'antd';
 import { PlusOutlined, EditOutlined } from '@ant-design/icons';
 import StockSearchInput from '../../../../components/StockSearchInput';
@@ -140,4 +141,4 @@ const AddStockModal = ({
     );
 };
 
-export default AddStockModal;
+export default memo(AddStockModal);

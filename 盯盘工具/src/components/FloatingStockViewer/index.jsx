@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo, memo } from 'react';
 import { Drawer, Empty, Spin, Typography, Space, Switch, Button, Modal, Input } from 'antd';
 import { EyeOutlined, AreaChartOutlined, LineChartOutlined, ThunderboltOutlined, UnorderedListOutlined } from '@ant-design/icons';
 import { createChart, ColorType, LineStyle } from 'lightweight-charts';
@@ -629,13 +629,13 @@ const FloatingStockViewer = () => {
                 // 局限：无指数基准可扣，偏离值退化为个股区间涨跌幅（弹窗中指数涨幅显示 '--'）
                 const fallbackBasis = buildBasisFromKlines(kData, code);
                 if (fallbackBasis) {
-                    showAbnormalQuery({ name: stockName }, quoteRes?.data?.[code], fallbackBasis, indexQuotes?.[fallbackBasis.indexCode]);
+                    showAbnormalQuery({ name: stockName, code }, quoteRes?.data?.[code], fallbackBasis, indexQuotes?.[fallbackBasis.indexCode]);
                     return;
                 }
                 toast.warning('暂无该股异动基准数据');
                 return;
             }
-            showAbnormalQuery({ name: stockName }, quoteRes?.data?.[code], basis, indexQuotes?.[basis.indexCode]);
+            showAbnormalQuery({ name: stockName, code }, quoteRes?.data?.[code], basis, indexQuotes?.[basis.indexCode]);
         } catch (e) {
             console.error('异动查询失败:', e);
             toast.error('异动查询失败');
@@ -1035,6 +1035,8 @@ const FloatingStockViewer = () => {
                                             quote={item.quote}
                                             basis={item.basis}
                                             indexQuote={item.indexQuote}
+                                            code={item.code}
+                                            name={item.name}
                                         />
                                     </div>
                                 </div>
@@ -1051,4 +1053,4 @@ const FloatingStockViewer = () => {
     );
 };
 
-export default FloatingStockViewer;
+export default memo(FloatingStockViewer);

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import { Modal, InputNumber, Typography, Button, Empty } from 'antd';
 import { EyeInvisibleOutlined, UndoOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -100,4 +100,4 @@ const TempHideStockModal = ({ open, openTs, onCancel, onOk, stock, hiddenStockMa
     );
 };
 
-export default TempHideStockModal;
+export default memo(TempHideStockModal);

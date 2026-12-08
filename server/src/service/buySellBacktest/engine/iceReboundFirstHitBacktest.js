@@ -24,6 +24,10 @@
 //       ① 成本线止损阈值 costLinePct = 0——只要现价低于成本价就卖（不再等 -2%）；
 //       ② 禁用「竞价低开自救窗口」（disableCostLineSelfRescue）——9:30 开盘价低于成本线即直接卖，
 //         不再观察开盘拉升/回落；不含快进快出机制。全仓买入，单持仓（未卖出前不再买）。
+// 2026-12-08 修复：买点事件序列此前要求「开盘即空仓」才构建，导致隔夜持仓当日盘中卖出后整天不再买入
+//       （实例：20261208 隔夜持仓 锐捷网络 09:30 跌破成本线卖出后，当日 盛合晶微 09:58 率先冲 +5% 被漏掉）。
+//       现改为「当日空仓时懒构建」：开盘即空仓的在首个可买桶构建，盘中卖出后构建；且只消费「卖出分钟之后」
+//       触发的达标事件，不用更早的分钟价补买。线上服务每轮独立判定（持仓股直接排除），无需改动。
 // ============================================================
 const { STRATEGIES } = require('../strategies/registry');
 const { getTrainingCampDates, loadTrainingCampData, batchParallel, getStockCloseOnOrBefore, stockHighChangeAt, ensureBarsForCodes } = require('../deps');
@@ -360,7 +364,15 @@ const runIceReboundFirstHitBacktest = async (startDate, endDate, strategyId, onP
     const skippedStockCap = [];
     const skippedTriggerEmo = [];
     const bucketEmoList = buildBucketEmoList(timeBuckets);
-    if (gateOpen && positions.length === 0 && dayPool.size > 0) {
+    // 2026-12-08 修复：事件序列改为「当日空仓时懒构建」——开盘即空仓的在第一个可买桶构建；
+    //   隔夜持仓、当日盘中才卖出的，卖出后同样构建（此前事件序列被「开盘必须空仓」条件拦住，
+    //   隔夜持仓当日卖出后整天不再买入。实例：20261208 隔夜持仓 锐捷网络 09:30 跌破成本线卖出后，
+    //   当日 盛合晶微 09:58 率先冲 +5% 的买点被漏掉，回测当日无交易）
+    let eventsBuilt = false;  // 当日事件序列是否已构建（空仓后只构建一次）
+    let eventsFromMinute = 0; // 买点事件下界：当日卖出后只允许「卖出分钟之后」触发的达标事件（避免用更早的分钟价补买）
+    const buildDayEvents = async () => {
+      eventsBuilt = true;
+      if (!gateOpen || dayPool.size === 0) return;
       const potential = [];
       for (const [code, info] of dayPool) {
         const highChg = stockHighChangeAt(code, dateStr);
@@ -417,20 +429,34 @@ const runIceReboundFirstHitBacktest = async (startDate, endDate, strategyId, onP
           passingEvents.push({ ...cand, stockCapYi, triggerEmo }); // 通过全部过滤 → 进入当日可买事件序列（按触发先后）
         }
       }
-    }
+    };
 
     for (let bi = 0; bi < timeBuckets.length; bi += 1) {
       const bucket = timeBuckets[bi];
       const minute = Number(bucket.minute);
 
       // ---- 卖出（与「3日涨幅最大&三日情绪-30快进快出」通用卖点一致：通用 7 条件 + 盘中大跌强卖）----
+      const tradesBeforeSell = trades.length;
       await generalSellPositions({ positions, strategy, bi, replayStocks, timeBuckets, dateStr, dateDisplay, singleTrades: trades });
+      // 当日卖出后更新买点事件下界：只允许卖出分钟之后触发的达标事件（隔夜持仓早盘卖出也适用）
+      for (let ti = tradesBeforeSell; ti < trades.length; ti += 1) {
+        const st = trades[ti];
+        if (!st || st.sellDate !== dateStr || !st.sellTime) continue;
+        const sellMinute = parseInt(String(st.sellTime).replace(':', ''), 10);
+        if (Number.isFinite(sellMinute) && sellMinute > eventsFromMinute) eventsFromMinute = sellMinute;
+      }
 
       // ---- 买入：空仓且已到达事件触发所在桶（事件分钟 ≤ 本桶分钟）时，按回溯到的达标分钟价成交
       //      （2026-11-28 用户改：当日卖出后仍可继续买入——同桶卖出后即可顺延消费事件序列中的下一只，
-      //      全仓单持仓口径不变：同一时刻最多持 1 只）----
-      if (passingEvents.length === 0 || positions.length > 0) continue;
+      //      全仓单持仓口径不变：同一时刻最多持 1 只；2026-12-08 修复：事件序列改为空仓时懒构建）----
+      if (positions.length > 0) continue;
       if (!Number.isFinite(minute) || minute < BUY_TIME_MIN_MINUTE || minute > BUY_TIME_MAX_MINUTE) continue;
+      if (!eventsBuilt) await buildDayEvents();
+      if (passingEvents.length === 0) continue;
+      // 顺延掉「卖出分钟之前（含）已触发」的事件：隔夜持仓当日卖出后，不得用更早的分钟价补买
+      while (dayEventIdx < passingEvents.length && passingEvents[dayEventIdx].event.minute <= eventsFromMinute) {
+        dayEventIdx += 1;
+      }
       const dayEvent = passingEvents[dayEventIdx];
       if (!dayEvent || minute < dayEvent.event.minute) continue;
       dayEventIdx += 1; // 消费该事件（后续卖出后顺延到下一只）

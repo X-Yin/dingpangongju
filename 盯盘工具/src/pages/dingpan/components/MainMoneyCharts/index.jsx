@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, memo } from 'react';
 import { Button, Switch as AntSwitch, Tooltip } from 'antd';
 import { CopyOutlined, ReloadOutlined } from '@ant-design/icons';
 import './index.scss';
@@ -185,4 +185,4 @@ const MainMoneyCharts = ({ isMainMoneyExpanded, onToggleExpand, moneyStatus, vol
     );
 };
 
-export default MainMoneyCharts;
+export default memo(MainMoneyCharts);

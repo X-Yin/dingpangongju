@@ -4,7 +4,7 @@
 //           买点条件明细默认隐藏，点击卡片底部三角箭头展开）
 //     卖点：右下角卖点卡片（股票名称 / 卖出价格 / 卖出理由 / 本次收益率）
 //   抽屉（FloatingStockPosition）与页面内诊断卡片的数据展示不受影响，本组件只负责全局提醒。
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, memo } from 'react';
 import axios from 'axios';
 import { Button, Modal, InputNumber, Select } from 'antd';
 import {
@@ -451,6 +451,8 @@ const GlobalDiagnosisAlert = () => {
     });
     // 冰点反弹-率先冲击5% 买点触发：与极致赔率共用同一张买点卡片
     //   data.stocks 带 event:{minute,px,pct}；data.checks 为冰点反弹专属检查项
+    //   卡片头部「当前涨幅」补实时值（2026-12-07 修复）：s.change 是触发分钟回溯涨幅，
+    //   服务中途启动重放时会与现价不符；触发价/触发涨幅 chips 保留回溯值
     const unsubIr = subscribeIceReboundBuyPush((msg) => {
       if (msg?.open !== true) return;
       const raw = Array.isArray(msg.data?.stocks) ? msg.data.stocks : [];
@@ -468,6 +470,12 @@ const GlobalDiagnosisAlert = () => {
         remind: false,
         bucket: null,
         ts: msg.ts ?? null,
+      });
+      Promise.all(stocks.map(async (s) => {
+        const { price, change } = await fetchStockPrice(s.code);
+        return { ...s, nowPrice: price != null ? price : (s.nowPrice ?? null), priceChange: change != null ? change : s.change };
+      })).then((decorated) => {
+        setIrAlert((prev) => (prev && prev.ts === (msg.ts ?? null) ? { ...prev, stocks: decorated } : prev));
       });
     });
     // 策略中心命中：新命中信号广播时弹出全局提醒卡片（与悬浮策略球/抽屉互不影响）
@@ -1600,4 +1608,4 @@ const EmotionResonanceModal = ({ alert, onClose }) => {
   );
 };
 
-export default GlobalDiagnosisAlert;
+export default memo(GlobalDiagnosisAlert);

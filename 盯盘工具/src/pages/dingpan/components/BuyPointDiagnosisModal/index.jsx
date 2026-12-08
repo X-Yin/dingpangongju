@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Modal, Spin, Empty, Button } from 'antd';
 import { RadarChartOutlined, ReloadOutlined, CheckCircleFilled, CloseCircleFilled } from '@ant-design/icons';
 import { getThemeColor } from '../../../../utils/theme';
@@ -91,4 +92,4 @@ const BuyPointDiagnosisModal = ({ open, onCancel, buyPointDiagnosisStock, buyPoi
     </Modal>
 );
 
-export default BuyPointDiagnosisModal;
+export default memo(BuyPointDiagnosisModal);

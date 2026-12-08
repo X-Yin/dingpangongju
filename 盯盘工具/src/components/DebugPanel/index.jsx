@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, memo } from 'react';
 import { Drawer, Card, Button, Space, Typography, InputNumber, TimePicker } from 'antd';
 import {
   BugOutlined, SyncOutlined, CheckCircleFilled, WarningFilled, RocketOutlined, FallOutlined, ClockCircleOutlined,
@@ -766,4 +766,4 @@ const DebugPanel = () => {
   );
 };
 
-export default DebugPanel;
+export default memo(DebugPanel);

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { createPortal } from 'react-dom';
 import { Drawer, Empty, Button, Space, Spin } from 'antd';
 import {
@@ -195,6 +195,16 @@ const MonitorSnapshotBody = ({ snapshot, dark = false }) => {
   );
 };
 
+// 标题栏实时时钟：独立小组件，每秒只重渲染自己，避免整个监控组件每秒重渲染
+const LiveClock = memo(({ className }) => {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return <span className={className}>{now.toLocaleTimeString('zh-CN', { hour12: false })}</span>;
+});
+
 const FloatingMonitorAlarm = () => {
   const [snapshots, setSnapshots] = useState([]);
   const [total, setTotal] = useState(0);
@@ -211,7 +221,6 @@ const FloatingMonitorAlarm = () => {
   const [loadingAI, setLoadingAI] = useState(false);
   const [aiPanelVisible, setAiPanelVisible] = useState(false);
   const [pos, setPos] = useState({ x: window.innerWidth - 76, y: window.innerHeight / 2 - 28 });
-  const [now, setNow] = useState(new Date());
   const [instantLoading, setInstantLoading] = useState(false);
   const knownIdsRef = useRef(new Set());
   const dragRef = useRef({ dragging: false, moved: false, offsetX: 0, offsetY: 0, startX: 0, startY: 0 });
@@ -366,11 +375,7 @@ const FloatingMonitorAlarm = () => {
     return () => window.removeEventListener('keydown', handleArrowKeyDown, true);
   }, [popupSnapshot]);
 
-  // 实时时间每秒更新
-  useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(t);
-  }, []);
+  // 实时时间每秒更新已抽成 LiveClock 小组件（见文件头部）
 
   const handleAIAnalysis = async () => {
     if (snapshots.length === 0 || loadingAI) return;
@@ -516,7 +521,7 @@ const FloatingMonitorAlarm = () => {
       )}
 
       <Drawer
-        title={<span>10分钟盯盘监控 <span className="fma-live-time">{now.toLocaleTimeString('zh-CN', { hour12: false })}</span></span>}
+        title={<span>10分钟盯盘监控 <LiveClock className="fma-live-time" /></span>}
         placement="right"
         open={drawerOpen}
         onClose={() => {
@@ -629,4 +634,4 @@ const FloatingMonitorAlarm = () => {
   );
 };
 
-export default FloatingMonitorAlarm;
+export default memo(FloatingMonitorAlarm);

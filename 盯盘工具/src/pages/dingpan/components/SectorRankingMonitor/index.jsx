@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, memo } from 'react';
 import { Card, Row, Col, Modal, Table, Empty, Spin } from 'antd';
 import { RiseOutlined } from '@ant-design/icons';
 import axios from 'axios';
@@ -214,4 +214,4 @@ const SectorRankingMonitor = ({ onStockClick, themeColor }) => {
     );
 };
 
-export default SectorRankingMonitor;
+export default memo(SectorRankingMonitor);

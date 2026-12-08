@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Space, Alert, Typography } from 'antd';
 import { WarningOutlined } from '@ant-design/icons';
 import './index.scss';
@@ -54,4 +55,4 @@ const TopGlobalAlerts = ({ alerts, marketRiskWarning, kaiPanXiaCuoWarning, onClo
     return null;
 };
 
-export default TopGlobalAlerts;
+export default memo(TopGlobalAlerts);

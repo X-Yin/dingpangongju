@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, memo } from 'react';
 import { Button, Spin, Modal, Checkbox } from 'antd';
 import { ThunderboltOutlined, CopyOutlined, SelectOutlined } from '@ant-design/icons';
 import { marked } from 'marked';
@@ -22,7 +22,7 @@ marked.setOptions({
 const MIN_INTERVAL_MS = 10 * 60 * 1000; // 两次分析至少间隔 10 分钟
 const BLINK_THRESHOLD_MS = 10 * 60 * 1000; // 超过 10 分钟未分析则按钮闪烁
 
-const GlobalAnalysis = () => {
+const GlobalAnalysis = ({ active = true }) => {
   const [content, setContent] = useState('');
   const [loading, setLoading] = useState(false);
   const [copyLoading, setCopyLoading] = useState(false);
@@ -35,11 +35,14 @@ const GlobalAnalysis = () => {
   const [contextLoading, setContextLoading] = useState(false);
   const [selectedKeys, setSelectedKeys] = useState([]);
 
-  // 每秒刷新当前时间，用于按钮禁用状态和闪烁判断
+  // 刷新当前时间，用于按钮禁用状态和闪烁判断。
+  // 弹窗打开（active）时每秒刷新；关闭时降为 30s 一次——常驻挂载在未打开的 Modal 里，
+  // 若也每秒 setState 会让整个组件树每秒无谓重渲染
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
+    const delay = active ? 1000 : 30 * 1000;
+    const timer = setInterval(() => setNow(Date.now()), delay);
     return () => clearInterval(timer);
-  }, []);
+  }, [active]);
 
   // 组件卸载时中止进行中的请求
   useEffect(() => {
@@ -341,4 +344,4 @@ const GlobalAnalysis = () => {
   );
 };
 
-export default GlobalAnalysis;
+export default memo(GlobalAnalysis);

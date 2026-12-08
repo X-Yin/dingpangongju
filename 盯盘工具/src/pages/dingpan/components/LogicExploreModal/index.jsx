@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Modal, Tabs, Empty, Spin, Tag, Typography } from 'antd';
 import { FileSearchOutlined, BookOutlined, StarFilled, PushpinOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -106,4 +107,4 @@ const LogicExploreModal = ({ open, onCancel, logicExploreStock, logicExploreLoad
     </Modal>
 );
 
-export default LogicExploreModal;
+export default memo(LogicExploreModal);

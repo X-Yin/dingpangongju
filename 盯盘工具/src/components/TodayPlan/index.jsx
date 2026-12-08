@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, memo } from 'react';
 import Vditor from 'vditor';
 import 'vditor/dist/index.css';
 import { VDITOR_CDN } from '../../utils/vditorConfig';
@@ -305,4 +305,4 @@ const TodayPlan = ({ onModifiedChange }) => {
   );
 };
 
-export default TodayPlan;
+export default memo(TodayPlan);

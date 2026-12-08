@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Card, Empty, Spin, Tooltip, Typography, Button, Dropdown } from 'antd';
 import { StockOutlined, RiseOutlined, FireOutlined, BookOutlined, FileSearchOutlined, CloseOutlined, ReloadOutlined, LineChartOutlined } from '@ant-design/icons';
 import { OpeningSurgeModule, WatchlistUpDownModule } from '../../../OpeningBattle/index.jsx';
@@ -311,4 +312,4 @@ const StockChangeMonitor = ({
     );
 };
 
-export default StockChangeMonitor;
+export default memo(StockChangeMonitor);

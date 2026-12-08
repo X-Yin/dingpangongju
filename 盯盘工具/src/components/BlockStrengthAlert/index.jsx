@@ -2,7 +2,7 @@
 // 每 1 分钟轮询一次 /block_strength_intraday，当某板块强度首次向上突破 30 分时弹出全局提示。
 // 弹窗内容：板块强度总分、各项分项得分与具体数据，以及该板块成分股与 key_blocks 自定义板块股票的
 // 重叠股票（按涨幅从高到低），点击股票名称可打开通用 K 线图。
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, memo } from 'react';
 import axios from 'axios';
 import { Button, Modal, Spin, Table, Tag } from 'antd';
 import { FireOutlined, RiseOutlined, ThunderboltOutlined, CloseOutlined } from '@ant-design/icons';
@@ -390,4 +390,4 @@ const BlockStrengthAlert = () => {
   );
 };
 
-export default BlockStrengthAlert;
+export default memo(BlockStrengthAlert);

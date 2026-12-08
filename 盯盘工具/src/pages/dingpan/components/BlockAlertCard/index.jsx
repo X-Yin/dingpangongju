@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Card, Row, Col, Empty, Typography } from 'antd';
 import { AlertOutlined } from '@ant-design/icons';
 import { titleStyle, borderStyle, numberStyle } from '../../utils/themeColor';
@@ -82,4 +83,4 @@ const BlockAlertCard = ({ blockAlerts, blockUpAlerts, blockDownAlerts, onBlockCl
     );
 };
 
-export default BlockAlertCard;
+export default memo(BlockAlertCard);

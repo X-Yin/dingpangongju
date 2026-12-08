@@ -10,6 +10,7 @@ const { getSingleStockTlineData, getRealtimeQuotes } = require('./stock');
 const strategyModeState = require('./strategyModeState');
 const wsServer = require('../wsServer');
 const feishuNotify = require('./feishuNotify');
+const { logIceRebound } = require('./diagnosisLog');
 const iceDelayBuy = require('./iceDelayBuy');
 const washFusionLive = require('./washFusionLive');
 const iceReboundLive = require('./iceReboundLive');
@@ -967,6 +968,14 @@ const mockIceReboundBuy = async () => {
       rules: { hitPct: 5, floatCapPct: 8, buyWindow: '9:30-11:30' },
       mock: true,
     },
+  });
+  // 落盘：MOCK 推送记录（mock: true 标记，与线上真实推送区分）
+  logIceRebound({
+    date: dayjs().format('YYYYMMDD'),
+    stocks: [stock],
+    checks: [{ id: 'ice_rebound_mock', title: 'MOCK 模拟触发（绕过门禁与当日去重）', passed: true, value: `${stock.stockName} ${stock.minute} ${gainText2(stock.change)}（模拟数据）` }],
+    mock: true,
+    note: 'MOCK 买点卡片推送（调试面板，WS 广播 + 飞书卡片）',
   });
 
   let feishu;

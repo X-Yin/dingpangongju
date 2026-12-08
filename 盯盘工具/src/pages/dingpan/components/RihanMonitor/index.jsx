@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, memo } from 'react';
 import axios from 'axios';
 import { Card, Spin } from 'antd';
 import { AreaChartOutlined, ReloadOutlined } from '@ant-design/icons';
@@ -168,4 +168,4 @@ const RihanMonitor = ({ themeColor }) => {
     );
 };
 
-export default RihanMonitor;
+export default memo(RihanMonitor);

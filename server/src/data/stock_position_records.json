@@ -1,5 +1,82 @@
 [
   {
+    "id": "1796696817471_smxvru",
+    "type": "buy",
+    "code": "sh688630",
+    "name": "芯基微装",
+    "date": "2026-12-08",
+    "time": "10:26:57",
+    "detail": "新增持仓：芯基微装（sh688630）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-08T02:26:57.471Z"
+  },
+  {
+    "id": "1796696509884_731umn",
+    "type": "delete",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "date": "2026-12-08",
+    "time": "10:21:49",
+    "detail": "删除持仓：中科飞测（sh688361）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-08T02:21:49.884Z"
+  },
+  {
+    "id": "1796695859947_c1bn7o",
+    "type": "buy",
+    "code": "sh688629",
+    "name": "华丰科技",
+    "date": "2026-12-08",
+    "time": "10:10:59",
+    "detail": "新增持仓：华丰科技（sh688629）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-08T02:10:59.947Z"
+  },
+  {
+    "id": "1796611684859_e05mnw",
+    "type": "buy",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "date": "2026-12-07",
+    "time": "10:48:04",
+    "detail": "新增持仓：中科飞测（sh688361）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-07T02:48:04.859Z"
+  },
+  {
+    "id": "1796610899067_84z14b",
+    "type": "delete",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "date": "2026-12-07",
+    "time": "10:34:59",
+    "detail": "删除持仓：中科飞测（sh688361）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-07T02:34:59.067Z"
+  },
+  {
+    "id": "1796610892488_oebby6",
+    "type": "delete",
+    "code": "sz300604",
+    "name": "长川科技",
+    "date": "2026-12-07",
+    "time": "10:34:52",
+    "detail": "删除持仓：长川科技（sz300604）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-07T02:34:52.488Z"
+  },
+  {
+    "id": "1796607163347_kj348i",
+    "type": "buy",
+    "code": "sh688702",
+    "name": "盛科通信",
+    "date": "2026-12-07",
+    "time": "09:32:43",
+    "detail": "新增持仓：盛科通信（sh688702）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-07T01:32:43.347Z"
+  },
+  {
     "id": "1796362927843_dsnhsu",
     "type": "delete",
     "code": "sh688025",

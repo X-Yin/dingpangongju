@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, memo } from 'react';
 import { Card, Col, Row } from 'antd';
 import { DashboardOutlined, FireOutlined, NotificationOutlined } from '@ant-design/icons';
 import axios from 'axios';
@@ -178,4 +178,4 @@ function toStdCode(code) {
     return `sz${c}`;
 }
 
-export default MarketPulsePanel;
+export default memo(MarketPulsePanel);

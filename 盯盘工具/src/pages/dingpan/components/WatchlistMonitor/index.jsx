@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Card, Input, Button, Tooltip, Tag, Typography, Empty, Space, Dropdown } from 'antd';
 import {
     AreaChartOutlined, CaretDownOutlined, CaretUpOutlined, SearchOutlined, ReloadOutlined,
@@ -354,4 +355,4 @@ const WatchlistMonitor = ({
     );
 };
 
-export default WatchlistMonitor;
+export default memo(WatchlistMonitor);

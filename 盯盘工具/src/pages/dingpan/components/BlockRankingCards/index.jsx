@@ -1,4 +1,4 @@
-import { useState, useRef, useLayoutEffect } from 'react';
+import { useState, useRef, useLayoutEffect, memo } from 'react';
 import { Row, Col, Card, Popover, Button, Tooltip } from 'antd';
 import { RiseOutlined, FallOutlined, ReloadOutlined, ThunderboltOutlined, ExpandAltOutlined, ShrinkOutlined } from '@ant-design/icons';
 import { titleStyle, borderStyle, numberStyle } from '../../utils/themeColor';
@@ -328,4 +328,4 @@ const BlockRankingCards = ({ topAndBottomBlockData, onBlockClick, renderBlockSto
     return expandable ? <div ref={collapsedRef}>{collapsedBody}</div> : collapsedBody;
 };
 
-export default BlockRankingCards;
+export default memo(BlockRankingCards);

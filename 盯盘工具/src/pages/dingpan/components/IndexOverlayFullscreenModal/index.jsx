@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Modal } from 'antd';
 import { LineChartOutlined } from '@ant-design/icons';
 import { getThemeColor } from '../../../../utils/theme';
@@ -36,4 +37,4 @@ const IndexOverlayFullscreenModal = ({ open, onCancel, themeColor }) => (
     </Modal>
 );
 
-export default IndexOverlayFullscreenModal;
+export default memo(IndexOverlayFullscreenModal);

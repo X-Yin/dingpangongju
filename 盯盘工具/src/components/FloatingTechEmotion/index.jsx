@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, memo } from 'react';
 import { ArrowUpOutlined, ArrowDownOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
@@ -194,4 +194,4 @@ const FloatingTechEmotion = () => {
   );
 };
 
-export default FloatingTechEmotion;
+export default memo(FloatingTechEmotion);

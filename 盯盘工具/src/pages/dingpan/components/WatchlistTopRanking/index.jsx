@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Card, Row, Col, Empty, Dropdown, Tooltip, Button } from 'antd';
 import { RiseOutlined, LineChartOutlined, ReloadOutlined } from '@ant-design/icons';
 import { titleStyle, borderStyle, numberStyle } from '../../utils/themeColor';
@@ -145,4 +146,4 @@ const WatchlistTopRanking = ({ stocks = [], onStockClick, onOpenOverlayTimeLine,
     );
 };
 
-export default WatchlistTopRanking;
+export default memo(WatchlistTopRanking);

@@ -1486,5 +1486,37 @@
       "lowAvg": -5.013
     },
     "timestamp": "2026-12-04 15:01:04"
+  },
+  {
+    "date": 20261207,
+    "score": 60,
+    "level": 2,
+    "label": "防御收缩",
+    "desc": "风险偏好低位：资金只认最近可兑现的业绩，叙事股被持续抛弃",
+    "detail": {
+      "spread": -1.302,
+      "breadth": 0.091,
+      "attackTilt": -0.227,
+      "avgChange": -2.9,
+      "highAvg": -3.633,
+      "lowAvg": -2.331
+    },
+    "timestamp": "2026-12-07 15:01:04"
+  },
+  {
+    "date": 20261208,
+    "score": 131,
+    "level": 4,
+    "label": "温和回升",
+    "desc": "资金开始试探性给远期叙事定价，风险偏好修复中",
+    "detail": {
+      "spread": 0.687,
+      "breadth": -0.024,
+      "attackTilt": 0.311,
+      "avgChange": 2.904,
+      "highAvg": 3.072,
+      "lowAvg": 2.385
+    },
+    "timestamp": "2026-12-08 15:01:36"
   }
 ]

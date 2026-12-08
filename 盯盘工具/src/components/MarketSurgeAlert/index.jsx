@@ -4,7 +4,7 @@
 // 弹窗内容：两份榜单（当前板块平均涨幅 / 提示后近 1 分钟平均涨幅变化），
 // 板块行可点击展开成分股（按涨幅从高到低）。
 // 板块涨幅来自 /api/key_blocks_realtime：后端不落盘、无 sleep、全部板块并行实时重算。
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, memo } from 'react';
 import axios from 'axios';
 import { Modal, Button, Spin, Empty, Tag, Typography } from 'antd';
 import {
@@ -384,4 +384,4 @@ const MarketSurgeAlert = () => {
   );
 };
 
-export default MarketSurgeAlert;
+export default memo(MarketSurgeAlert);

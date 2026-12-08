@@ -49,7 +49,18 @@ const divideBlockCodeList = (codeList) => {
 // 盘前竞价（9:15-9:30）日线 K 线接口通常停在上一交易日 bar，
 // 与 emotion.js 采用同样的兜底策略：K 线 trade_date 不是今日 或 K 线缺失有效 change 时，
 // 用同花顺实时快照接口 getRealtimeQuotes 拉竞价涨跌幅覆盖，保证盘前刷新榜单也能反映当日竞价。
-const getSingleBlockData = async (blockName, codeList) => {
+// previousList：上一轮已落盘的该板块成分股数据（pollBlockData / refreshBlockData 传入）。
+// 个股行情拉取失败时沿用上一轮涨跌幅，而不是写 0 —— 否则 pollBlockHistory 会把
+// 大面积 0 值快照进分时历史，前端识别为脏帧整帧丢弃，导致板块涨幅折线图长时间冻结。
+const getSingleBlockData = async (blockName, codeList, previousList = []) => {
+  // 上一轮已落盘的涨跌幅（code -> change），仅作为拉取失败时的兜底
+  const prevChangeMap = new Map();
+  (previousList || []).forEach((item) => {
+    if (item && item.code != null && Number.isFinite(Number(item.change))) {
+      prevChangeMap.set(item.code, Number(item.change));
+    }
+  });
+
   // 1) 批量并发拉日线 K 线（每只股票只取最新 1 条）
   const klineResults = await batchParallel(codeList, async (item) => {
     try {
@@ -103,12 +114,14 @@ const getSingleBlockData = async (blockName, codeList) => {
     }
   }
 
-  // 5) 组装返回
+  // 5) 组装返回：K 线没拿到有效 change 的个股，沿用上一轮涨跌幅兜底（仍没有才用 0）
   const blockListData = codeList.map((item) => ({
     name: item.name,
     blockName: item.blockName,
     code: item.code,
-    change: perCodeChange.has(item.code) ? perCodeChange.get(item.code) : 0,
+    change: perCodeChange.has(item.code)
+      ? perCodeChange.get(item.code)
+      : (prevChangeMap.has(item.code) ? prevChangeMap.get(item.code) : 0),
   }));
 
   return { [blockName]: blockListData };
@@ -131,7 +144,8 @@ const pollBlockData = async (interval = 60000) => {
         blockData = {};
       }
       for (const blockName in blockGroupData) {
-        const blockListData = await getSingleBlockData(blockName, blockGroupData[blockName]);
+        // 传入上一轮已落盘数据：个股行情拉取失败时沿用旧值兜底，避免把 0 写进 block_data.json
+        const blockListData = await getSingleBlockData(blockName, blockGroupData[blockName], blockData[blockName] || []);
         blockData[blockName] = blockListData[blockName];
 
         if (useCLS()) await sleep(1000);
@@ -346,13 +360,24 @@ const pollBlockHistory = async (interval = 60000) => {
   const task = async () => {
     try {
       const blockData = getBlockData();
+      const frameRows = blockData.map(item => ({
+        blockName: item.blockName,
+        avgChange: item.avgChange
+      }));
+      // 大面积 0 值（>=50% 板块 avgChange 精确为 0）说明行情接口批量拉取失败，
+      // 这类脏帧不写入分时历史（与前端 blockChangeBrokenTimes 的整帧丢弃口径一致），
+      // 否则前端把脏帧丢掉后折线图会一直冻结在上一帧，看起来像「不自动刷新」
+      if (frameRows.length >= 3) {
+        const zeroCount = frameRows.filter(r => r.avgChange === 0).length;
+        if (zeroCount / frameRows.length >= 0.5) {
+          console.warn(`跳过板块涨幅分时帧 ${dayjs().format('HH:mm')}：${zeroCount}/${frameRows.length} 个板块 avgChange 为 0，疑似行情拉取失败`);
+          return;
+        }
+      }
       const blockHistory = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../data/block_data_change_time.json'), 'utf-8') || '[]');
       blockHistory.push({
         time: dayjs().format('HH:mm'),
-        blockData: blockData.map(item => ({
-          blockName: item.blockName,
-          avgChange: item.avgChange
-        }))
+        blockData: frameRows
       });
       fs.writeFileSync(path.resolve(__dirname, '../data/block_data_change_time.json'), JSON.stringify(blockHistory, null, 2));
     } catch (error) {
@@ -537,18 +562,19 @@ const refreshBlockData = async (blockName = null) => {
     // 每一个板块数据依次写入，防止同时发出的请求太多，接口返回有问题
     for (const name of targetBlocks) {
       const stocks = blockGroupData[name] || [];
+      let originData = '{}';
+      try {
+        originData = fs.readFileSync(blockPath, 'utf-8');
+      } catch (e) {
+        originData = '{}';
+      }
+      const prevBlockData = JSON.parse(originData || '{}');
       // 板块没有股票（仅占位）时无需拉取行情
       if (stocks.length > 0) {
-        const blockListData = await getSingleBlockData(name, stocks);
-        let originData = '{}';
-        try {
-          originData = fs.readFileSync(blockPath, 'utf-8');
-        } catch (e) {
-          originData = '{}';
-        }
-        const blockData = JSON.parse(originData || '{}');
-        blockData[name] = blockListData[name];
-        fs.writeFileSync(blockPath, JSON.stringify(blockData, null, 2));
+        // 传入上一轮已落盘数据：个股行情拉取失败时沿用旧值兜底，避免把 0 写进 block_data.json
+        const blockListData = await getSingleBlockData(name, stocks, prevBlockData[name] || []);
+        prevBlockData[name] = blockListData[name];
+        fs.writeFileSync(blockPath, JSON.stringify(prevBlockData, null, 2));
       }
 
       completedBlocks++;

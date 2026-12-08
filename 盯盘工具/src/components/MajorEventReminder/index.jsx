@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, memo } from 'react';
 import { Spin, Empty, Tag } from 'antd';
 import { ClockCircleOutlined, FieldTimeOutlined, CalendarOutlined } from '@ant-design/icons';
 import axios from 'axios';
@@ -181,4 +181,4 @@ const MajorEventReminder = () => {
   );
 };
 
-export default MajorEventReminder;
+export default memo(MajorEventReminder);

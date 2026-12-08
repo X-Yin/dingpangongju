@@ -743,5 +743,20 @@
     "secu_code": "sz002179",
     "secu_name": "中航光电",
     "TotalShares": 2100246297
+  },
+  {
+    "secu_code": "sz000066",
+    "secu_name": "中国长城",
+    "TotalShares": 3225799088
+  },
+  {
+    "secu_code": "sz300634",
+    "secu_name": "彩讯股份",
+    "TotalShares": 451210900
+  },
+  {
+    "secu_code": "sz002123",
+    "secu_name": "梦网科技",
+    "TotalShares": 805422590
   }
 ]

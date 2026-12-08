@@ -213,7 +213,7 @@ const BLOCK_LINE_COLORS = [
 ];
 
 // 板块涨幅「合并视图」默认叠加的板块关键词（按去空格小写包含匹配解析为真实板块名）
-const DEFAULT_MERGED_BLOCK_KEYWORDS = ['物理AI', 'AI局', '光模块', 'PCB', '证券', '银行', '半导体'];
+const DEFAULT_MERGED_BLOCK_KEYWORDS = ['物理AI', 'AI局', '光模块', '光通信', 'PCB', '证券', '银行', '半导体'];
 
 // 板块资金默认选中板块
 const DEFAULT_SELECTED_BLOCKS = [

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Modal, Input, Typography } from 'antd';
 import { EditOutlined } from '@ant-design/icons';
 import './index.scss';
@@ -28,4 +29,4 @@ const RenameStockModal = ({ open, onCancel, onOk, renameStockCode, renameStockNa
     </Modal>
 );
 
-export default RenameStockModal;
+export default memo(RenameStockModal);

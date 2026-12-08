@@ -3848,5 +3848,26 @@
     "marketValue": 15058519535,
     "circulatingMarketValue": 14823529862,
     "updatedAt": "2026-12-03 15:42:06"
+  },
+  {
+    "code": "sz002728",
+    "name": "特一药业",
+    "marketValue": 4142410182,
+    "circulatingMarketValue": 4045562919,
+    "updatedAt": "2026-12-07 15:20:00"
+  },
+  {
+    "code": "sh600223",
+    "name": "福瑞达  ",
+    "marketValue": 5367483132,
+    "circulatingMarketValue": 5367483132,
+    "updatedAt": "2026-12-07 15:20:00"
+  },
+  {
+    "code": "sz002855",
+    "name": "捷荣技术",
+    "marketValue": 3230562031,
+    "circulatingMarketValue": 3228039011,
+    "updatedAt": "2026-12-07 15:20:00"
   }
 ]

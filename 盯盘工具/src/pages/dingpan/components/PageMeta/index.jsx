@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Tooltip } from 'antd';
 import { ClockCircleOutlined, BgColorsOutlined } from '@ant-design/icons';
 import './index.scss';
@@ -21,4 +22,4 @@ const PageMeta = ({ lastUpdated, onOpenThemeColor }) => (
     </div>
 );
 
-export default PageMeta;
+export default memo(PageMeta);

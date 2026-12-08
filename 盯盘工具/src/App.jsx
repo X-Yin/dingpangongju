@@ -12,7 +12,6 @@ import OperationDiscipline from './components/OperationDiscipline';
 import TodayPlan from './components/TodayPlan';
 import FloatingStockPosition from './components/FloatingStockPosition';
 import FloatingMonitorAlarm from './components/FloatingMonitorAlarm';
-import FloatingLongErBo from './components/FloatingLongErBo';
 import FloatingTechEmotion from './components/FloatingTechEmotion';
 import FloatingStrategyCenter from './components/FloatingStrategyCenter';
 import FloatingStockViewer from './components/FloatingStockViewer';
@@ -587,6 +586,25 @@ const PERSONAL_FEELING_TIMES = [
   '2:59'
 ];
 
+// logo 实时时钟：交易日的 9:15 - 15:00（含午休）持续显示当前时分秒，非交易时段展示默认文字。
+// 抽成独立小组件，每秒的时钟跳动只重渲染它自己，不再触发整个 App（及其全部悬浮子组件）重渲染
+const LogoTime = () => {
+  const [logoTime, setLogoTime] = useState('');
+  useEffect(() => {
+    const updateLogoTime = () => {
+      const now = dayjs();
+      const minuteOfDay = now.hour() * 60 + now.minute();
+      const inTradingSession = isTradingDay(now) && minuteOfDay >= 9 * 60 + 15 && minuteOfDay < 15 * 60;
+      const next = inTradingSession ? now.format('HH:mm:ss') : '';
+      setLogoTime((prev) => (prev === next ? prev : next));
+    };
+    updateLogoTime();
+    const timer = setInterval(updateLogoTime, 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return logoTime ? <span className="logo-time">{logoTime}</span> : ' 盯盘助手';
+};
+
 function App() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -1071,22 +1089,6 @@ function App() {
     personalFeelingVisibleRef.current = personalFeelingVisible;
   }, [personalFeelingVisible]);
 
-  // logo 实时时钟：交易日的 9:15 - 15:00（含午休）持续显示当前时分秒
-  // 仅在显示内容变化时 setState，非交易时段 logoTime 为空串、展示默认文字
-  const [logoTime, setLogoTime] = useState('');
-  useEffect(() => {
-    const updateLogoTime = () => {
-      const now = dayjs();
-      const minuteOfDay = now.hour() * 60 + now.minute();
-      const inTradingSession = isTradingDay(now) && minuteOfDay >= 9 * 60 + 15 && minuteOfDay < 15 * 60;
-      const next = inTradingSession ? now.format('HH:mm:ss') : '';
-      setLogoTime((prev) => (prev === next ? prev : next));
-    };
-    updateLogoTime();
-    const timer = setInterval(updateLogoTime, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
   // 内存监控 watchdog：每 30s 检查浏览器进程内存 ≥ 2GB（优先后端 top 命令，fallback JS 估算）
   useEffect(() => {
     let timer = null;
@@ -1456,7 +1458,7 @@ function App() {
       >
         <div className="logo" onClick={() => setThemePickerVisible(true)} title="点击切换主题色">
           <StockOutlined className="logo-icon" />
-          {!collapsed && (logoTime ? <span className="logo-time">{logoTime}</span> : ' 盯盘助手')}
+          {!collapsed && <LogoTime />}
           {!collapsed && <BgColorsOutlined className="logo-theme-icon" />}
         </div>
         <Menu
@@ -1578,7 +1580,7 @@ function App() {
           overflowY: 'auto'
         }}
       >
-        <GlobalAnalysis />
+        <GlobalAnalysis active={globalAnalysisVisible} />
       </Modal>
       <Modal
         title={<span><CalendarOutlined style={{ color: getThemeColor(), marginRight: '8px' }} />今日交易计划 - {dayjs().format('YYYY-MM-DD')}</span>}
@@ -1663,9 +1665,7 @@ function App() {
       <MarketDiveAlert />
       {/* 周期思考提醒：每个交易日 14:30（Debug 可改）弹出，思考当下周期与是否提前拿先手 */}
       <PeriodThinkingReminder />
-      {/* 龙二波：情绪游资-极致胜率候选监控，命中「强度−差劲 ≥ 30」自动弹抽屉提示 */}
-      {/* 专注交易（/opening_battle）下同样展示右侧悬浮组件（龙二波 / 监控 / 策略，2026-11-14 用户要求） */}
-      {location.pathname !== '/training_camp' && <FloatingLongErBo />}
+      {/* 专注交易（/opening_battle）下同样展示右侧悬浮组件（监控 / 策略） */}
       {location.pathname !== '/training_camp' && <FloatingMonitorAlarm />}
       {location.pathname !== '/training_camp' && <FloatingStrategyCenter />}
       {location.pathname !== '/training_camp' && <FloatingStockViewer />}

@@ -6,7 +6,7 @@
 // 数据源：/amount_history（后端每 10s 轮询新浪接口落盘：
 //   mainMoney = 主力资金累计净流入（亿）；amountChangeDiff = 今日成交额 − 昨日同期成交额（亿）），
 //   5 分钟变化 = 最新累计值 − 约 5 分钟前的累计值，与盯盘页主力资金图表同源同口径。
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, memo } from 'react';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import { Modal, Button, Tag, Typography } from 'antd';
@@ -228,4 +228,4 @@ const MarketDiveAlert = () => {
   );
 };
 
-export default MarketDiveAlert;
+export default memo(MarketDiveAlert);

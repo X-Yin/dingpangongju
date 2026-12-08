@@ -687,7 +687,7 @@ const emitBuySignal = async ({ dateStr, cand, mode, minute, price, change, aucti
     firstBoardCount: cand.source === SOURCE_A ? 1 : 0,
     secondBoardCount: cand.source === SOURCE_B ? 1 : 0,
     rows: [stock],
-    note: `买点命中：${cand.sourceLabel} ${stock.modeText}`,
+    note: `买点卡片推送：${cand.sourceLabel} ${stock.modeText}${mock ? '（MOCK 调试推送）' : ''}`,
   });
 
   if (already) return;

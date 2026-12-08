@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, memo } from 'react';
 import { AutoComplete, Empty } from 'antd';
 import {
   SafetyCertificateOutlined,
@@ -11,44 +11,57 @@ import './index.scss';
 
 // 情绪周期全流程图
 const FLOWCHART = `flowchart TD
-    A[震荡修复期 A] -->|收盘前先手建仓 x、y 各 1/4| A_end[A 收盘持有 x、y]
-    A_end -->|次日进入判定| B_judge{次日是 B？}
+    START[开始：读取科技情绪指数 + 盘面形态]
 
-    %% 主干：全面高潮 B
-    B_judge -->|是，确认全面高潮 B| B[全面高潮期 B]
-    B -->|早盘先加半仓，观察领涨是否为 x/y| B_check{领涨是 x/y？}
-    B_check -->|否，主线换成 m、n| B_hold[x、y 暂不卖出，加仓 m、n 各 1/4]
-    B_check -->|是| B_ok[继续持有 x、y，放量确认后加仓]
-    B_hold & B_ok -->|放量确认是真 B| B_confirm[确认 B 高潮]
-    B_confirm --> C_judge{进入分化 C？}
+    %% A 独立支线：指数 ≥ -20，判定震荡修复候选，区分标准A / 假A真D
+    START -->|指数 ≥ -20| LINE_A[A 震荡修复支线]
+    LINE_A --> A_POST{午后盘面校验}
+    A_POST -->|午盘深V、无加速跳水，收盘指数 ≥ -30| A_STD[标准 A 震荡修复期]
+    A_STD --> A_MOR{早盘：冰点反弹率先冲击5% 是否触发？}
+    A_MOR -->|触发| A_ICE[使用剩余半仓买入标的]
+    A_MOR -->|未触发| A_NOICE[早盘不新开仓]
+    A_ICE & A_NOICE --> A_V_CHECK{盘中V型判断}
+    A_V_CHECK -->|中午V且放量| A_VOL_BUY[中午低吸拿先手]
+    A_V_CHECK -->|中午V但缩量| A_WAIT1[不追午盘V，等待尾盘]
+    A_V_CHECK -->|中午无V| A_LATE_V{尾盘半小时是否出现V？}
+    A_LATE_V -->|是| A_1430[14:30 附近低吸拿先手]
+    A_LATE_V -->|否 / V不放量| A_1457[等到14:57 低吸]
 
-    C_judge -->|行情好：B 放量+大量涨停| C_good[分化上涨·行情好]
-    C_good -->|最多半仓，切换主线龙头，可追高| C_operate[第二买点，扩大收益]
-    C_judge -->|行情不好| C_bad[分化上涨·行情差]
-    C_bad -->|只有卖点，无买点| C_sell[择机卖出离场]
+    A_POST -->|午后加速跳水 或 收盘指数＜-30| A_FAKE_D[假 A 真 D]
+    A_FAKE_D --> A_NEXT_DAY[次日A早盘冲高/高开低走，清仓被套标的，再正常执行A拿先手流程]
 
-    C_operate & C_sell --> D[全面退潮期 D]
-    D -->|大低开：冲高是卖点；小低开：开盘即卖| D_rule[有持仓卖出，无仓看戏]
 
-    %% 支线：假 B 真 A
-    B_judge -->|假 B 真 A| FA[假 B 真 A：早盘半仓被套]
-    FA --> FA_next{次日竞价判定}
-    FA -->|连续两天 A，次日二选一| FA_next
-    FA_next -->|高开+温和放量 → 预期 B| FA_B[视为提前先手，按 AB 流程正常做]
-    FA_next -->|大低开 → 预期 D| FA_D[9:50 反抽直接清仓]
+    %% B 独立支线：指数 ≥ -10，候选全面高潮，区分真B / 假B真A / 假B真D
+    START -->|指数 ≥ -10| LINE_B[B 全面高潮支线]
+    LINE_B --> B_CONFIRM{放量共振主线合力确认？}
+    B_CONFIRM -->|确认高潮，真B| B_STD[标准 B 全面高潮期]
+    B_STD --> B_MOR[早盘最多加半仓；观察领涨标的是否为前日先手x、y]
+    B_MOR --> B_XY{领涨是 x,y？}
+    B_XY -->|是| B_HOLD[继续持有 x,y，放量确认后加仓]
+    B_XY -->|否，主线切换 m、n| B_SWITCH[x,y暂不卖出，m、n各加1/4仓位]
+    B_HOLD & B_SWITCH --> B_OK[确认B高潮，后续进入分化C]
 
-    %% 支线：假 B 真 D（更新版）
-    B_judge -->|假 B 真 D| FD[假 B 真 D：前日早盘半仓被套<br/>下一阶段预期 A]
-    FD --> FD_ice{开盘：冰点反弹-率先冲击 5% 触发？}
-    FD_ice -->|是| FD_ice_buy[剩余半仓买入该标的<br/>9:50 清前日追高半仓<br/>当日尾盘不再低吸]
-    FD_ice -->|否| FD_950[9:50 反抽，清前日追高半仓]
-    FD_950 --> FD_mid_v{中午是否出现 V 型？}
-    FD_mid_v -->|中午有 V| FD_mid_volume{V 放量？}
-    FD_mid_volume -->|放量| FD_mid_buy[中午低吸拿先手]
-    FD_mid_volume -->|缩量| FD_mid_no_buy[不追，放弃中午 V，等待尾盘低吸]
-    FD_mid_v -->|中午无 V| FD_late_v{尾盘最后半小时是否 V？}
-    FD_late_v -->|是| FD_1430[14:30 附近低吸拿先手]
-    FD_late_v -->|否 / V 不放量| FD_1457[等到 14:57 再低吸]`;
+    B_CONFIRM -->|冲高回落缩量，走震荡修复| B_FAKE_A[假 B 真 A]
+    B_FAKE_A --> B_SELL_PRE[当日卖出前一日先手仓位，仅被套早盘半仓]
+    B_SELL_PRE --> B_AUC_NEXT{次日竞价判定}
+    B_AUC_NEXT -->|高开+温和放量| B_PRE_GO[视为提前先手，正常AB配合博弈B]
+    B_AUC_NEXT -->|大低开| B_PRE_CLEAR[9:50反抽直接清仓]
+
+    B_CONFIRM -->|冲高回落缩量，持续杀跌| B_FAKE_D[假 B 真 D]
+    B_FAKE_D --> B_SELL_PRE2[风险出现优先卖出前一日先手仓位，仅被套早盘半仓]
+    B_SELL_PRE2 --> B_NEXT_A[下一阶段预期A，次日9:50反抽清前日被套半仓，剩余半仓执行A拿先手流程]
+
+    %% C 独立支线：-30 ≤ 指数 ＜ -10，分化上涨
+    START -->|-30 ≤ 指数 ＜ -10| LINE_C[C 分化上涨支线]
+    LINE_C --> C_B_QUALITY{前一日B高潮质量校验}
+    C_B_QUALITY -->|行情好：B日放量+大量涨停| C_GOOD[行情好：支线切换主线龙头，早盘上限半仓，第二买点扩大收益]
+    C_B_QUALITY -->|行情偏弱| C_BAD[行情差：只有卖点，不新开仓，择机卖出离场]
+
+    %% D 独立支线：指数 ＜ -30，全面退潮
+    START -->|指数 ＜ -30| LINE_D[D 全面退潮支线]
+    LINE_D --> D_OPEN{开盘形态}
+    D_OPEN -->|大低开| D_1[持仓：10点前冲高即卖；无仓看戏]
+    D_OPEN -->|小低开| D_2[持仓：开盘即卖；无仓看戏]`;
 
 // 次日操作标准规范：固定标准选项 + 对应的标准操作步骤
 const STANDARDS = [
@@ -57,7 +70,7 @@ const STANDARDS = [
     label: '震荡修复期',
     badge: 'A',
     tone: 'blue',
-    highlight: ['A', 'A_end'],
+    highlight: ['LINE_A', 'A_POST', 'A_STD', 'A_MOR', 'A_ICE', 'A_NOICE', 'A_V_CHECK', 'A_VOL_BUY', 'A_WAIT1', 'A_LATE_V', 'A_1430', 'A_1457'],
     summary: '收盘前先手建仓，次日进入阶段判定。',
     steps: [
       {
@@ -83,7 +96,7 @@ const STANDARDS = [
     label: '全面高潮期',
     badge: 'B',
     tone: 'gold',
-    highlight: ['B', 'B_check', 'B_hold', 'B_ok', 'B_confirm'],
+    highlight: ['LINE_B', 'B_CONFIRM', 'B_STD', 'B_MOR', 'B_XY', 'B_HOLD', 'B_SWITCH', 'B_OK'],
     summary: '早盘先加半仓，放量确认真 B 后确认高潮。',
     steps: [
       {
@@ -111,7 +124,7 @@ const STANDARDS = [
     label: '分化上涨期',
     badge: 'C',
     tone: 'green',
-    highlight: ['C_good', 'C_operate', 'C_bad', 'C_sell'],
+    highlight: ['LINE_C', 'C_B_QUALITY', 'C_GOOD', 'C_BAD'],
     summary: '行情好看第二买点，行情差只有卖点。',
     steps: [
       {
@@ -137,7 +150,7 @@ const STANDARDS = [
     label: '全面退潮期',
     badge: 'D',
     tone: 'red',
-    highlight: ['D', 'D_rule'],
+    highlight: ['LINE_D', 'D_OPEN', 'D_1', 'D_2'],
     summary: '有持仓卖出，无仓看戏。',
     steps: [
       {
@@ -159,7 +172,7 @@ const STANDARDS = [
     label: '假 B 真 A',
     badge: 'A',
     tone: 'purple',
-    highlight: ['FA', 'FA_next', 'FA_B', 'FA_D'],
+    highlight: ['B_FAKE_A', 'B_SELL_PRE', 'B_AUC_NEXT', 'B_PRE_GO', 'B_PRE_CLEAR'],
     summary: '早盘半仓被套，次日竞价二选一。',
     steps: [
       {
@@ -176,22 +189,38 @@ const STANDARDS = [
     ],
   },
   {
+    key: 'FAD',
+    label: '假 A 真 D',
+    badge: 'D',
+    tone: 'orange',
+    highlight: ['A_FAKE_D', 'A_NEXT_DAY'],
+    summary: '午后加速跳水或收盘指数过弱，A 支线失败转退潮。',
+    steps: [
+      {
+        title: '触发条件：假 A 真 D',
+        subs: [
+          '午后加速跳水，或收盘科技情绪指数＜-30',
+          'A 支线（震荡修复）判定失败，实际走向 D 全面退潮',
+        ],
+      },
+      {
+        title: '次日处理：清仓被套标的',
+        subs: [
+          '次日A早盘冲高 / 高开低走时，清仓被套标的',
+          '清仓后再正常执行 A 的拿先手流程',
+        ],
+      },
+    ],
+  },
+  {
     key: 'FD',
     label: '假 B 真 D',
     badge: 'D',
     tone: 'cyan',
     highlight: [
-      'FD',
-      'FD_ice',
-      'FD_ice_buy',
-      'FD_950',
-      'FD_mid_v',
-      'FD_mid_volume',
-      'FD_mid_buy',
-      'FD_mid_no_buy',
-      'FD_late_v',
-      'FD_1430',
-      'FD_1457',
+      'B_FAKE_D',
+      'B_SELL_PRE2',
+      'B_NEXT_A',
     ],
     summary: '前日早盘半仓被套，下一阶段预期 A。',
     steps: [
@@ -462,4 +491,4 @@ const OperationDiscipline = () => {
   );
 };
 
-export default OperationDiscipline;
+export default memo(OperationDiscipline);

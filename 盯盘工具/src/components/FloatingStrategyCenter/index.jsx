@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { Drawer, Empty, Badge, Button, Space, Tabs, Tag, Modal, Input, Select } from 'antd';
 import { BulbOutlined, CheckOutlined, InfoCircleOutlined, WarningOutlined, ArrowUpOutlined, ArrowDownOutlined, RobotOutlined, CopyOutlined, SnippetsOutlined, HistoryOutlined, ThunderboltOutlined, SwapOutlined, RiseOutlined } from '@ant-design/icons';
 import axios from 'axios';
@@ -33,13 +33,22 @@ const STRATEGY_ICONS = {
   high_open_max_half_position: <WarningOutlined />,
 };
 
+// 标题栏实时时钟：独立小组件，每秒只重渲染自己，避免整个策略中心每秒重渲染
+const LiveClock = memo(({ className }) => {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return <span className={className}>{now.toLocaleTimeString('zh-CN', { hour12: false })}</span>;
+});
+
 const FloatingStrategyCenter = () => {
   const [signals, setSignals] = useState([]);
   const [definitions, setDefinitions] = useState([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [blinking, setBlinking] = useState(false);
   const [activeTab, setActiveTab] = useState('signals');
-  const [now, setNow] = useState(new Date());
   const [pos, setPos] = useState({ x: window.innerWidth - 76, y: window.innerHeight / 2 - 28 + 100 });
   const seenIdsRef = useRef(new Set());
   const dragRef = useRef({ dragging: false, moved: false, offsetX: 0, offsetY: 0, startX: 0, startY: 0 });
@@ -162,10 +171,7 @@ const FloatingStrategyCenter = () => {
     };
   }, [fetchSignals, fetchDefinitions]);
 
-  useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(t);
-  }, []);
+  // 实时时间每秒更新已抽成 LiveClock 小组件（见文件头部）
 
   useEffect(() => {
     if (drawerOpen) setBlinking(false);
@@ -485,7 +491,7 @@ const FloatingStrategyCenter = () => {
       </div>
 
       <Drawer
-        title={<span>策略中心 <span className="fsc-live-time">{now.toLocaleTimeString('zh-CN', { hour12: false })}</span></span>}
+        title={<span>策略中心 <LiveClock className="fsc-live-time" /></span>}
         placement="right"
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
@@ -538,4 +544,4 @@ const FloatingStrategyCenter = () => {
   );
 };
 
-export default FloatingStrategyCenter;
+export default memo(FloatingStrategyCenter);

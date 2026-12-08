@@ -1,22 +1,32 @@
 [
   {
-    "id": "sz300604_1796347845783_1fwq",
-    "code": "sz300604",
-    "name": "长川科技",
-    "buyDate": "2026-12-04",
-    "buyTime": "09:30",
+    "id": "sh688702_1796607163346_2jon",
+    "code": "sh688702",
+    "name": "盛科通信",
+    "buyDate": "2026-12-08",
+    "buyTime": "10:00",
     "weight": 50,
-    "costPrice": 240.82,
+    "costPrice": 232.6,
     "sellStrategy": "ice_rebound"
   },
   {
-    "id": "sh688361_1796347991122_7k6j",
-    "code": "sh688361",
-    "name": "中科飞测",
-    "buyDate": "2026-12-04",
-    "buyTime": "09:33",
+    "id": "sh688629_1796695859943_gqja",
+    "code": "sh688629",
+    "name": "华丰科技",
+    "buyDate": "2026-12-08",
+    "buyTime": "10:10",
     "weight": 50,
-    "costPrice": 298.79,
+    "costPrice": 145.59,
+    "sellStrategy": "ice_rebound"
+  },
+  {
+    "id": "sh688630_1796696817469_xo84",
+    "code": "sh688630",
+    "name": "芯基微装",
+    "buyDate": "2026-12-08",
+    "buyTime": "10:26",
+    "weight": 50,
+    "costPrice": 295,
     "sellStrategy": "ice_rebound"
   }
 ]

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, memo } from 'react';
 import { Row, Col, Card, Tag, Typography, Modal } from 'antd';
 import { RiseOutlined, ThunderboltOutlined, FallOutlined, CloseOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -182,4 +182,4 @@ const OpeningBattleCards = ({
     );
 };
 
-export default OpeningBattleCards;
+export default memo(OpeningBattleCards);

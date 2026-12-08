@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Modal, Empty } from 'antd';
 import dayjs from 'dayjs';
 import './index.scss';
@@ -33,4 +34,4 @@ const GoodNewsModal = ({ open, onCancel, currentGoodNewsStock, matchedReports, h
     </Modal>
 );
 
-export default GoodNewsModal;
+export default memo(GoodNewsModal);

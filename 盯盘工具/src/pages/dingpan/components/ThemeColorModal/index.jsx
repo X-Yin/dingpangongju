@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, memo } from 'react';
 import { Modal, Input, InputNumber, Radio, Switch, Space, Typography, ColorPicker, Popconfirm, Button, Drawer } from 'antd';
 import { BgColorsOutlined, SkinOutlined, DeleteOutlined, PlusOutlined, CheckCircleOutlined, EditOutlined } from '@ant-design/icons';
 import { DEFAULT_THEME_COLOR, FONT_FAMILY_OPTIONS } from '../../utils/themeColor';
@@ -561,4 +561,4 @@ const ThemeColorModal = ({ open, onCancel, onOk, onPreview, value, packs, onAddP
     );
 };
 
-export default ThemeColorModal;
+export default memo(ThemeColorModal);

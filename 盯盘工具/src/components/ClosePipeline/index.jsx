@@ -1,4 +1,4 @@
-import { useState, useEffect, Fragment } from 'react';
+import { useState, useEffect, Fragment, memo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Modal } from 'antd';
 import { CheckOutlined, CloseOutlined, ClockCircleOutlined } from '@ant-design/icons';
@@ -165,4 +165,4 @@ const ClosePipeline = () => {
   );
 };
 
-export default ClosePipeline;
+export default memo(ClosePipeline);

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, memo } from 'react';
 import axios from 'axios';
 import { Card, Popover, Button, Modal, Input, Empty, Tooltip, Popconfirm } from 'antd';
 import { StarFilled, LineChartOutlined, ReloadOutlined, PlusOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons';
@@ -551,4 +551,4 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
     );
 };
 
-export default KeyBlocksMonitor;
+export default memo(KeyBlocksMonitor);

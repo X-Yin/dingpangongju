@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, memo } from 'react';
 import axios from 'axios';
 import { Card, Button, Typography } from 'antd';
 import { DollarOutlined } from '@ant-design/icons';
@@ -133,4 +133,4 @@ const BlockMoneyMonitor = ({ targetBlocks, displayBlocks, bigChangeThreshold, on
     );
 };
 
-export default BlockMoneyMonitor;
+export default memo(BlockMoneyMonitor);
