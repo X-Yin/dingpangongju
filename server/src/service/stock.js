@@ -1697,6 +1697,105 @@ const getAllStockData = () => {
 }
 exports.getAllStockData = getAllStockData;
 
+// ==================== 全量自选股「个股主动」强势榜 ====================
+// 强势分 = 竞价涨幅 × 0.4 + 开盘前两分钟涨幅（9:30 → 9:32）× 0.6
+// 竞价涨幅取分时 930 点涨跌幅（竞价开盘价相对昨收），9:32 拉升幅度 = 932 点涨跌幅 − 930 点涨跌幅。
+// 全量自选股逐只拉取分时较重，结果做 30s 内存缓存，避免刷新按钮短时间重复打满行情源。
+const ACTIVE_RANKING_CACHE_TTL = 30 * 1000;
+const ACTIVE_RANKING_CONCURRENCY = 16;
+let activeRankingCache = { date: null, ts: 0, data: null };
+
+// 取分时中「不晚于目标分钟」的最后一个点（目标时点尚未生成时回退到最近一个点）
+const pickTlinePoint = (line, targetMinute) => {
+    let hit = null;
+    for (const item of line) {
+        const minute = Number(item.minute);
+        if (!Number.isFinite(minute)) continue;
+        if (minute <= targetMinute) hit = item;
+        else break;
+    }
+    return hit;
+};
+
+const getActiveStockRanking = async ({ refresh = false } = {}) => {
+    const tradeDate = getLatestTlineDateNum();
+    const now = Date.now();
+    if (
+        !refresh &&
+        activeRankingCache.data &&
+        activeRankingCache.date === tradeDate &&
+        now - activeRankingCache.ts < ACTIVE_RANKING_CACHE_TTL
+    ) {
+        return { ...activeRankingCache.data, cached: true };
+    }
+
+    const stocks = getAllStockData();
+    const items = await batchParallel(
+        stocks,
+        async (stock) => {
+            const base = {
+                code: stock.code,
+                stockName: stock.stockName,
+                blockName: stock.blockName || '',
+                // 是否为重点股，供前端「只看重点股」开关过滤
+                isImportant: !!stock.isImportant,
+                strength: null,
+                auctionChange: null,
+                surge932: null,
+                change: null,
+            };
+            let tline = null;
+            try {
+                tline = await getSingleStockTlineDataByDate(stock.code, tradeDate);
+            } catch (e) {
+                tline = null;
+            }
+            const line = (tline?.line || []).filter(
+                (item) => Number.isFinite(Number(item.minute)) && Number(item.last_px) > 0
+            );
+            if (line.length === 0) return base;
+            // 不同数据源返回顺序可能不一致，统一按分钟升序后再取 930 / 932 时点
+            line.sort((a, b) => Number(a.minute) - Number(b.minute));
+
+            const auctionPoint = pickTlinePoint(line, 930) || line[0];
+            const point932 = pickTlinePoint(line, 932);
+            const currentPoint = line[line.length - 1];
+            const round2 = (v) => (Number.isFinite(v) ? parseFloat(v.toFixed(2)) : null);
+
+            const auctionChange = Number(auctionPoint?.change);
+            const change932 = Number(point932?.change);
+            const currentChange = Number(currentPoint?.change);
+            const hasAuction = Number.isFinite(auctionChange);
+            const has932 = Number.isFinite(change932);
+            const surge932 = hasAuction && has932 ? change932 - auctionChange : null;
+
+            return {
+                ...base,
+                auctionChange: hasAuction ? round2(auctionChange) : null,
+                surge932: surge932 == null ? null : round2(surge932),
+                change: Number.isFinite(currentChange) ? round2(currentChange) : null,
+                strength: surge932 == null ? null : round2(auctionChange * 0.4 + surge932 * 0.6),
+            };
+        },
+        ACTIVE_RANKING_CONCURRENCY
+    );
+
+    items.sort((a, b) => {
+        const sa = a.strength;
+        const sb = b.strength;
+        if (sa == null && sb == null) return (b.change ?? -Infinity) - (a.change ?? -Infinity);
+        if (sa == null) return 1;
+        if (sb == null) return -1;
+        if (sb !== sa) return sb - sa;
+        return (b.change ?? -Infinity) - (a.change ?? -Infinity);
+    });
+
+    const data = { date: tradeDate, items, updatedAt: new Date().toISOString() };
+    activeRankingCache = { date: tradeDate, ts: Date.now(), data };
+    return { ...data, cached: false };
+};
+exports.getActiveStockRanking = getActiveStockRanking;
+
 // 主动触发更新特定股票的数据（用于新增股票时立即显示）
 exports.triggerUpdateStockData = async (codes) => {
     try {

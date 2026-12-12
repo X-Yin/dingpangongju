@@ -9,6 +9,7 @@ const SINA_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537
 // 外盘指数均通过新浪环球/期货接口获取，不再依赖 Puppeteer 打开网页
 const NQ_FUTURES_SINA_URL = 'https://w.sinajs.cn/list=hf_NQ';          // 纳指期货
 const KS11_SINA_URL = 'https://w.sinajs.cn/list=znb_KOSPI';             // 韩国综合指数
+const A50_FUTURES_SINA_URL = 'https://w.sinajs.cn/list=hf_CHA50CFD';    // 富时中国A50期货
 const N225_SINA_URL = 'https://w.sinajs.cn/list=znb_NKY';               // 日经225
 
 const buildSinaHeaders = (referer) => ({
@@ -90,15 +91,16 @@ const fetchFuturesFromSina = async (url, referer, name, code) => {
 };
 
 // 手动刷新外盘指数数据（同时供轮询和 API 调用）
-// 返回顺序：纳指期货 → 韩国综合指数 → 日经225
+// 返回顺序：纳指期货 → 韩国综合指数 → A50期货 → 日经225
 const refreshRiHanData = async () => {
     try {
-        const [nq, ks11, n225] = await Promise.all([
+        const [nq, ks11, a50, n225] = await Promise.all([
             fetchFuturesFromSina(NQ_FUTURES_SINA_URL, 'https://gu.sina.cn/ft/hq/hf.php?symbol=NQ&autocallup=no&isfromsina=yes', '纳指期货', 'NQ'),
             fetchIndexFromSina(KS11_SINA_URL, 'https://quotes.sina.cn/index/global/ks11', '韩国综合指数', 'KS11'),
+            fetchFuturesFromSina(A50_FUTURES_SINA_URL, 'https://gu.sina.cn/ft/hq/hf.php?symbol=CHA50CFD', 'A50期货', 'CHA50CFD'),
             fetchIndexFromSina(N225_SINA_URL, 'https://quotes.sina.cn/index/global/n225', '日经225', 'N225'),
         ]);
-        const result = [nq, ks11, n225];
+        const result = [nq, ks11, a50, n225];
         fs.writeFileSync(RIHAN_DATA_PATH, JSON.stringify(result, null, 2));
         console.log(`>>> 外盘指数更新成功 (${new Date().toLocaleTimeString()}):`, result.map(r => `${r.name}: ${r.change}`).join(', '));
         return result;

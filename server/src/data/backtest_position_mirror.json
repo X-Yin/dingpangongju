@@ -1,13 +1,24 @@
 {
-  "lastSyncedEndDate": "20261208",
+  "lastSyncedEndDate": "20261211",
   "lastRange": {
-    "startDate": "20260908",
-    "endDate": "20261208"
+    "startDate": "20260911",
+    "endDate": "20261211"
   },
-  "lastSyncedAt": "2026-12-08 08:51:43",
-  "lastHoldings": [],
-  "added": [],
+  "lastSyncedAt": "2026-12-11 09:02:22",
+  "lastHoldings": [
+    {
+      "code": "sz301316",
+      "name": "慧博云通",
+      "buyDate": "20261210",
+      "buyPrice": 65,
+      "buyTime": "10:50",
+      "weight": 0.5
+    }
+  ],
+  "added": [
+    "慧博云通(sz301316) 成本 65.00 买入日 2026-12-10"
+  ],
   "skipped": [],
   "attempts": 0,
-  "attemptsDate": "2026-12-08"
+  "attemptsDate": "2026-12-11"
 }

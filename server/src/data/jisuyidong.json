@@ -1,896 +1,950 @@
 {
-  "sz300757": {
-    "stockName": "罗博特科",
-    "change": 1.02,
-    "up": 10,
-    "down": 34
-  },
-  "sz300502": {
-    "stockName": "新易盛",
-    "change": 2.72,
-    "up": 6,
-    "down": 17
-  },
-  "sz301526": {
-    "stockName": "国际复材",
-    "change": 3.56,
-    "up": 5,
-    "down": 12
-  },
-  "sz002536": {
-    "stockName": "飞龙股份",
-    "change": 4.08,
-    "up": 10,
-    "down": 6
-  },
-  "sz300285": {
-    "stockName": "国瓷材料",
-    "change": 3.7,
-    "up": 0,
-    "down": 9
-  },
-  "sh688361": {
-    "stockName": "中科飞测",
-    "change": 4.05,
-    "up": 26,
-    "down": 27
-  },
-  "sh688825": {
-    "stockName": "长鑫科技",
-    "change": 2.08,
-    "up": 1,
-    "down": 7
-  },
-  "sh603119": {
-    "stockName": "浙江荣泰",
-    "change": 2.88,
-    "up": 22,
-    "down": 36
-  },
-  "sz300570": {
-    "stockName": "太辰光",
-    "change": -4.63,
-    "up": 20,
-    "down": 48
-  },
-  "sh600641": {
-    "stockName": "先导基电",
-    "change": 2.12,
-    "up": 9,
-    "down": 18
-  },
-  "sz002913": {
-    "stockName": "奥士康",
-    "change": 2.44,
-    "up": 6,
-    "down": 6
-  },
-  "sz002865": {
-    "stockName": "钧达股份",
-    "change": 4.55,
-    "up": 3,
-    "down": 9
-  },
-  "sz301021": {
-    "stockName": "英诺激光",
-    "change": 3.72,
-    "up": 12,
-    "down": 11
-  },
-  "sh603466": {
-    "stockName": "风语筑",
-    "change": 10,
-    "up": 14,
-    "down": 6
-  },
-  "sh603286": {
-    "stockName": "日盈电子",
-    "change": 7.33,
-    "up": 13,
-    "down": 28
-  },
-  "sz000158": {
-    "stockName": "常山北明",
-    "change": 3.71,
-    "up": 12,
-    "down": 22
-  },
   "sh688981": {
     "stockName": "中芯国际",
-    "change": 2.47,
-    "up": 3,
-    "down": 6
+    "change": -5.34,
+    "up": 4,
+    "down": 2
   },
-  "sz300308": {
-    "stockName": "中际旭创",
-    "change": 2.3,
-    "up": 5,
-    "down": 5
-  },
-  "sz300408": {
-    "stockName": "三环集团",
-    "change": 0.68,
-    "up": 1,
+  "sh688347": {
+    "stockName": "华虹",
+    "change": -5.59,
+    "up": 9,
     "down": 4
   },
-  "sh603629": {
-    "stockName": "利通电子",
-    "change": 2.91,
-    "up": 4,
-    "down": 6
+  "sh688072": {
+    "stockName": "拓荆科技",
+    "change": -0.02,
+    "up": 26,
+    "down": 42
   },
-  "sh603083": {
-    "stockName": "剑桥科技",
-    "change": 3.65,
+  "sz002371": {
+    "stockName": "北方华创",
+    "change": -4.46,
     "up": 2,
-    "down": 10
+    "down": 5
   },
-  "sh688836": {
-    "stockName": "宇树科技-W",
-    "change": 7.7,
-    "up": 7,
-    "down": 17
+  "sh688256": {
+    "stockName": "寒武纪",
+    "change": -1.61,
+    "up": 3,
+    "down": 11
   },
-  "sz300602": {
-    "stockName": "飞荣达",
-    "change": 1.85,
+  "sz002837": {
+    "stockName": "英维克",
+    "change": -5.05,
+    "up": 0,
+    "down": 2
+  },
+  "sz301018": {
+    "stockName": "申菱环境",
+    "change": -6.23,
+    "up": 2,
+    "down": 15
+  },
+  "sh601138": {
+    "stockName": "工业富联",
+    "change": -4.56,
+    "up": 2,
+    "down": 1
+  },
+  "sz300757": {
+    "stockName": "罗博特科",
+    "change": -5.61,
     "up": 8,
-    "down": 19
-  },
-  "sz300548": {
-    "stockName": "长芯博创",
-    "change": 2.18,
-    "up": 14,
-    "down": 25
-  },
-  "sh601208": {
-    "stockName": "东材科技",
-    "change": 2.92,
-    "up": 1,
     "down": 10
-  },
-  "sh605488": {
-    "stockName": "福莱新材",
-    "change": 4.86,
-    "up": 27,
-    "down": 22
-  },
-  "sh688279": {
-    "stockName": "峰岹科技",
-    "change": 11.8,
-    "up": 80,
-    "down": 77
-  },
-  "sz300133": {
-    "stockName": "华策影视",
-    "change": 4.85,
-    "up": 4,
-    "down": 15
-  },
-  "sz002443": {
-    "stockName": "金洲管道",
-    "change": -0.68,
-    "up": 3,
-    "down": 8
-  },
-  "sz000062": {
-    "stockName": "深圳华强",
-    "change": -3.68,
-    "up": 29,
-    "down": 29
-  },
-  "sz000066": {
-    "stockName": "中国长城",
-    "change": -7.7,
-    "up": 12,
-    "down": 24
-  },
-  "sh688041": {
-    "stockName": "海光信息",
-    "change": 7.41,
-    "up": 13,
-    "down": 16
-  },
-  "sh688498": {
-    "stockName": "源杰科技",
-    "change": 1.91,
-    "up": 10,
-    "down": 15
-  },
-  "sh688757": {
-    "stockName": "胜科纳米",
-    "change": 4.43,
-    "up": 12,
-    "down": 29
-  },
-  "sz301165": {
-    "stockName": "锐捷网络",
-    "change": 0,
-    "up": 17,
-    "down": 31
-  },
-  "sz300413": {
-    "stockName": "芒果超媒",
-    "change": 3.47,
-    "up": 13,
-    "down": 9
-  },
-  "sz002897": {
-    "stockName": "意华股份",
-    "change": 9.16,
-    "up": 21,
-    "down": 28
-  },
-  "sz300442": {
-    "stockName": "润泽科技",
-    "change": 2.92,
-    "up": 3,
-    "down": 6
-  },
-  "sz301391": {
-    "stockName": "卡莱特",
-    "change": -2.97,
-    "up": 22,
-    "down": 22
-  },
-  "sh688535": {
-    "stockName": "华海诚科",
-    "change": 11.17,
-    "up": 58,
-    "down": 72
   },
   "sz300394": {
     "stockName": "天孚通信",
-    "change": 6.03,
-    "up": 11,
-    "down": 34
+    "change": -2.49,
+    "up": 2,
+    "down": 12
   },
-  "sh688629": {
-    "stockName": "华丰科技",
-    "change": 0.28,
-    "up": 21,
-    "down": 36
-  },
-  "sh688090": {
-    "stockName": "瑞松科技",
-    "change": 11.38,
-    "up": 25,
-    "down": 31
-  },
-  "sz002520": {
-    "stockName": "日发精机",
-    "change": 5.08,
-    "up": 10,
-    "down": 19
-  },
-  "sh688135": {
-    "stockName": "利扬芯片",
-    "change": 3.36,
-    "up": 14,
-    "down": 10
-  },
-  "sz300017": {
-    "stockName": "网宿科技",
-    "change": -1.45,
+  "sz300502": {
+    "stockName": "新易盛",
+    "change": -1.61,
     "up": 4,
-    "down": 9
+    "down": 8
   },
-  "sz002685": {
-    "stockName": "华东重机",
-    "change": 4.07,
-    "up": 24,
-    "down": 19
+  "sz300308": {
+    "stockName": "中际旭创",
+    "change": 0.19,
+    "up": 3,
+    "down": 8
   },
-  "sh688120": {
-    "stockName": "华海清科",
-    "change": 5.07,
-    "up": 14,
-    "down": 37
+  "sh688048": {
+    "stockName": "长光华芯",
+    "change": -4.71,
+    "up": 12,
+    "down": 20
   },
-  "sz002050": {
-    "stockName": "三花智控",
-    "change": 3.29,
-    "up": 1,
+  "sz301511": {
+    "stockName": "德福科技",
+    "change": 1.81,
+    "up": 6,
+    "down": 17
+  },
+  "sz301217": {
+    "stockName": "铜冠铜箔",
+    "change": -5.67,
+    "up": 3,
+    "down": 4
+  },
+  "sh688008": {
+    "stockName": "澜起科技",
+    "change": -2.54,
+    "up": 3,
+    "down": 2
+  },
+  "sh688041": {
+    "stockName": "海光信息",
+    "change": -4.08,
+    "up": 5,
+    "down": 4
+  },
+  "sz002475": {
+    "stockName": "立讯精密",
+    "change": -4.42,
+    "up": 0,
     "down": 1
   },
-  "sz300489": {
-    "stockName": "光智科技",
-    "change": 0.46,
-    "up": 9,
-    "down": 7
+  "sh600183": {
+    "stockName": "生益科技",
+    "change": -4.83,
+    "up": 3,
+    "down": 12
   },
-  "sh688585": {
-    "stockName": "上纬新材",
-    "change": 7.16,
-    "up": 11,
-    "down": 22
+  "sh603986": {
+    "stockName": "兆易创新",
+    "change": -3.8,
+    "up": 2,
+    "down": 0
   },
-  "sz002463": {
-    "stockName": "沪电股份",
-    "change": 4.13,
-    "up": 4,
-    "down": 14
+  "sh688313": {
+    "stockName": "仕佳光子",
+    "change": -2.98,
+    "up": 3,
+    "down": 9
   },
-  "sh688082": {
-    "stockName": "盛美上海",
-    "change": 4.83,
-    "up": 55,
-    "down": 45
+  "sh688498": {
+    "stockName": "源杰科技",
+    "change": -2.98,
+    "up": 28,
+    "down": 30
   },
-  "sz002851": {
-    "stockName": "麦格米特",
-    "change": 0.79,
-    "up": 5,
-    "down": 6
+  "sz002384": {
+    "stockName": "东山精密",
+    "change": -5.41,
+    "up": 2,
+    "down": 2
   },
   "sz002916": {
     "stockName": "深南电路",
-    "change": 2.44,
+    "change": -3.58,
     "up": 6,
+    "down": 4
+  },
+  "sz002463": {
+    "stockName": "沪电股份",
+    "change": -4.16,
+    "up": 0,
+    "down": 1
+  },
+  "sz300476": {
+    "stockName": "胜宏科技",
+    "change": -3.51,
+    "up": 1,
+    "down": 3
+  },
+  "sh601869": {
+    "stockName": "长飞光纤",
+    "change": -3.73,
+    "up": 5,
+    "down": 3
+  },
+  "sh600487": {
+    "stockName": "亨通光电",
+    "change": -4.17,
+    "up": 2,
+    "down": 2
+  },
+  "sh603256": {
+    "stockName": "宏和科技",
+    "change": -4.65,
+    "up": 4,
+    "down": 8
+  },
+  "sz300408": {
+    "stockName": "三环集团",
+    "change": -4.68,
+    "up": 3,
+    "down": 3
+  },
+  "sz000657": {
+    "stockName": "中钨高新",
+    "change": -4.33,
+    "up": 1,
+    "down": 1
+  },
+  "sh688082": {
+    "stockName": "盛美上海",
+    "change": -6.1,
+    "up": 26,
     "down": 18
   },
   "sh688808": {
     "stockName": "联讯仪器",
-    "change": 5.26,
-    "up": 33,
-    "down": 35
+    "change": -3.91,
+    "up": 28,
+    "down": 16
   },
-  "sz300567": {
-    "stockName": "精测电子",
-    "change": 2.37,
-    "up": 17,
-    "down": 12
+  "sz002851": {
+    "stockName": "麦格米特",
+    "change": -1.19,
+    "up": 0,
+    "down": 3
   },
-  "sz301316": {
-    "stockName": "慧博云通",
-    "change": -3.4,
-    "up": 22,
-    "down": 39
-  },
-  "sz002938": {
-    "stockName": "鹏鼎控股",
-    "change": 1.75,
-    "up": 3,
+  "sz301526": {
+    "stockName": "国际复材",
+    "change": 3.19,
+    "up": 11,
     "down": 7
+  },
+  "sh688630": {
+    "stockName": "芯基微装",
+    "change": -3.13,
+    "up": 19,
+    "down": 29
+  },
+  "sh603629": {
+    "stockName": "利通电子",
+    "change": -5.25,
+    "up": 3,
+    "down": 4
+  },
+  "sz301377": {
+    "stockName": "鼎泰高科",
+    "change": -3.17,
+    "up": 4,
+    "down": 9
+  },
+  "sh688200": {
+    "stockName": "华峰测控",
+    "change": -5.03,
+    "up": 16,
+    "down": 18
+  },
+  "sz002436": {
+    "stockName": "兴森科技",
+    "change": -4.01,
+    "up": 4,
+    "down": 2
   },
   "sh688147": {
     "stockName": "微导纳米",
-    "change": 2.3,
-    "up": 134,
-    "down": 19
+    "change": -3.77,
+    "up": 12,
+    "down": 8
   },
-  "sz001309": {
-    "stockName": "德明利",
-    "change": 2.24,
-    "up": 2,
-    "down": 30
+  "sz300567": {
+    "stockName": "精测电子",
+    "change": -4.44,
+    "up": 12,
+    "down": 16
   },
-  "sz000823": {
-    "stockName": "超声电子",
-    "change": 3.86,
-    "up": 7,
-    "down": 19
+  "sh688362": {
+    "stockName": "甬矽电子",
+    "change": -7.54,
+    "up": 1,
+    "down": 9
   },
-  "sz002371": {
-    "stockName": "北方华创",
-    "change": 2.05,
+  "sh600584": {
+    "stockName": "长电科技",
+    "change": -5.47,
+    "up": 4,
+    "down": 3
+  },
+  "sz002156": {
+    "stockName": "通富微电",
+    "change": -4.5,
+    "up": 3,
+    "down": 1
+  },
+  "sz002536": {
+    "stockName": "飞龙股份",
+    "change": -6.16,
+    "up": 1,
+    "down": 7
+  },
+  "sh600176": {
+    "stockName": "中国巨石",
+    "change": -2.76,
     "up": 1,
     "down": 2
   },
-  "sz300720": {
-    "stockName": "海川智能",
-    "change": 2.11,
+  "sh688120": {
+    "stockName": "华海清科",
+    "change": -5.84,
+    "up": 7,
+    "down": 8
+  },
+  "sh688629": {
+    "stockName": "华丰科技",
+    "change": -6.3,
+    "up": 12,
+    "down": 13
+  },
+  "sz001309": {
+    "stockName": "德明利",
+    "change": -3.83,
+    "up": 1,
+    "down": 3
+  },
+  "sz300285": {
+    "stockName": "国瓷材料",
+    "change": -5.36,
+    "up": 1,
+    "down": 5
+  },
+  "sz000636": {
+    "stockName": "风华高科",
+    "change": -4.89,
+    "up": 1,
+    "down": 2
+  },
+  "sh688702": {
+    "stockName": "盛科通信",
+    "change": -3.51,
+    "up": 143,
+    "down": 93
+  },
+  "sz301165": {
+    "stockName": "锐捷网络",
+    "change": -9.94,
+    "up": 4,
+    "down": 3
+  },
+  "sh688025": {
+    "stockName": "杰普特",
+    "change": -0.96,
+    "up": 34,
+    "down": 39
+  },
+  "sz000977": {
+    "stockName": "浪潮信息",
+    "change": -4.5,
+    "up": 1,
+    "down": 1
+  },
+  "sh688361": {
+    "stockName": "中科飞测",
+    "change": -1.37,
+    "up": 23,
+    "down": 29
+  },
+  "sz300395": {
+    "stockName": "菲利华",
+    "change": -2.69,
+    "up": 2,
+    "down": 1
+  },
+  "sz002126": {
+    "stockName": "银轮股份",
+    "change": -2.31,
+    "up": 2,
+    "down": 3
+  },
+  "sh600105": {
+    "stockName": "永鼎股份",
+    "change": -4.98,
+    "up": 1,
+    "down": 5
+  },
+  "sh688012": {
+    "stockName": "中微公司",
+    "change": -6.38,
+    "up": 5,
+    "down": 4
+  },
+  "sh688825": {
+    "stockName": "长鑫科技",
+    "change": -3.31,
+    "up": 1,
+    "down": 2
+  },
+  "sh603228": {
+    "stockName": "景旺电子",
+    "change": -3.03,
+    "up": 5,
+    "down": 4
+  },
+  "sz002428": {
+    "stockName": "云南锗业",
+    "change": -3.94,
+    "up": 0,
+    "down": 1
+  },
+  "sh603083": {
+    "stockName": "剑桥科技",
+    "change": -4.87,
+    "up": 4,
+    "down": 2
+  },
+  "sh688519": {
+    "stockName": "南亚新材",
+    "change": -1.04,
+    "up": 26,
+    "down": 18
+  },
+  "sz002080": {
+    "stockName": "中材科技",
+    "change": -2.96,
+    "up": 2,
+    "down": 3
+  },
+  "sh603186": {
+    "stockName": "华正新材",
+    "change": -5.02,
+    "up": 4,
+    "down": 4
+  },
+  "sz002050": {
+    "stockName": "三花智控",
+    "change": -1.52,
+    "up": 0,
+    "down": 0
+  },
+  "sh603119": {
+    "stockName": "浙江荣泰",
+    "change": -4.68,
+    "up": 14,
+    "down": 11
+  },
+  "sh688809": {
+    "stockName": "强一股份",
+    "change": 1.33,
+    "up": 70,
+    "down": 56
+  },
+  "sz300570": {
+    "stockName": "太辰光",
+    "change": -5.12,
+    "up": 12,
+    "down": 13
+  },
+  "sz000725": {
+    "stockName": "京东方",
+    "change": -1.6,
+    "up": 1,
+    "down": 1
+  },
+  "sh600601": {
+    "stockName": "方正科技",
+    "change": -4.67,
+    "up": 0,
+    "down": 4
+  },
+  "sz300548": {
+    "stockName": "长芯博创",
+    "change": -7.32,
+    "up": 2,
+    "down": 7
+  },
+  "sz002636": {
+    "stockName": "金安国纪",
+    "change": -1.77,
+    "up": 3,
+    "down": 4
+  },
+  "sz000823": {
+    "stockName": "超声电子",
+    "change": -2.78,
+    "up": 3,
+    "down": 5
+  },
+  "sz002008": {
+    "stockName": "大族激光",
+    "change": -5.79,
+    "up": 1,
+    "down": 3
+  },
+  "sh603650": {
+    "stockName": "彤程新材",
+    "change": -4.65,
+    "up": 1,
+    "down": 4
+  },
+  "sz002409": {
+    "stockName": "雅克科技",
+    "change": -6.75,
+    "up": 2,
+    "down": 5
+  },
+  "sz300604": {
+    "stockName": "长川科技",
+    "change": -2.78,
+    "up": 19,
+    "down": 10
+  },
+  "sh600641": {
+    "stockName": "先导基电",
+    "change": -6.05,
+    "up": 6,
+    "down": 3
+  },
+  "sh601208": {
+    "stockName": "东材科技",
+    "change": 1.66,
+    "up": 3,
+    "down": 5
+  },
+  "sz301269": {
+    "stockName": "华大九天",
+    "change": -0.4,
+    "up": 5,
+    "down": 4
+  },
+  "sz002938": {
+    "stockName": "鹏鼎控股",
+    "change": -4.01,
+    "up": 3,
+    "down": 3
+  },
+  "sz300489": {
+    "stockName": "光智科技",
+    "change": -5.18,
+    "up": 6,
+    "down": 2
+  },
+  "sh601595": {
+    "stockName": "上海电影",
+    "change": -1.19,
+    "up": 17,
+    "down": 15
+  },
+  "sz301486": {
+    "stockName": "致尚科技",
+    "change": -5.73,
+    "up": 4,
+    "down": 8
+  },
+  "sz301183": {
+    "stockName": "东田微",
+    "change": -6.4,
+    "up": 8,
+    "down": 5
+  },
+  "sh603626": {
+    "stockName": "科森科技",
+    "change": 1.47,
+    "up": 19,
+    "down": 12
+  },
+  "sh688322": {
+    "stockName": "奥比中光-W",
+    "change": 4.9,
+    "up": 10,
+    "down": 13
+  },
+  "sh688469": {
+    "stockName": "芯联集成-U",
+    "change": -3.29,
+    "up": 1,
+    "down": 1
+  },
+  "sz002913": {
+    "stockName": "奥士康",
+    "change": -2.73,
+    "up": 7,
+    "down": 4
+  },
+  "sh605488": {
+    "stockName": "福莱新材",
+    "change": 1.01,
+    "up": 21,
+    "down": 11
+  },
+  "sz003021": {
+    "stockName": "兆威机电",
+    "change": 1.28,
     "up": 6,
     "down": 10
   },
   "sh688686": {
     "stockName": "奥普特",
-    "change": 6.41,
-    "up": 39,
-    "down": 36
-  },
-  "sh688027": {
-    "stockName": "国盾量子",
-    "change": 1.68,
-    "up": 32,
-    "down": 40
-  },
-  "sh600487": {
-    "stockName": "亨通光电",
-    "change": 4.78,
-    "up": 2,
-    "down": 23
-  },
-  "sh601595": {
-    "stockName": "上海电影",
-    "change": 3.47,
-    "up": 11,
-    "down": 12
-  },
-  "sh688322": {
-    "stockName": "奥比中光-W",
-    "change": 13.43,
-    "up": 28,
-    "down": 24
-  },
-  "sz300903": {
-    "stockName": "科翔股份",
-    "change": 2.23,
-    "up": 6,
-    "down": 24
-  },
-  "sz300454": {
-    "stockName": "深信服",
-    "change": -3.88,
-    "up": 1,
-    "down": 7
-  },
-  "sh603186": {
-    "stockName": "华正新材",
-    "change": 1.04,
-    "up": 10,
-    "down": 24
-  },
-  "sz001326": {
-    "stockName": "联域股份",
-    "change": 4.54,
-    "up": 21,
-    "down": 29
-  },
-  "sz300369": {
-    "stockName": "绿盟科技",
-    "change": 1.93,
-    "up": 17,
-    "down": 19
-  },
-  "sh688313": {
-    "stockName": "仕佳光子",
-    "change": 0.85,
-    "up": 9,
-    "down": 17
-  },
-  "sh688809": {
-    "stockName": "强一股份",
-    "change": 0.49,
-    "up": 39,
-    "down": 48
-  },
-  "sh688256": {
-    "stockName": "寒武纪",
-    "change": 0.99,
-    "up": 4,
-    "down": 7
-  },
-  "sh688048": {
-    "stockName": "长光华芯",
-    "change": 2.54,
-    "up": 20,
-    "down": 37
-  },
-  "sh688630": {
-    "stockName": "芯基微装",
-    "change": 4.53,
-    "up": 27,
-    "down": 36
-  },
-  "sh603893": {
-    "stockName": "瑞芯微",
-    "change": 9.22,
-    "up": 12,
-    "down": 8
-  },
-  "sh603626": {
-    "stockName": "科森科技",
-    "change": 7.68,
-    "up": 32,
-    "down": 21
-  },
-  "sh688433": {
-    "stockName": "华曙高科",
-    "change": 7.29,
-    "up": 21,
-    "down": 34
-  },
-  "sz301269": {
-    "stockName": "华大九天",
-    "change": 0.42,
-    "up": 2,
-    "down": 8
-  },
-  "sh603667": {
-    "stockName": "五洲新春",
-    "change": 5.23,
-    "up": 6,
-    "down": 24
-  },
-  "sz300843": {
-    "stockName": "胜蓝股份",
-    "change": 3.08,
-    "up": 15,
-    "down": 37
-  },
-  "sz002242": {
-    "stockName": "九阳股份",
-    "change": 2.07,
-    "up": 11,
-    "down": 7
-  },
-  "sz002268": {
-    "stockName": "电科网安",
-    "change": 9.95,
-    "up": 36,
-    "down": 31
-  },
-  "sh688362": {
-    "stockName": "甬矽电子",
-    "change": 3.32,
-    "up": 19,
-    "down": 17
-  },
-  "sz300604": {
-    "stockName": "长川科技",
-    "change": 3.02,
-    "up": 12,
-    "down": 13
-  },
-  "sz002409": {
-    "stockName": "雅克科技",
-    "change": 4.87,
-    "up": 3,
-    "down": 5
-  },
-  "sh600584": {
-    "stockName": "长电科技",
-    "change": 2.08,
-    "up": 1,
-    "down": 7
-  },
-  "sh688502": {
-    "stockName": "茂莱光学",
-    "change": 2.59,
-    "up": 67,
-    "down": 61
-  },
-  "sh688012": {
-    "stockName": "中微公司",
-    "change": 2.15,
-    "up": 5,
-    "down": 13
-  },
-  "sz301313": {
-    "stockName": "凡拓数创",
-    "change": 7.37,
-    "up": 14,
-    "down": 16
-  },
-  "sh603228": {
-    "stockName": "景旺电子",
-    "change": 1.12,
-    "up": 2,
-    "down": 19
-  },
-  "sz002565": {
-    "stockName": "顺灏股份",
-    "change": 4.36,
-    "up": 12,
-    "down": 12
-  },
-  "sh688072": {
-    "stockName": "拓荆科技",
-    "change": 4.25,
-    "up": 26,
-    "down": 40
-  },
-  "sz301018": {
-    "stockName": "申菱环境",
-    "change": 2.25,
-    "up": 9,
-    "down": 17
-  },
-  "sh688008": {
-    "stockName": "澜起科技",
-    "change": 3.63,
-    "up": 6,
-    "down": 14
-  },
-  "sh688200": {
-    "stockName": "华峰测控",
-    "change": 4.44,
-    "up": 22,
-    "down": 18
-  },
-  "sz002436": {
-    "stockName": "兴森科技",
-    "change": 7.25,
-    "up": 15,
-    "down": 12
-  },
-  "sz000636": {
-    "stockName": "风华高科",
-    "change": 2.98,
-    "up": 2,
-    "down": 11
-  },
-  "sh600118": {
-    "stockName": "中国卫星",
-    "change": 4.88,
-    "up": 4,
-    "down": 7
-  },
-  "sz301511": {
-    "stockName": "德福科技",
-    "change": 1.7,
-    "up": 9,
-    "down": 25
-  },
-  "sh688519": {
-    "stockName": "南亚新材",
-    "change": -0.63,
-    "up": 22,
-    "down": 23
-  },
-  "sh688030": {
-    "stockName": "山石网科",
-    "change": -1.23,
-    "up": 39,
+    "change": 0.01,
+    "up": 34,
     "down": 39
   },
-  "sh688702": {
-    "stockName": "盛科通信",
-    "change": 2.63,
-    "up": 43,
-    "down": 50
-  },
-  "sh600410": {
-    "stockName": "华胜天成",
-    "change": 3.97,
-    "up": 19,
-    "down": 10
-  },
-  "sz301377": {
-    "stockName": "鼎泰高科",
-    "change": -0.3,
-    "up": 10,
-    "down": 19
-  },
-  "sz301486": {
-    "stockName": "致尚科技",
-    "change": 0.77,
-    "up": 16,
-    "down": 28
-  },
-  "sz301717": {
-    "stockName": "超纯应材",
-    "change": 1.9,
-    "up": 24,
-    "down": 38
-  },
-  "sh603256": {
-    "stockName": "宏和科技",
-    "change": 1.59,
-    "up": 6,
-    "down": 6
-  },
-  "sh601869": {
-    "stockName": "长飞光纤",
-    "change": 2.38,
-    "up": 7,
-    "down": 27
-  },
-  "sh603278": {
-    "stockName": "大业股份",
-    "change": 4.53,
-    "up": 11,
-    "down": 6
-  },
-  "sz002837": {
-    "stockName": "英维克",
-    "change": 2.12,
-    "up": 5,
-    "down": 8
-  },
-  "sh601138": {
-    "stockName": "工业富联",
-    "change": -0.42,
-    "up": 0,
-    "down": 0
-  },
-  "sz301217": {
-    "stockName": "铜冠铜箔",
-    "change": 3.33,
-    "up": 3,
-    "down": 25
-  },
-  "sh600183": {
-    "stockName": "生益科技",
-    "change": 1.86,
-    "up": 0,
-    "down": 9
-  },
-  "sh603986": {
-    "stockName": "兆易创新",
-    "change": 3.14,
-    "up": 2,
-    "down": 14
-  },
-  "sz300476": {
-    "stockName": "胜宏科技",
-    "change": 2.28,
-    "up": 3,
-    "down": 13
-  },
-  "sz000657": {
-    "stockName": "中钨高新",
-    "change": 6.35,
-    "up": 3,
-    "down": 7
-  },
-  "sh600105": {
-    "stockName": "永鼎股份",
-    "change": 5.35,
-    "up": 0,
-    "down": 5
-  },
-  "sz002080": {
-    "stockName": "中材科技",
-    "change": 3.4,
-    "up": 1,
-    "down": 4
-  },
-  "sh600601": {
-    "stockName": "方正科技",
-    "change": 4.01,
-    "up": 6,
-    "down": 6
-  },
-  "sh688820": {
-    "stockName": "盛合晶微",
-    "change": 9.4,
-    "up": 32,
-    "down": 23
-  },
-  "sz300395": {
-    "stockName": "菲利华",
-    "change": 3.5,
-    "up": 1,
-    "down": 7
-  },
-  "sh603650": {
-    "stockName": "彤程新材",
+  "sh688836": {
+    "stockName": "宇树科技-W",
     "change": 1.53,
-    "up": 3,
-    "down": 1
-  },
-  "sz003021": {
-    "stockName": "兆威机电",
-    "change": 4.8,
-    "up": 18,
-    "down": 11
-  },
-  "sz002149": {
-    "stockName": "西部材料",
-    "change": 9.5,
-    "up": 18,
+    "up": 8,
     "down": 9
   },
-  "sh600246": {
-    "stockName": "万通发展",
-    "change": 0.74,
-    "up": 13,
-    "down": 7
-  },
-  "sz002741": {
-    "stockName": "光华科技",
-    "change": 2.7,
-    "up": 1,
-    "down": 22
-  },
-  "sh603038": {
-    "stockName": "华立股份",
-    "change": 9.26,
-    "up": 10,
-    "down": 5
-  },
-  "sz002475": {
-    "stockName": "立讯精密",
-    "change": 1.39,
-    "up": 1,
-    "down": 6
-  },
-  "sz301183": {
-    "stockName": "东田微",
-    "change": 2.58,
-    "up": 13,
-    "down": 19
-  },
-  "sz301629": {
-    "stockName": "矽电股份",
-    "change": 9.34,
-    "up": 41,
-    "down": 46
-  },
-  "sh688347": {
-    "stockName": "华虹",
-    "change": 2.92,
+  "sh688585": {
+    "stockName": "上纬新材",
+    "change": -1.36,
     "up": 12,
     "down": 20
   },
-  "sz002126": {
-    "stockName": "银轮股份",
-    "change": 2.32,
-    "up": 0,
+  "sz300413": {
+    "stockName": "芒果超媒",
+    "change": 0.04,
+    "up": 9,
+    "down": 105
+  },
+  "sz300720": {
+    "stockName": "海川智能",
+    "change": -2.79,
+    "up": 5,
+    "down": 5
+  },
+  "sz002149": {
+    "stockName": "西部材料",
+    "change": 0.43,
+    "up": 5,
     "down": 7
   },
-  "sz002636": {
-    "stockName": "金安国纪",
-    "change": 2.68,
-    "up": 1,
+  "sh600118": {
+    "stockName": "中国卫星",
+    "change": -2.48,
+    "up": 0,
+    "down": 1
+  },
+  "sz002565": {
+    "stockName": "顺灏股份",
+    "change": -1.38,
+    "up": 13,
+    "down": 3
+  },
+  "sh603278": {
+    "stockName": "大业股份",
+    "change": 1.92,
+    "up": 10,
+    "down": 3
+  },
+  "sz301313": {
+    "stockName": "凡拓数创",
+    "change": 1.99,
+    "up": 18,
+    "down": 17
+  },
+  "sz002865": {
+    "stockName": "钧达股份",
+    "change": -2.53,
+    "up": 3,
+    "down": 3
+  },
+  "sh603667": {
+    "stockName": "五洲新春",
+    "change": 6.23,
+    "up": 22,
     "down": 8
   },
-  "sh688372": {
-    "stockName": "伟测科技",
-    "change": 4.28,
-    "up": 28,
-    "down": 39
+  "sz301021": {
+    "stockName": "英诺激光",
+    "change": -4.32,
+    "up": 4,
+    "down": 3
   },
-  "sz002384": {
-    "stockName": "东山精密",
-    "change": 3.45,
+  "sz001326": {
+    "stockName": "联域股份",
+    "change": -1.8,
+    "up": 23,
+    "down": 19
+  },
+  "sh688279": {
+    "stockName": "峰岹科技",
+    "change": -1.25,
+    "up": 44,
+    "down": 46
+  },
+  "sh603893": {
+    "stockName": "瑞芯微",
+    "change": -1.26,
+    "up": 5,
+    "down": 1
+  },
+  "sz301629": {
+    "stockName": "矽电股份",
+    "change": -6.97,
+    "up": 18,
+    "down": 15
+  },
+  "sh603466": {
+    "stockName": "风语筑",
+    "change": -1.48,
+    "up": 9,
+    "down": 9
+  },
+  "sz300133": {
+    "stockName": "华策影视",
+    "change": 1.56,
     "up": 3,
-    "down": 7
+    "down": 3
   },
-  "sh688025": {
-    "stockName": "杰普特",
-    "change": 4.58,
-    "up": 38,
-    "down": 53
+  "sz300843": {
+    "stockName": "胜蓝股份",
+    "change": -6.89,
+    "up": 11,
+    "down": 15
+  },
+  "sh688090": {
+    "stockName": "瑞松科技",
+    "change": 2.9,
+    "up": 18,
+    "down": 16
+  },
+  "sh688433": {
+    "stockName": "华曙高科",
+    "change": -2.58,
+    "up": 26,
+    "down": 30
+  },
+  "sz002520": {
+    "stockName": "日发精机",
+    "change": -2.55,
+    "up": 1,
+    "down": 4
+  },
+  "sh603286": {
+    "stockName": "日盈电子",
+    "change": -0.02,
+    "up": 24,
+    "down": 14
   },
   "sz002131": {
     "stockName": "利欧股份",
-    "change": 8.53,
-    "up": 7,
+    "change": -6.94,
+    "up": 6,
     "down": 3
   },
-  "sz002156": {
-    "stockName": "通富微电",
-    "change": 2.94,
-    "up": 2,
-    "down": 11
+  "sh600410": {
+    "stockName": "华胜天成",
+    "change": -8.7,
+    "up": 24,
+    "down": 25
   },
-  "sh600176": {
-    "stockName": "中国巨石",
-    "change": -0.6,
-    "up": 0,
-    "down": 0
+  "sz002897": {
+    "stockName": "意华股份",
+    "change": -7.09,
+    "up": 4,
+    "down": 5
   },
-  "sh688469": {
-    "stockName": "芯联集成-U",
-    "change": 5.42,
-    "up": 5,
-    "down": 3
-  },
-  "sz002428": {
-    "stockName": "云南锗业",
-    "change": 0.19,
+  "sh600246": {
+    "stockName": "万通发展",
+    "change": -5.57,
     "up": 3,
-    "down": 22
+    "down": 7
   },
-  "sz000725": {
-    "stockName": "京东方",
-    "change": 2.55,
+  "sh688135": {
+    "stockName": "利扬芯片",
+    "change": -4.04,
+    "up": 6,
+    "down": 3
+  },
+  "sz300017": {
+    "stockName": "网宿科技",
+    "change": -4.52,
+    "up": 4,
+    "down": 5
+  },
+  "sz300442": {
+    "stockName": "润泽科技",
+    "change": -3.03,
     "up": 1,
+    "down": 3
+  },
+  "sz002242": {
+    "stockName": "九阳股份",
+    "change": 3.29,
+    "up": 9,
+    "down": 6
+  },
+  "sz301717": {
+    "stockName": "超纯应材",
+    "change": -7.31,
+    "up": 11,
+    "down": 18
+  },
+  "sh688502": {
+    "stockName": "茂莱光学",
+    "change": -0.96,
+    "up": 71,
+    "down": 83
+  },
+  "sh688372": {
+    "stockName": "伟测科技",
+    "change": -6.31,
+    "up": 14,
+    "down": 8
+  },
+  "sh688820": {
+    "stockName": "盛合晶微",
+    "change": -8.68,
+    "up": 16,
+    "down": 24
+  },
+  "sh688757": {
+    "stockName": "胜科纳米",
+    "change": -6.26,
+    "up": 16,
+    "down": 12
+  },
+  "sz000158": {
+    "stockName": "常山北明",
+    "change": -6.3,
+    "up": 56,
+    "down": 50
+  },
+  "sz002741": {
+    "stockName": "光华科技",
+    "change": -2.75,
+    "up": 1,
+    "down": 1
+  },
+  "sz300903": {
+    "stockName": "科翔股份",
+    "change": -3.13,
+    "up": 6,
+    "down": 3
+  },
+  "sz301316": {
+    "stockName": "慧博云通",
+    "change": -12.84,
+    "up": 31,
+    "down": 26
+  },
+  "sz301391": {
+    "stockName": "卡莱特",
+    "change": 2.94,
+    "up": 38,
+    "down": 39
+  },
+  "sz300454": {
+    "stockName": "深信服",
+    "change": -1.3,
+    "up": 7,
+    "down": 5
+  },
+  "sh688030": {
+    "stockName": "山石网科",
+    "change": -3.82,
+    "up": 11,
+    "down": 21
+  },
+  "sh688535": {
+    "stockName": "华海诚科",
+    "change": -8.25,
+    "up": 7,
+    "down": 16
+  },
+  "sz002443": {
+    "stockName": "金洲管道",
+    "change": -2.93,
+    "up": 3,
+    "down": 3
+  },
+  "sh688027": {
+    "stockName": "国盾量子",
+    "change": -3.34,
+    "up": 25,
+    "down": 17
+  },
+  "sz000062": {
+    "stockName": "深圳华强",
+    "change": -6.84,
+    "up": 8,
+    "down": 8
+  },
+  "sz002268": {
+    "stockName": "电科网安",
+    "change": 4.36,
+    "up": 4,
+    "down": 8
+  },
+  "sz300369": {
+    "stockName": "绿盟科技",
+    "change": 1.91,
+    "up": 21,
+    "down": 46
+  },
+  "sz300602": {
+    "stockName": "飞荣达",
+    "change": -4.16,
+    "up": 5,
+    "down": 4
+  },
+  "sz002179": {
+    "stockName": "中航光电",
+    "change": -0.93,
+    "up": 0,
     "down": 0
   },
-  "sz002008": {
-    "stockName": "大族激光",
-    "change": 3.19,
-    "up": 0,
-    "down": 11
+  "sz000066": {
+    "stockName": "中国长城",
+    "change": -1.05,
+    "up": 14,
+    "down": 8
   },
-  "sz000977": {
-    "stockName": "浪潮信息",
-    "change": 1.8,
-    "up": 0,
+  "sz300634": {
+    "stockName": "彩讯股份",
+    "change": -2.51,
+    "up": 5,
+    "down": 4
+  },
+  "sh688787": {
+    "stockName": "海天瑞声",
+    "change": 3.91,
+    "up": 43,
+    "down": 42
+  },
+  "sz301252": {
+    "stockName": "同星科技",
+    "change": -2.59,
+    "up": 31,
+    "down": 30
+  },
+  "sh688729": {
+    "stockName": "屹唐股份",
+    "change": 3.18,
+    "up": 16,
+    "down": 26
+  },
+  "sh688172": {
+    "stockName": "燕东微",
+    "change": -4.56,
+    "up": 32,
+    "down": 36
+  },
+  "sz300475": {
+    "stockName": "香农芯创",
+    "change": -7.42,
+    "up": 5,
+    "down": 2
+  },
+  "sh603038": {
+    "stockName": "华立股份",
+    "change": -6.92,
+    "up": 7,
+    "down": 6
+  },
+  "sz002681": {
+    "stockName": "奋达科技",
+    "change": -0.72,
+    "up": 8,
     "down": 7
+  },
+  "sz002123": {
+    "stockName": "梦网科技",
+    "change": -1.23,
+    "up": 22,
+    "down": 28
+  },
+  "sz002685": {
+    "stockName": "华东重机",
+    "change": 3.32,
+    "up": 47,
+    "down": 43
   }
 }

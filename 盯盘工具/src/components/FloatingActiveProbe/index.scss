@@ -1,0 +1,220 @@
+.floating-active-probe {
+  position: fixed;
+  z-index: 1000;
+  min-width: 72px;
+  max-width: 72px;
+  width: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 8px 0 9px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(245, 249, 255, 0.84) 100%);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 16px;
+  box-shadow:
+    0 16px 40px rgba(124, 58, 237, 0.12),
+    0 6px 16px rgba(139, 92, 246, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  overflow: hidden;
+  user-select: none;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+  // 顶部渐变高光描线，点缀精致感
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 14px;
+    right: 14px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.8), transparent);
+    pointer-events: none;
+  }
+
+  &:hover {
+    transform: translateY(-1px) scale(1.04);
+    box-shadow:
+      0 20px 50px rgba(124, 58, 237, 0.16),
+      0 10px 24px rgba(139, 92, 246, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  }
+
+  .fap-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    line-height: 12px;
+    margin: 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    cursor: move;
+
+    .fap-header-text {
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.16em;
+      padding-left: 2px;
+      color: #64748b;
+    }
+
+    // 运行状态小圆点
+    &::after {
+      content: '';
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.14);
+      animation: fap-pulse 2.4s ease-in-out infinite;
+    }
+  }
+
+  // 纯文字操作项，不使用按钮容器
+  .fap-action {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 18px;
+    margin: 6px 8px 0;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    color: #334155;
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+
+    &:hover {
+      transform: translateY(-0.5px);
+    }
+
+    &:active {
+      transform: translateY(0) scale(0.98);
+    }
+  }
+
+  .fap-action + .fap-action {
+    margin-top: 6px;
+
+    // 文字项之间的极细分隔线
+    &::before {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: 8px;
+      right: 8px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.28), transparent);
+    }
+  }
+
+  .fap-action--block:hover {
+    color: #e11d48;
+    background: rgba(225, 29, 72, 0.07);
+  }
+
+  .fap-action--stock:hover {
+    color: #6d28d9;
+    background: rgba(124, 58, 237, 0.08);
+  }
+}
+
+@keyframes fap-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
+}
+
+.fap-modal-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+
+  .fap-mode-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .fap-updated {
+    margin-left: auto;
+    font-size: 12px;
+    color: #94a3b8;
+    white-space: nowrap;
+  }
+}
+
+.fap-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.fap-block-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: #0f172a;
+
+  .fap-block-count {
+    font-size: 11px;
+    font-weight: 400;
+    color: #94a3b8;
+  }
+}
+
+.fap-stock-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-weight: 600;
+  color: #0f172a;
+
+  .fap-stock-code {
+    font-size: 11px;
+    font-weight: 400;
+    color: #94a3b8;
+  }
+}
+
+.fap-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 18px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  background: rgba(148, 163, 184, 0.12);
+
+  &.is-top {
+    color: #b91c1c;
+    background: rgba(220, 38, 38, 0.12);
+  }
+}

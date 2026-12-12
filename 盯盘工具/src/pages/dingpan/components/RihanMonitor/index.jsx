@@ -9,8 +9,8 @@ import './index.scss';
 
 const POLL_INTERVAL = 60 * 1000; // 后端 60s 更新一次，对齐即可
 
-// 显示顺序常量（前后端统一）：纳指期货 → 韩国综合指数 → 日经225
-const DISPLAY_ORDER = { '纳指期货': 0, '韩国综合指数': 1, '日经225': 2 };
+// 显示顺序常量（前后端统一）：纳指期货 → 韩国综合指数 → A50期货 → 日经225
+const DISPLAY_ORDER = { '纳指期货': 0, '韩国综合指数': 1, 'A50期货': 2, '日经225': 3 };
 
 // 外盘涨跌监控：自治组件，自己拉取数据并持有状态，
 // 数据更新时只重渲染本卡片，不再触发盯盘整页重渲染
@@ -136,6 +136,8 @@ const RihanMonitor = ({ themeColor }) => {
                                 let url = 'https://quote.eastmoney.com/gb/zsKS11.html';
                                 if (item.name === '纳指期货') {
                                     url = 'https://gu.sina.cn/ft/hq/hf.php?symbol=NQ&autocallup=no&isfromsina=yes';
+                                } else if (item.name === 'A50期货') {
+                                    url = 'https://gu.sina.cn/ft/hq/hf.php?symbol=CHA50CFD';
                                 } else if (item.name === '日经225') {
                                     url = 'https://quote.eastmoney.com/gb/zsN225.html';
                                 } else if (item.name === '韩国综合指数') {

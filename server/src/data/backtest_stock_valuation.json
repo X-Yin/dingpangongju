@@ -3869,5 +3869,61 @@
     "marketValue": 3230562031,
     "circulatingMarketValue": 3228039011,
     "updatedAt": "2026-12-07 15:20:00"
+  },
+  {
+    "code": "sh603036",
+    "name": "如通股份",
+    "marketValue": 3104510796,
+    "circulatingMarketValue": 3104510796,
+    "updatedAt": "2026-12-09 09:05:05"
+  },
+  {
+    "code": "sz001280",
+    "name": "中国铀业",
+    "marketValue": 106035681808,
+    "circulatingMarketValue": 31251429726,
+    "updatedAt": "2026-12-09 09:05:05"
+  },
+  {
+    "code": "sh600664",
+    "name": "哈药股份",
+    "marketValue": 12945140762,
+    "circulatingMarketValue": 12945140762,
+    "updatedAt": "2026-12-09 09:05:05"
+  },
+  {
+    "code": "sh688172",
+    "name": "燕东微  ",
+    "marketValue": 66013060805,
+    "circulatingMarketValue": 55430390092,
+    "updatedAt": "2026-12-09 10:02:50"
+  },
+  {
+    "code": "sh688729",
+    "name": "屹唐股份",
+    "marketValue": 79652342000,
+    "circulatingMarketValue": 47114988955,
+    "updatedAt": "2026-12-09 13:35:10"
+  },
+  {
+    "code": "sz002457",
+    "name": "青龙管业",
+    "marketValue": 3391560756,
+    "circulatingMarketValue": 3391560756,
+    "updatedAt": "2026-12-10 09:05:03"
+  },
+  {
+    "code": "sz002612",
+    "name": "朗姿股份",
+    "marketValue": 7782614146,
+    "circulatingMarketValue": 4597308802,
+    "updatedAt": "2026-12-11 09:05:18"
+  },
+  {
+    "code": "sz002570",
+    "name": "贝因美",
+    "marketValue": 5313813198,
+    "circulatingMarketValue": 5313599178,
+    "updatedAt": "2026-12-11 15:20:01"
   }
 ]

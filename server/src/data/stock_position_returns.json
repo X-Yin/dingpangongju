@@ -1,5 +1,150 @@
 [
   {
+    "date": "2026-12-11",
+    "operations": [
+      {
+        "id": "1796953222278_v40d",
+        "action": "sell",
+        "stockName": "慧博云通",
+        "stockCode": "sz301316",
+        "position": "",
+        "time": "09:40"
+      },
+      {
+        "id": "1796954634963_i9m2",
+        "action": "sell",
+        "stockName": "盛合晶微",
+        "stockCode": "sh688820",
+        "position": "",
+        "time": "10:03"
+      },
+      {
+        "id": "1796954638260_ad86",
+        "action": "sell",
+        "stockName": "华丰科技",
+        "stockCode": "sh688629",
+        "position": "",
+        "time": "10:03"
+      },
+      {
+        "id": "1796954695642_uf1d",
+        "action": "sell",
+        "stockName": "中科飞测",
+        "stockCode": "sh688361",
+        "position": "",
+        "time": "10:04"
+      },
+      {
+        "id": "1796967288551_bztg",
+        "action": "buy",
+        "stockName": "海天瑞声",
+        "stockCode": "sh688787",
+        "position": "",
+        "time": "13:34"
+      }
+    ],
+    "totalReturn": null,
+    "principleViolated": false,
+    "score": null,
+    "review": "",
+    "createdAt": "2026-12-11T01:40:29.261Z",
+    "updatedAt": "2026-12-11T05:34:48.674Z"
+  },
+  {
+    "date": "2026-12-10",
+    "operations": [
+      {
+        "id": "1796866348704_9p5k",
+        "action": "buy",
+        "stockName": "盛合晶微",
+        "stockCode": "sh688820",
+        "position": "",
+        "time": "09:32"
+      },
+      {
+        "id": "1796866361927_aa0f",
+        "action": "buy",
+        "stockName": "华丰科技",
+        "stockCode": "sh688629",
+        "position": "",
+        "time": "09:32"
+      },
+      {
+        "id": "1796870213675_pzga",
+        "action": "sell",
+        "stockName": "盛科通信",
+        "stockCode": "sh688702",
+        "position": "",
+        "time": "10:36"
+      },
+      {
+        "id": "1796870226889_pr8y",
+        "action": "buy",
+        "stockName": "中科飞测",
+        "stockCode": "sh688361",
+        "position": "",
+        "time": "10:37"
+      }
+    ],
+    "totalReturn": null,
+    "principleViolated": false,
+    "score": null,
+    "review": "",
+    "createdAt": "2026-12-10T01:32:35.885Z",
+    "updatedAt": "2026-12-10T02:37:09.346Z"
+  },
+  {
+    "date": "2026-12-09",
+    "operations": [
+      {
+        "id": "1796780244211_sbiz",
+        "action": "sell",
+        "stockName": "华丰科技",
+        "stockCode": "sh688629",
+        "position": "",
+        "time": "09:37"
+      },
+      {
+        "id": "1796781692970_bk5v",
+        "action": "sell",
+        "stockName": "常山北明",
+        "stockCode": "sz000158",
+        "position": "",
+        "time": "10:01"
+      },
+      {
+        "id": "1796784006182_lfcr",
+        "action": "sell",
+        "stockName": "芯基微装",
+        "stockCode": "sh688630",
+        "position": "",
+        "time": "10:40"
+      },
+      {
+        "id": "1796784011148_teyh",
+        "action": "sell",
+        "stockName": "盛科通信",
+        "stockCode": "sh688702",
+        "position": "",
+        "time": "10:40"
+      },
+      {
+        "id": "1796784024036_7am2",
+        "action": "buy",
+        "stockName": "盛科通信",
+        "stockCode": "sh688702",
+        "position": "",
+        "time": "10:40"
+      }
+    ],
+    "totalReturn": null,
+    "principleViolated": false,
+    "score": null,
+    "review": "",
+    "createdAt": "2026-12-09T01:37:24.233Z",
+    "updatedAt": "2026-12-09T02:40:25.520Z"
+  },
+  {
     "date": "2026-12-08",
     "operations": [
       {

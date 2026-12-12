@@ -10,18 +10,14 @@ import { Modal, Button, Spin, Empty, Tag, Typography } from 'antd';
 import {
   CaretRightOutlined, FireOutlined, ReloadOutlined, ThunderboltOutlined,
 } from '@ant-design/icons';
-import { local_ip } from '../../constant';
+import { SURGE_TARGET_BLOCKS } from '../../constant';
 import { subscribeMarketSurgeAlertPush } from '../../utils/buyPointWs';
 import StockKLineModal from '../StockKLineModal';
 
 const { Text } = Typography;
 
 // 需要实时重算涨幅的重点板块（与 constant/block_code.js 中的板块名保持一致）
-const TARGET_BLOCKS = [
-  '光模块', 'cpo', 'pcb', 'CCL', '光芯片', '半导体', '物理AI', 'AI 剧',
-  '先进封装', '华为', 'MLCC', '电子布', '半导体材料', 'PPE树脂', '液冷',
-  'cpu', 'MPO', '存储', '光刻胶', '光刻机',
-];
+const TARGET_BLOCKS = SURGE_TARGET_BLOCKS;
 
 const AMOUNT_DIFF_THRESHOLD = 500; // 亿（较昨日同期放量）
 const BLOCK_REFRESH_INTERVAL = 60 * 1000; // 弹窗内板块涨幅刷新间隔（对应「近 1 分钟变化」）

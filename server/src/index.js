@@ -17,7 +17,7 @@ const path = require('path');
 const fs = require('fs');
 const axios = require('axios');
 const { filterUnNormalDaPanData, getAllDaPanData } = require('./service/dapan');
-const { filterUnNormalStockData, getSingleStockData, getSingleStockTlineData, getSingleStockTlineDataByDate, getAllStockData, getJiSuYiDongRankData, triggerUpdateStockData, refreshStockData, getOpeningPrices, getStockValuation } = require('./service/stock');
+const { filterUnNormalStockData, getSingleStockData, getSingleStockTlineData, getSingleStockTlineDataByDate, getAllStockData, getActiveStockRanking, getJiSuYiDongRankData, triggerUpdateStockData, refreshStockData, getOpeningPrices, getStockValuation } = require('./service/stock');
 const { analyzeStockHistory } = require('./service/stockHistoryAnalysis');
 const { getBlockData, getBlocksRealtimeData, refreshBlockData, getTopAndBottomBlockData, getCurrentDayHotBlock, getBlockHistory, getBlockDayHistory, getBlockAvgChangeHistory, updateBlockDayHistory, getBlockMoneyDayHistory, updateBlockMoneyDayHistory } = require('./service/block');
 // const { diagnose } = require('./service/diagnose');
@@ -752,6 +752,18 @@ app.get('/get_all_stock_data', (req, res) => {
   res.json(allStockData);
 });
 
+// 全量自选股「个股主动」强势榜：
+// 强势分 = 竞价涨幅 × 0.4 + 开盘前两分钟涨幅（9:30→9:32）× 0.6，按强势分从高到低返回
+app.get('/api/active_stock_ranking', async (req, res) => {
+  try {
+    const result = await getActiveStockRanking({ refresh: String(req.query.refresh || '') === '1' });
+    res.json({ success: true, ...result });
+  } catch (error) {
+    console.error('计算个股主动强势榜失败:', error.message);
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 app.get('/stock_tline_data', async (req, res) => {
   const code = req.query.code;
   const date = req.query.date;
@@ -1349,13 +1361,13 @@ app.get('/theme_monitor_quotes', async (req, res) => {
   }
 });
 
-// 题材盯盘 - 个股异动阈值基准：近 30 个交易日收盘价，用于前端计算严重异常波动阈值
+// 题材盯盘 - 个股异动阈值基准：近 30+ 个交易日收盘价，用于前端计算严重异常波动阈值
 // 日 K 拉取较慢，按自然日做进程内缓存；前端仅在切换板块时按需请求一次
 const ABNORMAL_BASIS_KLINE_LIMIT = 45;
 
-// 交易所「严重异常波动」口径为收盘价涨跌幅偏离值累计值：
-// （个股期末价/期初前收盘价-1）-（对应分类指数期末点位/期初前收盘点位-1）
-// 因此基准价必须与对应分类指数在同一交易日对齐：沪市主板→上证综指、科创板→科创50、
+// 交易所「严重异常波动」口径（2026-12-09 修正）：单日收盘价涨跌幅偏离值 = 个股当日涨跌幅 − 对应分类指数当日涨跌幅，
+// 「连续 N 个交易日累计偏离值」= 窗口内每日偏离值算术求和（非端点复利差，连续涨停时端点法会显著高估偏离值）。
+// 因此每日偏离值必须与对应分类指数在同一交易日对齐：沪市主板→上证综指、科创板→科创50、
 // 深市主板→深证成指、创业板→创业板指
 const getBenchmarkIndexCode = (marketCode) => {
   const m = /^(sh|sz)(\d{6})$/.exec(String(marketCode || '').toLowerCase());
@@ -1403,54 +1415,96 @@ const fetchAbnormalBasis = async (marketCode, dayYmd) => {
     .map((item) => ({ trade_date: Number(item.trade_date), close_px: Number(item.close_px) }))
     .filter((item) => Number.isFinite(item.trade_date) && Number.isFinite(item.close_px) && item.close_px > 0)
     .sort((a, b) => a.trade_date - b.trade_date);
-  if (klines.length < 11) return null;
+  if (klines.length < 12) return null;
   const lastItem = klines[klines.length - 1];
   const lastDate = lastItem.trade_date;
 
-  // 窗口口径：近 N 个交易日（含当日实时）累计偏离值。若日 K 尚未包含当日（盘中数据源未生成当日 K），
-  // 窗口起点需整体前移一个交易日，保证「期初」与实时「期末」正好相隔 N 个交易日
-  const now = new Date();
-  const timeVal = now.getHours() * 60 + now.getMinutes();
-  const isLiveDay = isTradingDay(now) && timeVal >= 555;
-  const offset = isLiveDay && lastDate !== dayYmd ? 1 : 0;
-
-  const closeBack = (back) => {
-    const item = klines[klines.length - 1 - back];
-    const v = Number(item?.close_px);
-    return Number.isFinite(v) && v > 0 ? v : null;
-  };
-  const dateBack = (back) => klines[klines.length - 1 - back]?.trade_date;
-
-  const base10 = closeBack(10 - offset);
-  const base30 = closeBack(30 - offset);
-  if (!base10 && !base30) return null;
+  // 窗口口径：近 N 个交易日的「每日偏离值」算术求和。日 K 是否已包含当日只影响
+  // 窗口边界的丢弃方向（klineHasToday），盘中实时单日涨跌幅由前端/调用方用实时价
+  // 对 livePrevClose 计算后替换窗口边界日，基准本身按自然日缓存不受盘中时点影响
+  const klineHasToday = lastDate === Number(dayYmd);
 
   // 对应分类指数：按交易日对齐取同一天的收盘点位
   const indexCode = getBenchmarkIndexCode(marketCode);
   const indexKlines = indexCode ? await fetchBenchmarkIndexKlines(indexCode, dayYmd) : [];
   const indexByDate = new Map(indexKlines.map((item) => [item.trade_date, item.close_px]));
-  const indexIndexBack = (back) => {
+  const indexOffsetClose = (back) => {
     const item = indexKlines[indexKlines.length - 1 - back];
-    return Number.isFinite(item?.close_px) && item.close_px > 0 ? item.close_px : null;
+    const v = Number(item?.close_px);
+    return Number.isFinite(v) && v > 0 ? v : null;
   };
-  const indexCloseFor = (stockDate, days) => {
-    const byDate = indexByDate.get(stockDate);
-    if (byDate) return byDate;
-    // 数据源交易日历不一致时，退化为指数序列相同偏移
-    return indexIndexBack(days - offset);
+  // 指数收盘：优先按交易日对齐，数据源交易日历不一致时退化为指数序列相同偏移
+  const indexCloseFor = (date, backFromEnd) => {
+    const byDate = indexByDate.get(date);
+    return byDate !== undefined && Number(byDate) > 0 ? Number(byDate) : indexOffsetClose(backFromEnd);
   };
-  const indexBase10 = indexCloseFor(dateBack(10 - offset), 10);
-  const indexBase30 = indexCloseFor(dateBack(30 - offset), 30);
+  // 个股/指数「今日前一交易日」的收盘价（盘中实时单日涨跌幅的基准）
+  const closeBefore = (rows, ymd) => {
+    for (let i = rows.length - 1; i >= 0; i--) {
+      const v = Number(rows[i]?.close_px);
+      if (rows[i]?.trade_date < ymd && Number.isFinite(v) && v > 0) return v;
+    }
+    return null;
+  };
+  const livePrevClose = closeBefore(klines, dayYmd)
+    ?? (klineHasToday ? Number(klines[klines.length - 2]?.close_px) : Number(lastItem.close_px));
+  const indexLivePrevClose = indexKlines.length > 0
+    ? closeBefore(indexKlines, dayYmd) ?? indexOffsetClose(0)
+    : null;
+  const indexLastClose = indexOffsetClose(0);
+
+  // 每个交易日的涨跌幅：个股（klines[i] vs [i-1]）、指数（按交易日对齐）
+  const stockPctAt = (i) => (klines[i].close_px / klines[i - 1].close_px - 1) * 100;
+  const indexPctAt = (i) => {
+    const nowClose = indexCloseFor(klines[i].trade_date, klines.length - 1 - i);
+    const prevClose = indexCloseFor(klines[i - 1].trade_date, klines.length - i);
+    if (!Number.isFinite(nowClose) || !Number.isFinite(prevClose) || prevClose <= 0) return null;
+    return (nowClose / prevClose - 1) * 100;
+  };
+
+  // 窗口统计（交易所逐日求和口径）：
+  // - stockSum/indexSum：窗口内每日涨跌幅的算术和（窗口 = 最后一根 K 线往前的 N 个单日涨跌）
+  // - dropStock/dropIndex：盘中实时替换时需丢弃的边界日偏离
+  //   （日 K 已含今日 → 丢弃今日的 K 线部分偏离；日 K 未含今日 → 丢弃窗口最旧一天）
+  // - oldestStock/oldestIndex：窗口最旧一天的偏离，用于「明日触发所需涨幅」测算（窗口明日滑动）
+  const buildWindow = (n) => {
+    if (klines.length < n + 2) return null;
+    const start = klines.length - n;
+    let stockSum = 0;
+    let indexSum = 0;
+    let indexOk = true;
+    for (let i = start; i < klines.length; i++) {
+      stockSum += stockPctAt(i);
+      const idxPct = indexPctAt(i);
+      if (idxPct == null) indexOk = false;
+      else indexSum += idxPct;
+    }
+    const dropIdx = klineHasToday ? klines.length - 1 : start;
+    const oldestIdx = klineHasToday ? start : start + 1;
+    return {
+      stockSum,
+      indexSum: indexOk ? indexSum : null,
+      dropStock: stockPctAt(dropIdx),
+      dropIndex: indexPctAt(dropIdx),
+      oldestStock: stockPctAt(oldestIdx),
+      oldestIndex: indexPctAt(oldestIdx),
+    };
+  };
+
+  const w10 = buildWindow(10);
+  const w30 = buildWindow(30);
+  if (!w10 && !w30) return null;
   const lastClose = Number(lastItem.close_px);
   return {
-    base10,
-    base30,
+    indexCode,
     lastDate,
     lastClose: Number.isFinite(lastClose) && lastClose > 0 ? lastClose : null,
-    indexCode,
-    indexBase10,
-    indexBase30,
-    indexLastClose: indexIndexBack(0),
+    klineHasToday,
+    livePrevClose: Number.isFinite(livePrevClose) && livePrevClose > 0 ? livePrevClose : null,
+    indexLivePrevClose,
+    indexLastClose,
+    w10,
+    w30,
   };
 };
 
@@ -1505,23 +1559,54 @@ const ensureAbnormalBases = async (codes, dayYmd) => {
 };
 
 // 候选股「临近异动」隐藏（2026-11-14 用户要求）：10 日 / 30 日窗口距触发异动的剩余涨幅 ≤ 10% 直接隐藏
-// 口径与前端「10日异动 / 30日异动」列一致：交易所偏离值 = 个股区间涨跌幅 − 对应分类指数区间涨跌幅，
-// 异动价 = 期初收盘价 × (1 + (阈值 + 指数区间涨幅) ÷ 100)，剩余涨幅 = (异动价 ÷ 现价 − 1) × 100
+// 口径与前端 abnormalAlert.jsx 完全同源（2026-12-09 修正为交易所逐日求和口径）：
+// 累计偏离值 = 窗口内每日（个股涨幅 − 指数涨幅）算术求和，盘中用实时单日涨跌幅替换窗口边界日；
+// needPct = 假设明日指数不涨不跌、窗口滑过最旧一天后，明日个股需达到的涨幅
 const ABNORMAL_HIDE_NEED_PCT = 10;
 const ABNORMAL_HIDE_WINDOWS = [{ days: 10, up: 100 }, { days: 30, up: 200 }];
 
-const abnormalNeedPctOf = (basis, price, indexQuote, { days, up }) => {
-  const base = Number(days === 10 ? basis?.base10 : basis?.base30);
+// 与前端 getDeviation 完全同口径的窗口累计偏离值（盘中实时替换边界日）
+const abnormalDeviationOf = (basis, price, indexQuote, days) => {
+  const w = days === 10 ? basis?.w10 : basis?.w30;
   const last = Number(price);
-  if (!Number.isFinite(base) || base <= 0 || !Number.isFinite(last) || last <= 0) return null;
-  const indexBase = Number(days === 10 ? basis?.indexBase10 : basis?.indexBase30);
-  const live = Number(indexQuote?.price);
-  const indexNow = Number.isFinite(live) && live > 0 ? live : Number(basis?.indexLastClose);
-  const indexCum = Number.isFinite(indexBase) && indexBase > 0 && Number.isFinite(indexNow) && indexNow > 0
-    ? (indexNow / indexBase - 1) * 100
-    : 0;
-  const targetPrice = base * (1 + (up + indexCum) / 100);
-  return (targetPrice / last - 1) * 100;
+  if (!w || !Number.isFinite(Number(w.stockSum)) || !Number.isFinite(last) || last <= 0) return null;
+  let stockSum = Number(w.stockSum);
+  let indexSum = Number.isFinite(Number(w.indexSum)) ? Number(w.indexSum) : null;
+  const livePrev = Number(basis?.livePrevClose);
+  const now = new Date();
+  const timeVal = now.getHours() * 60 + now.getMinutes();
+  const liveSession = isTradingDay(now) && timeVal >= 555;
+  const stockLive = liveSession && Number.isFinite(livePrev) && livePrev > 0
+    ? (last / livePrev - 1) * 100
+    : null;
+  if (stockLive != null) {
+    stockSum = stockSum - (Number(w.dropStock) || 0) + stockLive;
+    if (indexSum != null) {
+      const indexPrev = Number(basis?.indexLivePrevClose);
+      const liveIdx = Number(indexQuote?.price);
+      const indexCurrent = Number.isFinite(liveIdx) && liveIdx > 0 ? liveIdx : Number(basis?.indexLastClose);
+      const indexLive = Number.isFinite(indexPrev) && indexPrev > 0 && Number.isFinite(indexCurrent) && indexCurrent > 0
+        ? (indexCurrent / indexPrev - 1) * 100
+        : 0;
+      indexSum = indexSum - (Number(w.dropIndex) || 0) + indexLive;
+    }
+  }
+  return { deviationPct: indexSum == null ? stockSum : stockSum - indexSum };
+};
+
+// 窗口最旧一天的偏离值（明日窗口滑动时会被移出，用于测算明日触发所需涨幅）
+const abnormalOldestDevOf = (basis, days) => {
+  const w = days === 10 ? basis?.w10 : basis?.w30;
+  if (!w) return 0;
+  const oldestStock = Number.isFinite(Number(w.oldestStock)) ? Number(w.oldestStock) : 0;
+  const oldestIndex = Number.isFinite(Number(w.oldestIndex)) ? Number(w.oldestIndex) : 0;
+  return oldestStock - oldestIndex;
+};
+
+const abnormalNeedPctOf = (basis, price, indexQuote, { days, up }) => {
+  const calc = abnormalDeviationOf(basis, price, indexQuote, days);
+  if (!calc) return null;
+  return up - calc.deviationPct + abnormalOldestDevOf(basis, days);
 };
 
 const isAbnormalNear = (basis, price, indexQuote) => {

@@ -899,7 +899,7 @@ const ThemeCard = ({ theme, quotes, indexQuotes, onOpenKline, sortDir, onToggleS
       ? `当前价 ${Number(q.price).toFixed(2)}，异动价 ${alert.targetPrice.toFixed(2)}\n`
         + `连续 ${alert.days} 个交易日累计偏离值达 ${formatPct(alert.threshold, { sign: false })}`
         + `（当前 ${formatPct(alert.deviationPct)}）\n`
-        + `个股区间涨跌幅 ${formatPct(alert.stockPct)}，已扣除${indexName}区间涨跌幅 ${formatPct(alert.indexCum)}`
+        + `个股单日涨跌幅累计 ${formatPct(alert.stockPct)}，已扣除${indexName}单日涨跌幅累计 ${formatPct(alert.indexCum)}`
       : '';
     return (
       <Dropdown

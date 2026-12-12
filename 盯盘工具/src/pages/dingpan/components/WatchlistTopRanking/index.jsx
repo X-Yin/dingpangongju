@@ -40,8 +40,9 @@ const WatchlistTopRanking = ({ stocks = [], onStockClick, onOpenOverlayTimeLine,
     const avgSurgeText = surgeCount > 0 ? `+${avgSurge.toFixed(2)}%` : '--';
     const avgDeclineText = declineCount > 0 ? `${avgDecline.toFixed(2)}%` : '--';
 
-    // tag 背景跟随全局主题色（App.jsx 通过 --theme-color-rgb 注入），带透明度，未设置时回退默认浅灰
-    const tagStyle = { userSelect: 'none', fontSize: 11, fontWeight: 500, color: '#12213a', background: 'rgba(var(--theme-color-rgb, 22, 119, 255), 0.15)', borderRadius: 4, padding: '1px 6px', whiteSpace: 'nowrap' };
+    // tag 背景跟随全局主题色（App.jsx 通过 --theme-color-rgb 注入），带透明度，未设置时回退默认浅灰；
+    // 文字色跟随主题包标题色（暗色主题下自动变浅，避免深色文字看不清）
+    const tagStyle = { userSelect: 'none', fontSize: 11, fontWeight: 500, color: 'var(--dp-title-color, #12213a)', background: 'rgba(var(--theme-color-rgb, 22, 119, 255), 0.15)', borderRadius: 4, padding: '1px 6px', whiteSpace: 'nowrap' };
     const upColorStyle = { color: '#e11d48' };
     const downColorStyle = { color: '#059669' };
 

@@ -290,11 +290,6 @@
     "TotalShares": 525727082
   },
   {
-    "secu_code": "sz002126",
-    "secu_name": "银轮股份",
-    "TotalShares": 846821243
-  },
-  {
     "secu_code": "sh600105",
     "secu_name": "永鼎股份",
     "TotalShares": 1461994802
@@ -430,11 +425,6 @@
     "TotalShares": 139157835
   },
   {
-    "secu_code": "sh601595",
-    "secu_name": "上海电影",
-    "TotalShares": 448200000
-  },
-  {
     "secu_code": "sz301486",
     "secu_name": "致尚科技",
     "TotalShares": 128743244
@@ -475,11 +465,6 @@
     "TotalShares": 267942700
   },
   {
-    "secu_code": "sh688686",
-    "secu_name": "奥普特  ",
-    "TotalShares": 122235455
-  },
-  {
     "secu_code": "sh688836",
     "secu_name": "宇树科技-W",
     "TotalShares": 404464340
@@ -495,11 +480,6 @@
     "TotalShares": 1870720815
   },
   {
-    "secu_code": "sz300720",
-    "secu_name": "海川智能",
-    "TotalShares": 194877256
-  },
-  {
     "secu_code": "sz002149",
     "secu_name": "西部材料",
     "TotalShares": 488214274
@@ -513,11 +493,6 @@
     "secu_code": "sz002565",
     "secu_name": "顺灏股份",
     "TotalShares": 1059988922
-  },
-  {
-    "secu_code": "sh603278",
-    "secu_name": "大业股份",
-    "TotalShares": 341759392
   },
   {
     "secu_code": "sz301313",
@@ -540,11 +515,6 @@
     "TotalShares": 152869941
   },
   {
-    "secu_code": "sz001326",
-    "secu_name": "联域股份",
-    "TotalShares": 73200000
-  },
-  {
     "secu_code": "sh688279",
     "secu_name": "峰岹科技",
     "TotalShares": 115114080
@@ -565,34 +535,9 @@
     "TotalShares": 594831964
   },
   {
-    "secu_code": "sz300133",
-    "secu_name": "华策影视",
-    "TotalShares": 1874771665
-  },
-  {
     "secu_code": "sz300843",
     "secu_name": "胜蓝股份",
     "TotalShares": 171966172
-  },
-  {
-    "secu_code": "sh688090",
-    "secu_name": "瑞松科技",
-    "TotalShares": 158722465
-  },
-  {
-    "secu_code": "sh688433",
-    "secu_name": "华曙高科",
-    "TotalShares": 416270341
-  },
-  {
-    "secu_code": "sz002520",
-    "secu_name": "日发精机",
-    "TotalShares": 750245171
-  },
-  {
-    "secu_code": "sh603286",
-    "secu_name": "日盈电子",
-    "TotalShares": 117993671
   },
   {
     "secu_code": "sz002131",
@@ -635,16 +580,6 @@
     "TotalShares": 763017000
   },
   {
-    "secu_code": "sz301717",
-    "secu_name": "超纯应材",
-    "TotalShares": 101846154
-  },
-  {
-    "secu_code": "sh688502",
-    "secu_name": "茂莱光学",
-    "TotalShares": 52801012
-  },
-  {
     "secu_code": "sz002685",
     "secu_name": "华东重机",
     "TotalShares": 1007690641
@@ -660,24 +595,9 @@
     "TotalShares": 1869062215
   },
   {
-    "secu_code": "sh688757",
-    "secu_name": "胜科纳米",
-    "TotalShares": 403311486
-  },
-  {
     "secu_code": "sz000158",
     "secu_name": "常山北明",
     "TotalShares": 1598616721
-  },
-  {
-    "secu_code": "sz002741",
-    "secu_name": "光华科技",
-    "TotalShares": 468602310
-  },
-  {
-    "secu_code": "sz300903",
-    "secu_name": "科翔股份",
-    "TotalShares": 435386563
   },
   {
     "secu_code": "sz301316",
@@ -688,11 +608,6 @@
     "secu_code": "sz301391",
     "secu_name": "卡莱特",
     "TotalShares": 95014811
-  },
-  {
-    "secu_code": "sz300454",
-    "secu_name": "深信服",
-    "TotalShares": 431559055
   },
   {
     "secu_code": "sh688030",
@@ -725,19 +640,9 @@
     "TotalShares": 845636083
   },
   {
-    "secu_code": "sz300369",
-    "secu_name": "绿盟科技",
-    "TotalShares": 821688647
-  },
-  {
     "secu_code": "sz300602",
     "secu_name": "飞荣达",
     "TotalShares": 586443631
-  },
-  {
-    "secu_code": "sh603038",
-    "secu_name": "华立股份",
-    "TotalShares": 268677106
   },
   {
     "secu_code": "sz002179",
@@ -758,5 +663,45 @@
     "secu_code": "sz002123",
     "secu_name": "梦网科技",
     "TotalShares": 805422590
+  },
+  {
+    "secu_code": "sh688787",
+    "secu_name": "海天瑞声",
+    "TotalShares": 60325180
+  },
+  {
+    "secu_code": "sz301252",
+    "secu_name": "同星科技",
+    "TotalShares": 169225440
+  },
+  {
+    "secu_code": "sh688729",
+    "secu_name": "屹唐股份",
+    "TotalShares": 2955560000
+  },
+  {
+    "secu_code": "sh688172",
+    "secu_name": "燕东微  ",
+    "TotalShares": 1427618097
+  },
+  {
+    "secu_code": "sz300475",
+    "secu_name": "香农芯创",
+    "TotalShares": 470375767
+  },
+  {
+    "secu_code": "sz301661",
+    "secu_name": "C猎奇",
+    "TotalShares": 55000000
+  },
+  {
+    "secu_code": "sz002261",
+    "secu_name": "拓维信息",
+    "TotalShares": 1261724174
+  },
+  {
+    "secu_code": "sh600839",
+    "secu_name": "四川长虹",
+    "TotalShares": 4616244222
   }
 ]

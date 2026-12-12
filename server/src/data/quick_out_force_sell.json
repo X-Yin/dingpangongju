@@ -1,13 +1,22 @@
 {
-  "20261127": [
+  "20261209": [
     {
-      "code": "sz300394",
-      "name": "天孚通信",
+      "code": "sz000158",
+      "name": "常山北明",
       "time": "10:00",
-      "ema": -31.08,
+      "ema": -33.31,
       "trigger": "ema_below",
-      "prevRaw": -54.28,
-      "prev2Raw": -6.44
+      "prevRaw": -40.66,
+      "prev2Raw": -44.32
+    },
+    {
+      "code": "sh688702",
+      "name": "盛科通信",
+      "time": "10:00",
+      "ema": -33.31,
+      "trigger": "ema_below",
+      "prevRaw": -40.66,
+      "prev2Raw": -44.32
     }
   ]
 }

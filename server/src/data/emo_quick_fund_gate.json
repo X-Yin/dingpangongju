@@ -1,30 +1,16 @@
 {
   "strategyId": "highest_3d_gain_emoquick",
   "strategyName": "3日涨幅最大&三日情绪-30快进快出",
-  "computedAt": "2026-12-08 10:31:22",
+  "computedAt": "2026-12-11 13:40:26",
   "reason": "持仓变动重跑（持仓管理增删股票）",
   "range": {
-    "startDate": "20260908",
-    "endDate": "20261208"
+    "startDate": "20260911",
+    "endDate": "20261211"
   },
-  "tradeCount": 13,
-  "threshold": 20,
-  "consecutiveBelow": 1,
+  "tradeCount": 15,
+  "threshold": 30,
+  "consecutiveBelow": 3,
   "lastReturns": [
-    {
-      "code": "sh688025",
-      "name": "杰普特",
-      "sellDate": "20261029",
-      "sellTime": "09:47",
-      "returnRate": -1.1
-    },
-    {
-      "code": "sz002636",
-      "name": "金安国纪",
-      "sellDate": "20261103",
-      "sellTime": "09:32",
-      "returnRate": -3.24
-    },
     {
       "code": "sh688120",
       "name": "华海清科",
@@ -80,6 +66,20 @@
       "sellDate": "20261201",
       "sellTime": "13:07",
       "returnRate": -1.05
+    },
+    {
+      "code": "sz000158",
+      "name": "常山北明",
+      "sellDate": "20261209",
+      "sellTime": "10:00",
+      "returnRate": 0.89
+    },
+    {
+      "code": "sz301316",
+      "name": "慧博云通",
+      "sellDate": "20261211",
+      "sellTime": "09:35",
+      "returnRate": -1.34
     }
   ]
 }

@@ -12,7 +12,7 @@
   {
     "code": "sh688347",
     "name": "华虹",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "半导体",
     "riskScore": 4,
     "isTech": true,
@@ -23,7 +23,7 @@
   {
     "code": "sh688072",
     "name": "拓荆科技",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "半导体",
     "riskScore": 4,
     "isTop": false,
@@ -34,7 +34,7 @@
   {
     "code": "sz002371",
     "name": "北方华创",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "半导体",
     "riskScore": 3,
     "isTech": true,
@@ -64,7 +64,7 @@
   {
     "code": "sz301018",
     "name": "申菱环境",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "液冷",
     "riskScore": 4,
     "isTech": true,
@@ -84,7 +84,7 @@
   {
     "code": "sz300757",
     "name": "罗博特科",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "cpo",
     "riskScore": 8,
     "isTech": true,
@@ -94,7 +94,7 @@
   {
     "code": "sz300394",
     "name": "天孚通信",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "cpo",
     "riskScore": 3,
     "isTech": true,
@@ -104,7 +104,7 @@
   {
     "code": "sz300502",
     "name": "新易盛",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "光模块",
     "riskScore": 2,
     "isTech": true,
@@ -125,7 +125,7 @@
   {
     "code": "sh688048",
     "name": "长光华芯",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "光芯片",
     "riskScore": 7,
     "isTech": true,
@@ -135,7 +135,7 @@
   {
     "code": "sz301511",
     "name": "德福科技",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "铜箔",
     "riskScore": 6,
     "isTech": true,
@@ -145,7 +145,7 @@
   {
     "code": "sz301217",
     "name": "铜冠铜箔",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "铜箔",
     "riskScore": 6,
     "isTech": true,
@@ -185,7 +185,7 @@
   {
     "code": "sh600183",
     "name": "生益科技",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "pcb",
     "riskScore": 3,
     "isTech": true,
@@ -196,7 +196,7 @@
   {
     "code": "sh603986",
     "name": "兆易创新",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "存储",
     "riskScore": 5,
     "isTop": false,
@@ -207,7 +207,7 @@
   {
     "code": "sh688313",
     "name": "仕佳光子",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "光芯片",
     "riskScore": 7,
     "isTech": true,
@@ -218,7 +218,7 @@
   {
     "code": "sh688498",
     "name": "源杰科技",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "光芯片",
     "riskScore": 8,
     "isTop": false,
@@ -239,7 +239,7 @@
   {
     "code": "sz002916",
     "name": "深南电路",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "pcb",
     "riskScore": 3,
     "isTech": true,
@@ -259,7 +259,7 @@
   {
     "code": "sz300476",
     "name": "胜宏科技",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "pcb",
     "riskScore": 2,
     "isTech": true,
@@ -269,7 +269,7 @@
   {
     "code": "sh601869",
     "name": "长飞光纤",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "光纤",
     "riskScore": 6,
     "isTech": true,
@@ -289,7 +289,7 @@
   {
     "code": "sh603256",
     "name": "宏和科技",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "电子布",
     "riskScore": 7,
     "isTech": true,
@@ -299,7 +299,7 @@
   {
     "code": "sz300408",
     "name": "三环集团",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "MLCC",
     "riskScore": 4,
     "isTech": true,
@@ -319,7 +319,7 @@
   {
     "code": "sh688082",
     "name": "盛美上海",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "半导体",
     "riskScore": 4,
     "isTech": true,
@@ -349,7 +349,7 @@
   {
     "code": "sz301526",
     "name": "国际复材",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "电子布",
     "riskScore": 6,
     "isTop": false,
@@ -360,7 +360,7 @@
   {
     "code": "sh688630",
     "name": "芯基微装",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "半导体",
     "riskScore": 7,
     "isTech": true,
@@ -400,7 +400,7 @@
   {
     "code": "sz002436",
     "name": "兴森科技",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "pcb",
     "riskScore": 6,
     "isTech": true,
@@ -410,7 +410,7 @@
   {
     "code": "sh688147",
     "name": "微导纳米",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "半导体",
     "riskScore": 6,
     "isTech": true,
@@ -420,7 +420,7 @@
   {
     "code": "sz300567",
     "name": "精测电子",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "半导体",
     "riskScore": 5,
     "isTech": true,
@@ -430,7 +430,7 @@
   {
     "code": "sh688362",
     "name": "甬矽电子",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "先进封装",
     "riskScore": 5,
     "isTech": true,
@@ -510,7 +510,7 @@
   {
     "code": "sz300285",
     "name": "国瓷材料",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "MLCC",
     "riskScore": 4,
     "isTech": true,
@@ -520,7 +520,7 @@
   {
     "code": "sz000636",
     "name": "风华高科",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "MLCC",
     "riskScore": 4,
     "isTech": true,
@@ -550,7 +550,7 @@
   {
     "code": "sh688025",
     "name": "杰普特",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "MPO",
     "riskScore": 6,
     "isTech": true,
@@ -589,16 +589,6 @@
     "watchPE": true
   },
   {
-    "code": "sz002126",
-    "name": "银轮股份",
-    "isImportant": false,
-    "blockName": "液冷",
-    "riskScore": 4,
-    "isTech": true,
-    "watchMarketCap": true,
-    "watchPE": true
-  },
-  {
     "code": "sh600105",
     "name": "永鼎股份",
     "isImportant": false,
@@ -611,7 +601,7 @@
   {
     "code": "sh688012",
     "name": "中微公司",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "半导体",
     "riskScore": 3,
     "isTech": true,
@@ -722,7 +712,7 @@
   {
     "code": "sz300570",
     "name": "太辰光",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "MPO",
     "riskScore": "6",
     "isTech": true,
@@ -752,7 +742,7 @@
   {
     "code": "sz300548",
     "name": "长芯博创",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "MPO",
     "riskScore": "7",
     "isTech": true,
@@ -762,7 +752,7 @@
   {
     "code": "sz002636",
     "name": "金安国纪",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "ccl",
     "riskScore": "6",
     "isTech": true,
@@ -805,7 +795,7 @@
   {
     "code": "sz002409",
     "name": "雅克科技",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "半导体",
     "riskScore": "7",
     "isTech": true,
@@ -816,7 +806,7 @@
   {
     "code": "sz300604",
     "name": "长川科技",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "半导体",
     "riskScore": "6",
     "isTech": true,
@@ -876,17 +866,6 @@
     "riskScore": "9",
     "isTech": true,
     "addedAt": "2026-10-13 15:13:26",
-    "watchMarketCap": true,
-    "watchPE": true
-  },
-  {
-    "code": "sh601595",
-    "name": "上海电影",
-    "isImportant": true,
-    "blockName": "AI 短剧",
-    "riskScore": " 7",
-    "isTech": false,
-    "addedAt": "2026-10-13 21:19:50",
     "watchMarketCap": true,
     "watchPE": true
   },
@@ -969,22 +948,11 @@
   {
     "code": "sz003021",
     "name": "兆威机电",
-    "isImportant": true,
+    "isImportant": false,
     "blockName": "物理 AI",
     "riskScore": "7",
     "isTech": false,
     "addedAt": "2026-10-23 10:12:30",
-    "watchMarketCap": true,
-    "watchPE": true
-  },
-  {
-    "code": "sh688686",
-    "name": "奥普特",
-    "isImportant": true,
-    "blockName": "物理 AI",
-    "riskScore": "6",
-    "isTech": false,
-    "addedAt": "2026-10-26 08:35:37",
     "watchMarketCap": true,
     "watchPE": true
   },
@@ -1022,17 +990,6 @@
     "watchPE": true
   },
   {
-    "code": "sz300720",
-    "name": "海川智能",
-    "isImportant": false,
-    "blockName": "磷化铟",
-    "riskScore": "9",
-    "isTech": true,
-    "addedAt": "2026-10-29 08:44:16",
-    "watchMarketCap": true,
-    "watchPE": true
-  },
-  {
     "code": "sz002149",
     "name": "西部材料",
     "isImportant": true,
@@ -1066,20 +1023,9 @@
     "watchPE": true
   },
   {
-    "code": "sh603278",
-    "name": "大业股份",
-    "isImportant": true,
-    "blockName": "机器人",
-    "riskScore": " 8",
-    "isTech": false,
-    "addedAt": "2026-10-29 15:28:33",
-    "watchMarketCap": true,
-    "watchPE": true
-  },
-  {
     "code": "sz301313",
     "name": "凡拓数创",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "机器人",
     "riskScore": " 8",
     "isTech": false,
@@ -1090,7 +1036,7 @@
   {
     "code": "sz002865",
     "name": "钧达股份",
-    "isImportant": true,
+    "isImportant": false,
     "blockName": "商业航天",
     "riskScore": "8",
     "isTech": false,
@@ -1119,17 +1065,6 @@
     "watchMarketCap": false,
     "watchPE": true,
     "addedAt": "2026-10-31 22:19:23"
-  },
-  {
-    "code": "sz001326",
-    "name": "联域股份",
-    "isImportant": false,
-    "blockName": "薄膜磷酸锂",
-    "riskScore": null,
-    "isTech": true,
-    "watchMarketCap": false,
-    "watchPE": true,
-    "addedAt": "2026-11-03 08:39:28"
   },
   {
     "code": "sh688279",
@@ -1167,7 +1102,7 @@
   {
     "code": "sh603466",
     "name": "风语筑",
-    "isImportant": true,
+    "isImportant": false,
     "blockName": "AI应用",
     "riskScore": null,
     "isTech": false,
@@ -1176,70 +1111,15 @@
     "addedAt": "2026-11-10 21:34:23"
   },
   {
-    "code": "sz300133",
-    "name": "华策影视",
-    "isImportant": false,
-    "blockName": "AI 影视",
-    "riskScore": null,
-    "isTech": false,
-    "watchMarketCap": true,
-    "watchPE": true,
-    "addedAt": "2026-11-10 21:51:32"
-  },
-  {
     "code": "sz300843",
     "name": "胜蓝股份",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "国产超节点",
     "riskScore": null,
     "isTech": true,
     "watchMarketCap": true,
     "watchPE": true,
     "addedAt": "2026-11-12 23:10:16"
-  },
-  {
-    "code": "sh688090",
-    "name": "瑞松科技",
-    "isImportant": false,
-    "blockName": "MPO",
-    "riskScore": null,
-    "isTech": true,
-    "watchMarketCap": false,
-    "watchPE": true,
-    "addedAt": "2026-11-13 08:50:07"
-  },
-  {
-    "code": "sh688433",
-    "name": "华曙高科",
-    "isImportant": false,
-    "blockName": "3D 打印",
-    "riskScore": null,
-    "isTech": true,
-    "watchMarketCap": true,
-    "watchPE": true,
-    "addedAt": "2026-11-13 08:59:50"
-  },
-  {
-    "code": "sz002520",
-    "name": "日发精机",
-    "isImportant": true,
-    "blockName": "机器人",
-    "riskScore": null,
-    "isTech": true,
-    "watchMarketCap": true,
-    "watchPE": true,
-    "addedAt": "2026-11-13 21:48:40"
-  },
-  {
-    "code": "sh603286",
-    "name": "日盈电子",
-    "isImportant": true,
-    "blockName": "机器人",
-    "riskScore": null,
-    "isTech": true,
-    "watchMarketCap": true,
-    "watchPE": true,
-    "addedAt": "2026-11-13 21:48:51"
   },
   {
     "code": "sz002131",
@@ -1299,7 +1179,7 @@
   {
     "code": "sz300017",
     "name": "网宿科技",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "cdn",
     "riskScore": null,
     "isTech": true,
@@ -1330,31 +1210,9 @@
     "addedAt": "2026-11-16 14:20:50"
   },
   {
-    "code": "sz301717",
-    "name": "超纯应材",
-    "isImportant": false,
-    "blockName": "半导体",
-    "riskScore": null,
-    "isTech": true,
-    "watchMarketCap": true,
-    "watchPE": true,
-    "addedAt": "2026-11-16 22:08:26"
-  },
-  {
-    "code": "sh688502",
-    "name": "茂莱光学",
-    "isImportant": false,
-    "blockName": "光刻机",
-    "riskScore": null,
-    "isTech": true,
-    "watchMarketCap": true,
-    "watchPE": true,
-    "addedAt": "2026-11-17 12:39:21"
-  },
-  {
     "code": "sz002685",
     "name": "华东重机",
-    "isImportant": true,
+    "isImportant": false,
     "blockName": "算力",
     "riskScore": null,
     "isTech": true,
@@ -1365,7 +1223,7 @@
   {
     "code": "sh688372",
     "name": "伟测科技",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "封测",
     "riskScore": null,
     "isTech": true,
@@ -1376,7 +1234,7 @@
   {
     "code": "sh688820",
     "name": "盛合晶微",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "封测",
     "riskScore": null,
     "isTech": true,
@@ -1385,20 +1243,9 @@
     "addedAt": "2026-11-18 20:34:02"
   },
   {
-    "code": "sh688757",
-    "name": "胜科纳米",
-    "isImportant": false,
-    "blockName": "先进制程",
-    "riskScore": null,
-    "isTech": true,
-    "watchMarketCap": true,
-    "watchPE": true,
-    "addedAt": "2026-11-19 12:38:26"
-  },
-  {
     "code": "sz000158",
     "name": "常山北明",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "华为昇腾",
     "riskScore": null,
     "isTech": true,
@@ -1407,31 +1254,9 @@
     "addedAt": "2026-11-20 13:35:12"
   },
   {
-    "code": "sz002741",
-    "name": "光华科技",
-    "isImportant": false,
-    "blockName": "光刻胶",
-    "riskScore": null,
-    "isTech": true,
-    "watchMarketCap": false,
-    "watchPE": true,
-    "addedAt": "2026-11-24 08:46:43"
-  },
-  {
-    "code": "sz300903",
-    "name": "科翔股份",
-    "isImportant": false,
-    "blockName": "pcb",
-    "riskScore": null,
-    "isTech": true,
-    "watchMarketCap": true,
-    "watchPE": true,
-    "addedAt": "2026-11-24 08:47:27"
-  },
-  {
     "code": "sz301316",
     "name": "慧博云通",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "华为",
     "riskScore": null,
     "isTech": true,
@@ -1442,24 +1267,13 @@
   {
     "code": "sz301391",
     "name": "卡莱特",
-    "isImportant": false,
+    "isImportant": true,
     "blockName": "华为",
     "riskScore": null,
     "isTech": true,
     "watchMarketCap": true,
     "watchPE": true,
     "addedAt": "2026-11-29 21:55:14"
-  },
-  {
-    "code": "sz300454",
-    "name": "深信服",
-    "isImportant": false,
-    "blockName": "AI 安全",
-    "riskScore": null,
-    "isTech": true,
-    "watchMarketCap": true,
-    "watchPE": true,
-    "addedAt": "2026-12-02 08:50:47"
   },
   {
     "code": "sh688030",
@@ -1528,17 +1342,6 @@
     "addedAt": "2026-12-03 20:41:46"
   },
   {
-    "code": "sz300369",
-    "name": "绿盟科技",
-    "isImportant": false,
-    "blockName": "AI 安全",
-    "riskScore": null,
-    "isTech": true,
-    "watchMarketCap": true,
-    "watchPE": true,
-    "addedAt": "2026-12-03 20:47:43"
-  },
-  {
     "code": "sz300602",
     "name": "飞荣达",
     "isImportant": false,
@@ -1548,17 +1351,6 @@
     "watchMarketCap": true,
     "watchPE": true,
     "addedAt": "2026-12-03 21:50:36"
-  },
-  {
-    "code": "sh603038",
-    "name": "华立股份",
-    "isImportant": false,
-    "blockName": "华为昇腾",
-    "riskScore": null,
-    "isTech": true,
-    "watchMarketCap": true,
-    "watchPE": true,
-    "addedAt": "2026-12-03 23:13:07"
   },
   {
     "code": "sz002179",
@@ -1603,5 +1395,93 @@
     "watchMarketCap": true,
     "watchPE": true,
     "addedAt": "2026-12-08 22:02:42"
+  },
+  {
+    "code": "sh688787",
+    "name": "海天瑞声",
+    "isImportant": true,
+    "blockName": "物理 AI",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-08 23:03:27"
+  },
+  {
+    "code": "sz301252",
+    "name": "同星科技",
+    "isImportant": true,
+    "blockName": "物理 AI",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-09 01:15:29"
+  },
+  {
+    "code": "sh688729",
+    "name": "屹唐股份",
+    "isImportant": true,
+    "blockName": "半导体",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-09 09:05:45"
+  },
+  {
+    "code": "sh688172",
+    "name": "燕东微",
+    "isImportant": true,
+    "blockName": "晶圆代工",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-09 09:06:57"
+  },
+  {
+    "code": "sz300475",
+    "name": "香农芯创",
+    "isImportant": true,
+    "blockName": "华为",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-09 21:54:45"
+  },
+  {
+    "code": "sz301661",
+    "name": "C猎奇",
+    "isImportant": true,
+    "blockName": "光互联",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-11 21:38:23"
+  },
+  {
+    "code": "sz002261",
+    "name": "拓维信息",
+    "isImportant": true,
+    "blockName": "华为",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-12 13:23:58"
+  },
+  {
+    "code": "sh600839",
+    "name": "四川长虹",
+    "isImportant": true,
+    "blockName": "华为",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-12 13:24:06"
   }
 ]

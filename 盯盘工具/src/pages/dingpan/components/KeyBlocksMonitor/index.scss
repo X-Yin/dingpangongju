@@ -81,7 +81,8 @@
   }
 
   // tag 样式与「自选股涨跌幅前十」标题栏统计 tag 保持一致：
-  // 主题色透明背景 + 深色文字 + 4px 圆角，数值部分单独红/绿着色
+  // 主题色透明背景 + 主题标题色文字（暗色主题包下自动变浅，避免深色文字看不清）+ 4px 圆角，
+  // 数值部分单独红/绿着色
   .kb-compute-tag {
     user-select: none;
     font-size: 11px;
@@ -91,7 +92,7 @@
     border-radius: 4px;
     white-space: nowrap;
     background: rgba(var(--theme-color-rgb, 22, 119, 255), 0.15);
-    color: #12213a;
+    color: var(--dp-title-color, #12213a);
 
     .kb-compute-tag-value.up {
       color: #e11d48;

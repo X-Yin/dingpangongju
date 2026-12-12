@@ -204,7 +204,7 @@ const StockKLineModal = ({
     }
   };
 
-  // 异动查询：与「看股」抽屉同一套口径（累计偏离值 = 个股区间涨跌幅 - 对应分类指数区间涨跌幅）
+  // 异动查询：与「看股」抽屉同一套口径（交易所逐日求和：累计偏离值 = 窗口内每日「个股涨幅 − 对应分类指数涨幅」之和）
   const handleAbnormalQuery = async () => {
     const c = String(code || '').toLowerCase();
     if (!/^(sh|sz)\d{6}$/.test(c)) {

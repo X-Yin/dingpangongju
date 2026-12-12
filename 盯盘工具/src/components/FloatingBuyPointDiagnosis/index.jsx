@@ -467,8 +467,8 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
     }
   };
 
-  // 10/30 日异动列：与龙二波抽屉一致，按「个股区间涨幅 − 对应指数区间涨幅」计算偏离值，
-  // needPct 为距触发异动还需的涨幅（已触发单独标注）
+  // 10/30 日异动列：与龙二波抽屉一致，交易所逐日求和口径（每日「个股涨幅 − 对应指数涨幅」算术求和），
+  // needPct 为假设明日指数不涨不跌时，明日触发异动还需的涨幅（已触发单独标注）
   const getAbnormalCols = (s) => {
     const basis = abnormalBasis[String(s?.code || '').toLowerCase()];
     const price = Number(s?.px);

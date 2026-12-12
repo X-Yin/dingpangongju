@@ -1604,5 +1604,33 @@
     "avgChange": 2.56,
     "stockCount": 127,
     "algorithm": 2
+  },
+  {
+    "date": 20261209,
+    "changeSumResult": -12.42,
+    "baseEmotion": -2.98,
+    "pullbackPenalty": -47.19,
+    "avgChange": 0.14,
+    "stockCount": 133,
+    "algorithm": 2
+  },
+  {
+    "date": 20261210,
+    "changeSumResult": -12.18,
+    "baseEmotion": 7.24,
+    "pullbackPenalty": -97.12,
+    "avgChange": 1.09,
+    "stockCount": 135,
+    "algorithm": 2
+  },
+  {
+    "date": 20261211,
+    "changeSumResult": -28.9,
+    "baseEmotion": -22.44,
+    "pullbackPenalty": -32.3,
+    "avgChange": -3.64,
+    "stockCount": 135,
+    "algorithm": 2,
+    "hasIce": true
   }
 ]

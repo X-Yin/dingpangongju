@@ -13,8 +13,8 @@ import TodayPlan from './components/TodayPlan';
 import FloatingStockPosition from './components/FloatingStockPosition';
 import FloatingMonitorAlarm from './components/FloatingMonitorAlarm';
 import FloatingTechEmotion from './components/FloatingTechEmotion';
-import FloatingStrategyCenter from './components/FloatingStrategyCenter';
 import FloatingStockViewer from './components/FloatingStockViewer';
+import FloatingActiveProbe from './components/FloatingActiveProbe';
 import DebugPanel from './components/DebugPanel';
 import GlobalAnalysis from './components/GlobalAnalysis';
 import MajorEventReminder from './components/MajorEventReminder';
@@ -1665,10 +1665,11 @@ function App() {
       <MarketDiveAlert />
       {/* 周期思考提醒：每个交易日 14:30（Debug 可改）弹出，思考当下周期与是否提前拿先手 */}
       <PeriodThinkingReminder />
-      {/* 专注交易（/opening_battle）下同样展示右侧悬浮组件（监控 / 策略） */}
+      {/* 专注交易（/opening_battle）下同样展示右侧悬浮组件（监控 / 个股） */}
       {location.pathname !== '/training_camp' && <FloatingMonitorAlarm />}
-      {location.pathname !== '/training_camp' && <FloatingStrategyCenter />}
       {location.pathname !== '/training_camp' && <FloatingStockViewer />}
+      {/* 右侧「主动」悬浮窗：板块主动 / 个股主动（策略悬浮窗暂时隐藏，右下角全局诊断弹窗不受影响） */}
+      {location.pathname !== '/training_camp' && <FloatingActiveProbe />}
       {debugEnabled && <DebugPanel />}
       <FloatingTechEmotion />
       <ClosePipeline />

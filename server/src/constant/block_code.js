@@ -1516,18 +1516,8 @@ exports.default = [
     },
     {
         "blockName": "物理AI",
-        "code": "sh603341",
-        "name": "龙旗科技"
-    },
-    {
-        "blockName": "物理AI",
         "code": "sh688097",
         "name": "博众精工"
-    },
-    {
-        "blockName": "物理AI",
-        "code": "sh688360",
-        "name": "德马科技"
     },
     {
         "blockName": "物理AI",
@@ -1553,11 +1543,6 @@ exports.default = [
         "blockName": "物理AI",
         "code": "sz002850",
         "name": "科达利"
-    },
-    {
-        "blockName": "物理AI",
-        "code": "sz300307",
-        "name": "慈星股份"
     },
     {
         "blockName": "端侧SOC",
@@ -1612,11 +1597,6 @@ exports.default = [
         "code": "sh688049",
         "name": "炬芯科技",
         "tag": "中性"
-    },
-    {
-        "blockName": "物理AI",
-        "code": "sz300976",
-        "name": "达瑞电子"
     },
     {
         "blockName": "物理AI",
@@ -2328,11 +2308,6 @@ exports.default = [
         "name": "新泉股份"
     },
     {
-        "blockName": "物理AI",
-        "code": "sh605288",
-        "name": "凯迪股份"
-    },
-    {
         "blockName": "华为",
         "code": "sh600246",
         "name": "万通发展",
@@ -2835,5 +2810,138 @@ exports.default = [
         "blockName": "核聚变",
         "code": "sh600577",
         "name": "精达股份"
+    },
+    {
+        "blockName": "物理AI",
+        "code": "sz301252",
+        "name": "同星科技"
+    },
+    {
+        "blockName": "半导体",
+        "code": "sh688729",
+        "name": "屹唐股份"
+    },
+    {
+        "blockName": "半导体",
+        "code": "sh688172",
+        "name": "燕东微"
+    },
+    {
+        "blockName": "物理AI",
+        "code": "sz002681",
+        "name": "奋达科技"
+    },
+    {
+        "blockName": "DS上市",
+        "code": "sh600120",
+        "name": "浙江东方",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "DS上市",
+        "code": "sz000532",
+        "name": "华金资本",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "DS上市",
+        "code": "sz000818",
+        "name": "航锦科技",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "DS上市",
+        "code": "sz002432",
+        "name": "九安医疗",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "DS上市",
+        "code": "sh600941",
+        "name": "中国移动",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "DS上市",
+        "code": "sz300750",
+        "name": "宁德时代",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "DS上市",
+        "code": "sh688041",
+        "name": "海光信息",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "DS上市",
+        "code": "sh688256",
+        "name": "寒武纪",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "DS上市",
+        "code": "sh603019",
+        "name": "中科曙光",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "DS上市",
+        "code": "sz000977",
+        "name": "浪潮信息",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "DS上市",
+        "code": "sz000158",
+        "name": "常山北明",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "DS上市",
+        "code": "sz002771",
+        "name": "真视通",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "DS上市",
+        "code": "sz300766",
+        "name": "每日互动",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "DS上市",
+        "code": "sz301299",
+        "name": "卓创资讯",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "DS上市",
+        "code": "sz300229",
+        "name": "拓尔思",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "DS上市",
+        "code": "sz300113",
+        "name": "顺网科技",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "DS上市",
+        "code": "sh688111",
+        "name": "金山办公",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "DS上市",
+        "code": "sz002230",
+        "name": "科大讯飞",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "光通信",
+        "code": "sz301661",
+        "name": "C猎奇"
     }
 ]

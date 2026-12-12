@@ -1,32 +1,12 @@
 [
   {
-    "id": "sh688702_1796607163346_2jon",
-    "code": "sh688702",
-    "name": "盛科通信",
-    "buyDate": "2026-12-08",
-    "buyTime": "10:00",
+    "id": "sh688787_1796967288537_hnv1",
+    "code": "sh688787",
+    "name": "海天瑞声",
+    "buyDate": "2026-12-11",
+    "buyTime": "13:34",
     "weight": 50,
-    "costPrice": 232.6,
-    "sellStrategy": "ice_rebound"
-  },
-  {
-    "id": "sh688629_1796695859943_gqja",
-    "code": "sh688629",
-    "name": "华丰科技",
-    "buyDate": "2026-12-08",
-    "buyTime": "10:10",
-    "weight": 50,
-    "costPrice": 145.59,
-    "sellStrategy": "ice_rebound"
-  },
-  {
-    "id": "sh688630_1796696817469_xo84",
-    "code": "sh688630",
-    "name": "芯基微装",
-    "buyDate": "2026-12-08",
-    "buyTime": "10:26",
-    "weight": 50,
-    "costPrice": 295,
+    "costPrice": 119.44,
     "sellStrategy": "ice_rebound"
   }
 ]
