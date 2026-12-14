@@ -1048,6 +1048,7 @@ const FloatingStockPosition = () => {
         onClose={() => setBuyPointDrawerOpen(false)}
         onStockClick={(stock) => { handleStockClick(stock); }}
         mode={mode}
+        defaultTab="reports"
       />
 
       {/* 持仓管理抽屉 */}

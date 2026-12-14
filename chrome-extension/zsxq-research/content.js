@@ -30,6 +30,65 @@
     if (!response.ok) throw new Error(response.error || '下载失败');
   };
 
+  const ADDED_KEYS_STORAGE = 'addedResearchKeys';
+  // 「已添加」记录最多保留一天，避免长期累积。
+  const ADDED_KEYS_TTL = 24 * 60 * 60 * 1000;
+
+  const readAddedRecords = async () => {
+    const result = await chrome.storage.local.get({ [ADDED_KEYS_STORAGE]: {} });
+    return result[ADDED_KEYS_STORAGE] || {};
+  };
+
+  const pruneRecords = (records) => {
+    const now = Date.now();
+    const valid = {};
+    for (const [key, addedAt] of Object.entries(records)) {
+      if (typeof addedAt === 'number' && now - addedAt < ADDED_KEYS_TTL) {
+        valid[key] = addedAt;
+      }
+    }
+    return valid;
+  };
+
+  const getAddedKeys = async () => {
+    try {
+      const valid = pruneRecords(await readAddedRecords());
+      // 顺手把已过期条目从硬盘清除，保持存储不增长。
+      await chrome.storage.local.set({ [ADDED_KEYS_STORAGE]: valid });
+      return new Set(Object.keys(valid));
+    } catch {
+      return new Set();
+    }
+  };
+
+  const markTopicAdded = async (key) => {
+    try {
+      const records = pruneRecords(await readAddedRecords());
+      records[key] = Date.now();
+      await chrome.storage.local.set({ [ADDED_KEYS_STORAGE]: records });
+    } catch {
+      // 存储失败时仅跳过状态记忆，不影响保存本身。
+    }
+  };
+
+  const hashString = (value) => {
+    let hash = 5381;
+    for (let i = 0; i < value.length; i += 1) {
+      hash = ((hash << 5) + hash + value.charCodeAt(i)) | 0;
+    }
+    return (hash >>> 0).toString(36);
+  };
+
+  // 优先用星球主题自身 ID；拿不到时退化为标题哈希，保证刷新后仍能识别。
+  const getTopicKey = (topic) => {
+    const id = topic.getAttribute('data-id')
+      || topic.getAttribute('topic-id')
+      || topic.querySelector('[data-id]')?.getAttribute('data-id')
+      || '';
+    if (id) return `id:${id}`;
+    return `hash:${hashString(Markdown.suggestTitle(topic, '') || '')}`;
+  };
+
   const showToast = (message, isError = false) => {
     const host = document.createElement('div');
     host.setAttribute('data-zsxq-research-ui', 'true');
@@ -109,7 +168,7 @@
           border: 1px solid #d1d5db; border-radius: 8px; outline: none;
           color: #111827; background: #fff; font: inherit;
         }
-        input:focus { border-color: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,.12); }
+        input:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,.12); }
         .meta { margin: 8px 0 14px; color: #6b7280; font-size: 12px; }
         details { margin: 0 0 16px; }
         summary { color: #4b5563; cursor: pointer; user-select: none; }
@@ -127,10 +186,10 @@
           font: inherit; font-weight: 600; cursor: pointer;
         }
         button:disabled { cursor: wait; opacity: .65; }
-        .primary { color: #fff; background: #15803d; }
-        .primary:hover:not(:disabled) { background: #166534; }
+        .primary { color: #fff; background: #7c3aed; }
+        .primary:hover:not(:disabled) { background: #6d28d9; }
         .secondary { color: #374151; background: #fff; border-color: #d1d5db; }
-        .download { color: #15803d; background: transparent; padding-left: 0; padding-right: 4px; }
+        .download { color: #7c3aed; background: transparent; padding-left: 0; padding-right: 4px; }
         .hint { margin: 13px 0 0; color: #9ca3af; font-size: 12px; }
       </style>
       <div class="mask">
@@ -206,13 +265,14 @@
       });
 
       if (response.ok) {
+        markTopicAdded(getTopicKey(topic));
         saveButton.textContent = '已添加';
         button.textContent = '已添加';
         button.disabled = true;
         showToast(`已添加到「${response.data?.folderName || '今天'}」：${title}。刷新近期研报页面即可查看。`);
         setTimeout(() => {
           if (activeDialog === dialog) closeActiveDialog();
-          button.textContent = '添加研报';
+          button.textContent = '已添加';
           button.disabled = false;
         }, 900);
       } else {
@@ -355,7 +415,17 @@
     button.addEventListener('mousedown', (event) => event.stopPropagation(), true);
     shadow.append(style, button);
 
-    if (!placeButton(topic, host)) host.remove();
+    if (!placeButton(topic, host)) {
+      host.remove();
+      return;
+    }
+
+    // 页面加载或滚动加载时，回显已保存过的主题状态。
+    getAddedKeys().then((set) => {
+      if (set.has(getTopicKey(topic)) && button.isConnected) {
+        button.textContent = '已添加';
+      }
+    });
   };
 
   const scanTopics = () => {

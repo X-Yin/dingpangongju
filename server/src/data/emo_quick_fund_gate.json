@@ -1,15 +1,15 @@
 {
   "strategyId": "highest_3d_gain_emoquick",
   "strategyName": "3日涨幅最大&三日情绪-30快进快出",
-  "computedAt": "2026-12-11 13:40:26",
-  "reason": "持仓变动重跑（持仓管理增删股票）",
+  "computedAt": "2026-12-14 08:45:36",
+  "reason": "每日首次启动回测",
   "range": {
-    "startDate": "20260911",
-    "endDate": "20261211"
+    "startDate": "20260914",
+    "endDate": "20261214"
   },
   "tradeCount": 15,
-  "threshold": 30,
-  "consecutiveBelow": 3,
+  "threshold": 20,
+  "consecutiveBelow": 0,
   "lastReturns": [
     {
       "code": "sh688120",
@@ -40,11 +40,11 @@
       "returnRate": -1.4
     },
     {
-      "code": "sz300570",
-      "name": "太辰光",
-      "sellDate": "20261124",
-      "sellTime": "11:10",
-      "returnRate": 0.59
+      "code": "sh603228",
+      "name": "景旺电子",
+      "sellDate": "20261125",
+      "sellTime": "09:30",
+      "returnRate": -1.4
     },
     {
       "code": "sz300476",
@@ -68,18 +68,18 @@
       "returnRate": -1.05
     },
     {
-      "code": "sz000158",
-      "name": "常山北明",
+      "code": "sz002268",
+      "name": "电科网安",
       "sellDate": "20261209",
       "sellTime": "10:00",
-      "returnRate": 0.89
+      "returnRate": 6.37
     },
     {
-      "code": "sz301316",
-      "name": "慧博云通",
+      "code": "sz002268",
+      "name": "电科网安",
       "sellDate": "20261211",
-      "sellTime": "09:35",
-      "returnRate": -1.34
+      "sellTime": "10:50",
+      "returnRate": 4.82
     }
   ]
 }

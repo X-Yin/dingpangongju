@@ -50,11 +50,13 @@ const LiveClock = memo(({ className }) => {
   return <span className={className}>{now.toLocaleTimeString('zh-CN', { hour12: false })}</span>;
 });
 
-const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH_ATTACK }) => {
+const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH_ATTACK, defaultTab = 'change' }) => {
   const navigate = useNavigate();
   const isExtreme = mode === MODE_EXTREME_WIN;
   // 攻防兼备：科技进攻（快进快出）+ 情绪游资（顺/逆周期）双策略并示
   const isDefense = mode === MODE_ATTACK_DEFENSE;
+  // 打开抽屉时默认选中的 tab（极致胜率模式没有「研报覆盖」tab，回退到涨跌幅/龙头列表）
+  const defaultActiveTab = isExtreme ? 'change' : defaultTab;
 
   const [checksData, setChecksData] = useState(null);
   const [stocksData, setStocksData] = useState(null);
@@ -66,7 +68,8 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
   const [currentGoodNewsStock, setCurrentGoodNewsStock] = useState('');
   const [showOnlyGoodNews, setShowOnlyGoodNews] = useState(false);
   const [techEmotion, setTechEmotion] = useState(null);
-  const [activeTab, setActiveTab] = useState('change');
+  // 默认选中的 tab 由 defaultTab 决定（买点即时诊断默认「研报覆盖」）
+  const [activeTab, setActiveTab] = useState(defaultActiveTab);
   const [reportDays, setReportDays] = useState(3); // 研报覆盖窗口天数：3 或 5
   // 涨跌幅 tab：优选个股（按指数门槛筛选市场后合并排名前十，含实时涨幅/抗分歧/3日涨幅与双指数斜率门禁）
   const [gainersData, setGainersData] = useState(null);
@@ -318,24 +321,27 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
 
   useEffect(() => {
     if (open) {
+      const initialTab = defaultActiveTab;
       setChecksData(null);
       setStocksData(null);
       setGainersData(null);
       setLeaderData(null);
       setShowOnlyGoodNews(false);
       setTechEmotion(null);
-      setActiveTab('change');
+      setActiveTab(initialTab);
       setReportDays(3);
       setAiResults(null);
       setAiContext(null);
       fetchChecks(false);
-      if (isExtreme) fetchLeaders();
+      if (initialTab === 'reports') {
+        fetchStocks('reports', 3);
+      } else if (isExtreme) fetchLeaders();
       else if (isDefense) { fetchLeaders(); fetchGainers(); }
       else fetchGainers();
       fetchTechEmotion();
       fetchJigouReports();
     }
-  }, [open, mode, isExtreme, isDefense, fetchChecks, fetchGainers, fetchLeaders, fetchTechEmotion, fetchJigouReports]);
+  }, [open, mode, isExtreme, isDefense, defaultActiveTab, fetchChecks, fetchStocks, fetchGainers, fetchLeaders, fetchTechEmotion, fetchJigouReports]);
 
   // 实时时间每秒更新已抽成 LiveClock 小组件（见文件头部）
 
@@ -1205,6 +1211,8 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
                     }
                   }}
                   options={[
+                    // 默认 tab 为「研报覆盖」时把它排到第一位，否则保持原有顺序
+                    ...(isExtreme || defaultActiveTab !== 'reports' ? [] : [{ value: 'reports', label: '研报覆盖' }]),
                     {
                       value: 'change',
                       label: isDefense
@@ -1213,10 +1221,11 @@ const BuyPointDiagnosisDrawer = ({ open, onClose, onStockClick, mode = MODE_TECH
                           ? '龙头列表'
                           : '涨跌幅',
                     },
-                    ...(isExtreme ? [] : [
-                      { value: 'reports', label: '研报覆盖' },
-                      { value: 'resilience', label: '抗分歧' },
-                    ]),
+                    ...(isExtreme
+                      ? []
+                      : defaultActiveTab === 'reports'
+                        ? [{ value: 'resilience', label: '抗分歧' }]
+                        : [{ value: 'reports', label: '研报覆盖' }, { value: 'resilience', label: '抗分歧' }]),
                     { value: 'ai', label: <span><RobotOutlined /> AI筛选</span> },
                   ]}
                 />

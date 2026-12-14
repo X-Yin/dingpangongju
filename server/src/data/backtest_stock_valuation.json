@@ -3925,5 +3925,26 @@
     "marketValue": 5313813198,
     "circulatingMarketValue": 5313599178,
     "updatedAt": "2026-12-11 15:20:01"
+  },
+  {
+    "code": "sh600560",
+    "name": "金自天正",
+    "marketValue": 2305785105,
+    "circulatingMarketValue": 2305785105,
+    "updatedAt": "2026-12-14 09:05:28"
+  },
+  {
+    "code": "sh600810",
+    "name": "神马股份",
+    "marketValue": 5427249987,
+    "circulatingMarketValue": 5378218247,
+    "updatedAt": "2026-12-14 09:05:28"
+  },
+  {
+    "code": "sh600126",
+    "name": "杭钢股份",
+    "marketValue": 19992959371,
+    "circulatingMarketValue": 19992959371,
+    "updatedAt": "2026-12-14 09:05:28"
   }
 ]

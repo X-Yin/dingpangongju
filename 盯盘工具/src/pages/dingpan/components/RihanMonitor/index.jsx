@@ -113,7 +113,7 @@ const RihanMonitor = ({ themeColor }) => {
         <Card
             className="monitor-card rihan-simple-card"
             variant="borderless"
-            style={{ marginBottom: 8 }}
+            style={{ marginBottom: 6 }}
             title={<><AreaChartOutlined style={{ color: getThemeColor(), marginRight: 8 }} /> 外盘涨跌监控</>}
             extra={
                 <ReloadOutlined

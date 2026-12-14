@@ -57,6 +57,14 @@
     line-height: 28px;
   }
 
+  .ant-card-head .mtlm-taller-btn {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 28px;
+  }
+
   .ant-card-head .mtlm-tags-toggle-btn {
     height: 28px;
     width: 28px;
@@ -120,6 +128,15 @@
 }
 
 .multi-stock-timeline-modal .mtlm-chart-inner.collapsed.split {
+  height: 600px !important;
+}
+
+/* 增高：单张分时图容器高度提升到与上下分组一致，内部仍只有一张折线图，图表随容器增高 */
+.multi-stock-timeline-modal .mtlm-chart-inner.taller {
+  height: 620px !important;
+}
+
+.multi-stock-timeline-modal .mtlm-chart-inner.collapsed.taller {
   height: 600px !important;
 }
 
@@ -829,6 +846,35 @@
 
 /* 上下分组按钮：点击后分时图拆成上下两张（上方高于开盘价、下方低于开盘价），容器高度 +170px */
 .mtlm-split-btn {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid rgba(157, 176, 207, 0.25);
+  color: #475569;
+  background: rgba(255, 255, 255, 0.9);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:hover {
+    border-color: rgba(var(--theme-color-rgb, 99, 102, 241), 0.4);
+    color: var(--theme-color, #6366f1);
+    background: rgba(255, 255, 255, 1);
+    box-shadow: 0 4px 14px rgba(101, 123, 164, 0.08);
+  }
+
+  &.active {
+    color: #1677ff;
+    border-color: #1677ff;
+    background: #e6f4ff;
+  }
+}
+
+/* 增高按钮：与上下分组按钮同款样式，点击后单张分时图容器高度提升到与上下分组一致 */
+.mtlm-taller-btn {
   height: 40px;
   padding: 0 16px;
   border-radius: 12px;
