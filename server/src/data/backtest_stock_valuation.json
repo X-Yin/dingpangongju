@@ -3946,5 +3946,12 @@
     "marketValue": 19992959371,
     "circulatingMarketValue": 19992959371,
     "updatedAt": "2026-12-14 09:05:28"
+  },
+  {
+    "code": "sz301661",
+    "name": "C猎奇",
+    "marketValue": 25794450000,
+    "circulatingMarketValue": 4287044155,
+    "updatedAt": "2026-12-14 09:21:49"
   }
 ]

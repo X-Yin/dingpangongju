@@ -117,9 +117,9 @@ const saveThroughExistingApi = async ({ title, markdown, folderName }) => {
   };
 };
 
-const saveResearch = async ({ title, markdown, sourceUrl }) => {
+const saveResearch = async ({ title, markdown, sourceUrl, topicId }) => {
   const folderName = todayFolderName();
-  const payload = { title, name: title, content: markdown, markdown, folderName, sourceUrl };
+  const payload = { title, name: title, content: markdown, markdown, folderName, sourceUrl, topicId };
 
   try {
     const result = await apiRequest('/import_zsxq_research', {
@@ -171,6 +171,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     downloadMarkdown(message)
       .then((data) => sendResponse(data))
       .catch((error) => sendResponse({ ok: false, error: error.message || String(error) }));
+    return true;
+  }
+
+  if (message.type === 'GET_ADDED_TOPICS') {
+    apiRequest('/get_zsxq_added_topics')
+      .then((data) => sendResponse({ ok: true, topicIds: data?.data?.topicIds || [] }))
+      .catch((error) => sendResponse({ ok: false, error: error.message }));
     return true;
   }
 

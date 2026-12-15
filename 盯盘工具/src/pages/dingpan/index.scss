@@ -1380,6 +1380,14 @@
     color: var(--dp-item-title-color, #8a97ae) !important;
   }
 
+  /* 盘口异动 / 财联社快讯 / 同花顺热度条目内的次要文字（时间、排名）：
+     这些条目自身使用 item 背景色，故跟随子 item 描述色，避免深色条目上使用卡片描述色导致看不清 */
+  .mp-row .mp-time,
+  .mp-row .mp-rank,
+  .mp-news-item .mp-time {
+    color: var(--dp-item-desc-color, #8a97ae) !important;
+  }
+
   /* ---------- 涨幅红 / 跌幅绿 ---------- */
   .up,
   .mp-type.pos,
@@ -1502,9 +1510,9 @@
   }
 
   /* ---------- 辅助文字统一跟随子 item 字体色 ---------- */
-  /* 主力资金明细的时间文案 */
+  /* 主力资金明细的时间文案（位于卡片背景上，使用标题色保证可读） */
   .main-money-detail .detail-item .item-time {
-    color: var(--dp-item-title-color, #12213a) !important;
+    color: var(--dp-title-color, #12213a) !important;
   }
 
   /* 主力资金/成交量图表容器：统一白色背景 */

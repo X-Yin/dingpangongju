@@ -250,6 +250,50 @@ const createResearchReport = (parentId, name, type, content = '') => {
   return newItem;
 };
 
+// Chrome 扩展「已添加」主题记录：仅当天有效，dev-with-clear.js 每次服务启动时清除。
+const ZSXQ_ADDED_TOPICS_FILE = process.env.ZSXQ_ADDED_TOPICS_FILE
+  ? path.resolve(process.env.ZSXQ_ADDED_TOPICS_FILE)
+  : path.resolve(__dirname, '../data/zsxq_added_topics.json');
+
+const readZsxqAddedTopics = () => {
+  try {
+    if (fs.existsSync(ZSXQ_ADDED_TOPICS_FILE)) {
+      const data = JSON.parse(fs.readFileSync(ZSXQ_ADDED_TOPICS_FILE, 'utf8'));
+      return Array.isArray(data?.topicIds) ? data.topicIds : [];
+    }
+  } catch (e) {
+    console.error('读取知识星球已添加主题记录失败:', e);
+  }
+  return [];
+};
+
+const addZsxqAddedTopic = (topicId) => {
+  if (!topicId) return readZsxqAddedTopics();
+  const topicIds = readZsxqAddedTopics();
+  if (topicIds.includes(topicId)) return topicIds;
+  topicIds.push(topicId);
+  try {
+    fs.writeFileSync(
+      ZSXQ_ADDED_TOPICS_FILE,
+      JSON.stringify({ topicIds, updatedAt: new Date().toISOString() }, null, 2),
+      'utf8'
+    );
+  } catch (e) {
+    console.error('写入知识星球已添加主题记录失败:', e);
+  }
+  return topicIds;
+};
+
+const clearZsxqAddedTopics = () => {
+  try {
+    if (fs.existsSync(ZSXQ_ADDED_TOPICS_FILE)) {
+      fs.unlinkSync(ZSXQ_ADDED_TOPICS_FILE);
+    }
+  } catch (e) {
+    console.error('清除知识星球已添加主题记录失败:', e);
+  }
+};
+
 // Chrome 扩展导入：一次读取/写入菜单，避免「查找今日文件夹 + 创建研报」两次读写之间互相覆盖。
 // 日期文件夹兼容 YYYYMMDD 与 YYYY-MM-DD；不存在时创建在根目录。
 const importResearchReportToDate = ({ title, content, folderName, sourceUrl = '' }) => {
@@ -409,4 +453,7 @@ module.exports = {
   moveResearchReport,
   pinResearchReport,
   getRecentFoldersReports,
+  readZsxqAddedTopics,
+  addZsxqAddedTopic,
+  clearZsxqAddedTopics,
 };

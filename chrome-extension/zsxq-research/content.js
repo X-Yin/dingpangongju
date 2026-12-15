@@ -11,6 +11,13 @@
 
   const isGroupTopicPage = () => /^\/group\/\d+/.test(location.pathname);
 
+  // 清理旧版本遗留在 chrome.storage 的「已添加」记录（现改由后端文件记录）。
+  try {
+    chrome.storage.local.remove('addedResearchKeys');
+  } catch {
+    // 忽略清理失败。
+  }
+
   const sendMessage = (message) => new Promise((resolve) => {
     try {
       chrome.runtime.sendMessage(message, (response) => {
@@ -30,45 +37,29 @@
     if (!response.ok) throw new Error(response.error || '下载失败');
   };
 
-  const ADDED_KEYS_STORAGE = 'addedResearchKeys';
-  // 「已添加」记录最多保留一天，避免长期累积。
-  const ADDED_KEYS_TTL = 24 * 60 * 60 * 1000;
+  // 「已添加」状态由后端记录（记录文件随服务启动清除），页面内存缓存 60 秒刷新一次。
+  const ADDED_TOPICS_TTL = 60 * 1000;
+  let addedTopicsCache = { keys: new Set(), fetchedAt: 0 };
 
-  const readAddedRecords = async () => {
-    const result = await chrome.storage.local.get({ [ADDED_KEYS_STORAGE]: {} });
-    return result[ADDED_KEYS_STORAGE] || {};
+  const ensureAddedTopics = () => {
+    if (Date.now() - addedTopicsCache.fetchedAt < ADDED_TOPICS_TTL) return Promise.resolve();
+    return sendMessage({ type: 'GET_ADDED_TOPICS' })
+      .then((response) => {
+        if (response.ok) {
+          addedTopicsCache = {
+            keys: new Set(response.topicIds || []),
+            fetchedAt: Date.now(),
+          };
+        }
+      })
+      .catch(() => {
+        // 后端未启动时静默失败，按钮保持默认文案。
+      });
   };
 
-  const pruneRecords = (records) => {
-    const now = Date.now();
-    const valid = {};
-    for (const [key, addedAt] of Object.entries(records)) {
-      if (typeof addedAt === 'number' && now - addedAt < ADDED_KEYS_TTL) {
-        valid[key] = addedAt;
-      }
-    }
-    return valid;
-  };
-
-  const getAddedKeys = async () => {
-    try {
-      const valid = pruneRecords(await readAddedRecords());
-      // 顺手把已过期条目从硬盘清除，保持存储不增长。
-      await chrome.storage.local.set({ [ADDED_KEYS_STORAGE]: valid });
-      return new Set(Object.keys(valid));
-    } catch {
-      return new Set();
-    }
-  };
-
-  const markTopicAdded = async (key) => {
-    try {
-      const records = pruneRecords(await readAddedRecords());
-      records[key] = Date.now();
-      await chrome.storage.local.set({ [ADDED_KEYS_STORAGE]: records });
-    } catch {
-      // 存储失败时仅跳过状态记忆，不影响保存本身。
-    }
+  const rememberAddedTopic = (key) => {
+    addedTopicsCache.keys.add(key);
+    addedTopicsCache.fetchedAt = Date.now();
   };
 
   const hashString = (value) => {
@@ -79,14 +70,19 @@
     return (hash >>> 0).toString(36);
   };
 
-  // 优先用星球主题自身 ID；拿不到时退化为标题哈希，保证刷新后仍能识别。
+  // 用正文前 50 个字生成唯一 key：站点 DOM 里的 data-id 对所有主题可能相同，不可靠。
   const getTopicKey = (topic) => {
-    const id = topic.getAttribute('data-id')
-      || topic.getAttribute('topic-id')
-      || topic.querySelector('[data-id]')?.getAttribute('data-id')
-      || '';
-    if (id) return `id:${id}`;
-    return `hash:${hashString(Markdown.suggestTitle(topic, '') || '')}`;
+    const bodySelector = 'app-talk-content .talk-content-container, .talk-content-container, '
+      + 'app-answer-content .answer-content-container, .answer-content-container, '
+      + '.question-content-container, .article-content, .topic-text, .content';
+    const candidates = Array.from(topic.querySelectorAll(bodySelector));
+    const body = candidates.sort((a, b) => (b.textContent || '').length - (a.textContent || '').length)[0];
+    const head = String(body?.textContent || '')
+      .replace(/\s+/g, '')
+      .slice(0, 50);
+    if (head) return `content:${hashString(head)}`;
+    // 没有正文的极端情况：退化为标题哈希。
+    return `title:${hashString(Markdown.suggestTitle(topic, '') || '')}`;
   };
 
   const showToast = (message, isError = false) => {
@@ -262,10 +258,11 @@
         title,
         markdown: fullMarkdown(),
         sourceUrl: location.href,
+        topicId: getTopicKey(topic),
       });
 
       if (response.ok) {
-        markTopicAdded(getTopicKey(topic));
+        rememberAddedTopic(getTopicKey(topic));
         saveButton.textContent = '已添加';
         button.textContent = '已添加';
         button.disabled = true;
@@ -354,7 +351,10 @@
       header.appendChild(host);
       return true;
     }
-    return false;
+
+    // 头部结构变化时兜底：放在帖子底部，保证按钮始终可用。
+    topic.appendChild(host);
+    return true;
   };
 
   const addButton = (topic) => {
@@ -420,9 +420,10 @@
       return;
     }
 
-    // 页面加载或滚动加载时，回显已保存过的主题状态。
-    getAddedKeys().then((set) => {
-      if (set.has(getTopicKey(topic)) && button.isConnected) {
+    // 展示文案前查询后端「已添加」记录；接口失败时保持默认文案。
+    const topicKey = getTopicKey(topic);
+    ensureAddedTopics().then(() => {
+      if (button.isConnected && addedTopicsCache.keys.has(topicKey)) {
         button.textContent = '已添加';
       }
     });

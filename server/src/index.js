@@ -48,6 +48,9 @@ const {
   moveResearchReport,
   pinResearchReport,
   getRecentFoldersReports,
+  readZsxqAddedTopics,
+  addZsxqAddedTopic,
+  clearZsxqAddedTopics,
 } = require('./service/researchReport');
 const dayjs = require('dayjs');
 const { getBlockMoneyChangeList, getBlockMoneyChangeTimeList, getBlockMoneyChangeDayHistory, updateBlockMoneyChangeDayHistory, getTechBlockRatio } = require('./service/blockMoney');
@@ -752,14 +755,14 @@ app.get('/get_all_stock_data', (req, res) => {
   res.json(allStockData);
 });
 
-// 全量自选股「个股主动」强势榜：
-// 强势分 = 竞价涨幅 × 0.4 + 开盘前两分钟涨幅（9:30→9:32）× 0.6，按强势分从高到低返回
+// 全量自选股「个股主动」实时涨幅监控：
+// 返回每只自选股的当前涨幅与相较 1 分钟前的涨幅拉升差值，按 1 分钟拉升差值从高到低返回
 app.get('/api/active_stock_ranking', async (req, res) => {
   try {
     const result = await getActiveStockRanking({ refresh: String(req.query.refresh || '') === '1' });
     res.json({ success: true, ...result });
   } catch (error) {
-    console.error('计算个股主动强势榜失败:', error.message);
+    console.error('计算个股主动实时涨幅监控失败:', error.message);
     res.status(500).json({ success: false, message: error.message });
   }
 });
@@ -2905,6 +2908,7 @@ app.post('/import_zsxq_research', (req, res) => {
     const content = String(req.body?.content || req.body?.markdown || '').trim();
     const requestedDate = String(req.body?.folderName || '').trim();
     const sourceUrl = String(req.body?.sourceUrl || '').trim();
+    const topicId = String(req.body?.topicId || '').trim();
 
     if (!title) return res.status(400).json({ success: false, message: '研报标题不能为空' });
     if (!content) return res.status(400).json({ success: false, message: '研报正文不能为空' });
@@ -2917,6 +2921,7 @@ app.post('/import_zsxq_research', (req, res) => {
     }
 
     const result = importResearchReportToDate({ title, content, folderName, sourceUrl });
+    if (topicId) addZsxqAddedTopic(topicId);
     res.json({
       success: true,
       message: '添加成功',
@@ -2930,6 +2935,11 @@ app.post('/import_zsxq_research', (req, res) => {
     console.error('导入知识星球研报失败:', error);
     res.status(500).json({ success: false, message: error.message || '导入失败' });
   }
+});
+
+// 查询知识星球扩展「已添加」的主题记录（记录文件随 dev-with-clear.js 服务启动清除）
+app.get('/get_zsxq_added_topics', (req, res) => {
+  res.json({ success: true, data: { topicIds: readZsxqAddedTopics() } });
 });
 
 // 更新研报/文件夹

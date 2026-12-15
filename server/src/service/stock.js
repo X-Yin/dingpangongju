@@ -1697,10 +1697,9 @@ const getAllStockData = () => {
 }
 exports.getAllStockData = getAllStockData;
 
-// ==================== 全量自选股「个股主动」强势榜 ====================
-// 强势分 = 竞价涨幅 × 0.4 + 开盘前两分钟涨幅（9:30 → 9:32）× 0.6
-// 竞价涨幅取分时 930 点涨跌幅（竞价开盘价相对昨收），9:32 拉升幅度 = 932 点涨跌幅 − 930 点涨跌幅。
-// 全量自选股逐只拉取分时较重，结果做 30s 内存缓存，避免刷新按钮短时间重复打满行情源。
+// ==================== 全量自选股「个股主动」实时涨幅监控 ====================
+// 返回每只自选股的当前涨幅与相较 1 分钟前的涨幅拉升差值（delta1m = 当前涨幅 − 1 分钟前涨幅），
+// 按 delta1m 从高到低返回。全量自选股逐只拉取分时较重，结果做 30s 内存缓存，避免刷新按钮短时间重复打满行情源。
 const ACTIVE_RANKING_CACHE_TTL = 30 * 1000;
 const ACTIVE_RANKING_CONCURRENCY = 16;
 let activeRankingCache = { date: null, ts: 0, data: null };
@@ -1739,10 +1738,8 @@ const getActiveStockRanking = async ({ refresh = false } = {}) => {
                 blockName: stock.blockName || '',
                 // 是否为重点股，供前端「只看重点股」开关过滤
                 isImportant: !!stock.isImportant,
-                strength: null,
-                auctionChange: null,
-                surge932: null,
                 change: null,
+                delta1m: null,
             };
             let tline = null;
             try {
@@ -1754,39 +1751,37 @@ const getActiveStockRanking = async ({ refresh = false } = {}) => {
                 (item) => Number.isFinite(Number(item.minute)) && Number(item.last_px) > 0
             );
             if (line.length === 0) return base;
-            // 不同数据源返回顺序可能不一致，统一按分钟升序后再取 930 / 932 时点
+            // 不同数据源返回顺序可能不一致，统一按分钟升序后再取当前点 / 1 分钟前时点
             line.sort((a, b) => Number(a.minute) - Number(b.minute));
 
-            const auctionPoint = pickTlinePoint(line, 930) || line[0];
-            const point932 = pickTlinePoint(line, 932);
             const currentPoint = line[line.length - 1];
+            // 1 分钟前时点：目标分钟不存在时（如 10:00 → 目标 999、13:01 → 目标 1300 落空）回退到最近一个更早的点
+            const prevPoint = pickTlinePoint(line, Number(currentPoint.minute) - 1);
             const round2 = (v) => (Number.isFinite(v) ? parseFloat(v.toFixed(2)) : null);
 
-            const auctionChange = Number(auctionPoint?.change);
-            const change932 = Number(point932?.change);
             const currentChange = Number(currentPoint?.change);
-            const hasAuction = Number.isFinite(auctionChange);
-            const has932 = Number.isFinite(change932);
-            const surge932 = hasAuction && has932 ? change932 - auctionChange : null;
+            const prevChange = Number(prevPoint?.change);
+            const hasCurrent = Number.isFinite(currentChange);
+            const hasPrev = Number.isFinite(prevChange);
+            const delta1m = hasCurrent && hasPrev ? currentChange - prevChange : null;
 
             return {
                 ...base,
-                auctionChange: hasAuction ? round2(auctionChange) : null,
-                surge932: surge932 == null ? null : round2(surge932),
-                change: Number.isFinite(currentChange) ? round2(currentChange) : null,
-                strength: surge932 == null ? null : round2(auctionChange * 0.4 + surge932 * 0.6),
+                change: hasCurrent ? round2(currentChange) : null,
+                delta1m: delta1m == null ? null : round2(delta1m),
             };
         },
         ACTIVE_RANKING_CONCURRENCY
     );
 
+    // 默认按 1 分钟拉升差值从高到低，缺失值排末尾，同差值按当前涨幅降序
     items.sort((a, b) => {
-        const sa = a.strength;
-        const sb = b.strength;
-        if (sa == null && sb == null) return (b.change ?? -Infinity) - (a.change ?? -Infinity);
-        if (sa == null) return 1;
-        if (sb == null) return -1;
-        if (sb !== sa) return sb - sa;
+        const da = a.delta1m;
+        const db = b.delta1m;
+        if (da == null && db == null) return (b.change ?? -Infinity) - (a.change ?? -Infinity);
+        if (da == null) return 1;
+        if (db == null) return -1;
+        if (db !== da) return db - da;
         return (b.change ?? -Infinity) - (a.change ?? -Infinity);
     });
 

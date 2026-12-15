@@ -1483,5 +1483,16 @@
     "watchMarketCap": true,
     "watchPE": true,
     "addedAt": "2026-12-12 13:24:06"
+  },
+  {
+    "code": "sh603011",
+    "name": "合锻智能",
+    "isImportant": false,
+    "blockName": "核聚变",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-14 21:25:35"
   }
 ]

@@ -115,6 +115,15 @@ async function main() {
     console.log(`[dev] 今日已拉取过隔夜美股数据（${today}），跳过`);
   }
 
+  // 知识星球扩展的「已添加」主题记录：每次服务启动时清除，记录仅当次运行有效
+  try {
+    const { clearZsxqAddedTopics } = require('../src/service/researchReport');
+    clearZsxqAddedTopics();
+    console.log('[dev] 已清除知识星球「已添加」主题记录');
+  } catch (e) {
+    console.warn('[dev] 清除知识星球「已添加」记录失败:', e.message);
+  }
+
   runDev();
 }
 

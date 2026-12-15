@@ -1,7 +1,7 @@
 // 右侧「主动」悬浮窗
 // 两个入口：
 //   1. 板块主动：按大盘放量急拉同口径实时重算全部一级板块（与 key_blocks 页面板块列表一致），展示当前平均涨幅与近 1 分钟涨幅变化
-//   2. 个股主动：全量自选股强势榜，强势分 = 竞价涨幅 × 0.4 + 开盘前两分钟涨幅 × 0.6
+//   2. 个股主动：全量自选股实时涨幅监控，展示当前涨幅与相较 1 分钟前的涨幅拉升差值，默认按拉升差值从高到低
 import { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { Modal, Button, Table, Spin, Empty, Typography, Switch, Popover } from 'antd';
 import {
@@ -60,8 +60,8 @@ const FloatingActiveProbe = () => {
   const [stocks, setStocks] = useState([]);
   const [stockDate, setStockDate] = useState(null);
   const [stockUpdated, setStockUpdated] = useState(null);
-  // 只看重点股：默认打开，仅展示全量自选股中被标记为重点的个股
-  const [onlyImportant, setOnlyImportant] = useState(true);
+  // 只看重点股：默认关闭，展示全量自选股，打开后仅展示被标记为重点的个股
+  const [onlyImportant, setOnlyImportant] = useState(false);
   const [klineVisible, setKlineVisible] = useState(false);
   const [klineStock, setKlineStock] = useState(null);
 
@@ -287,34 +287,21 @@ const FloatingActiveProbe = () => {
       ),
     },
     {
-      title: '强势分',
-      dataIndex: 'strength',
-      width: 90,
-      align: 'right',
-      render: (v) => (
-        <span style={{ fontWeight: 800, color: '#7c3aed' }}>{v == null ? '--' : Number(v).toFixed(2)}</span>
-      ),
-    },
-    {
       title: '当前涨幅',
       dataIndex: 'change',
-      width: 96,
-      align: 'right',
-      render: (v) => <span style={{ fontWeight: 600, color: changeColor(v) }}>{fmtPct(v)}</span>,
-    },
-    {
-      title: '竞价涨幅',
-      dataIndex: 'auctionChange',
-      width: 96,
-      align: 'right',
-      render: (v) => <span style={{ fontWeight: 600, color: changeColor(v) }}>{fmtPct(v)}</span>,
-    },
-    {
-      title: '9:32 拉升',
-      dataIndex: 'surge932',
       width: 100,
       align: 'right',
+      sorter: numericSorter('change'),
       render: (v) => <span style={{ fontWeight: 600, color: changeColor(v) }}>{fmtPct(v)}</span>,
+    },
+    {
+      title: '1 分钟拉升',
+      dataIndex: 'delta1m',
+      width: 110,
+      align: 'right',
+      sorter: numericSorter('delta1m'),
+      defaultSortOrder: 'descend',
+      render: (v) => <span style={{ fontWeight: 700, color: changeColor(v) }}>{fmtPct(v)}</span>,
     },
   ];
 
@@ -384,7 +371,7 @@ const FloatingActiveProbe = () => {
         title={(
           <span>
             <RiseOutlined style={{ color: '#7c3aed', marginRight: 8 }} />
-            个股主动 · 全量自选股强势榜
+            个股主动 · 全量自选股涨幅监控
           </span>
         )}
         open={stockModalOpen}
@@ -395,7 +382,7 @@ const FloatingActiveProbe = () => {
       >
         <div className="fap-modal-toolbar">
           <Text type="secondary" style={{ fontSize: 12 }}>
-            强势分 = 竞价涨幅 × 0.4 + 开盘前两分钟涨幅（9:30→9:32）× 0.6，点击个股打开 K 线
+            展示全量自选股当前涨幅与相较 1 分钟前的涨幅拉升差值，默认按 1 分钟拉升从高到低，点击个股打开 K 线
             {stockDate ? `；数据日期 ${fmtDate(stockDate)}` : ''}
           </Text>
           <span className="fap-mode-switch" title="只展示被标记为重点的自选股">
@@ -410,7 +397,7 @@ const FloatingActiveProbe = () => {
           </Button>
         </div>
         {stockLoading && stocks.length === 0 ? (
-          <div className="fap-loading"><Spin /><div>正在拉取全量自选股分时并计算…</div></div>
+          <div className="fap-loading"><Spin /><div>正在拉取全量自选股分时并计算 1 分钟拉升…</div></div>
         ) : stocks.length === 0 ? (
           <Empty description="暂无自选股数据" image={Empty.PRESENTED_IMAGE_SIMPLE} />
         ) : stockRows.length === 0 ? (

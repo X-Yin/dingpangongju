@@ -18,5 +18,16 @@
       "prevRaw": -40.66,
       "prev2Raw": -44.32
     }
+  ],
+  "20261214": [
+    {
+      "code": "sh688787",
+      "name": "海天瑞声",
+      "time": "10:00",
+      "ema": -12.7,
+      "trigger": "range_rising",
+      "prevRaw": -12.18,
+      "prev2Raw": -12.42
+    }
   ]
 }

@@ -1,11 +1,11 @@
 {
   "strategyId": "highest_3d_gain_emoquick",
   "strategyName": "3日涨幅最大&三日情绪-30快进快出",
-  "computedAt": "2026-12-14 08:45:36",
+  "computedAt": "2026-12-15 08:50:26",
   "reason": "每日首次启动回测",
   "range": {
-    "startDate": "20260914",
-    "endDate": "20261214"
+    "startDate": "20260915",
+    "endDate": "20261215"
   },
   "tradeCount": 15,
   "threshold": 20,
