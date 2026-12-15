@@ -1,5 +1,49 @@
 [
   {
+    "id": "1797301642365_hhmy2z",
+    "type": "delete",
+    "code": "sh688787",
+    "name": "海天瑞声",
+    "date": "2026-12-15",
+    "time": "10:27:22",
+    "detail": "删除持仓：海天瑞声（sh688787）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-15T02:27:22.365Z"
+  },
+  {
+    "id": "1797301191631_pj1otj",
+    "type": "buy",
+    "code": "sh688200",
+    "name": "华峰测控",
+    "date": "2026-12-15",
+    "time": "10:19:51",
+    "detail": "新增持仓：华峰测控（sh688200）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-15T02:19:51.631Z"
+  },
+  {
+    "id": "1797300490783_zlvlv7",
+    "type": "buy",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "date": "2026-12-15",
+    "time": "10:08:10",
+    "detail": "新增持仓：中科飞测（sh688361）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-15T02:08:10.783Z"
+  },
+  {
+    "id": "1797299687272_06pxud",
+    "type": "delete",
+    "code": "sh688629",
+    "name": "华丰科技",
+    "date": "2026-12-15",
+    "time": "09:54:47",
+    "detail": "删除持仓：华丰科技（sh688629）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-15T01:54:47.272Z"
+  },
+  {
     "id": "1797211837466_pi4k37",
     "type": "buy",
     "code": "sh688629",

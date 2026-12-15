@@ -1,22 +1,22 @@
 [
   {
-    "id": "sh688787_1796967288537_hnv1",
-    "code": "sh688787",
-    "name": "海天瑞声",
-    "buyDate": "2026-12-14",
-    "buyTime": "10:00",
+    "id": "sh688361_1797300490781_gu94",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "buyDate": "2026-12-15",
+    "buyTime": "10:08",
     "weight": 50,
-    "costPrice": 119.44,
+    "costPrice": 321.3,
     "sellStrategy": "ice_rebound"
   },
   {
-    "id": "sh688629_1797211837465_w5hy",
-    "code": "sh688629",
-    "name": "华丰科技",
-    "buyDate": "2026-12-14",
-    "buyTime": "09:30",
+    "id": "sh688200_1797301191624_c7c0",
+    "code": "sh688200",
+    "name": "华峰测控",
+    "buyDate": "2026-12-15",
+    "buyTime": "10:19",
     "weight": 50,
-    "costPrice": 140.3,
+    "costPrice": 260.36,
     "sellStrategy": "ice_rebound"
   }
 ]

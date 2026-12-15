@@ -1,5 +1,48 @@
 [
   {
+    "date": "2026-12-15",
+    "operations": [
+      {
+        "id": "1797299687305_6tep",
+        "action": "sell",
+        "stockName": "华丰科技",
+        "stockCode": "sh688629",
+        "position": "",
+        "time": "09:54"
+      },
+      {
+        "id": "1797300490792_vmeo",
+        "action": "buy",
+        "stockName": "中科飞测",
+        "stockCode": "sh688361",
+        "position": "",
+        "time": "10:08"
+      },
+      {
+        "id": "1797301191637_tvvq",
+        "action": "buy",
+        "stockName": "华峰测控",
+        "stockCode": "sh688200",
+        "position": "",
+        "time": "10:19"
+      },
+      {
+        "id": "1797301642384_nypn",
+        "action": "sell",
+        "stockName": "海天瑞声",
+        "stockCode": "sh688787",
+        "position": "",
+        "time": "10:27"
+      }
+    ],
+    "totalReturn": null,
+    "principleViolated": false,
+    "score": null,
+    "review": "",
+    "createdAt": "2026-12-15T01:54:52.465Z",
+    "updatedAt": "2026-12-15T02:27:25.340Z"
+  },
+  {
     "date": "2026-12-14",
     "operations": [
       {

@@ -1,1 +1,37 @@
-{}
+{
+  "volume_shrink_stagnation": {
+    "lastTriggeredTime": "2026-12-15 09:30:49"
+  },
+  "overnight_crisis_escape": {
+    "lastCheckedTime": "2026-12-15 10:51:47",
+    "lastTriggeredTime": "2026-12-15 10:51:47"
+  },
+  "high_open_high_walk": {
+    "advisoryToday": "2026-12-15",
+    "preconditionMet": false,
+    "triggerIndexCode": null,
+    "triggerIndexName": null,
+    "checkedToday": "2026-12-15"
+  },
+  "high_open_max_half_position": {
+    "triggeredToday": "2026-12-15"
+  },
+  "opening_net_inflow": {
+    "triggeredToday": "2026-12-15"
+  },
+  "outflow_fake_rally": {
+    "lastTriggeredTime": "2026-12-15 09:40:56"
+  },
+  "inflow_rise_volume_shrink": {
+    "lastTriggeredTime": "2026-12-15 14:32:19"
+  },
+  "panic_outflow": {
+    "lastTriggeredTime": "2026-12-15 14:10:46"
+  },
+  "straight_rise_no_volume": {
+    "lastTriggeredTime": "2026-12-15 13:00:23"
+  },
+  "tail_dip_buying": {
+    "checkedToday": "2026-12-15"
+  }
+}

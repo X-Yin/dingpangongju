@@ -1582,5 +1582,21 @@
       "lowAvg": -0.067
     },
     "timestamp": "2026-12-14 15:01:03"
+  },
+  {
+    "date": 20261215,
+    "score": 104,
+    "level": 3,
+    "label": "中性均衡",
+    "desc": "业绩与叙事定价大体平衡，市场没有明确的风偏方向",
+    "detail": {
+      "spread": -0.231,
+      "breadth": 0.261,
+      "attackTilt": -0.45,
+      "avgChange": 1.173,
+      "highAvg": 0.997,
+      "lowAvg": 1.228
+    },
+    "timestamp": "2026-12-15 15:01:03"
   }
 ]

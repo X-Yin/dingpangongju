@@ -14,6 +14,7 @@ const TodayPlan = ({ onModifiedChange }) => {
   const vditorInstanceRef = useRef(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isModified, setIsModified] = useState(false);
+  const isSavingRef = useRef(false);
   // 标记正在程序化设置内容，避免触发 input 误判为用户修改
   const settingValueRef = useRef(false);
 
@@ -234,6 +235,7 @@ const TodayPlan = ({ onModifiedChange }) => {
 
     try {
       setIsSaving(true);
+      isSavingRef.current = true;
       const content = vditorInstanceRef.current.getValue();
       await axios.post(`/fupan/today_plan`, { content });
       toast.success('保存成功！');
@@ -242,8 +244,28 @@ const TodayPlan = ({ onModifiedChange }) => {
       toast.error('保存失败：' + (error.message || '未知错误'));
     } finally {
       setIsSaving(false);
+      isSavingRef.current = false;
     }
   };
+
+  // Cmd+S / Ctrl+S 快捷键自动保存
+  // 组件挂在 antd Modal 内，Modal 关闭后仍保持挂载，仅当弹窗可见时才拦截保存
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && (e.key === 's' || e.key === 'S')) {
+        const container = vditorRef.current;
+        if (!container || container.offsetParent === null) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (!isSavingRef.current) {
+          handleSave();
+        }
+      }
+    };
+    // capture 阶段拦截，优先于 Vditor 内部快捷键处理
+    document.addEventListener('keydown', handleKeyDown, true);
+    return () => document.removeEventListener('keydown', handleKeyDown, true);
+  }, []);
 
   // 递归渲染目录树节点
   const renderTocNode = (node, depth = 0) => {

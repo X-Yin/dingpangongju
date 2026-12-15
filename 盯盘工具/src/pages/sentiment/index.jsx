@@ -234,6 +234,10 @@ const Sentiment = () => {
   const techIntradayChartRef = useRef(null);
   const [techIntradayData, setTechIntradayData] = useState([]);
   const [techIntraday5DayData, setTechIntraday5DayData] = useState({});
+  // 大盘成交量日级数据（amountChangeDiff / totalAmount，单位亿）
+  const [amountDayData, setAmountDayData] = useState([]);
+  const amountContainerRef = useRef(null);
+  const amountChartRef = useRef(null);
   const [intradayMode, setIntradayMode] = useState('today');
   const [sumDateRange, setSumDateRange] = useState(null);
   const [emotionCycleData, setEmotionCycleData] = useState([]);
@@ -260,6 +264,20 @@ const Sentiment = () => {
       return itemDate >= startStr && itemDate <= endStr;
     });
   }, [sumDateRange, techIndexData]);
+
+  // 与科技情绪相同时间范围过滤的大盘成交量日级数据
+  const filteredAmountDayData = useMemo(() => {
+    if (!sumDateRange || sumDateRange.length !== 2 || amountDayData.length === 0) {
+      return amountDayData;
+    }
+    const [startDate, endDate] = sumDateRange;
+    const startStr = startDate.format('YYYYMMDD');
+    const endStr = endDate.format('YYYYMMDD');
+    return amountDayData.filter(item => {
+      const itemDate = String(item.date);
+      return itemDate >= startStr && itemDate <= endStr;
+    });
+  }, [sumDateRange, amountDayData]);
 
   // ============ 连板情绪 ============
   const [lianbanSeries, setLianbanSeries] = useState([]);
@@ -296,6 +314,10 @@ const Sentiment = () => {
     } finally {
       setLoading(false);
     }
+    // 大盘成交量日级历史（非阻塞加载，不影响首屏情绪数据展示）
+    axios.get(`/amount_day_history`)
+      .then(res => setAmountDayData(Array.isArray(res.data) ? res.data : []))
+      .catch(err => console.error('Fetch amount day history failed:', err));
     // 首屏数据就绪后，再加载板块分类分析（页面底部，非首屏）
     // setClassifyLoading(true);
     // try {
@@ -496,6 +518,9 @@ const Sentiment = () => {
       if (techIndexData.length > 0 && techContainerRef.current) {
         renderTechChart(filteredTechIndexData);
       }
+      if (filteredAmountDayData.length > 0 && amountContainerRef.current) {
+        renderAmountChart(filteredAmountDayData);
+      }
       if (techIndexData.length > 0 && !sumDateRange) {
         const dates = techIndexData.map(item => item.date).sort();
         const minDate = dayjs(formatChartDate(dates[0]));
@@ -503,7 +528,7 @@ const Sentiment = () => {
         setSumDateRange([minDate, maxDate]);
       }
     }
-  }, [loading, data, techIndexData, filteredTechIndexData, sumDateRange]);
+  }, [loading, data, techIndexData, filteredTechIndexData, filteredAmountDayData, sumDateRange]);
 
   // 连板情绪 tab：渲染上证指数K线 + 连板情绪折线（数据就绪且 tab 激活时渲染）
   useEffect(() => {
@@ -566,6 +591,9 @@ const Sentiment = () => {
       }
       if (techChartRef.current && techContainerRef.current) {
         techChartRef.current.applyOptions({ width: techContainerRef.current.clientWidth });
+      }
+      if (amountChartRef.current && amountContainerRef.current) {
+        amountChartRef.current.applyOptions({ width: amountContainerRef.current.clientWidth });
       }
       if (techIntradayChartRef.current && techIntradayContainerRef.current) {
         techIntradayChartRef.current.applyOptions({ width: techIntradayContainerRef.current.clientWidth });
@@ -1104,6 +1132,110 @@ const Sentiment = () => {
     chart.timeScale().fitContent();
   };
 
+  // 渲染大盘成交量折线图：展示当日 amountChangeDiff（较昨日成交量增减，亿）
+  const renderAmountChart = (amountData) => {
+    if (amountChartRef.current) {
+      amountChartRef.current.remove();
+    }
+    const chart = createBaseChart(amountContainerRef.current, 320);
+    amountChartRef.current = chart;
+
+    const tooltip = document.createElement('div');
+    tooltip.className = 'chart-tooltip';
+    amountContainerRef.current.appendChild(tooltip);
+
+    const chartData = amountData.map(item => {
+      const diff = parseFloat(item.amountChangeDiff);
+      const total = parseFloat(item.totalAmount);
+      return {
+        time: formatChartDate(item.date),
+        value: Number.isFinite(diff) ? diff : 0,
+        totalAmount: Number.isFinite(total) ? total : null,
+      };
+    }).sort((a, b) => a.time.localeCompare(b.time));
+
+    const lineSeries = chart.addLineSeries({
+      color: '#1677ff',
+      lineWidth: 2,
+      priceFormat: {
+        type: 'price',
+        precision: 2,
+        minMove: 0.01,
+      },
+    });
+    lineSeries.setData(chartData);
+
+    chart.timeScale().applyOptions({
+      tickMarkFormatter: (time) => {
+        return dayjs(time).format('MM-DD');
+      },
+    });
+
+    chart.subscribeCrosshairMove((param) => {
+      if (
+        param.point === undefined ||
+        !param.time ||
+        param.point.x < 0 ||
+        param.point.x > amountContainerRef.current.clientWidth ||
+        param.point.y < 0 ||
+        param.point.y > 320
+      ) {
+        tooltip.style.display = 'none';
+      } else {
+        const dateStr = param.time;
+        const dataPoint = chartData.find(d => d.time === dateStr);
+
+        if (dataPoint) {
+          tooltip.style.display = 'block';
+          const { value, totalAmount } = dataPoint;
+          tooltip.innerHTML = `
+             <div class="tooltip-title">${dayjs(dateStr).format('YYYY-MM-DD')}（周${'日一二三四五六'[dayjs(dateStr).day()]}）</div>
+             <div class="tooltip-item">
+               <span class="label">较昨日增减:</span>
+               <span class="value ${value >= 0 ? 'up' : 'down'}">${value.toFixed(2)}亿</span>
+             </div>
+             ${totalAmount !== null && totalAmount !== undefined ? `
+             <div class="tooltip-item">
+               <span class="label">成交量:</span>
+               <span class="value">${totalAmount.toFixed(2)}亿</span>
+             </div>
+             ` : ''}
+           `;
+
+          let x = param.point.x + 15;
+          const y = param.point.y + 15;
+
+          if (x > amountContainerRef.current.clientWidth - 150) {
+            x = param.point.x - 165;
+          }
+
+          tooltip.style.left = x + 'px';
+          tooltip.style.top = y + 'px';
+        }
+      }
+    });
+
+    chart.applyOptions({
+      localization: {
+        timeFormatter: (time) => {
+          return dayjs(time).format('YYYY-MM-DD');
+        },
+      },
+    });
+
+    // 基准线（0 轴）
+    const baselineSeries = chart.addLineSeries({
+      color: '#ff4d4f',
+      lineWidth: 1,
+      lineStyle: 2,
+      priceLineVisible: false,
+      lastValueVisible: false,
+    });
+    baselineSeries.setData(chartData.map(d => ({ time: d.time, value: 0 })));
+
+    chart.timeScale().fitContent();
+  };
+
   const renderTechChart = (techData) => {
     if (techChartRef.current) {
       techChartRef.current.remove();
@@ -1619,6 +1751,10 @@ const Sentiment = () => {
                 ) : techIndexData.length > 0 ? (
                   <>
                     <div ref={techContainerRef} className="chart-container" />
+                    <div style={{ margin: '12px 0 4px', fontSize: 13, fontWeight: 500, userSelect: 'none' }}>
+                      大盘成交量（较昨日增减，亿）
+                    </div>
+                    <div ref={amountContainerRef} className="chart-container chart-container-amount" />
                     <div className="sentiment-sum-module">
                       <div className="sentiment-sum-header">
                         <span className="sentiment-sum-label">时间范围</span>

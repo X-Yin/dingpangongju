@@ -1,8 +1,8 @@
 {
   "strategyId": "highest_3d_gain_emoquick",
   "strategyName": "3日涨幅最大&三日情绪-30快进快出",
-  "computedAt": "2026-12-15 08:50:26",
-  "reason": "每日首次启动回测",
+  "computedAt": "2026-12-15 10:30:50",
+  "reason": "持仓变动重跑（持仓管理增删股票）",
   "range": {
     "startDate": "20260915",
     "endDate": "20261215"
