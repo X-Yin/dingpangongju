@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { syncStrategyMode, syncStrategyModes, fetchStrategyModes } from './buyPointWs';
 
 export const MODE_TECH_ATTACK = 'tech_attack';
+export const MODE_HIGHEST_3D_GAIN = 'highest_3d_gain';
 export const MODE_EXTREME_WIN = 'hot_money_extreme_win';
 export const MODE_ATTACK_DEFENSE = 'attack_defense';
 export const MODE_WASH_FUSION = 'wash_fusion_extreme_odds';
@@ -18,6 +19,10 @@ export const MODE_MULTI = 'multi_mode';
 
 export const STRATEGY_MODE_OPTIONS = [
   { value: MODE_TECH_ATTACK, label: '科技进攻' },
+  // 3日涨幅最大（2026-12-16 用户新增）：与回测页同名策略 highest_3d_gain 完全同口径——
+  //   通用买点诊断（下午截止 13:30，非快进快出类）+ 3 日涨幅榜唯一候选选股（不含快进快出
+  //   「涨幅接近按抗分歧优先」），卖点 = 通用 7 条件 + 盘中大跌强卖（无次日 10:00 强卖）
+  { value: MODE_HIGHEST_3D_GAIN, label: '3日涨幅最大' },
   { value: MODE_EXTREME_WIN, label: '情绪游资-极致胜率' },
   // attack_defense（攻防兼备）已从下拉移除（2026-11-04 用户要求）；常量与诊断逻辑保留，兼容历史缓存值
   { value: MODE_WASH_FUSION, label: '情绪游资-极致赔率' },
@@ -35,6 +40,7 @@ const MODES_EVENT_NAME = 'strategy-modes-change';
 
 const normalize = (value) => {
   if (value === MODE_MULTI) return MODE_MULTI;
+  if (value === MODE_HIGHEST_3D_GAIN) return MODE_HIGHEST_3D_GAIN;
   if (value === MODE_EXTREME_WIN) return MODE_EXTREME_WIN;
   if (value === MODE_ATTACK_DEFENSE) return MODE_ATTACK_DEFENSE;
   if (value === MODE_WASH_FUSION) return MODE_WASH_FUSION;

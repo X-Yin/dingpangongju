@@ -1210,17 +1210,6 @@
     "addedAt": "2026-11-16 14:20:50"
   },
   {
-    "code": "sz002685",
-    "name": "华东重机",
-    "isImportant": false,
-    "blockName": "算力",
-    "riskScore": null,
-    "isTech": true,
-    "watchMarketCap": true,
-    "watchPE": true,
-    "addedAt": "2026-11-18 15:41:41"
-  },
-  {
     "code": "sh688372",
     "name": "伟测科技",
     "isImportant": true,
@@ -1494,5 +1483,27 @@
     "watchMarketCap": true,
     "watchPE": true,
     "addedAt": "2026-12-14 21:25:35"
+  },
+  {
+    "code": "sz002979",
+    "name": "雷赛智能",
+    "isImportant": false,
+    "blockName": "灵巧手",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-16 21:45:56"
+  },
+  {
+    "code": "sz300461",
+    "name": "田中精机",
+    "isImportant": false,
+    "blockName": "机器人",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-17 19:52:57"
   }
 ]

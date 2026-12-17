@@ -1,5 +1,99 @@
 [
   {
+    "date": "2026-12-17",
+    "operations": [
+      {
+        "id": "1797471131041_1868",
+        "action": "buy",
+        "stockName": "天孚通信",
+        "stockCode": "sz300394",
+        "position": "",
+        "time": "09:32"
+      },
+      {
+        "id": "1797475738551_fx98",
+        "action": "sell",
+        "stockName": "华丰科技",
+        "stockCode": "sh688629",
+        "position": "",
+        "time": "10:48"
+      },
+      {
+        "id": "1797475740713_fos1",
+        "action": "sell",
+        "stockName": "中科飞测",
+        "stockCode": "sh688361",
+        "position": "",
+        "time": "10:49"
+      },
+      {
+        "id": "1797485142312_aq1l",
+        "action": "buy",
+        "stockName": "杰普特",
+        "stockCode": "sh688025",
+        "position": "",
+        "time": "13:25"
+      },
+      {
+        "id": "1797487092788_g6i6",
+        "action": "buy",
+        "stockName": "四川长虹",
+        "stockCode": "sh600839",
+        "position": "",
+        "time": "13:58"
+      }
+    ],
+    "totalReturn": null,
+    "principleViolated": false,
+    "score": null,
+    "review": "",
+    "createdAt": "2026-12-17T01:32:19.366Z",
+    "updatedAt": "2026-12-17T05:58:27.033Z"
+  },
+  {
+    "date": "2026-12-16",
+    "operations": [
+      {
+        "id": "1797388735380_6p5j",
+        "action": "buy",
+        "stockName": "华丰科技",
+        "stockCode": "sh688629",
+        "position": "",
+        "time": "10:38"
+      },
+      {
+        "id": "1797399559862_fuqq",
+        "action": "sell",
+        "stockName": "华峰测控",
+        "stockCode": "sh688200",
+        "position": "",
+        "time": "13:39"
+      },
+      {
+        "id": "1797399577479_u6d3",
+        "action": "sell",
+        "stockName": "中科飞测",
+        "stockCode": "sh688361",
+        "position": "",
+        "time": "13:39"
+      },
+      {
+        "id": "1797401171193_q5nq",
+        "action": "buy",
+        "stockName": "中科飞测",
+        "stockCode": "sh688361",
+        "position": "",
+        "time": "14:06"
+      }
+    ],
+    "totalReturn": null,
+    "principleViolated": false,
+    "score": null,
+    "review": "",
+    "createdAt": "2026-12-16T02:38:59.527Z",
+    "updatedAt": "2026-12-16T06:06:14.993Z"
+  },
+  {
     "date": "2026-12-15",
     "operations": [
       {

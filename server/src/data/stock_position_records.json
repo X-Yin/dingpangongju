@@ -1,5 +1,104 @@
 [
   {
+    "id": "1797487092777_gus7e5",
+    "type": "buy",
+    "code": "sh600839",
+    "name": "四川长虹",
+    "date": "2026-12-17",
+    "time": "13:58:12",
+    "detail": "新增持仓：四川长虹（sh600839）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-17T05:58:12.777Z"
+  },
+  {
+    "id": "1797485142306_803fyo",
+    "type": "buy",
+    "code": "sh688025",
+    "name": "杰普特",
+    "date": "2026-12-17",
+    "time": "13:25:42",
+    "detail": "新增持仓：杰普特（sh688025）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-17T05:25:42.306Z"
+  },
+  {
+    "id": "1797475740708_jzrk52",
+    "type": "delete",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "date": "2026-12-17",
+    "time": "10:49:00",
+    "detail": "删除持仓：中科飞测（sh688361）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-17T02:49:00.708Z"
+  },
+  {
+    "id": "1797475738527_dch75q",
+    "type": "delete",
+    "code": "sh688629",
+    "name": "华丰科技",
+    "date": "2026-12-17",
+    "time": "10:48:58",
+    "detail": "删除持仓：华丰科技（sh688629）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-17T02:48:58.527Z"
+  },
+  {
+    "id": "1797471131035_vnv785",
+    "type": "buy",
+    "code": "sz300394",
+    "name": "天孚通信",
+    "date": "2026-12-17",
+    "time": "09:32:11",
+    "detail": "新增持仓：天孚通信（sz300394）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-17T01:32:11.035Z"
+  },
+  {
+    "id": "1797401171179_6danq1",
+    "type": "buy",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "date": "2026-12-16",
+    "time": "14:06:11",
+    "detail": "新增持仓：中科飞测（sh688361）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-16T06:06:11.179Z"
+  },
+  {
+    "id": "1797399577476_d4rv8f",
+    "type": "delete",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "date": "2026-12-16",
+    "time": "13:39:37",
+    "detail": "删除持仓：中科飞测（sh688361）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-16T05:39:37.476Z"
+  },
+  {
+    "id": "1797399559850_giu1pe",
+    "type": "delete",
+    "code": "sh688200",
+    "name": "华峰测控",
+    "date": "2026-12-16",
+    "time": "13:39:19",
+    "detail": "删除持仓：华峰测控（sh688200）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-16T05:39:19.850Z"
+  },
+  {
+    "id": "1797388735352_x5f2w4",
+    "type": "buy",
+    "code": "sh688629",
+    "name": "华丰科技",
+    "date": "2026-12-16",
+    "time": "10:38:55",
+    "detail": "新增持仓：华丰科技（sh688629）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-16T02:38:55.352Z"
+  },
+  {
     "id": "1797301642365_hhmy2z",
     "type": "delete",
     "code": "sh688787",

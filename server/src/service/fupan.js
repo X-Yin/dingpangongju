@@ -8,6 +8,7 @@ const { timestampToMinute, isAfterMarketClose } = require('../utils');
 const fupanDataPath = path.resolve(__dirname, '../data/fupan_notes.json');
 const personalFeelingsPath = path.resolve(__dirname, '../data/personal_feelings.json');
 const todayPlanPath = path.resolve(__dirname, '../data/today_plan.json');
+const tradingReflectionsPath = path.resolve(__dirname, '../data/trading_reflections.json');
 
 const formatDateStr = (dateNum) => {
   if (!dateNum) return '';
@@ -257,6 +258,80 @@ const savePersonalFeelings = ({ date, records }) => {
   }
 };
 
+// ===== 盘中反思（每20分钟全局弹窗的固定问题答案） =====
+const ensureTradingReflectionsFile = () => {
+  if (!fs.existsSync(tradingReflectionsPath)) {
+    fs.writeFileSync(tradingReflectionsPath, JSON.stringify([], null, 2));
+  }
+};
+
+const getTradingReflections = (date, time) => {
+  ensureTradingReflectionsFile();
+  try {
+    const data = fs.readFileSync(tradingReflectionsPath, 'utf-8') || '[]';
+    const all = JSON.parse(data);
+    const dateInt = parseInt(date);
+    const entry = all.find(item => item.date === dateInt);
+    const records = (entry?.records || []).slice().sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+    // 指定 time 时只返回该时段的单条记录
+    if (time) {
+      const record = records.find(r => r.time === String(time)) || null;
+      return { date: dateInt, time: String(time), record };
+    }
+    return { date: dateInt, records };
+  } catch (error) {
+    console.error('读取盘中反思记录失败:', error);
+    if (time) return { date: parseInt(date), time: String(time), record: null };
+    return { date: parseInt(date), records: [] };
+  }
+};
+
+const saveTradingReflection = ({ date, time, answers }) => {
+  ensureTradingReflectionsFile();
+  try {
+    if (!time) {
+      return { success: false, error: '缺少 time 参数' };
+    }
+    const data = fs.readFileSync(tradingReflectionsPath, 'utf-8') || '[]';
+    const all = JSON.parse(data);
+    const dateInt = parseInt(date);
+    const existingIndex = all.findIndex(item => item.date === dateInt);
+
+    const cleanAnswers = {};
+    Object.keys(answers || {}).forEach((key) => {
+      cleanAnswers[key] = String(answers[key] ?? '');
+    });
+
+    if (existingIndex === -1) {
+      all.push({
+        date: dateInt,
+        records: [{ time: String(time), answers: cleanAnswers }],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+    } else {
+      const records = all[existingIndex].records || [];
+      const recordIndex = records.findIndex(r => r.time === String(time));
+      if (recordIndex !== -1) {
+        // 同一时段重复保存时覆盖答案，保留首次创建时间
+        records[recordIndex].answers = cleanAnswers;
+        records[recordIndex].updatedAt = new Date().toISOString();
+      } else {
+        records.push({ time: String(time), answers: cleanAnswers, createdAt: new Date().toISOString() });
+      }
+      records.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+      all[existingIndex].records = records;
+      all[existingIndex].updatedAt = new Date().toISOString();
+    }
+
+    fs.writeFileSync(tradingReflectionsPath, JSON.stringify(all, null, 2));
+    return { success: true, date: dateInt, time: String(time), answers: cleanAnswers };
+  } catch (error) {
+    console.error('保存盘中反思记录失败:', error);
+    return { success: false, error: error.message };
+  }
+};
+
 // ===== 今日交易计划 =====
 const ensureTodayPlanFile = () => {
   if (!fs.existsSync(todayPlanPath)) {
@@ -336,6 +411,8 @@ module.exports = {
   getAllIndexKlineData,
   getPersonalFeelings,
   savePersonalFeelings,
+  getTradingReflections,
+  saveTradingReflection,
   getMarketSnapshot,
   getTodayPlan,
   saveTodayPlan,

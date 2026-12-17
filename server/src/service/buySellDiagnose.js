@@ -1952,6 +1952,16 @@ const checkSellPointDetailed = async (code, tradeDate, klineData, costPrice = nu
     detail: '',
     subConditions: [],
   };
+  // disableQuickOut（2026-12-16）：「3日涨幅最大」模式持仓不含快进快出强卖（与回测 highest_3d_gain
+  // 卖点体系一致——通用 7 条件 + 盘中大跌强卖，无次日 10:00 强卖），条件8A/8B 直接标记不适用
+  const disableQuickOut = opts != null && opts.disableQuickOut === true;
+  if (disableQuickOut) {
+    const detail8 = '「3日涨幅最大」模式不含快进快出强卖（回测 highest_3d_gain 卖点体系），本条件不适用';
+    condition8a.detail = detail8;
+    condition8a.subConditions = [{ label: '状态', value: '不适用' }];
+    condition8b.detail = detail8;
+    condition8b.subConditions = [{ label: '状态', value: '不适用' }];
+  } else {
   {
     const today8 = new Date();
     const isTradingToday8 = isTradingDay(today8);
@@ -2102,6 +2112,7 @@ const checkSellPointDetailed = async (code, tradeDate, klineData, costPrice = nu
         });
       }
     }
+    }
   }
 
   // ===== 条件9：快进快出系列盘中大跌强卖（当日跌幅较昨收 ≤ -7% 无条件卖出，2026-10-16 实盘新增） =====
@@ -2124,8 +2135,12 @@ const checkSellPointDetailed = async (code, tradeDate, klineData, costPrice = nu
     const pos9 = (getStockPositions() || []).find((p) => p && String(p.code) === code);
     const buyDateStr9 = pos9?.buyDate != null ? String(pos9.buyDate).replace(/-/g, '') : null;
     const isOvernight9 = buyDateStr9 != null && parseInt(buyDateStr9, 10) < date;
+    // alwaysCrashSell（2026-12-16）：「3日涨幅最大」模式的盘中大跌强卖对该策略全部隔夜持仓无条件生效
+    //（与回测 registry 给 highest_3d_gain 统一注入 crashSell 的口径一致），不要求买入日为快进快出日
+    const alwaysCrashSell9 = opts != null && opts.alwaysCrashSell === true;
     const quickDayInfo9 = buyDateStr9 != null ? checkEmoQuickOutDay(buyDateStr9) : null;
-    const isQuickOutSeries9 = quickDayInfo9?.quickOut === true;
+    const isQuickOutSeries9 = alwaysCrashSell9 || quickDayInfo9?.quickOut === true;
+    const crashSellLabel9 = alwaysCrashSell9 ? '策略通用盘中大跌强卖' : '快进快出系列盘中大跌强卖';
     const buyDateText9 = buyDateStr9 != null ? formatDateStr(parseInt(buyDateStr9, 10)) : '缺失';
     const baseSubs9 = [
       { label: '买入日', value: buyDateText9 },
@@ -2134,7 +2149,9 @@ const checkSellPointDetailed = async (code, tradeDate, klineData, costPrice = nu
     if (!isQuickOutSeries9 || !isOvernight9) {
       condition9.detail = !isQuickOutSeries9
         ? '非快进快出系列持仓（买入日非快进快出日），本条件不适用'
-        : '快进快出系列持仓但为买入当日，本条件次日起生效';
+        : (alwaysCrashSell9
+          ? '「3日涨幅最大」持仓为买入当日，盘中大跌强卖次日起生效'
+          : '快进快出系列持仓但为买入当日，本条件次日起生效');
       condition9.subConditions = [...baseSubs9, { label: '状态', value: !isQuickOutSeries9 ? '不适用' : '买入当日' }];
     } else {
       // 仅快进快出系列隔夜持仓拉当日分时（控制请求量），用竞价低开自救窗口口径定位卖出点
@@ -2153,7 +2170,7 @@ const checkSellPointDetailed = async (code, tradeDate, klineData, costPrice = nu
       const fmtMinute9 = (m) => `${String(Math.floor(m / 100)).padStart(2, '0')}:${String(m % 100).padStart(2, '0')}`;
       if (crashPt9) {
         condition9.satisfied = true;
-        condition9.detail = `快进快出系列盘中大跌强卖：${describeCrashSell(crashLoc9)}，无条件卖出（不受强卖豁免保护）`;
+        condition9.detail = `${crashSellLabel9}：${describeCrashSell(crashLoc9)}，无条件卖出（不受强卖豁免保护）`;
         condition9.subConditions = [
           ...baseSubs9,
           { label: '触发时间', value: fmtMinute9(crashPt9.minute) },
@@ -2457,7 +2474,11 @@ let _lastBuyPointHeavyRefreshAt = 0;
 const BUY_POINT_HEAVY_REFRESH_INTERVAL = 30 * 1000;
 
 // buyCutoffMinute：买入时段门禁上限（默认 13:30）；科技进攻类快进快出策略传 1400（与回测 pickBestStock 的 14:00 口径一致）
-const getBuyPointChecks = async (targetDate = null, refresh = false, force = false, buyCutoffMinute = BUY_TIME_MAX_MINUTE) => {
+const getBuyPointChecks = async (targetDate = null, refresh = false, force = false, buyCutoffMinute = BUY_TIME_MAX_MINUTE, opts = {}) => {
+  // skipQuickOutChecks（2026-12-16）：「3日涨幅最大」模式（highest_3d_gain，非快进快出类）不适用
+  // 快进快出两项检查——回测中该策略无快进快出机制（强卖当日禁买 / 买入提示均不存在），线上同步跳过，
+  // 避免科技进攻持仓触发的快进快出强卖记录误伤本模式买点
+  const skipQuickOutChecks = opts?.skipQuickOutChecks === true;
   let targetDay;
   if (targetDate) {
     const dateStr = String(targetDate).replace(/-/g, '');
@@ -2783,35 +2804,44 @@ const getBuyPointChecks = async (targetDate = null, refresh = false, force = fal
   // 快进快出强卖当日禁买：诊断目标日已有「情绪快进快出 10:00 强制卖出」记录（缓存文件
   // quick_out_force_sell.json，由卖点诊断条件8触发时写入）→ 当日买点诊断不再命中，
   // 与回测 emoquick 策略「强卖当日禁止二次买入（哪怕买点再次触发）」规则对齐
-  const quickOutSoldRecords = getQuickOutForceSoldRecords(targetDateStr);
+  // 「3日涨幅最大」模式（skipQuickOutChecks）不含快进快出机制，两项检查整体跳过
+  const quickOutSoldRecords = skipQuickOutChecks ? [] : getQuickOutForceSoldRecords(targetDateStr);
   const quickOutSoldText = quickOutSoldRecords
     .map((r) => `${r.name || ''}(${r.code}) ${r.time || ''}`.trim())
     .join('、');
   checks.push({
     id: 'quick_out_no_rebuy',
-    title: '快进快出强卖当日禁买',
+    title: skipQuickOutChecks ? '快进快出强卖当日禁买（本模式不适用）' : '快进快出强卖当日禁买',
     passed: quickOutSoldRecords.length === 0,
-    value: quickOutSoldRecords.length === 0 ? '当日无快进快出强卖记录' : `当日已强卖 ${quickOutSoldRecords.length} 只`,
-    reason: quickOutSoldRecords.length === 0
-      ? '当日无「情绪快进快出 10:00 强制卖出」记录，不影响买入'
-      : `当日已发生情绪快进快出 10:00 强制卖出（${quickOutSoldText}），当日禁止二次买入（哪怕买点再次触发），买点诊断不命中`,
+    value: skipQuickOutChecks
+      ? '不含快进快出机制'
+      : (quickOutSoldRecords.length === 0 ? '当日无快进快出强卖记录' : `当日已强卖 ${quickOutSoldRecords.length} 只`),
+    reason: skipQuickOutChecks
+      ? '「3日涨幅最大」模式不含快进快出机制（与回测 highest_3d_gain 一致），不因快进快出强卖记录禁买'
+      : (quickOutSoldRecords.length === 0
+        ? '当日无「情绪快进快出 10:00 强制卖出」记录，不影响买入'
+        : `当日已发生情绪快进快出 10:00 强制卖出（${quickOutSoldText}），当日禁止二次买入（哪怕买点再次触发），买点诊断不命中`),
   });
   if (quickOutSoldRecords.length > 0) allPassed = false;
 
   // 快进快出买入提示：今日若按买点买入且今日为「快进快出日」（判定口径与卖点诊断条件8/回测
   // emoquick 策略一致：① 上一交易日 3 日 EMA < -30；② 上两交易日当日科技情绪原始分均处 -30~-10
   // 区间且回升），该笔持仓不走通用卖点、次日上午 10:00 强制卖出。提示性检查项，不阻断买入（可正常买）
-  const quickOutHint = /^\d{8}$/.test(String(targetDateStr || '')) ? checkEmoQuickOutDay(targetDateStr) : null;
+  const quickOutHint = !skipQuickOutChecks && /^\d{8}$/.test(String(targetDateStr || '')) ? checkEmoQuickOutDay(targetDateStr) : null;
   checks.push({
     id: 'quick_out_buy_hint',
-    title: '快进快出买入提示',
+    title: skipQuickOutChecks ? '快进快出买入提示（本模式不适用）' : '快进快出买入提示',
     passed: true, // 提示项，不阻断买入
-    value: quickOutHint?.quickOut ? '快进快出日（次日10:00强卖）' : '普通买入日',
-    reason: quickOutHint?.quickOut
-      ? (quickOutHint.trigger === 'range_rising'
-        ? `今日为快进快出买入日：上两交易日当日科技情绪温和回升（${quickOutHint.prev2Raw} → ${quickOutHint.prevRaw}，均在 ${EMO_QUICK_RANGE_LOW}~${EMO_QUICK_RANGE_HIGH} 区间），今日买入的持仓不走通用卖点，次日上午 10:00 强制卖出`
-        : `今日为快进快出买入日：上一交易日科技情绪 3 日 EMA ${quickOutHint.ema} < ${EMO_QUICK_OUT_EMA}，今日买入的持仓不走通用卖点，次日上午 10:00 强制卖出`)
-      : '今日为普通买入日，买入后走通用卖点诊断（情绪数据缺失时同样按普通持仓处理）',
+    value: skipQuickOutChecks
+      ? '不含快进快出机制'
+      : (quickOutHint?.quickOut ? '快进快出日（次日10:00强卖）' : '普通买入日'),
+    reason: skipQuickOutChecks
+      ? '「3日涨幅最大」模式不含快进快出机制，买入后走通用卖点诊断 + 盘中大跌强卖（与回测 highest_3d_gain 一致）'
+      : (quickOutHint?.quickOut
+        ? (quickOutHint.trigger === 'range_rising'
+          ? `今日为快进快出买入日：上两交易日当日科技情绪温和回升（${quickOutHint.prev2Raw} → ${quickOutHint.prevRaw}，均在 ${EMO_QUICK_RANGE_LOW}~${EMO_QUICK_RANGE_HIGH} 区间），今日买入的持仓不走通用卖点，次日上午 10:00 强制卖出`
+          : `今日为快进快出买入日：上一交易日科技情绪 3 日 EMA ${quickOutHint.ema} < ${EMO_QUICK_OUT_EMA}，今日买入的持仓不走通用卖点，次日上午 10:00 强制卖出`)
+        : '今日为普通买入日，买入后走通用卖点诊断（情绪数据缺失时同样按普通持仓处理）'),
   });
 
   const passedCount = checks.filter(c => c.passed).length;
@@ -3231,11 +3261,13 @@ const TECH_GAIN_CAP_PCT = 30;
 // 后续涨停 / 抗分歧不足等顺延仍由下方循环统一处理
 // ============================================================
 const TECH_GAIN_TIE_PCT = 1;
-const pickTechCandidateWithGainGap = (list) => {
+// applyTie（2026-12-16）：「3日涨幅接近时按当日抗分歧优先」仅快进快出类适用（回测 pickBestStock 由
+// emoQuickTie 标记驱动）；纯「3日涨幅最大」（highest_3d_gain）不适用，传 false 跳过该规则
+const pickTechCandidateWithGainGap = (list, applyTie = true) => {
   let arr = Array.isArray(list) ? list : [];
   const skipped = [];
   let tieInfo = null;
-  if (arr.length >= 2) {
+  if (applyTie && arr.length >= 2) {
     const first = arr[0];
     const second = arr[1];
     const cur = Number(first.change3d);
@@ -3340,6 +3372,9 @@ const buildTopGainersByMarket = async (targetDate = null, limit = TOP_GAINERS_PE
   // skipQualifiedScan：买点诊断只消费展示榜 / 买点候选，不需要「只看符合条件」补充扫描（最多 60 只个股分时），
   // 跳过可显著缩短一轮诊断耗时（2026-11-15 提速）
   const skipQualifiedScan = opts.skipQualifiedScan === true;
+  // disableGainTie（2026-12-16）：「3日涨幅最大」模式选股不含「涨幅接近按抗分歧优先」（纯 highest_3d_gain
+  // 口径，仅快进快出类适用）；科技进攻（快进快出）保持原口径开启
+  const disableGainTie = opts.disableGainTie === true;
   let targetDay;
   // 集合竞价（9:15-9:30）：当日日 K 线尚未生成，但竞价已有最新价格，
   // 按今日取数并用实时快照补齐当日涨幅，避免刷新后仍展示上一交易日涨幅
@@ -3644,7 +3679,7 @@ const buildTopGainersByMarket = async (targetDate = null, limit = TOP_GAINERS_PE
       && !(Number.isFinite(Number(s.change3d)) && Number(s.change3d) > TECH_GAIN_CAP_PCT))
     .sort(byChange3d)
     .slice(0, 10);
-  const { pick: techPick, skipped: techGainGapSkipped, tieInfo: techGainTie } = pickTechCandidateWithGainGap(candidatePool);
+  const { pick: techPick, skipped: techGainGapSkipped, tieInfo: techGainTie } = pickTechCandidateWithGainGap(candidatePool, !disableGainTie);
 
   // 榜单逐行补充「买点候选」标记与顺延说明：非候选个股靠 excludeReason 解释为什么不是买点候选
   const gainGapSkippedCodes = new Set((techGainGapSkipped || []).map(s => s.code));

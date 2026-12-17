@@ -1,15 +1,15 @@
 {
   "strategyId": "highest_3d_gain_emoquick",
   "strategyName": "3日涨幅最大&三日情绪-30快进快出",
-  "computedAt": "2026-12-15 10:30:50",
+  "computedAt": "2026-12-17 14:02:37",
   "reason": "持仓变动重跑（持仓管理增删股票）",
   "range": {
-    "startDate": "20260915",
-    "endDate": "20261215"
+    "startDate": "20260917",
+    "endDate": "20261217"
   },
   "tradeCount": 15,
-  "threshold": 20,
-  "consecutiveBelow": 0,
+  "threshold": 30,
+  "consecutiveBelow": 3,
   "lastReturns": [
     {
       "code": "sh688120",
@@ -68,18 +68,18 @@
       "returnRate": -1.05
     },
     {
-      "code": "sz002268",
-      "name": "电科网安",
+      "code": "sz000158",
+      "name": "常山北明",
       "sellDate": "20261209",
       "sellTime": "10:00",
-      "returnRate": 6.37
+      "returnRate": 0.89
     },
     {
-      "code": "sz002268",
-      "name": "电科网安",
+      "code": "sz301316",
+      "name": "慧博云通",
       "sellDate": "20261211",
-      "sellTime": "10:50",
-      "returnRate": 4.82
+      "sellTime": "09:35",
+      "returnRate": -1.34
     }
   ]
 }

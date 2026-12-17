@@ -1,6 +1,7 @@
 // 买点诊断后端集中调度（按模式固定间隔执行，实时诊断）
 //   - 各模式诊断间隔（分钟，对齐回测桶口径）：
 //       科技进攻 tech_attack            → 每 5 分钟（9:30 / 9:35 / … / 15:00）
+//       3日涨幅最大 highest_3d_gain     → 每 5 分钟（与科技进攻同一通用买点桶；不含快进快出屏蔽与冰点转折延时）
 //       情绪游资-极致胜率 extreme_win   → 每 3 分钟（9:30 / 9:33 / … / 15:00）
 //       攻防兼备 attack_defense         → 每 3 分钟（科技腿命中仍按 5 分钟闭合桶门控）
 //       情绪游资-极致赔率 wash_fusion   → 由 washFusionLive 每 3s 独立推送，本服务不处理
@@ -22,6 +23,7 @@ const wsServer = require('../wsServer');
 const { notifyBuyPointFeishu, buildTechBuyStocks } = require('./buyPointNotifier');
 const { getBuyPointChecks } = require('./buySellDiagnose');
 const { getExtremeWinBuyPointChecks, MODE_EXTREME_WIN, MODE_ATTACK_DEFENSE, ATTACK_DEFENSE_BUY_CUTOFF_MINUTE, clearLiveTlineCache, clearTodayTlineCache } = require('./hotMoneyExtremeWin');
+const { BUY_TIME_MAX_MINUTE } = require('./buySellBacktest');
 const iceDelayBuy = require('./iceDelayBuy');
 const buyPointPreheat = require('./buyPointPreheat');
 const { logBuy } = require('./diagnosisLog');
@@ -35,6 +37,7 @@ const statePath = path.resolve(__dirname, '../data/buy_point_notify_state.json')
 // 各模式诊断间隔（分钟）：每分钟边界由 10s tick 命中一次
 const MODE_INTERVAL_MIN = {
   [strategyModeState.MODE_TECH_ATTACK]: 5,
+  [strategyModeState.MODE_HIGHEST_3D_GAIN]: 5, // 3日涨幅最大：与科技进攻同一 5 分钟桶（通用买点回测桶口径）
   [MODE_EXTREME_WIN]: 3,
   [MODE_ATTACK_DEFENSE]: 3,
 };
@@ -153,14 +156,15 @@ const isModeDue = (mode, now) => {
   return minute % interval === 0;
 };
 
-// 同一轮诊断内产出「科技进攻」可买个股（命中才调用，避免无命中时做全量榜单计算）
+// 同一轮诊断内产出「科技进攻 / 3日涨幅最大」可买个股（命中才调用，避免无命中时做全量榜单计算）
 // 2026-11-30 修复：诊断路径此前不复用页面 /top_gainers_by_market 的「先清分时缓存再重算」口径，
 //   复用了 stale/不完整的分时缓存时会把本应合格的候选（抗分歧缺失）误判掉，命中时卡片总显示无候选；
 //   现在与页面端点同口径：首轮无候选 → 清 live/today 分时缓存后重算一次；并把候选评估明细带回供日志记录
-const fetchTechStocks = async (techData) => {
+// opts.disableGainTie（2026-12-16）：「3日涨幅最大」模式选股不含「涨幅接近按抗分歧优先」（纯 highest_3d_gain 口径）
+const fetchTechStocks = async (techData, opts = {}) => {
   if (!techData || techData.allPassed !== true) return { result: null, stocks: [], reason: null };
   const attempt = async () => {
-    const result = await buildTechBuyStocks();
+    const result = await buildTechBuyStocks(opts);
     return { result, stocks: result.pickStocks || [], reason: result.stockEmptyReason || null };
   };
   try {
@@ -226,6 +230,11 @@ const runDiagnosis = async (mode) => {
         mode: MODE_ATTACK_DEFENSE,
       },
     };
+  }
+  if (mode === strategyModeState.MODE_HIGHEST_3D_GAIN) {
+    // 3日涨幅最大（2026-12-16）：与回测 highest_3d_gain 同口径——通用买点诊断下午截止 13:30，
+    // 不含快进快出两项检查（该模式无快进快出机制）
+    return getBuyPointChecks(null, true, true, BUY_TIME_MAX_MINUTE, { skipQuickOutChecks: true });
   }
   return getBuyPointChecks(null, true, true, 1400); // 科技进攻=快进快出类，下午截止 14:00；force=true
 };
@@ -380,15 +389,20 @@ const tickMode = async (mode, now) => {
     // 命中时在同一轮诊断内产出可买个股：科技腿走 3 日涨幅榜唯一候选；情绪游资腿由诊断结果自带 stocks
     let payloadData = data;
     let techStockResult = null;
+    // 3日涨幅最大（2026-12-16）：走科技进攻同一套 5 分钟桶 + 3 日涨幅榜候选流程，但不含
+    // 快进快出屏蔽 / 冰点转折延时买入（iceDelayBuy 为快进快出系列专属，回测纯 highest_3d_gain 无此机制）
+    const isPureGainMode = mode === strategyModeState.MODE_HIGHEST_3D_GAIN;
+    const isTechLikeMode = mode === strategyModeState.MODE_TECH_ATTACK || isPureGainMode;
     // 科技进攻 10s 兜底（2026-11-15 用户要求）：命中买点后如果候选股在 10s 内还没算完，
     // 先发一张不带候选股的命中卡片（WS + 飞书），后端继续计算，完成后补发完整卡片
     let bucketReserved = false;
-    if (mode === strategyModeState.MODE_TECH_ATTACK) {
+    if (isTechLikeMode) {
+      const useIceDelay = mode === strategyModeState.MODE_TECH_ATTACK;
       const provisionalEligible = bucket != null
         && data.allPassed === true
         && detectQuickOutBlock(data) == null
-        && !(iceDelayBuy.canTrigger(bucket) && iceDelayBuy.isIceTransition())
-        && !iceDelayBuy.shouldSuppressTech()
+        && (!useIceDelay
+          || (!(iceDelayBuy.canTrigger(bucket) && iceDelayBuy.isIceTransition()) && !iceDelayBuy.shouldSuppressTech()))
         && st.bucket !== bucket;
       let provisionalTimer = null;
       if (provisionalEligible) {
@@ -414,7 +428,7 @@ const tickMode = async (mode, now) => {
             .catch((e) => console.error('买点临时命中飞书发送失败:', e.message));
         }, remaining);
       }
-      const tech = await fetchTechStocks(data);
+      const tech = await fetchTechStocks(data, isPureGainMode ? { disableGainTie: true } : {});
       if (provisionalTimer) clearTimeout(provisionalTimer);
       techStockResult = tech.result;
       payloadData = {
@@ -620,7 +634,7 @@ const start = () => {
   loadLastNotifiedBucket();
   tick(); // 立即执行一次，启动即有数据
   timer = setInterval(tick, INTERVAL_MS);
-  console.log('买点诊断集中推送服务已启动（按模式间隔：科技进攻 5min / 情绪游资 3min / 攻防兼备 3min）');
+  console.log('买点诊断集中推送服务已启动（按模式间隔：科技进攻/3日涨幅最大 5min / 情绪游资 3min / 攻防兼备 3min）');
 };
 
 const stop = () => {

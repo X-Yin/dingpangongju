@@ -580,11 +580,6 @@
     "TotalShares": 763017000
   },
   {
-    "secu_code": "sz002685",
-    "secu_name": "华东重机",
-    "TotalShares": 1007690641
-  },
-  {
     "secu_code": "sh688372",
     "secu_name": "伟测科技",
     "TotalShares": 169078820
@@ -708,5 +703,15 @@
     "secu_code": "sh603011",
     "secu_name": "合锻智能",
     "TotalShares": 494414437
+  },
+  {
+    "secu_code": "sz002979",
+    "secu_name": "雷赛智能",
+    "TotalShares": 316076466
+  },
+  {
+    "secu_code": "sz300461",
+    "secu_name": "田中精机",
+    "TotalShares": 157538692
   }
 ]

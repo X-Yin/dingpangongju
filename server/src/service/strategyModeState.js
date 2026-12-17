@@ -17,6 +17,10 @@ const MODE_WASH_FUSION = 'wash_fusion_extreme_odds';
 // 冰点反弹-率先冲击5%（2026-11-28 用户新增）：买点由 iceReboundLive 常驻扫描（1 分钟诊断），
 //   卖点按通用卖点 + 低于成本价即卖（costLinePct=0）走 5 分钟时间桶诊断
 const MODE_ICE_REBOUND = 'ice_rebound';
+// 3日涨幅最大（2026-12-16 用户新增）：与回测页同名策略 highest_3d_gain 完全同口径——
+//   通用买点诊断（下午截止 13:30，非快进快出类）+ 3 日涨幅榜唯一候选选股（不含快进快出「涨幅接近按抗分歧优先」），
+//   卖点 = 通用 7 条件 + 盘中大跌强卖，不含快进快出次日 10:00 强卖
+const MODE_HIGHEST_3D_GAIN = 'highest_3d_gain';
 const statePath = path.resolve(__dirname, '../data/strategy_mode.json');
 
 const MODE_MULTI = 'multi_mode'; // 前端「多选模式」下拉显示标记（非真实模式，仅本地展示用）
@@ -26,6 +30,7 @@ const normalize = (value) => {
   if (value === MODE_ATTACK_DEFENSE) return MODE_ATTACK_DEFENSE;
   if (value === MODE_WASH_FUSION) return MODE_WASH_FUSION;
   if (value === MODE_ICE_REBOUND) return MODE_ICE_REBOUND;
+  if (value === MODE_HIGHEST_3D_GAIN) return MODE_HIGHEST_3D_GAIN;
   return MODE_TECH_ATTACK;
 };
 
@@ -105,6 +110,7 @@ module.exports = {
   MODE_TECH_ATTACK,
   MODE_WASH_FUSION,
   MODE_ICE_REBOUND,
+  MODE_HIGHEST_3D_GAIN,
   MODE_MULTI,
   getMode,
   getModes,

@@ -2943,5 +2943,10 @@ exports.default = [
         "blockName": "光通信",
         "code": "sz301661",
         "name": "C猎奇"
+    },
+    {
+        "blockName": "灵巧手",
+        "code": "sz002979",
+        "name": "雷赛智能"
     }
 ]

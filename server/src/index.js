@@ -24,6 +24,7 @@ const { getBlockData, getBlocksRealtimeData, refreshBlockData, getTopAndBottomBl
 const { getJingJiaQiangChouData } = require('./service/jingjiaqiangchou');
 const { getKaiPanZhuDongData, getKaiPanHighChangeStocks } = require('./service/kaipanzhudong');
 const { getRiHanData, refreshRiHanData } = require('./service/rihan');
+const { getUsPerpDarkSnapshot } = require('./service/usStockPerp');
 const { getKaiPanXiaCuoData } = require('./service/kaipanxiacuo');
 const { getAmountHistory, getAmountDayHistory, updateAmountDayHistory, fetchMarketTotalAmountYi } = require('./service/amount');
 const { getAllEmotionData, getAllIndexKlineData, updateCurrentEmotionData, updateCurrentTechIndexData, getAllTechIndexData, getTechEmotionIntraday, getLatestTechEmotion, forceRecordTechEmotionIntraday, markTechIndexIce, getTechEmotionIntraday5Day } = require('./service/emotion');
@@ -105,7 +106,7 @@ const { getRiskScoreHistory, calculateAndSaveRiskScore } = require('./service/ma
 const { fetchThsBatchQuotes } = require('./service/themeMonitor');
 const { analyzeMonitorStocks } = require('./service/strongAndWeakStock');
 const { getAvailableDates, getSnapshotData, getLatestSnapshotDate, saveDailySnapshots, aggregateByInterval } = require('./service/fundSnapshot');
-const { getAllFupanNotes, getFupanNoteByDate, saveFupanNote, deleteFupanNote, getIndexTlineByDate, getPersonalFeelings, savePersonalFeelings, getMarketSnapshot, getTodayPlan, saveTodayPlan } = require('./service/fupan');
+const { getAllFupanNotes, getFupanNoteByDate, saveFupanNote, deleteFupanNote, getIndexTlineByDate, getPersonalFeelings, savePersonalFeelings, getTradingReflections, saveTradingReflection, getMarketSnapshot, getTodayPlan, saveTodayPlan } = require('./service/fupan');
 const { listDataFiles, readDataFile, readDataFilesBatch, getAliases, saveAliases, setAlias, getHiddenPaths, setHiddenPath } = require('./service/dataCenter');
 const { runDisasterRecoveryCheck } = require('./service/disasterRecovery');
 const { getStrategyRecords, markStrategyRead, markAllStrategiesRead, getStrategyDefinitions, mockStrategySignal, startStrategyPolling } = require('./service/strategy');
@@ -120,7 +121,7 @@ const { getTrainingCampDates, loadTrainingCampData, getTrainingCampGroups, saveT
 // 训练营买卖点诊断（与线上同一套逻辑，2026-12-06）
 const { getTrainingCampBuySignals, getTrainingCampBuyDiagnosis, diagnoseTrainingCampSell } = require('./service/trainingCampDiagnose');
 const beijingToday = () => new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10).replace(/-/g, ''); // 北京今天 YYYYMMDD
-const { runRangeBacktest, STRATEGIES, readCachedBacktest, writeCachedBacktest, attachHoldingDays, attachBuyDayReturn, getStockRecentReports, queryLiveIndexGate } = require('./service/buySellBacktest');
+const { runRangeBacktest, STRATEGIES, readCachedBacktest, writeCachedBacktest, attachHoldingDays, attachBuyDayReturn, getStockRecentReports, queryLiveIndexGate, BUY_TIME_MAX_MINUTE } = require('./service/buySellBacktest');
 const { startRandomSim, getRandomSimStatus, getRandomSimDetail } = require('./service/randomSim');
 const { generateReport, ensureLatestReport, getReportById, listReports, getTrendDiagnosisRanges } = require('./service/backtestReport');
 const { getAttackDefenseScore } = require('./service/attackDefenseScore');
@@ -903,6 +904,19 @@ app.post('/refresh_rihan_data', async (req, res) => {
     res.json({ success: true, data: result });
   } catch (e) {
     res.status(500).json({ success: false, message: e.message });
+  }
+});
+
+// 美股暗盘（永续）监控快照（2026-12-16 用户新增）：20 只美股的前一日收盘 / 夜盘 / 永续
+//   三个价格与三个涨幅，数据源 coinglass；refresh=1 绕过 15s TTL 缓存强制重拉
+app.get('/us_perp_dark_snapshot', async (req, res) => {
+  try {
+    const refresh = req.query?.refresh === '1' || req.query?.refresh === 'true';
+    const data = await getUsPerpDarkSnapshot(refresh);
+    res.json(data);
+  } catch (error) {
+    console.error('获取美股暗盘快照失败:', error);
+    res.status(500).json({ success: false, message: error.message || '获取失败' });
   }
 });
 
@@ -2177,7 +2191,7 @@ app.get('/premium_diagnosis', async (req, res) => {
 // 单个股票卖点诊断
 //   - 优先按持仓显式设置的统一卖点策略 sellStrategy（2026-11-01 用户要求）：
 //       tech_attack 科技进攻 | extreme_win_pro 极致胜率顺周期 | extreme_win_reverse 极致胜率逆周期
-//       first_board_wash 首板起爆 | second_board_wash 二板起爆
+//       first_board_wash 首板起爆 | second_board_wash 二板起爆 | highest_3d_gain 3日涨幅最大（2026-12-16）
 //   - 未设置时沿用原逻辑（mode + cycle）：
 //       mode='hot_money_extreme_win' 走「情绪游资-极致胜率」11 条龙头战法卖点；
 //       mode='attack_defense' 按持仓股是否属于自选股科技股范围分流：科技股走科技卖点诊断，其余走龙头卖点诊断
@@ -2204,6 +2218,10 @@ app.post('/check_single_stock_sell_point', async (req, res) => {
     } else if (sellStrategy === 'ice_rebound' || mode === strategyModeState.MODE_ICE_REBOUND) {
       // 冰点反弹-率先冲击5%（2026-11-28 用户要求）：通用卖点 + 低于成本价即卖（costLinePct=0）+ 禁用竞价低开自救
       result = await checkSingleStockSellPoint(code, costPrice, { costLinePct: 0, disableCostLineSelfRescue: true });
+    } else if (sellStrategy === 'highest_3d_gain' || mode === strategyModeState.MODE_HIGHEST_3D_GAIN) {
+      // 3日涨幅最大（2026-12-16 用户要求）：通用 7 条件卖点 + 盘中大跌强卖（全部隔夜持仓无条件生效），
+      // 不含快进快出强卖（次日 10:00 强卖不适用）——与回测 highest_3d_gain 卖点体系完全一致
+      result = await checkSingleStockSellPoint(code, costPrice, { disableQuickOut: true, alwaysCrashSell: true });
     } else if (mode === strategyModeState.MODE_WASH_FUSION) {
       // 情绪游资-极致赔率：未显式指定卖点策略的持仓按首板起爆（五条）兜底
       result = await checkFirstBoardWashSellPointDetailed(code, costPrice, buyDate || null);
@@ -2297,6 +2315,10 @@ app.post('/buy_point_checks', async (req, res) => {
     const refresh = req.body?.refresh === true || req.body?.refresh === 1 || req.body?.refresh === '1';
     const force = req.body?.force === true || req.body?.force === 1 || req.body?.force === '1';
     const compute = async () => {
+      if (mode === strategyModeState.MODE_HIGHEST_3D_GAIN) {
+        // 3日涨幅最大（2026-12-16）：与回测 highest_3d_gain 同口径——下午截止 13:30、不含快进快出两项检查
+        return getBuyPointChecks(targetDate, refresh, force, BUY_TIME_MAX_MINUTE, { skipQuickOutChecks: true });
+      }
       if (mode === MODE_ATTACK_DEFENSE) {
         const [techRes, ewRes] = await Promise.all([
           getBuyPointChecks(targetDate, refresh, force, 1400), // 科技进攻=快进快出类，下午截止 14:00
@@ -2355,17 +2377,21 @@ app.post('/buy_point_stocks', async (req, res) => {
 });
 
 // 开盘实战页：自选股 3 日涨幅榜（创业板+主板 / 科创板 分列，含实时抗分歧与买点资格 + 双指数斜率门禁）
+//   mode='highest_3d_gain' 时唯一买点候选不含「涨幅接近按抗分歧优先」（纯 highest_3d_gain 选股口径）
 app.post('/top_gainers_by_market', async (req, res) => {
   try {
     // limit：每市场最大条数，缺省 5（开盘实战页）；优选个股全量展示时传较大的值
     const targetDate = req.body?.targetDate;
     const limit = req.body?.limit;
+    const mode = req.body?.mode;
     // 2026-11-14 用户要求：候选股列表永远真实重算，不走任何缓存 / 收盘冻结（前端已固定 force 轮询）
     // 2026-11-16 补充：清掉 stock.js 底层实时分时缓存 + extremeWinScores 中层分时缓存（虽然 getTopGainersByMarket
     //   的 TTL 已被移除，但 buildTopGainersByMarket 内部拉抗分歧还要走分时，必须清干净）
     clearLiveTlineCache();
     clearTodayTlineCache();
-    const result = await getTopGainersByMarket(targetDate, limit);
+    const result = await getTopGainersByMarket(targetDate, limit, {
+      disableGainTie: mode === strategyModeState.MODE_HIGHEST_3D_GAIN,
+    });
     res.json(result);
   } catch (error) {
     console.error('获取自选股涨幅榜失败:', error);
@@ -4356,6 +4382,39 @@ app.post('/fupan/personal_feelings', (req, res) => {
     }
   } catch (error) {
     console.error('保存个人感受记录失败:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// 盘中反思弹窗：固定问题答案的读取与保存（每20分钟弹出一次，按日期+时段存储）
+app.get('/fupan/trading_reflections', (req, res) => {
+  try {
+    const { date, time } = req.query;
+    if (!date) {
+      return res.status(400).json({ success: false, message: '缺少 date 参数' });
+    }
+    const data = getTradingReflections(date, time);
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('获取盘中反思记录失败:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.post('/fupan/trading_reflections', (req, res) => {
+  try {
+    const { date, time, answers } = req.body;
+    if (!date) {
+      return res.status(400).json({ success: false, message: '缺少 date 参数' });
+    }
+    const result = saveTradingReflection({ date, time, answers: answers || {} });
+    if (result.success) {
+      res.json({ success: true, data: { date: result.date, time: result.time, answers: result.answers } });
+    } else {
+      res.status(500).json({ success: false, message: result.error });
+    }
+  } catch (error) {
+    console.error('保存盘中反思记录失败:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 });

@@ -1,6 +1,25 @@
 .rihan-simple-card {
   height: auto !important;
 
+  // 标题栏右上角动作区：美股暗盘按钮 + 刷新按钮
+  .rihan-extra-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  // 美股暗盘按钮：与板块涨跌幅卡片「情绪周期」按钮（block-ranking-strength-btn）完全一致的样式
+  .us-perp-dark-btn {
+    height: 24px;
+    min-width: 76px;
+    padding: 0 4px;
+    font-size: 12px;
+
+    .ant-btn-icon {
+      margin-inline-end: 2px;
+    }
+  }
+
   .rihan-simple-grid {
     display: flex;
     gap: 6px;
@@ -30,6 +49,157 @@
         font-size: 12px;
         font-weight: 700;
         opacity: 0.8;
+      }
+    }
+  }
+}
+
+// ==================== 美股暗盘（永续）弹窗 ====================
+.us-perp-dark-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  .us-perp-dark-updated {
+    font-size: 12px;
+    font-weight: 400;
+    color: #999;
+  }
+}
+
+.us-perp-dark-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+
+  .us-perp-dark-hint {
+    font-size: 11px;
+    color: #999;
+  }
+
+  .us-perp-dark-refresh {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: #2563eb;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+}
+
+.us-perp-dark-head {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.1fr) repeat(3, 1fr);
+  gap: 24px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #12213a;
+  background: rgba(18, 33, 58, 0.05);
+  border-radius: 8px;
+  user-select: none;
+  -webkit-user-select: none;
+
+  // 列标题与数据列居中对齐（首列左对齐）；数据列标题可点击排序
+  span:not(:first-child) {
+    text-align: center;
+  }
+
+  .us-perp-dark-sort {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+
+    &:hover {
+      color: #2563eb;
+    }
+
+    &.sorted {
+      color: #2563eb;
+    }
+  }
+}
+
+.us-perp-dark-body {
+  max-height: 56vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(18, 33, 58, 0.18);
+    border-radius: 3px;
+  }
+}
+
+.us-perp-dark-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.1fr) repeat(3, 1fr);
+  gap: 24px;
+  align-items: center;
+  padding: 6px 12px;
+  border-bottom: 1px solid rgba(18, 33, 58, 0.06);
+
+  &:hover {
+    background: rgba(18, 33, 58, 0.03);
+  }
+
+  .us-perp-dark-name {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    overflow: hidden;
+
+    .sym {
+      font-size: 13px;
+      font-weight: 800;
+      color: #12213a;
+      font-family: 'SF Mono', 'JetBrains Mono', Monaco, Consolas, monospace;
+    }
+
+    .cname {
+      font-size: 11px;
+      color: #888;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  // 每列价格与涨幅紧挨展示、列内居中，列间由 grid gap 拉开间距
+  .us-perp-dark-cell {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+    font-family: 'SF Mono', 'JetBrains Mono', Monaco, Consolas, monospace;
+
+    .p {
+      font-size: 12px;
+      font-weight: 700;
+      color: #12213a;
+    }
+
+    .pct {
+      font-size: 12px;
+      font-weight: 800;
+
+      &.up {
+        color: #e11d48;
+      }
+
+      &.down {
+        color: #059669;
       }
     }
   }

@@ -3953,5 +3953,12 @@
     "marketValue": 25794450000,
     "circulatingMarketValue": 4287044155,
     "updatedAt": "2026-12-14 09:21:49"
+  },
+  {
+    "code": "sz002297",
+    "name": "博云新材",
+    "marketValue": 7536328369,
+    "circulatingMarketValue": 7536328369,
+    "updatedAt": "2026-12-17 09:05:33"
   }
 ]

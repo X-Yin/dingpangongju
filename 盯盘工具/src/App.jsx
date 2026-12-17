@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Layout, Menu, Button, Modal, ColorPicker, Select, Tooltip, Switch } from 'antd';
-import { DesktopOutlined, AppstoreOutlined, MenuFoldOutlined, MenuUnfoldOutlined, BookOutlined, CoffeeOutlined, StockOutlined, AreaChartOutlined, FileTextOutlined, CalendarOutlined, BarChartOutlined, GlobalOutlined, BellOutlined, AlertOutlined, ThunderboltOutlined, BgColorsOutlined, CheckOutlined, WarningOutlined, HistoryOutlined, RobotOutlined, RocketOutlined, TrophyOutlined, FireOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
+import { DesktopOutlined, AppstoreOutlined, MenuFoldOutlined, MenuUnfoldOutlined, BookOutlined, CoffeeOutlined, StockOutlined, AreaChartOutlined, FileTextOutlined, CalendarOutlined, BarChartOutlined, GlobalOutlined, AlertOutlined, ThunderboltOutlined, BgColorsOutlined, CheckOutlined, WarningOutlined, HistoryOutlined, RobotOutlined, RocketOutlined, TrophyOutlined, FireOutlined, SafetyCertificateOutlined, QuestionCircleOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import { local_ip } from './constant';
 import { getThemeColor } from './utils/theme';
@@ -17,7 +17,6 @@ import FloatingStockViewer from './components/FloatingStockViewer';
 import FloatingActiveProbe from './components/FloatingActiveProbe';
 import DebugPanel from './components/DebugPanel';
 import GlobalAnalysis from './components/GlobalAnalysis';
-import MajorEventReminder from './components/MajorEventReminder';
 import PersonalFeelingModal from './components/PersonalFeelingModal';
 import ClosePipeline from './components/ClosePipeline';
 import GlobalDiagnosisAlert from './components/GlobalDiagnosisAlert';
@@ -25,6 +24,7 @@ import BlockStrengthAlert from './components/BlockStrengthAlert';
 import MarketSurgeAlert from './components/MarketSurgeAlert';
 import MarketDiveAlert from './components/MarketDiveAlert';
 import PeriodThinkingReminder from './components/PeriodThinkingReminder';
+import TradingReflectionModal, { TRADING_REFLECTION_OPEN } from './components/TradingReflectionModal';
 import dayjs from 'dayjs';
 import './App.scss';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -615,7 +615,6 @@ function App() {
   const [globalAnalysisBlinking, setGlobalAnalysisBlinking] = useState(false);
   const [todayPlanVisible, setTodayPlanVisible] = useState(false);
   const [todayPlanModified, setTodayPlanModified] = useState(false);
-  const [majorEventReminderVisible, setMajorEventReminderVisible] = useState(false);
   // debug 调试开关：开启后在右侧「看股」下方显示 debug 悬浮按钮
   const [debugEnabled, setDebugEnabled] = useState(false);
   const [timerId, setTimerId] = useState(null);
@@ -1527,11 +1526,11 @@ function App() {
                 今日计划
               </Button>
               <Button
-                icon={<BellOutlined />}
-                onClick={() => setMajorEventReminderVisible(true)}
-                className="major-event-btn"
+                icon={<QuestionCircleOutlined />}
+                onClick={() => window.dispatchEvent(new CustomEvent(TRADING_REFLECTION_OPEN))}
+                className="core-question-btn"
               >
-                大事提醒
+                核心提问
               </Button>
               <span className="debug-switch">
                 <Switch
@@ -1613,21 +1612,6 @@ function App() {
         <TodayPlan onModifiedChange={setTodayPlanModified} />
       </Modal>
       <Modal
-        title={<span><BellOutlined style={{ color: getThemeColor(), marginRight: '8px' }} />大事提醒</span>}
-        open={majorEventReminderVisible}
-        onCancel={() => setMajorEventReminderVisible(false)}
-        footer={null}
-        width={1200}
-        centered
-        destroyOnClose
-        bodyStyle={{
-          maxHeight: '800px',
-          overflowY: 'auto'
-        }}
-      >
-        <MajorEventReminder />
-      </Modal>
-      <Modal
         title={<span><WarningOutlined style={{ color: '#fa8c16', marginRight: '8px' }} />今日买点命中已屏蔽</span>}
         open={!!buyPointBlockedInfo}
         onCancel={() => setBuyPointBlockedInfo(null)}
@@ -1665,6 +1649,8 @@ function App() {
       <MarketDiveAlert />
       {/* 周期思考提醒：每个交易日 14:30（Debug 可改）弹出，思考当下周期与是否提前拿先手 */}
       <PeriodThinkingReminder />
+      {/* 盘中反思弹窗：交易日交易时间每 20 分钟弹出一次，4 个固定问题答案保存到后端 */}
+      <TradingReflectionModal />
       {/* 专注交易（/opening_battle）下同样展示右侧悬浮组件（监控 / 个股） */}
       {location.pathname !== '/training_camp' && <FloatingMonitorAlarm />}
       {location.pathname !== '/training_camp' && <FloatingStockViewer />}

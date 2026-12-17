@@ -15,7 +15,7 @@ import { createChart, ColorType, LineStyle } from 'lightweight-charts';
 import StockKLineModal from '../../components/StockKLineModal';
 import StrategyRuleModal from '../../components/StrategyRuleModal';
 import { createPortal } from 'react-dom';
-import { useStrategyMode, useStrategyModes, setStrategyMode, getStrategyMode, STRATEGY_MODE_OPTIONS, MULTI_CHECKABLE_OPTIONS, MODE_EXTREME_WIN, MODE_ATTACK_DEFENSE, MODE_WASH_FUSION, MODE_ICE_REBOUND, MODE_MULTI, getStrategyModes, cacheStrategyModes, setStrategyModes, refreshModesFromBackend } from '../../utils/strategyMode';
+import { useStrategyMode, useStrategyModes, setStrategyMode, getStrategyMode, STRATEGY_MODE_OPTIONS, MULTI_CHECKABLE_OPTIONS, MODE_EXTREME_WIN, MODE_ATTACK_DEFENSE, MODE_WASH_FUSION, MODE_ICE_REBOUND, MODE_HIGHEST_3D_GAIN, MODE_MULTI, getStrategyModes, cacheStrategyModes, setStrategyModes, refreshModesFromBackend } from '../../utils/strategyMode';
 import { subscribeBuyPointPush, subscribeSellPointPush, subscribeWashFusionCandidatesPush, subscribeWashFusionBuyPush, subscribeIceReboundCandidatesPush, subscribeIceReboundBuyPush, fetchStrategyModes } from '../../utils/buyPointWs';
 import ThemeColorModal from './components/ThemeColorModal';
 import { DEFAULT_THEME_COLOR, buildDiyVars, hasDiyFields } from './utils/themeColor';
@@ -728,6 +728,7 @@ const MultiModeModal = ({ open, onClose, onSaved }) => {
 
 // 单个模式的股票列表模块（按传入 mode 独立取数 / 渲染）：
 //   tech_attack            → 科技进攻 · 3日涨幅榜
+//   highest_3d_gain        → 3日涨幅最大 · 3日涨幅榜（选股不含「涨幅接近按抗分歧优先」，与回测 highest_3d_gain 同口径）
 //   hot_money_extreme_win  → 情绪游资-极致胜率 · 龙头列表（顺周期 + 逆周期）
 //   attack_defense         → 攻防兼备 · 涨幅榜 / 龙头列表（双列并示）
 //   wash_fusion_extreme_odds → 情绪游资-极致赔率 · 首板/二板候选池
@@ -735,6 +736,7 @@ const MultiModeModal = ({ open, onClose, onSaved }) => {
 // 开盘实战模式 → 回测页策略 id（策略说明弹窗复用回测页内容，2026-11-04）
 const HELP_STRATEGY_MAP = {
   tech_attack: 'highest_3d_gain',
+  [MODE_HIGHEST_3D_GAIN]: 'highest_3d_gain',
   attack_defense: 'highest_3d_gain',
   hot_money_extreme_win: 'hot_money_extreme_win',
   wash_fusion_extreme_odds: 'wash_fusion_extreme_odds',
@@ -766,6 +768,9 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
   const isDefense = mode === MODE_ATTACK_DEFENSE;
   const isWashFusion = mode === MODE_WASH_FUSION;
   const isIceRebound = mode === MODE_ICE_REBOUND;
+  // 3日涨幅最大（2026-12-16）：候选列表与科技进攻同源（3 日涨幅榜），但唯一买点候选
+  // 不含「涨幅接近按抗分歧优先」（由 mode 参数通知后端关闭），选股口径对齐回测 highest_3d_gain
+  const isPureGain = mode === MODE_HIGHEST_3D_GAIN;
   // 策略说明弹窗：当前打开的说明所对应的回测策略 id（null 表示关闭）
   const [helpStrategy, setHelpStrategy] = useState(null);
   // 2026-11-14 用户要求：候选股列表卡片不走任何本地缓存，进入页面即实时请求最新数据
@@ -868,7 +873,8 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
     }
     if (!isExtreme) {
       tasks.push(
-        axios.post(`/top_gainers_by_market`, { limit: 10, force: refreshFlag })
+        // mode 透传后端：「3日涨幅最大」模式下唯一买点候选不含「涨幅接近按抗分歧优先」（其余模式忽略）
+        axios.post(`/top_gainers_by_market`, { limit: 10, force: refreshFlag, mode })
           .then((res) => {
             setData(res.data?.data || null);
           })
@@ -1341,12 +1347,17 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
       )}
       <div className="ob-module-header">
         <div className="ob-module-title" title={
-          isExtreme ? '情绪游资-极致胜率 · 龙头列表' : isDefense ? '攻防兼备 · 涨幅榜 / 龙头列表' : '自选股 · 3日涨幅前十'
+          isExtreme ? '情绪游资-极致胜率 · 龙头列表'
+            : isDefense ? '攻防兼备 · 涨幅榜 / 龙头列表'
+              : isPureGain ? '3日涨幅最大 · 3日涨幅榜（选股与回测 highest_3d_gain 同口径）'
+                : '自选股 · 3日涨幅前十'
         }>
           <CrownOutlined className="ob-module-icon" />
           <span>{multiLabel
-            ? (isExtreme ? multiLabel : `${multiLabel} · ${isDefense ? '涨幅榜/龙头' : '3日涨幅前十'}`)
-            : isExtreme ? '情绪游资-极致胜率' : isDefense ? '涨幅榜/龙头' : '自选股 · 3日涨幅前十'}</span>
+            ? (isExtreme
+              ? multiLabel
+              : `${multiLabel} · ${isDefense ? '涨幅榜/龙头' : isPureGain ? '3日涨幅榜' : '3日涨幅前十'}`)
+            : isExtreme ? '情绪游资-极致胜率' : isDefense ? '涨幅榜/龙头' : isPureGain ? '3日涨幅最大' : '自选股 · 3日涨幅前十'}</span>
           <Tooltip title="策略说明">
             <QuestionCircleOutlined
               className="ob-help-icon"
@@ -1609,7 +1620,9 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
         open={!!helpStrategy}
         onClose={() => setHelpStrategy(null)}
         strategy={helpStrategy}
-        label={STRATEGY_MODE_OPTIONS.find((o) => o.value === (helpStrategy === 'highest_3d_gain' ? 'tech_attack' : helpStrategy))?.label || ''}
+        // 说明弹窗标签按当前模式取（helpStrategy 恒为 HELP_STRATEGY_MAP[mode]）：科技进攻与
+        // 「3日涨幅最大」都映射到回测策略 highest_3d_gain，按模式区分展示名
+        label={STRATEGY_MODE_OPTIONS.find((o) => o.value === mode)?.label || ''}
       />
     </div>
   );
@@ -1738,13 +1751,17 @@ const buildBuyModeView = (m, d) => {
   const quickOutHint = (isDefense ? (d?.tech?.checks || []) : (d?.checks || []))
     .find((c) => c.id === 'quick_out_buy_hint')?.value;
   const isQuickOutDay = typeof quickOutHint === 'string' && quickOutHint.includes('快进快出');
+  const isPureGain = m === MODE_HIGHEST_3D_GAIN;
   const posHints = [];
   if (!isExtreme) {
     posHints.push({
       ew: false,
-      text: `📦 科技进攻建议仓位：${isQuickOutDay
-        ? '半仓（50%）——快进快出日：首次买入半仓，次日买点再次触发时补足第二份半仓，该笔次日 10:00 强卖'
-        : '全仓（100%）——普通买入日'}${isDefense ? '；两策略同时触发时科技进攻（快进快出）优先' : ''}`,
+      text: isPureGain
+        // 3日涨幅最大（2026-12-16）：全仓单持仓，不含快进快出半仓 / 强卖机制（与回测 highest_3d_gain 一致）
+        ? '📦 3日涨幅最大建议仓位：全仓（100%）——普通单股策略，买点触发时买入 3 日涨幅最大的一只自选科技股'
+        : `📦 科技进攻建议仓位：${isQuickOutDay
+          ? '半仓（50%）——快进快出日：首次买入半仓，次日买点再次触发时补足第二份半仓，该笔次日 10:00 强卖'
+          : '全仓（100%）——普通买入日'}${isDefense ? '；两策略同时触发时科技进攻（快进快出）优先' : ''}`,
     });
   }
   if (isExtreme || isDefense) {

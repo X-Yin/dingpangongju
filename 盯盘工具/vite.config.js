@@ -167,6 +167,7 @@ const BACKEND_PREFIXES = [
   'update_stock_position_sell_strategy',
   'update_stock_position_weight',
   'update_timeline_event',
+  'us_perp_dark_snapshot',
   'wash_fusion_extreme_odds_snapshot',
 ];
 

@@ -1,22 +1,32 @@
 [
   {
-    "id": "sh688361_1797300490781_gu94",
-    "code": "sh688361",
-    "name": "中科飞测",
-    "buyDate": "2026-12-15",
-    "buyTime": "10:08",
-    "weight": 50,
-    "costPrice": 321.3,
+    "id": "sz300394_1797471131034_lbwd",
+    "code": "sz300394",
+    "name": "天孚通信",
+    "buyDate": "2026-12-17",
+    "buyTime": "09:32",
+    "weight": 25,
+    "costPrice": 156.31,
     "sellStrategy": "ice_rebound"
   },
   {
-    "id": "sh688200_1797301191624_c7c0",
-    "code": "sh688200",
-    "name": "华峰测控",
-    "buyDate": "2026-12-15",
-    "buyTime": "10:19",
-    "weight": 50,
-    "costPrice": 260.36,
+    "id": "sh688025_1797485142304_itfn",
+    "code": "sh688025",
+    "name": "杰普特",
+    "buyDate": "2026-12-17",
+    "buyTime": "13:25",
+    "weight": 25,
+    "costPrice": 343.92,
+    "sellStrategy": "ice_rebound"
+  },
+  {
+    "id": "sh600839_1797487092775_hk6q",
+    "code": "sh600839",
+    "name": "四川长虹",
+    "buyDate": "2026-12-17",
+    "buyTime": "13:58",
+    "weight": 25,
+    "costPrice": 6.76,
     "sellStrategy": "ice_rebound"
   }
 ]

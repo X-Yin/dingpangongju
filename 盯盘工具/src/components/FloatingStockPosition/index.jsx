@@ -43,6 +43,8 @@ const ALERT_THRESHOLD = 0.15;
 //   该选择只决定卖点诊断走哪套规则；未设置时后端按当前全局策略模式回退。
 const SELL_STRATEGY_OPTIONS = [
   { value: 'tech_attack', label: '科技进攻' },
+  // 3日涨幅最大（2026-12-16 用户要求）：通用 7 条件卖点 + 盘中大跌强卖，不含快进快出强卖（与回测 highest_3d_gain 一致）
+  { value: 'highest_3d_gain', label: '3日涨幅最大' },
   { value: 'extreme_win_pro', label: '极致胜率顺周期' },
   { value: 'extreme_win_reverse', label: '极致胜率逆周期' },
   { value: 'first_board_wash', label: '首板起爆' },

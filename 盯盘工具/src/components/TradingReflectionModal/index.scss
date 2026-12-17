@@ -1,0 +1,78 @@
+// 盘中反思弹窗样式：4 个固定问题，每个问题下方带输入框
+.trading-reflection-modal {
+  .trm-question-block {
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: rgba(var(--theme-color-rgb, 22, 119, 255), 0.04);
+    border: 1px solid rgba(var(--theme-color-rgb, 22, 119, 255), 0.12);
+
+    & + & {
+      margin-top: 12px;
+    }
+  }
+
+  .trm-question-text {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: #1f2937;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .trm-chip-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .trm-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 26px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.6);
+    background: #fff;
+    border: 1px solid #d9d9d9;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: all 0.2s;
+
+    &:hover {
+      border-color: var(--theme-color, #1890ff);
+      color: var(--theme-color, #1890ff);
+    }
+
+    &--active {
+      color: #fff;
+      background: var(--theme-color, #1890ff);
+      border-color: var(--theme-color, #1890ff);
+
+      &:hover {
+        color: #fff;
+      }
+    }
+  }
+
+  .trm-field + .trm-field {
+    margin-top: 10px;
+  }
+
+  .trm-field-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.55);
+    margin-bottom: 4px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .trm-question-block .ant-input {
+    margin-top: 8px;
+  }
+}

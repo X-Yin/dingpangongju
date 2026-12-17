@@ -1,151 +1,71 @@
 [
   {
-    "id": "f13144d4819b5b51",
-    "time": "2026-12-15 09:30:49",
+    "id": "3ba62c511be3a06f",
+    "time": "2026-12-17 09:30:19",
+    "read": false,
+    "strategyId": "high_open_max_half_position",
+    "title": "⚠️ 高开最多半仓",
+    "description": "9:30 开盘 创业板指高开 +0.67%、科创50高开 +0.57%（>0.5%）。\n大A惯例高开容易低走，此时如果开盘想要加仓，最多只能买单半仓，分摊到两个个股身上就是各自1/4仓位。最后等到收盘的时候再视情况是否要把剩下的仓位加上。",
+    "severity": "high",
+    "isBullish": false
+  },
+  {
+    "id": "93536c38a4bd0414",
+    "time": "2026-12-17 09:35:20",
+    "read": false,
+    "strategyId": "volume_price_surge",
+    "title": "✅ 量价齐升",
+    "description": "成交量放大 <strong>273亿</strong>（≥100亿），资金净流入7.5→23.0亿（≥10亿，流入增加），创业板5分钟上涨0.47%。量价资金三者共振，多方占优。",
+    "severity": "medium",
+    "isBullish": true
+  },
+  {
+    "id": "fe0fccafeefde635",
+    "time": "2026-12-17 09:35:20",
+    "read": false,
+    "strategyId": "opening_net_inflow",
+    "title": "✅ 开盘资金未明显流出-市场或有回暖",
+    "description": "开盘 5min 资金净流入 <strong>+15.5亿</strong>，按照历史规律，当天大概率大盘会回暖，可以适当出手。",
+    "severity": "medium",
+    "isBullish": true
+  },
+  {
+    "id": "4c66fe00c502f274",
+    "time": "2026-12-17 09:46:27",
     "read": false,
     "strategyId": "volume_shrink_stagnation",
     "title": "📉 放量后缩量滞涨",
-    "description": "成交量从高位 <strong>-38亿</strong> 回落至 <strong>-372亿</strong>，指数开始滞涨，需警惕回落风险。",
+    "description": "成交量从高位 <strong>340亿</strong> 回落至 <strong>229亿</strong>，指数开始滞涨，需警惕回落风险。",
     "severity": "medium",
     "isBullish": false
   },
   {
-    "id": "f53ef4812b409831",
-    "time": "2026-12-15 09:40:56",
-    "read": false,
-    "strategyId": "outflow_fake_rally",
-    "title": "⚠️ 资金流出但指数上涨-诱多信号",
-    "description": "主力资金净流出扩大（-70.5亿 → -76.4亿），但创业板/科创板指数仍在上涨，可能是诱多信号，注意风险。",
-    "severity": "high",
-    "isBullish": false
-  },
-  {
-    "id": "14130453f7a1c091",
-    "time": "2026-12-15 10:11:19",
-    "read": false,
-    "strategyId": "overnight_crisis_escape",
-    "title": "⚠️ 隔夜危机跑路-冲高清仓机会",
-    "description": "隔夜危机背景下，开盘科技股直线拉升，但主力资金持续净流出，量价背离，是冲高清仓的机会。<br/>• 主力资金净流入 <strong>-183.1亿</strong>（净流出）<br/>• 科技分时情绪 -13.3 → -11.3（上升 2.0）<br/>• 本提醒每 10 分钟重复一次直至 11:00；若 5 分钟内主力净流入 ≥20亿 且成交量增加 ≥100亿（资金回流）则暂停，之后连续 10 分钟成交量持续萎缩则恢复提醒<br/>• 当前为科技股虚拉、主力资金出货，建议冲高清仓避险",
-    "severity": "high",
-    "isBullish": false
-  },
-  {
-    "id": "15d8d9a32f81a932",
-    "time": "2026-12-15 10:21:21",
-    "read": false,
-    "strategyId": "overnight_crisis_escape",
-    "title": "⚠️ 隔夜危机跑路-冲高清仓机会",
-    "description": "隔夜危机背景下，开盘科技股直线拉升，但主力资金持续净流出，量价背离，是冲高清仓的机会。<br/>• 主力资金净流入 <strong>-199.2亿</strong>（净流出）<br/>• 科技分时情绪 -13.2 → -9.2（上升 4.0）<br/>• 本提醒每 10 分钟重复一次直至 11:00；若 5 分钟内主力净流入 ≥20亿 且成交量增加 ≥100亿（资金回流）则暂停，之后连续 10 分钟成交量持续萎缩则恢复提醒<br/>• 当前为科技股虚拉、主力资金出货，建议冲高清仓避险",
-    "severity": "high",
-    "isBullish": false
-  },
-  {
-    "id": "7a43ba57dbe95f25",
-    "time": "2026-12-15 10:30:32",
+    "id": "0b0432c6c05b97bc",
+    "time": "2026-12-17 13:24:14",
     "read": false,
     "strategyId": "inflow_rise_volume_shrink",
     "title": "⚠️ 资金流入&指数上涨但严重缩量-量价背离",
-    "description": "资金虽然持续净流入&指数配合上涨，但是量能萎缩严重，量价背离，容易冲高回落，切勿追高。<br/>• 主力资金净流入-200.0→-193.8亿（增加6.2亿，≥5亿）<br/>• 创业板指较10分钟前上涨0.12%<br/>• 成交量差值-1462亿（<-500亿严重缩量），较10分钟前仅增加-53亿（≤50亿）",
+    "description": "资金虽然持续净流入&指数配合上涨，但是量能萎缩严重，量价背离，容易冲高回落，切勿追高。<br/>• 主力资金净流入-41.7→-36.1亿（增加5.5亿，≥5亿）<br/>• 创业板指较10分钟前上涨0.28%<br/>• 成交量差值-526亿（<-500亿严重缩量），较10分钟前仅增加-81亿（≤50亿）",
     "severity": "high",
     "isBullish": false
   },
   {
-    "id": "83e83e87eff7be25",
-    "time": "2026-12-15 10:41:41",
-    "read": false,
-    "strategyId": "overnight_crisis_escape",
-    "title": "⚠️ 隔夜危机跑路-冲高清仓机会",
-    "description": "隔夜危机背景下，开盘科技股直线拉升，但主力资金持续净流出，量价背离，是冲高清仓的机会。<br/>• 主力资金净流入 <strong>-191.3亿</strong>（净流出）<br/>• 科技分时情绪 -9.7 → -4.3（上升 5.5）<br/>• 本提醒每 10 分钟重复一次直至 11:00；若 5 分钟内主力净流入 ≥20亿 且成交量增加 ≥100亿（资金回流）则暂停，之后连续 10 分钟成交量持续萎缩则恢复提醒<br/>• 当前为科技股虚拉、主力资金出货，建议冲高清仓避险",
-    "severity": "high",
-    "isBullish": false
-  },
-  {
-    "id": "393ef9b21a9a617c",
-    "time": "2026-12-15 10:51:46",
-    "read": false,
-    "strategyId": "overnight_crisis_escape",
-    "title": "⚠️ 隔夜危机跑路-冲高清仓机会",
-    "description": "隔夜危机背景下，开盘科技股直线拉升，但主力资金持续净流出，量价背离，是冲高清仓的机会。<br/>• 主力资金净流入 <strong>-189.3亿</strong>（净流出）<br/>• 科技分时情绪 -5.7 → -3.9（上升 1.8）<br/>• 本提醒每 10 分钟重复一次直至 11:00；若 5 分钟内主力净流入 ≥20亿 且成交量增加 ≥100亿（资金回流）则暂停，之后连续 10 分钟成交量持续萎缩则恢复提醒<br/>• 当前为科技股虚拉、主力资金出货，建议冲高清仓避险",
-    "severity": "high",
-    "isBullish": false
-  },
-  {
-    "id": "d2c7bca2ea1c171c",
-    "time": "2026-12-15 10:58:55",
+    "id": "f135e558e56d2c57",
+    "time": "2026-12-17 13:42:28",
     "read": false,
     "strategyId": "inflow_rise_volume_shrink",
     "title": "⚠️ 资金流入&指数上涨但严重缩量-量价背离",
-    "description": "资金虽然持续净流入&指数配合上涨，但是量能萎缩严重，量价背离，容易冲高回落，切勿追高。<br/>• 主力资金净流入-191.9→-186.4亿（增加5.5亿，≥5亿）<br/>• 科创板指较10分钟前上涨0.14%<br/>• 成交量差值-1396亿（<-500亿严重缩量），较10分钟前仅增加45亿（≤50亿）",
+    "description": "资金虽然持续净流入&指数配合上涨，但是量能萎缩严重，量价背离，容易冲高回落，切勿追高。<br/>• 主力资金净流入-28.5→-23.4亿（增加5.1亿，≥5亿）<br/>• 创业板指较10分钟前上涨0.28%<br/>• 成交量差值-577亿（<-500亿严重缩量），较10分钟前仅增加-59亿（≤50亿）",
     "severity": "high",
     "isBullish": false
   },
   {
-    "id": "2355e2cf05cc5df7",
-    "time": "2026-12-15 11:02:00",
+    "id": "f0ca7fd6ad99fd19",
+    "time": "2026-12-17 14:45:40",
     "read": false,
     "strategyId": "panic_outflow",
     "title": "🚨 恐慌盘出逃",
-    "description": "成交量较约15分钟前放大 <strong>109亿</strong>（≥100亿），主力资金净流出加速（-189.6→-190.1亿），净流出≥10亿。放量+资金出逃，恐慌盘涌出。",
-    "severity": "high",
-    "isBullish": false
-  },
-  {
-    "id": "e5a74bed0bf51433",
-    "time": "2026-12-15 11:14:09",
-    "read": false,
-    "strategyId": "inflow_rise_volume_shrink",
-    "title": "⚠️ 资金流入&指数上涨但严重缩量-量价背离",
-    "description": "资金虽然持续净流入&指数配合上涨，但是量能萎缩严重，量价背离，容易冲高回落，切勿追高。<br/>• 主力资金净流入-193.3→-188.1亿（增加5.2亿，≥5亿）<br/>• 创业板指较10分钟前上涨0.36%<br/>• 成交量差值-1454亿（<-500亿严重缩量），较10分钟前仅增加-27亿（≤50亿）",
-    "severity": "high",
-    "isBullish": false
-  },
-  {
-    "id": "61a75aa18e06c5ae",
-    "time": "2026-12-15 13:00:23",
-    "read": false,
-    "strategyId": "straight_rise_no_volume",
-    "title": "⚠️ 无量拉升警惕回落",
-    "description": "科创板5分钟上涨1.88%，但成交量仅增加 <strong>-51亿</strong>（不足100亿），无量上涨持续性存疑，容易回落。",
-    "severity": "medium",
-    "isBullish": false
-  },
-  {
-    "id": "38cafa2aba8ecf65",
-    "time": "2026-12-15 13:20:46",
-    "read": false,
-    "strategyId": "inflow_rise_volume_shrink",
-    "title": "⚠️ 资金流入&指数上涨但严重缩量-量价背离",
-    "description": "资金虽然持续净流入&指数配合上涨，但是量能萎缩严重，量价背离，容易冲高回落，切勿追高。<br/>• 主力资金净流入-184.0→-176.4亿（增加7.5亿，≥5亿）<br/>• 科创板指较10分钟前上涨0.06%<br/>• 成交量差值-1426亿（<-500亿严重缩量），较10分钟前仅增加40亿（≤50亿）",
-    "severity": "high",
-    "isBullish": false
-  },
-  {
-    "id": "dd7efe86cee868f1",
-    "time": "2026-12-15 13:49:18",
-    "read": false,
-    "strategyId": "inflow_rise_volume_shrink",
-    "title": "⚠️ 资金流入&指数上涨但严重缩量-量价背离",
-    "description": "资金虽然持续净流入&指数配合上涨，但是量能萎缩严重，量价背离，容易冲高回落，切勿追高。<br/>• 主力资金净流入-192.7→-185.5亿（增加7.2亿，≥5亿）<br/>• 创业板指较10分钟前上涨0.13%<br/>• 成交量差值-1684亿（<-500亿严重缩量），较10分钟前仅增加-82亿（≤50亿）",
-    "severity": "high",
-    "isBullish": false
-  },
-  {
-    "id": "be1e1679fc6859f3",
-    "time": "2026-12-15 14:10:46",
-    "read": false,
-    "strategyId": "panic_outflow",
-    "title": "🚨 恐慌盘出逃",
-    "description": "成交量较约15分钟前放大 <strong>174亿</strong>（≥100亿），主力资金净流出加速（-156.3→-157.1亿），净流出≥10亿。放量+资金出逃，恐慌盘涌出。",
-    "severity": "high",
-    "isBullish": false
-  },
-  {
-    "id": "f8b04709126c8572",
-    "time": "2026-12-15 14:32:19",
-    "read": false,
-    "strategyId": "inflow_rise_volume_shrink",
-    "title": "⚠️ 资金流入&指数上涨但严重缩量-量价背离",
-    "description": "资金虽然持续净流入&指数配合上涨，但是量能萎缩严重，量价背离，容易冲高回落，切勿追高。<br/>• 主力资金净流入-163.8→-153.8亿（增加10.0亿，≥5亿）<br/>• 创业板指较10分钟前上涨0.19%<br/>• 成交量差值-1374亿（<-500亿严重缩量），较10分钟前仅增加24亿（≤50亿）",
+    "description": "成交量较约15分钟前放大 <strong>102亿</strong>（≥100亿），主力资金净流出加速（-56.3→-73.6亿），净流出≥10亿。放量+资金出逃，恐慌盘涌出。",
     "severity": "high",
     "isBullish": false
   }

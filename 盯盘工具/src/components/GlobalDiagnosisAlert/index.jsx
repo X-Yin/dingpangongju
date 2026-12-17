@@ -24,7 +24,7 @@ import {
   PlusOutlined,
 } from '@ant-design/icons';
 import { local_ip } from '../../constant';
-import { getStrategyMode, MODE_TECH_ATTACK, MODE_EXTREME_WIN, MODE_ATTACK_DEFENSE, MODE_WASH_FUSION, MODE_ICE_REBOUND } from '../../utils/strategyMode';
+import { getStrategyMode, MODE_TECH_ATTACK, MODE_HIGHEST_3D_GAIN, MODE_EXTREME_WIN, MODE_ATTACK_DEFENSE, MODE_WASH_FUSION, MODE_ICE_REBOUND } from '../../utils/strategyMode';
 import { createChart, ColorType, LineStyle, CrosshairMode } from 'lightweight-charts';
 import { subscribeBuyPointPush, subscribeSellPointPush, subscribeIceDelayWaitPush, subscribeWashFusionBuyPush, subscribeIceReboundBuyPush, subscribeStrategySignalPush, subscribeEmotionResonancePush, subscribeBuyPointPreheatPush } from '../../utils/buyPointWs';
 import { isTradingDay } from '../../utils/tradingDay';
@@ -36,6 +36,7 @@ import toast from '../Toast';
 // 各走独立 WS 类型（wash_fusion_buy / ice_rebound_buy，不走策略模式 buy_point，避免串到页面内诊断）
 const MODE_LABELS = {
   [MODE_TECH_ATTACK]: '科技进攻',
+  [MODE_HIGHEST_3D_GAIN]: '3日涨幅最大',
   [MODE_EXTREME_WIN]: '情绪游资',
   [MODE_ATTACK_DEFENSE]: '攻防兼备',
   [MODE_WASH_FUSION]: '情绪游资-极致赔率',
@@ -117,6 +118,19 @@ const buildTechPositionExplain = (techData) => {
     return { pos: '半仓（50%）', why: `资金净流入阈值处于抬高态（${gateThreshold} 亿 ≥ 30 亿），强制两次买入：本次仅买第一份 5 成，剩余半仓等后续交易日买点再次触发时补买（补买阈值降为 20 亿，且不能与第一份同一天买入）` };
   }
   return { pos: '全仓（100%）', why: '普通买入日，一次性建仓' };
+};
+
+// 「3日涨幅最大」仓位说明（2026-12-16，与回测 highest_3d_gain 一致）：全仓单持仓，无快进快出机制
+const buildPureGainPositionExplain = (techData) => {
+  const fundDetail = techData?.checks?.find((c) => c.id === 'fund_inflow')?.detail || {};
+  const firstLeg = fundDetail.waitingSecondLeg === true ? (fundDetail.firstLeg || null) : null;
+  if (firstLeg) {
+    return {
+      pos: '全仓（100%）',
+      why: `已持 ${firstLeg.name || firstLeg.code}（仓位 ${firstLeg.weight}%，${firstLeg.buyDate || '?'} 买入），待该笔完全平仓后再考虑下一次买入`,
+    };
+  }
+  return { pos: '全仓（100%）', why: '普通单股策略：买点触发时买入 3 日涨幅最大的一只自选科技股，一次性建仓' };
 };
 
 // 买入理由：已通过的检查项（资金净流入 / 量能置顶），展示标题 + 数值 + 理由
@@ -286,7 +300,7 @@ const GlobalDiagnosisAlert = () => {
       }
       return out;
     }
-    if (mode === MODE_TECH_ATTACK) {
+    if (mode === MODE_TECH_ATTACK || mode === MODE_HIGHEST_3D_GAIN) {
       if (!Array.isArray(data.stocks)) return null;
       return data.stocks.map((s) => ({ ...s, isTechPick: true }));
     }
@@ -318,10 +332,11 @@ const GlobalDiagnosisAlert = () => {
     const isExtreme = mode === MODE_EXTREME_WIN;
     const isDefense = mode === MODE_ATTACK_DEFENSE;
     const stocks = [];
-    // 科技进攻源（tech_attack / attack_defense）：使用后端唯一买点候选 pickCode（已应用过热/一字板/顺延规则）
+    // 科技进攻源（tech_attack / highest_3d_gain / attack_defense）：使用后端唯一买点候选 pickCode
+    //（已应用过热/一字板/顺延规则；「3日涨幅最大」模式由后端按 mode 关闭涨幅接近抗分歧优先）
     if (!isExtreme) {
       try {
-        const res = await axios.post(`/top_gainers_by_market`, { limit: 10 });
+        const res = await axios.post(`/top_gainers_by_market`, { limit: 10, mode });
         const d = res.data?.data || {};
         const cybPassed = d.cybGate?.passed === true;
         const starPassed = d.starGate?.passed === true;
@@ -793,7 +808,12 @@ const BuyAlertCard = ({ alert, onClose }) => {
   const reverseReasons = collectBuyReasons(data?.reverseChecks);
 
   // 建议仓位（精简展示；冰点反弹仓位规则由后端卡片文案携带，此处不拼科技进攻默认仓位）
-  const techPos = !isExtreme && !isWf && !isIr ? buildTechPositionExplain(isDefense ? data?.tech : data) : null;
+  const isPureGain = mode === MODE_HIGHEST_3D_GAIN;
+  const techPos = !isExtreme && !isWf && !isIr
+    ? (isPureGain
+      ? buildPureGainPositionExplain(data)
+      : buildTechPositionExplain(isDefense ? data?.tech : data))
+    : null;
   const ewPos = (isExtreme || isDefense)
     ? { pos: '半仓（50%）', why: '情绪游资为双腿结构，顺周期、逆周期各半仓' }
     : null;
@@ -809,7 +829,7 @@ const BuyAlertCard = ({ alert, onClose }) => {
     if (isIr) return data?.sourceLabel || '冰点反弹';
     if (isWf) return s.sourceLabel || (s.source === 'second_board_wash' ? '二板起爆' : '首板起爆');
     if (s.isReverse) return '情绪游资·逆周期';
-    if (s.isTechPick) return '科技进攻';
+    if (s.isTechPick) return isPureGain ? '3日涨幅最大' : '科技进攻';
     return '情绪游资·顺周期';
   };
 

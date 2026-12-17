@@ -11,11 +11,12 @@ const { getStockPositions } = require('./stockPosition');
 const { isTechWatchlistStock } = require('./monitorStock');
 const { getTechEmotionIntraday } = require('./emotion');
 const { getTechHalfPositionState, isGateRaised } = require('./emoQuickFundGateLive');
-const { MODE_TECH_ATTACK } = require('./strategyModeState');
+const { MODE_TECH_ATTACK, MODE_HIGHEST_3D_GAIN } = require('./strategyModeState');
 
 // 模式展示名（用于 10s 兜底临时卡片中说明「命中了什么模式」）
 const MODE_LABELS = {
   [MODE_TECH_ATTACK]: '科技进攻',
+  [MODE_HIGHEST_3D_GAIN]: '3日涨幅最大',
   [MODE_EXTREME_WIN]: '情绪游资-极致胜率',
   [MODE_ATTACK_DEFENSE]: '攻防兼备',
 };
@@ -124,13 +125,27 @@ const buildEwHoldOnlyWarn = () => {
   return `**⚠️ 本条消息仅做提醒，不执行买入**：因为当下已经有科技股持仓：${listText}——「科技进攻-情绪游资极致胜率」为风格独占，科技持仓期间情绪游资（连板股）不建仓，待科技持仓全部平仓后恢复。`;
 };
 
+// 「3日涨幅最大」模式仓位提示（2026-12-16，与回测 highest_3d_gain 仓位管理一致）：
+// 普通单股策略全仓买入、同一时刻仅持有一只；已持科技股持仓（该模式与科技进攻共享自选科技股持仓池）时本次不买入
+const buildPureGainPositionHint = () => {
+  try {
+    const legState = getTechHalfPositionState();
+    if (legState.techCount > 0) {
+      const listText = legState.techHoldings.map((p) => `**${p.name}**（${p.code}，仓位 ${p.weight}%）`).join('、');
+      return `本次不买入——已持有科技股持仓：${listText}，待该笔完全平仓后再考虑下一次买入`;
+    }
+  } catch (e) { /* 状态缺失按全仓处理 */ }
+  return '全仓（100%）——普通单股策略，买点触发时买入 3 日涨幅最大的一只自选科技股';
+};
+
 // 科技进攻买点标的：与「开盘实战」页自选股 3 日涨幅榜同源，一次拉取同时产出
 //   - pickStocks   : 供 WS 全局卡片直接展示的唯一买点候选（isTechPick 标记）
 //   - feishuStocks : 供飞书卡片展示的榜单前三 + 候选补位
 //   - stockEmptyReason : 无候选时的原因说明（用于前端/日志排查）
-const buildTechBuyStocks = async () => {
+//   - opts.disableGainTie : 「3日涨幅最大」模式传 true——选股不含「涨幅接近按抗分歧优先」（纯 highest_3d_gain 口径）
+const buildTechBuyStocks = async (opts = {}) => {
   // 买点诊断只需要展示榜与候选，跳过「只看符合条件」补充扫描（最多 60 只个股分时）
-  const gainers = await getTopGainersByMarket(null, 10, { skipQualifiedScan: true });
+  const gainers = await getTopGainersByMarket(null, 10, { skipQualifiedScan: true, ...opts });
   const d = gainers?.data || {};
   const cybPassed = d.cybGate?.passed === true;
   const starPassed = d.starGate?.passed === true;
@@ -277,7 +292,8 @@ const notifyBuyPointFeishu = async ({ mode, source = null, buyStocks = null, top
       buyStocks: resultStocks,
       timestamp: dayjs().format('YYYY-MM-DD HH:mm:ss'),
       triggerTime,
-      positionHint: buildTechPositionHint(mode),
+      // 仓位提示按模式区分：科技进攻（快进快出）用 buildTechPositionHint；「3日涨幅最大」为全仓单持仓口径
+      positionHint: mode === MODE_HIGHEST_3D_GAIN ? buildPureGainPositionHint() : buildTechPositionHint(mode),
       // 攻防兼备（2026-10-20 用户新增）：存在隔夜非科技连板持仓且实时科技情绪 > 0 时，提醒先卖后买（与回测抢仓规则一致）
       grabWarn: mode === MODE_ATTACK_DEFENSE ? buildTechGrabWarn() : null,
     });

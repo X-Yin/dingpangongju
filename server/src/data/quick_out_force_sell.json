@@ -29,5 +29,25 @@
       "prevRaw": -12.18,
       "prev2Raw": -12.42
     }
+  ],
+  "20261216": [
+    {
+      "code": "sh688200",
+      "name": "华峰测控",
+      "time": "10:00",
+      "ema": -16.76,
+      "trigger": "range_rising",
+      "prevRaw": -12.73,
+      "prev2Raw": -28.9
+    },
+    {
+      "code": "sh688361",
+      "name": "中科飞测",
+      "time": "10:00",
+      "ema": -16.76,
+      "trigger": "range_rising",
+      "prevRaw": -12.73,
+      "prev2Raw": -28.9
+    }
   ]
 }
