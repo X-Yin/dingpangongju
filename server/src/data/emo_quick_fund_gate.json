@@ -1,23 +1,16 @@
 {
   "strategyId": "highest_3d_gain_emoquick",
   "strategyName": "3日涨幅最大&三日情绪-30快进快出",
-  "computedAt": "2026-12-17 14:02:37",
+  "computedAt": "2026-12-18 10:02:47",
   "reason": "持仓变动重跑（持仓管理增删股票）",
   "range": {
-    "startDate": "20260917",
-    "endDate": "20261217"
+    "startDate": "20260918",
+    "endDate": "20261218"
   },
-  "tradeCount": 15,
-  "threshold": 30,
-  "consecutiveBelow": 3,
+  "tradeCount": 16,
+  "threshold": 20,
+  "consecutiveBelow": 1,
   "lastReturns": [
-    {
-      "code": "sh688120",
-      "name": "华海清科",
-      "sellDate": "20261106",
-      "sellTime": "09:30",
-      "returnRate": 5.54
-    },
     {
       "code": "sh688120",
       "name": "华海清科",
@@ -68,18 +61,25 @@
       "returnRate": -1.05
     },
     {
-      "code": "sz000158",
-      "name": "常山北明",
+      "code": "sz002268",
+      "name": "电科网安",
       "sellDate": "20261209",
       "sellTime": "10:00",
-      "returnRate": 0.89
+      "returnRate": 6.37
     },
     {
-      "code": "sz301316",
-      "name": "慧博云通",
+      "code": "sz002268",
+      "name": "电科网安",
       "sellDate": "20261211",
-      "sellTime": "09:35",
-      "returnRate": -1.34
+      "sellTime": "10:50",
+      "returnRate": 4.82
+    },
+    {
+      "code": "sz300394",
+      "name": "天孚通信",
+      "sellDate": "20261217",
+      "sellTime": "11:10",
+      "returnRate": -2.05
     }
   ]
 }

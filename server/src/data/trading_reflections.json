@@ -39,5 +39,22 @@
     ],
     "createdAt": "2026-12-16T02:45:01.435Z",
     "updatedAt": "2026-12-16T10:22:10.730Z"
+  },
+  {
+    "date": 20261218,
+    "records": [
+      {
+        "time": "13:40",
+        "answers": {
+          "mainline": "",
+          "subline": "",
+          "cycleStage": "D",
+          "positionCheck": "",
+          "impulseOps": ""
+        }
+      }
+    ],
+    "createdAt": "2026-12-18T05:40:49.606Z",
+    "updatedAt": "2026-12-18T05:40:49.606Z"
   }
 ]

@@ -169,6 +169,7 @@ const BACKEND_PREFIXES = [
   'update_timeline_event',
   'us_perp_dark_snapshot',
   'wash_fusion_extreme_odds_snapshot',
+  'zhusheng_diagnosis',
 ];
 
 // 既是前端 SPA 路由又包含后端接口的前缀

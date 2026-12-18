@@ -1,5 +1,49 @@
 [
   {
+    "id": "1797559148274_cqrdzj",
+    "type": "buy",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "date": "2026-12-18",
+    "time": "09:59:08",
+    "detail": "新增持仓：中科飞测（sh688361）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-18T01:59:08.273Z"
+  },
+  {
+    "id": "1797558260127_cxytly",
+    "type": "delete",
+    "code": "sh688025",
+    "name": "杰普特",
+    "date": "2026-12-18",
+    "time": "09:44:20",
+    "detail": "删除持仓：杰普特（sh688025）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-18T01:44:20.127Z"
+  },
+  {
+    "id": "1797558161600_ozk42q",
+    "type": "delete",
+    "code": "sz300394",
+    "name": "天孚通信",
+    "date": "2026-12-18",
+    "time": "09:42:41",
+    "detail": "删除持仓：天孚通信（sz300394）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-18T01:42:41.600Z"
+  },
+  {
+    "id": "1797557442828_lfntkx",
+    "type": "delete",
+    "code": "sh600839",
+    "name": "四川长虹",
+    "date": "2026-12-18",
+    "time": "09:30:42",
+    "detail": "删除持仓：四川长虹（sh600839）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-18T01:30:42.828Z"
+  },
+  {
     "id": "1797487092777_gus7e5",
     "type": "buy",
     "code": "sh600839",

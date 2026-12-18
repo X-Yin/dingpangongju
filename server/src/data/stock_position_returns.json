@@ -1,5 +1,48 @@
 [
   {
+    "date": "2026-12-18",
+    "operations": [
+      {
+        "id": "1797557442848_w2xx",
+        "action": "sell",
+        "stockName": "四川长虹",
+        "stockCode": "sh600839",
+        "position": "",
+        "time": "09:30"
+      },
+      {
+        "id": "1797558161743_m2n9",
+        "action": "sell",
+        "stockName": "天孚通信",
+        "stockCode": "sz300394",
+        "position": "",
+        "time": "09:42"
+      },
+      {
+        "id": "1797558260130_bolc",
+        "action": "sell",
+        "stockName": "杰普特",
+        "stockCode": "sh688025",
+        "position": "",
+        "time": "09:44"
+      },
+      {
+        "id": "1797559148282_gjzj",
+        "action": "buy",
+        "stockName": "中科飞测",
+        "stockCode": "sh688361",
+        "position": "",
+        "time": "09:59"
+      }
+    ],
+    "totalReturn": null,
+    "principleViolated": false,
+    "score": null,
+    "review": "",
+    "createdAt": "2026-12-18T01:30:46.097Z",
+    "updatedAt": "2026-12-18T01:59:11.541Z"
+  },
+  {
     "date": "2026-12-17",
     "operations": [
       {

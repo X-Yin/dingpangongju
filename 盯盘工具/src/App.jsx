@@ -15,6 +15,7 @@ import FloatingMonitorAlarm from './components/FloatingMonitorAlarm';
 import FloatingTechEmotion from './components/FloatingTechEmotion';
 import FloatingStockViewer from './components/FloatingStockViewer';
 import FloatingActiveProbe from './components/FloatingActiveProbe';
+import FloatingZhuShengDiagnosis from './components/FloatingZhuShengDiagnosis';
 import DebugPanel from './components/DebugPanel';
 import GlobalAnalysis from './components/GlobalAnalysis';
 import PersonalFeelingModal from './components/PersonalFeelingModal';
@@ -1656,6 +1657,8 @@ function App() {
       {location.pathname !== '/training_camp' && <FloatingStockViewer />}
       {/* 右侧「主动」悬浮窗：板块主动 / 个股主动（策略悬浮窗暂时隐藏，右下角全局诊断弹窗不受影响） */}
       {location.pathname !== '/training_camp' && <FloatingActiveProbe />}
+      {/* 右侧「主升诊断」悬浮窗：复制当日主升判断数据+规则到剪贴板，AI 回答回填富文本保存到后端 */}
+      {location.pathname !== '/training_camp' && <FloatingZhuShengDiagnosis />}
       {debugEnabled && <DebugPanel />}
       <FloatingTechEmotion />
       <ClosePipeline />

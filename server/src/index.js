@@ -4419,6 +4419,80 @@ app.post('/fupan/trading_reflections', (req, res) => {
   }
 });
 
+// ==================== 主升诊断（2026-12-18 用户新增） ====================
+// 富文本（Markdown）诊断笔记按交易日持久化，落盘 data/zhusheng_diagnosis_notes.json（key=YYYYMMDD）
+const zhuShengNotesFile = path.resolve(__dirname, './data/zhusheng_diagnosis_notes.json');
+
+const readZhuShengNotes = () => {
+  try {
+    if (!fs.existsSync(zhuShengNotesFile)) return {};
+    const raw = JSON.parse(fs.readFileSync(zhuShengNotesFile, 'utf-8'));
+    return raw && typeof raw === 'object' ? raw : {};
+  } catch (e) {
+    return {};
+  }
+};
+
+app.get('/zhusheng_diagnosis/note', (req, res) => {
+  try {
+    const date = String(req.query.date || beijingToday()).replace(/-/g, '');
+    const hit = readZhuShengNotes()[date];
+    res.json({ success: true, date, content: hit?.content || '', updatedAt: hit?.updatedAt || null });
+  } catch (error) {
+    console.error('获取主升诊断笔记失败:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.post('/zhusheng_diagnosis/note', (req, res) => {
+  try {
+    const date = String(req.body?.date || beijingToday()).replace(/-/g, '');
+    const content = String(req.body?.content ?? '');
+    if (!/^\d{8}$/.test(date)) {
+      return res.status(400).json({ success: false, message: 'date 参数格式错误' });
+    }
+    const notes = readZhuShengNotes();
+    notes[date] = { content, updatedAt: new Date().toISOString() };
+    const tmpFile = `${zhuShengNotesFile}.${process.pid}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify(notes, null, 2));
+    fs.renameSync(tmpFile, zhuShengNotesFile);
+    res.json({ success: true, date, updatedAt: notes[date].updatedAt });
+  } catch (error) {
+    console.error('保存主升诊断笔记失败:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// 主升诊断提示词（可编辑文案）持久化，落盘 data/zhusheng_diagnosis_prompt.json（单份全局文案）
+const zhuShengPromptFile = path.resolve(__dirname, './data/zhusheng_diagnosis_prompt.json');
+
+app.get('/zhusheng_diagnosis/prompt', (req, res) => {
+  try {
+    let hit = null;
+    if (fs.existsSync(zhuShengPromptFile)) {
+      hit = JSON.parse(fs.readFileSync(zhuShengPromptFile, 'utf-8'));
+    }
+    res.json({ success: true, content: hit?.content || '', updatedAt: hit?.updatedAt || null });
+  } catch (error) {
+    console.error('获取主升诊断提示词失败:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.post('/zhusheng_diagnosis/prompt', (req, res) => {
+  try {
+    const content = String(req.body?.content ?? '');
+    const payload = { content, updatedAt: new Date().toISOString() };
+    const tmpFile = `${zhuShengPromptFile}.${process.pid}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify(payload, null, 2));
+    fs.renameSync(tmpFile, zhuShengPromptFile);
+    res.json({ success: true, updatedAt: payload.updatedAt });
+  } catch (error) {
+    console.error('保存主升诊断提示词失败:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 // 当前市场快照（创业板/科创板涨幅、科技情绪、主力资金净流入、两市成交额），用于个人感受记录自动填充
 app.get('/fupan/market_snapshot', async (req, res) => {
   try {

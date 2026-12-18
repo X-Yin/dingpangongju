@@ -1,5413 +1,2522 @@
 {
-  "20261217": {
-    "sh688629": [
-      {
-        "time": "091500",
-        "minute": "0915",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -9.34,
-        "volumeState": "平量"
-      },
-      {
-        "time": "091600",
-        "minute": "0916",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -9.34,
-        "volumeState": "平量"
-      },
-      {
-        "time": "091700",
-        "minute": "0917",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -9.34,
-        "volumeState": "平量"
-      },
-      {
-        "time": "091800",
-        "minute": "0918",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -9.34,
-        "volumeState": "平量"
-      },
-      {
-        "time": "091900",
-        "minute": "0919",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -9.34,
-        "volumeState": "平量"
-      },
-      {
-        "time": "092000",
-        "minute": "0920",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -9.34,
-        "volumeState": "平量"
-      },
-      {
-        "time": "092100",
-        "minute": "0921",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -9.34,
-        "volumeState": "平量"
-      },
-      {
-        "time": "092200",
-        "minute": "0922",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -9.34,
-        "volumeState": "平量"
-      },
-      {
-        "time": "092300",
-        "minute": "0923",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -9.34,
-        "volumeState": "平量"
-      },
-      {
-        "time": "092400",
-        "minute": "0924",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -9.34,
-        "volumeState": "平量"
-      },
-      {
-        "time": "092500",
-        "minute": "0925",
-        "mainFund": 0,
-        "change": 1.25,
-        "latestPrice": 133.8,
-        "volumeDiffPercent": -100,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "092600",
-        "minute": "0926",
-        "mainFund": 0,
-        "change": 2,
-        "latestPrice": 134.79,
-        "volumeDiffPercent": 17.16,
-        "volumeState": "平量"
-      },
-      {
-        "time": "092700",
-        "minute": "0927",
-        "mainFund": 0,
-        "change": 2,
-        "latestPrice": 134.79,
-        "volumeDiffPercent": 17.16,
-        "volumeState": "平量"
-      },
-      {
-        "time": "092800",
-        "minute": "0928",
-        "mainFund": 0,
-        "change": 2,
-        "latestPrice": 134.79,
-        "volumeDiffPercent": 17.16,
-        "volumeState": "平量"
-      },
-      {
-        "time": "092900",
-        "minute": "0929",
-        "mainFund": 0,
-        "change": 2,
-        "latestPrice": 134.79,
-        "volumeDiffPercent": 17.16,
-        "volumeState": "平量"
-      },
-      {
-        "time": "093000",
-        "minute": "0930",
-        "mainFund": 0,
-        "change": 2,
-        "latestPrice": 134.79,
-        "volumeDiffPercent": -71.63,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "093100",
-        "minute": "0931",
-        "mainFund": -0.01,
-        "change": 0.67,
-        "latestPrice": 133.03,
-        "volumeDiffPercent": -18.52,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "093200",
-        "minute": "0932",
-        "mainFund": -0.04,
-        "change": -0.59,
-        "latestPrice": 131.37,
-        "volumeDiffPercent": -22.37,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "093300",
-        "minute": "0933",
-        "mainFund": -0.1,
-        "change": -0.49,
-        "latestPrice": 131.5,
-        "volumeDiffPercent": -19.86,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "093400",
-        "minute": "0934",
-        "mainFund": -0.2,
-        "change": -1.23,
-        "latestPrice": 130.52,
-        "volumeDiffPercent": -15.7,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "093500",
-        "minute": "0935",
-        "mainFund": -0.28,
-        "change": -0.87,
-        "latestPrice": 131,
-        "volumeDiffPercent": -17.01,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "093600",
-        "minute": "0936",
-        "mainFund": -0.31,
-        "change": -0.86,
-        "latestPrice": 131.01,
-        "volumeDiffPercent": -18.22,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "093700",
-        "minute": "0937",
-        "mainFund": -0.33,
-        "change": -1.44,
-        "latestPrice": 130.25,
-        "volumeDiffPercent": -17.47,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "093800",
-        "minute": "0938",
-        "mainFund": -0.38,
-        "change": -1.19,
-        "latestPrice": 130.58,
-        "volumeDiffPercent": -9.43,
-        "volumeState": "平量"
-      },
-      {
-        "time": "093900",
-        "minute": "0939",
-        "mainFund": -0.45,
-        "change": -1.38,
-        "latestPrice": 130.33,
-        "volumeDiffPercent": -4.84,
-        "volumeState": "平量"
-      },
-      {
-        "time": "094000",
-        "minute": "0940",
-        "mainFund": -0.5,
-        "change": -1.38,
-        "latestPrice": 130.32,
-        "volumeDiffPercent": -0.58,
-        "volumeState": "平量"
-      },
-      {
-        "time": "094100",
-        "minute": "0941",
-        "mainFund": -0.58,
-        "change": -1.71,
-        "latestPrice": 129.89,
-        "volumeDiffPercent": 7,
-        "volumeState": "平量"
-      },
-      {
-        "time": "094200",
-        "minute": "0942",
-        "mainFund": -0.63,
-        "change": -2.07,
-        "latestPrice": 129.42,
-        "volumeDiffPercent": 11.18,
-        "volumeState": "平量"
-      },
-      {
-        "time": "094300",
-        "minute": "0943",
-        "mainFund": -0.67,
-        "change": -2.38,
-        "latestPrice": 129,
-        "volumeDiffPercent": 13.06,
-        "volumeState": "平量"
-      },
-      {
-        "time": "094400",
-        "minute": "0944",
-        "mainFund": -0.81,
-        "change": -2.39,
-        "latestPrice": 128.99,
-        "volumeDiffPercent": 20.69,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094500",
-        "minute": "0945",
-        "mainFund": -0.87,
-        "change": -2.33,
-        "latestPrice": 129.07,
-        "volumeDiffPercent": 22.01,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094600",
-        "minute": "0946",
-        "mainFund": -0.92,
-        "change": -3.97,
-        "latestPrice": 126.9,
-        "volumeDiffPercent": 31.28,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094700",
-        "minute": "0947",
-        "mainFund": -1.33,
-        "change": -4.75,
-        "latestPrice": 125.87,
-        "volumeDiffPercent": 39.88,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094800",
-        "minute": "0948",
-        "mainFund": -1.4,
-        "change": -4.88,
-        "latestPrice": 125.7,
-        "volumeDiffPercent": 44.25,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094900",
-        "minute": "0949",
-        "mainFund": -1.5,
-        "change": -3.9,
-        "latestPrice": 126.99,
-        "volumeDiffPercent": 45.63,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095000",
-        "minute": "0950",
-        "mainFund": -1.5,
-        "change": -4.68,
-        "latestPrice": 125.97,
-        "volumeDiffPercent": 48.09,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095100",
-        "minute": "0951",
-        "mainFund": -1.55,
-        "change": -4.28,
-        "latestPrice": 126.5,
-        "volumeDiffPercent": 52.46,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095200",
-        "minute": "0952",
-        "mainFund": -1.64,
-        "change": -3.9,
-        "latestPrice": 127,
-        "volumeDiffPercent": 54.63,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095300",
-        "minute": "0953",
-        "mainFund": -1.71,
-        "change": -3.62,
-        "latestPrice": 127.36,
-        "volumeDiffPercent": 56.67,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095400",
-        "minute": "0954",
-        "mainFund": -1.75,
-        "change": -3.63,
-        "latestPrice": 127.35,
-        "volumeDiffPercent": 56.78,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095500",
-        "minute": "0955",
-        "mainFund": -1.75,
-        "change": -2.97,
-        "latestPrice": 128.23,
-        "volumeDiffPercent": 58.31,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095600",
-        "minute": "0956",
-        "mainFund": -1.82,
-        "change": -3.14,
-        "latestPrice": 128,
-        "volumeDiffPercent": 58.56,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095700",
-        "minute": "0957",
-        "mainFund": -1.82,
-        "change": -2.51,
-        "latestPrice": 128.83,
-        "volumeDiffPercent": 59.57,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095800",
-        "minute": "0958",
-        "mainFund": -1.86,
-        "change": -2.13,
-        "latestPrice": 129.33,
-        "volumeDiffPercent": 58.81,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095900",
-        "minute": "0959",
-        "mainFund": -1.86,
-        "change": -2.38,
-        "latestPrice": 129.01,
-        "volumeDiffPercent": 58.52,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100000",
-        "minute": "1000",
-        "mainFund": -1.92,
-        "change": -1.66,
-        "latestPrice": 129.96,
-        "volumeDiffPercent": 60.36,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100100",
-        "minute": "1001",
-        "mainFund": -1.92,
-        "change": -2.01,
-        "latestPrice": 129.5,
-        "volumeDiffPercent": 61.82,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100200",
-        "minute": "1002",
-        "mainFund": -1.93,
-        "change": -2.08,
-        "latestPrice": 129.4,
-        "volumeDiffPercent": 61.64,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100300",
-        "minute": "1003",
-        "mainFund": -1.9,
-        "change": -2.06,
-        "latestPrice": 129.43,
-        "volumeDiffPercent": 62.53,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100400",
-        "minute": "1004",
-        "mainFund": -1.9,
-        "change": -2.11,
-        "latestPrice": 129.36,
-        "volumeDiffPercent": 62.05,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100500",
-        "minute": "1005",
-        "mainFund": -1.87,
-        "change": -2.54,
-        "latestPrice": 128.79,
-        "volumeDiffPercent": 62.44,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100600",
-        "minute": "1006",
-        "mainFund": -1.89,
-        "change": -2.41,
-        "latestPrice": 128.97,
-        "volumeDiffPercent": 62.02,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100700",
-        "minute": "1007",
-        "mainFund": -1.88,
-        "change": -1.53,
-        "latestPrice": 130.13,
-        "volumeDiffPercent": 62.52,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100800",
-        "minute": "1008",
-        "mainFund": -1.85,
-        "change": -1.55,
-        "latestPrice": 130.1,
-        "volumeDiffPercent": 63.29,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100900",
-        "minute": "1009",
-        "mainFund": -1.86,
-        "change": -0.96,
-        "latestPrice": 130.88,
-        "volumeDiffPercent": 64.06,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101000",
-        "minute": "1010",
-        "mainFund": -1.8,
-        "change": -0.73,
-        "latestPrice": 131.18,
-        "volumeDiffPercent": 65.63,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101100",
-        "minute": "1011",
-        "mainFund": -1.81,
-        "change": -0.87,
-        "latestPrice": 131,
-        "volumeDiffPercent": 66.28,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101200",
-        "minute": "1012",
-        "mainFund": -1.78,
-        "change": -0.91,
-        "latestPrice": 130.95,
-        "volumeDiffPercent": 65.52,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101300",
-        "minute": "1013",
-        "mainFund": -1.78,
-        "change": -1.17,
-        "latestPrice": 130.6,
-        "volumeDiffPercent": 65.74,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101400",
-        "minute": "1014",
-        "mainFund": -1.75,
-        "change": -0.73,
-        "latestPrice": 131.19,
-        "volumeDiffPercent": 65.28,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101500",
-        "minute": "1015",
-        "mainFund": -1.72,
-        "change": -1.2,
-        "latestPrice": 130.57,
-        "volumeDiffPercent": 65.42,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101600",
-        "minute": "1016",
-        "mainFund": -1.72,
-        "change": -1.2,
-        "latestPrice": 130.57,
-        "volumeDiffPercent": 64.69,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101700",
-        "minute": "1017",
-        "mainFund": -1.71,
-        "change": -0.87,
-        "latestPrice": 131,
-        "volumeDiffPercent": 64.04,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101800",
-        "minute": "1018",
-        "mainFund": -1.69,
-        "change": -0.9,
-        "latestPrice": 130.96,
-        "volumeDiffPercent": 63.34,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101900",
-        "minute": "1019",
-        "mainFund": -1.67,
-        "change": -0.74,
-        "latestPrice": 131.17,
-        "volumeDiffPercent": 61.65,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102000",
-        "minute": "1020",
-        "mainFund": -1.67,
-        "change": -0.55,
-        "latestPrice": 131.42,
-        "volumeDiffPercent": 56.75,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102100",
-        "minute": "1021",
-        "mainFund": -1.65,
-        "change": -0.01,
-        "latestPrice": 132.14,
-        "volumeDiffPercent": 57.44,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102200",
-        "minute": "1022",
-        "mainFund": -1.64,
-        "change": -0.39,
-        "latestPrice": 131.64,
-        "volumeDiffPercent": 55.88,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102300",
-        "minute": "1023",
-        "mainFund": -1.64,
-        "change": -0.19,
-        "latestPrice": 131.9,
-        "volumeDiffPercent": 55.62,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102400",
-        "minute": "1024",
-        "mainFund": -1.64,
-        "change": -0.42,
-        "latestPrice": 131.6,
-        "volumeDiffPercent": 55.3,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102500",
-        "minute": "1025",
-        "mainFund": -1.65,
-        "change": -0.12,
-        "latestPrice": 131.99,
-        "volumeDiffPercent": 54.63,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102600",
-        "minute": "1026",
-        "mainFund": -1.65,
-        "change": -0.07,
-        "latestPrice": 132.06,
-        "volumeDiffPercent": 53.01,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102700",
-        "minute": "1027",
-        "mainFund": -1.66,
-        "change": -0.22,
-        "latestPrice": 131.86,
-        "volumeDiffPercent": 52.53,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102800",
-        "minute": "1028",
-        "mainFund": -1.69,
-        "change": -0.04,
-        "latestPrice": 132.1,
-        "volumeDiffPercent": 51.84,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102900",
-        "minute": "1029",
-        "mainFund": -1.66,
-        "change": -0.11,
-        "latestPrice": 132,
-        "volumeDiffPercent": 52.29,
-        "volumeState": "放量"
-      },
-      {
-        "time": "103000",
-        "minute": "1030",
-        "mainFund": -1.66,
-        "change": -0.62,
-        "latestPrice": 131.33,
-        "volumeDiffPercent": 51.22,
-        "volumeState": "放量"
-      },
-      {
-        "time": "103100",
-        "minute": "1031",
-        "mainFund": -1.68,
-        "change": -0.64,
-        "latestPrice": 131.3,
-        "volumeDiffPercent": 49.68,
-        "volumeState": "放量"
-      },
-      {
-        "time": "103200",
-        "minute": "1032",
-        "mainFund": -1.65,
-        "change": -0.96,
-        "latestPrice": 130.88,
-        "volumeDiffPercent": 48.62,
-        "volumeState": "放量"
-      },
-      {
-        "time": "103300",
-        "minute": "1033",
-        "mainFund": -1.65,
-        "change": -1.17,
-        "latestPrice": 130.6,
-        "volumeDiffPercent": 48.39,
-        "volumeState": "放量"
-      },
-      {
-        "time": "103400",
-        "minute": "1034",
-        "mainFund": -1.67,
-        "change": -1,
-        "latestPrice": 130.83,
-        "volumeDiffPercent": 48.51,
-        "volumeState": "放量"
-      },
-      {
-        "time": "103500",
-        "minute": "1035",
-        "mainFund": -1.67,
-        "change": -1.36,
-        "latestPrice": 130.35,
-        "volumeDiffPercent": 48.25,
-        "volumeState": "放量"
-      },
-      {
-        "time": "103600",
-        "minute": "1036",
-        "mainFund": -1.69,
-        "change": -1.17,
-        "latestPrice": 130.6,
-        "volumeDiffPercent": 47.93,
-        "volumeState": "放量"
-      },
-      {
-        "time": "103700",
-        "minute": "1037",
-        "mainFund": -1.71,
-        "change": -1.51,
-        "latestPrice": 130.16,
-        "volumeDiffPercent": 46.24,
-        "volumeState": "放量"
-      },
-      {
-        "time": "103800",
-        "minute": "1038",
-        "mainFund": -1.68,
-        "change": -1.57,
-        "latestPrice": 130.07,
-        "volumeDiffPercent": 43.87,
-        "volumeState": "放量"
-      },
-      {
-        "time": "103900",
-        "minute": "1039",
-        "mainFund": -1.68,
-        "change": -1.55,
-        "latestPrice": 130.1,
-        "volumeDiffPercent": 41.18,
-        "volumeState": "放量"
-      },
-      {
-        "time": "104000",
-        "minute": "1040",
-        "mainFund": -1.68,
-        "change": -1.24,
-        "latestPrice": 130.51,
-        "volumeDiffPercent": 37.14,
-        "volumeState": "放量"
-      },
-      {
-        "time": "104100",
-        "minute": "1041",
-        "mainFund": -1.68,
-        "change": -1.51,
-        "latestPrice": 130.15,
-        "volumeDiffPercent": 33.2,
-        "volumeState": "放量"
-      },
-      {
-        "time": "104200",
-        "minute": "1042",
-        "mainFund": -1.63,
-        "change": -1.85,
-        "latestPrice": 129.7,
-        "volumeDiffPercent": 32.12,
-        "volumeState": "放量"
-      },
-      {
-        "time": "104300",
-        "minute": "1043",
-        "mainFund": -1.65,
-        "change": -1.87,
-        "latestPrice": 129.68,
-        "volumeDiffPercent": 31.06,
-        "volumeState": "放量"
-      },
-      {
-        "time": "104400",
-        "minute": "1044",
-        "mainFund": -1.64,
-        "change": -1.73,
-        "latestPrice": 129.86,
-        "volumeDiffPercent": 30.38,
-        "volumeState": "放量"
-      },
-      {
-        "time": "104500",
-        "minute": "1045",
-        "mainFund": -1.68,
-        "change": -1.74,
-        "latestPrice": 129.85,
-        "volumeDiffPercent": 30.18,
-        "volumeState": "放量"
-      },
-      {
-        "time": "104600",
-        "minute": "1046",
-        "mainFund": -1.68,
-        "change": -2.23,
-        "latestPrice": 129.2,
-        "volumeDiffPercent": 29.72,
-        "volumeState": "放量"
-      },
-      {
-        "time": "104700",
-        "minute": "1047",
-        "mainFund": -1.69,
-        "change": -2.37,
-        "latestPrice": 129.02,
-        "volumeDiffPercent": 28.56,
-        "volumeState": "放量"
-      },
-      {
-        "time": "104800",
-        "minute": "1048",
-        "mainFund": -1.71,
-        "change": -2.29,
-        "latestPrice": 129.12,
-        "volumeDiffPercent": 28.67,
-        "volumeState": "放量"
-      }
-    ],
-    "sh688361": [
-      {
-        "time": "091500",
-        "minute": "0915",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -5.3,
-        "volumeState": "平量"
-      },
-      {
-        "time": "091600",
-        "minute": "0916",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -5.3,
-        "volumeState": "平量"
-      },
-      {
-        "time": "091700",
-        "minute": "0917",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -5.3,
-        "volumeState": "平量"
-      },
-      {
-        "time": "091800",
-        "minute": "0918",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -5.3,
-        "volumeState": "平量"
-      },
-      {
-        "time": "091900",
-        "minute": "0919",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -5.3,
-        "volumeState": "平量"
-      },
-      {
-        "time": "092000",
-        "minute": "0920",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -5.3,
-        "volumeState": "平量"
-      },
-      {
-        "time": "092100",
-        "minute": "0921",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -5.3,
-        "volumeState": "平量"
-      },
-      {
-        "time": "092200",
-        "minute": "0922",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -5.3,
-        "volumeState": "平量"
-      },
-      {
-        "time": "092300",
-        "minute": "0923",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -5.3,
-        "volumeState": "平量"
-      },
-      {
-        "time": "092400",
-        "minute": "0924",
-        "mainFund": 0,
-        "change": null,
-        "latestPrice": null,
-        "volumeDiffPercent": -5.3,
-        "volumeState": "平量"
-      },
-      {
-        "time": "092500",
-        "minute": "0925",
-        "mainFund": 0,
-        "change": 0.25,
-        "latestPrice": 332.84,
-        "volumeDiffPercent": -100,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "092600",
-        "minute": "0926",
-        "mainFund": 0,
-        "change": 0.25,
-        "latestPrice": 332.84,
-        "volumeDiffPercent": -33.72,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "092700",
-        "minute": "0927",
-        "mainFund": 0,
-        "change": 0.25,
-        "latestPrice": 332.84,
-        "volumeDiffPercent": -33.72,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "092800",
-        "minute": "0928",
-        "mainFund": 0,
-        "change": 0.25,
-        "latestPrice": 332.84,
-        "volumeDiffPercent": -33.72,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "092900",
-        "minute": "0929",
-        "mainFund": 0,
-        "change": 0.25,
-        "latestPrice": 332.84,
-        "volumeDiffPercent": -33.72,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "093000",
-        "minute": "0930",
-        "mainFund": 0,
-        "change": 0.25,
-        "latestPrice": 332.84,
-        "volumeDiffPercent": -84.14,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "093100",
-        "minute": "0931",
-        "mainFund": 0.03,
-        "change": -1.45,
-        "latestPrice": 327.2,
-        "volumeDiffPercent": -11.43,
-        "volumeState": "平量"
-      },
-      {
-        "time": "093200",
-        "minute": "0932",
-        "mainFund": 0.04,
-        "change": -0.99,
-        "latestPrice": 328.71,
-        "volumeDiffPercent": -3.5,
-        "volumeState": "平量"
-      },
-      {
-        "time": "093300",
-        "minute": "0933",
-        "mainFund": 0.08,
-        "change": -0.45,
-        "latestPrice": 330.53,
-        "volumeDiffPercent": 10.15,
-        "volumeState": "平量"
-      },
-      {
-        "time": "093400",
-        "minute": "0934",
-        "mainFund": 0.08,
-        "change": -0.47,
-        "latestPrice": 330.45,
-        "volumeDiffPercent": 16.58,
-        "volumeState": "平量"
-      },
-      {
-        "time": "093500",
-        "minute": "0935",
-        "mainFund": 0.06,
-        "change": -0.3,
-        "latestPrice": 331.02,
-        "volumeDiffPercent": 14.48,
-        "volumeState": "平量"
-      },
-      {
-        "time": "093600",
-        "minute": "0936",
-        "mainFund": 0.1,
-        "change": -0.58,
-        "latestPrice": 330.08,
-        "volumeDiffPercent": 14.68,
-        "volumeState": "平量"
-      },
-      {
-        "time": "093700",
-        "minute": "0937",
-        "mainFund": 0.14,
-        "change": -1.36,
-        "latestPrice": 327.51,
-        "volumeDiffPercent": 29.17,
-        "volumeState": "放量"
-      },
-      {
-        "time": "093800",
-        "minute": "0938",
-        "mainFund": 0.13,
-        "change": -1.18,
-        "latestPrice": 328.08,
-        "volumeDiffPercent": 37.42,
-        "volumeState": "放量"
-      },
-      {
-        "time": "093900",
-        "minute": "0939",
-        "mainFund": 0.1,
-        "change": -1.4,
-        "latestPrice": 327.37,
-        "volumeDiffPercent": 41.53,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094000",
-        "minute": "0940",
-        "mainFund": 0.04,
-        "change": -1.93,
-        "latestPrice": 325.59,
-        "volumeDiffPercent": 40.82,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094100",
-        "minute": "0941",
-        "mainFund": -0.01,
-        "change": -2.79,
-        "latestPrice": 322.75,
-        "volumeDiffPercent": 45.67,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094200",
-        "minute": "0942",
-        "mainFund": -0.08,
-        "change": -3.42,
-        "latestPrice": 320.64,
-        "volumeDiffPercent": 58.16,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094300",
-        "minute": "0943",
-        "mainFund": -0.12,
-        "change": -3.83,
-        "latestPrice": 319.28,
-        "volumeDiffPercent": 73.02,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094400",
-        "minute": "0944",
-        "mainFund": -0.16,
-        "change": -4.82,
-        "latestPrice": 316,
-        "volumeDiffPercent": 94.2,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094500",
-        "minute": "0945",
-        "mainFund": -0.28,
-        "change": -4.19,
-        "latestPrice": 318.11,
-        "volumeDiffPercent": 110.63,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094600",
-        "minute": "0946",
-        "mainFund": -0.28,
-        "change": -4.03,
-        "latestPrice": 318.64,
-        "volumeDiffPercent": 114.43,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094700",
-        "minute": "0947",
-        "mainFund": -0.32,
-        "change": -3.68,
-        "latestPrice": 319.78,
-        "volumeDiffPercent": 117.4,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094800",
-        "minute": "0948",
-        "mainFund": -0.34,
-        "change": -3.87,
-        "latestPrice": 319.15,
-        "volumeDiffPercent": 109.17,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094900",
-        "minute": "0949",
-        "mainFund": -0.38,
-        "change": -4.02,
-        "latestPrice": 318.67,
-        "volumeDiffPercent": 104.48,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095000",
-        "minute": "0950",
-        "mainFund": -0.42,
-        "change": -4.07,
-        "latestPrice": 318.51,
-        "volumeDiffPercent": 98.86,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095100",
-        "minute": "0951",
-        "mainFund": -0.45,
-        "change": -3.89,
-        "latestPrice": 319.1,
-        "volumeDiffPercent": 97.93,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095200",
-        "minute": "0952",
-        "mainFund": -0.45,
-        "change": -3.73,
-        "latestPrice": 319.61,
-        "volumeDiffPercent": 98.33,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095300",
-        "minute": "0953",
-        "mainFund": -0.51,
-        "change": -3.47,
-        "latestPrice": 320.49,
-        "volumeDiffPercent": 97.71,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095400",
-        "minute": "0954",
-        "mainFund": -0.49,
-        "change": -3.55,
-        "latestPrice": 320.23,
-        "volumeDiffPercent": 95.58,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095500",
-        "minute": "0955",
-        "mainFund": -0.49,
-        "change": -3.62,
-        "latestPrice": 320,
-        "volumeDiffPercent": 94.08,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095600",
-        "minute": "0956",
-        "mainFund": -0.49,
-        "change": -3.32,
-        "latestPrice": 321,
-        "volumeDiffPercent": 91.31,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095700",
-        "minute": "0957",
-        "mainFund": -0.5,
-        "change": -2.64,
-        "latestPrice": 323.23,
-        "volumeDiffPercent": 92.02,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095800",
-        "minute": "0958",
-        "mainFund": -0.46,
-        "change": -2.67,
-        "latestPrice": 323.13,
-        "volumeDiffPercent": 84.13,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095900",
-        "minute": "0959",
-        "mainFund": -0.43,
-        "change": -2.83,
-        "latestPrice": 322.63,
-        "volumeDiffPercent": 74.91,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100000",
-        "minute": "1000",
-        "mainFund": -0.45,
-        "change": -2.3,
-        "latestPrice": 324.36,
-        "volumeDiffPercent": 72.65,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100100",
-        "minute": "1001",
-        "mainFund": -0.42,
-        "change": -2.83,
-        "latestPrice": 322.6,
-        "volumeDiffPercent": 71.32,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100200",
-        "minute": "1002",
-        "mainFund": -0.4,
-        "change": -3.2,
-        "latestPrice": 321.38,
-        "volumeDiffPercent": 68.36,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100300",
-        "minute": "1003",
-        "mainFund": -0.4,
-        "change": -3.07,
-        "latestPrice": 321.82,
-        "volumeDiffPercent": 67.04,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100400",
-        "minute": "1004",
-        "mainFund": -0.39,
-        "change": -3.44,
-        "latestPrice": 320.59,
-        "volumeDiffPercent": 65.44,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100500",
-        "minute": "1005",
-        "mainFund": -0.39,
-        "change": -3.38,
-        "latestPrice": 320.8,
-        "volumeDiffPercent": 60.72,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100600",
-        "minute": "1006",
-        "mainFund": -0.37,
-        "change": -3.64,
-        "latestPrice": 319.91,
-        "volumeDiffPercent": 58.24,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100700",
-        "minute": "1007",
-        "mainFund": -0.38,
-        "change": -3.2,
-        "latestPrice": 321.4,
-        "volumeDiffPercent": 56.95,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100800",
-        "minute": "1008",
-        "mainFund": -0.36,
-        "change": -3.39,
-        "latestPrice": 320.76,
-        "volumeDiffPercent": 54.76,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100900",
-        "minute": "1009",
-        "mainFund": -0.35,
-        "change": -2.94,
-        "latestPrice": 322.26,
-        "volumeDiffPercent": 53.78,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101000",
-        "minute": "1010",
-        "mainFund": -0.33,
-        "change": -2.65,
-        "latestPrice": 323.22,
-        "volumeDiffPercent": 54.18,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101100",
-        "minute": "1011",
-        "mainFund": -0.33,
-        "change": -2.48,
-        "latestPrice": 323.79,
-        "volumeDiffPercent": 53.52,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101200",
-        "minute": "1012",
-        "mainFund": -0.31,
-        "change": -2.11,
-        "latestPrice": 324.99,
-        "volumeDiffPercent": 53.51,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101300",
-        "minute": "1013",
-        "mainFund": -0.31,
-        "change": -2.11,
-        "latestPrice": 324.99,
-        "volumeDiffPercent": 53.57,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101400",
-        "minute": "1014",
-        "mainFund": -0.28,
-        "change": -2.25,
-        "latestPrice": 324.55,
-        "volumeDiffPercent": 49.48,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101500",
-        "minute": "1015",
-        "mainFund": -0.28,
-        "change": -2.2,
-        "latestPrice": 324.7,
-        "volumeDiffPercent": 48.39,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101600",
-        "minute": "1016",
-        "mainFund": -0.29,
-        "change": -2.07,
-        "latestPrice": 325.14,
-        "volumeDiffPercent": 45.72,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101700",
-        "minute": "1017",
-        "mainFund": -0.29,
-        "change": -2.03,
-        "latestPrice": 325.26,
-        "volumeDiffPercent": 41.33,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101800",
-        "minute": "1018",
-        "mainFund": -0.29,
-        "change": -1.87,
-        "latestPrice": 325.79,
-        "volumeDiffPercent": 37.73,
-        "volumeState": "放量"
-      },
-      {
-        "time": "101900",
-        "minute": "1019",
-        "mainFund": -0.3,
-        "change": -1.7,
-        "latestPrice": 326.36,
-        "volumeDiffPercent": 33.29,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102000",
-        "minute": "1020",
-        "mainFund": -0.3,
-        "change": -1.52,
-        "latestPrice": 326.98,
-        "volumeDiffPercent": 30.73,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102100",
-        "minute": "1021",
-        "mainFund": -0.28,
-        "change": -1,
-        "latestPrice": 328.68,
-        "volumeDiffPercent": 30.76,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102200",
-        "minute": "1022",
-        "mainFund": -0.26,
-        "change": -1.14,
-        "latestPrice": 328.22,
-        "volumeDiffPercent": 29.28,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102300",
-        "minute": "1023",
-        "mainFund": -0.26,
-        "change": -0.91,
-        "latestPrice": 329,
-        "volumeDiffPercent": 28.53,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102400",
-        "minute": "1024",
-        "mainFund": -0.25,
-        "change": -1.67,
-        "latestPrice": 326.47,
-        "volumeDiffPercent": 28.83,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102500",
-        "minute": "1025",
-        "mainFund": -0.25,
-        "change": -1.32,
-        "latestPrice": 327.64,
-        "volumeDiffPercent": 27.95,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102600",
-        "minute": "1026",
-        "mainFund": -0.25,
-        "change": -1.47,
-        "latestPrice": 327.14,
-        "volumeDiffPercent": 27.12,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102700",
-        "minute": "1027",
-        "mainFund": -0.24,
-        "change": -1.6,
-        "latestPrice": 326.71,
-        "volumeDiffPercent": 25.09,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102800",
-        "minute": "1028",
-        "mainFund": -0.25,
-        "change": -1.38,
-        "latestPrice": 327.44,
-        "volumeDiffPercent": 24.65,
-        "volumeState": "放量"
-      },
-      {
-        "time": "102900",
-        "minute": "1029",
-        "mainFund": -0.26,
-        "change": -1.46,
-        "latestPrice": 327.17,
-        "volumeDiffPercent": 23.95,
-        "volumeState": "放量"
-      },
-      {
-        "time": "103000",
-        "minute": "1030",
-        "mainFund": -0.27,
-        "change": -1.81,
-        "latestPrice": 326,
-        "volumeDiffPercent": 23.97,
-        "volumeState": "放量"
-      },
-      {
-        "time": "103100",
-        "minute": "1031",
-        "mainFund": -0.27,
-        "change": -2.36,
-        "latestPrice": 324.16,
-        "volumeDiffPercent": 23.18,
-        "volumeState": "放量"
-      },
-      {
-        "time": "103200",
-        "minute": "1032",
-        "mainFund": -0.27,
-        "change": -2.33,
-        "latestPrice": 324.28,
-        "volumeDiffPercent": 22.67,
-        "volumeState": "放量"
-      },
-      {
-        "time": "103300",
-        "minute": "1033",
-        "mainFund": -0.28,
-        "change": -2.11,
-        "latestPrice": 325,
-        "volumeDiffPercent": 22.18,
-        "volumeState": "放量"
-      },
-      {
-        "time": "103400",
-        "minute": "1034",
-        "mainFund": -0.3,
-        "change": -1.97,
-        "latestPrice": 325.47,
-        "volumeDiffPercent": 22.34,
-        "volumeState": "放量"
-      },
-      {
-        "time": "103500",
-        "minute": "1035",
-        "mainFund": -0.3,
-        "change": -2.21,
-        "latestPrice": 324.66,
-        "volumeDiffPercent": 21.7,
-        "volumeState": "放量"
-      },
-      {
-        "time": "103600",
-        "minute": "1036",
-        "mainFund": -0.3,
-        "change": -2.11,
-        "latestPrice": 325.01,
-        "volumeDiffPercent": 20.51,
-        "volumeState": "放量"
-      },
-      {
-        "time": "103700",
-        "minute": "1037",
-        "mainFund": -0.3,
-        "change": -2.71,
-        "latestPrice": 323,
-        "volumeDiffPercent": 19.92,
-        "volumeState": "平量"
-      },
-      {
-        "time": "103800",
-        "minute": "1038",
-        "mainFund": -0.32,
-        "change": -2.72,
-        "latestPrice": 322.99,
-        "volumeDiffPercent": 18.89,
-        "volumeState": "平量"
-      },
-      {
-        "time": "103900",
-        "minute": "1039",
-        "mainFund": -0.32,
-        "change": -2.67,
-        "latestPrice": 323.15,
-        "volumeDiffPercent": 18.22,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104000",
-        "minute": "1040",
-        "mainFund": -0.31,
-        "change": -2.69,
-        "latestPrice": 323.09,
-        "volumeDiffPercent": 17.68,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104100",
-        "minute": "1041",
-        "mainFund": -0.31,
-        "change": -2.99,
-        "latestPrice": 322.09,
-        "volumeDiffPercent": 17.61,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104200",
-        "minute": "1042",
-        "mainFund": -0.32,
-        "change": -2.87,
-        "latestPrice": 322.47,
-        "volumeDiffPercent": 17.81,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104300",
-        "minute": "1043",
-        "mainFund": -0.32,
-        "change": -3.2,
-        "latestPrice": 321.4,
-        "volumeDiffPercent": 17.43,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104400",
-        "minute": "1044",
-        "mainFund": -0.32,
-        "change": -3.39,
-        "latestPrice": 320.77,
-        "volumeDiffPercent": 17.47,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104500",
-        "minute": "1045",
-        "mainFund": -0.32,
-        "change": -3.24,
-        "latestPrice": 321.25,
-        "volumeDiffPercent": 17.67,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104600",
-        "minute": "1046",
-        "mainFund": -0.32,
-        "change": -3.62,
-        "latestPrice": 320,
-        "volumeDiffPercent": 17.63,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104700",
-        "minute": "1047",
-        "mainFund": -0.34,
-        "change": -3.86,
-        "latestPrice": 319.21,
-        "volumeDiffPercent": 17.45,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104800",
-        "minute": "1048",
-        "mainFund": -0.4,
-        "change": -3.91,
-        "latestPrice": 319.04,
-        "volumeDiffPercent": 18.54,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104900",
-        "minute": "1049",
-        "mainFund": -0.42,
-        "change": -4.23,
-        "latestPrice": 317.98,
-        "volumeDiffPercent": 19.39,
-        "volumeState": "平量"
-      }
-    ],
+  "20261218": {
     "sz300394": [
       {
+        "time": "091500",
+        "minute": "0915",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.24,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "091600",
+        "minute": "0916",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.24,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "091700",
+        "minute": "0917",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.24,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "091800",
+        "minute": "0918",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.24,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "091900",
+        "minute": "0919",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.24,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "092000",
+        "minute": "0920",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.24,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "092100",
+        "minute": "0921",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.24,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "092200",
+        "minute": "0922",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.24,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "092300",
+        "minute": "0923",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.24,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "092400",
+        "minute": "0924",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.24,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "092500",
+        "minute": "0925",
+        "mainFund": 0,
+        "change": 2.46,
+        "latestPrice": 158,
+        "volumeDiffPercent": -100,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "092600",
+        "minute": "0926",
+        "mainFund": 0,
+        "change": 1.82,
+        "latestPrice": 157,
+        "volumeDiffPercent": -18.98,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "092700",
+        "minute": "0927",
+        "mainFund": 0,
+        "change": 1.82,
+        "latestPrice": 157,
+        "volumeDiffPercent": -18.98,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "092800",
+        "minute": "0928",
+        "mainFund": 0,
+        "change": 1.82,
+        "latestPrice": 157,
+        "volumeDiffPercent": -18.98,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "092900",
+        "minute": "0929",
+        "mainFund": 0,
+        "change": 1.82,
+        "latestPrice": 157,
+        "volumeDiffPercent": -18.98,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "093000",
+        "minute": "0930",
+        "mainFund": 0,
+        "change": 1.82,
+        "latestPrice": 157,
+        "volumeDiffPercent": -81.18,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "093100",
+        "minute": "0931",
+        "mainFund": 0.22,
+        "change": 1.73,
+        "latestPrice": 156.86,
+        "volumeDiffPercent": -34.19,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "093200",
+        "minute": "0932",
+        "mainFund": -0.03,
+        "change": 1.89,
+        "latestPrice": 157.12,
+        "volumeDiffPercent": -27.8,
+        "volumeState": "缩量"
+      },
+      {
         "time": "093300",
         "minute": "0933",
-        "mainFund": 0.27,
-        "change": 0.67,
-        "latestPrice": 153.88,
-        "volumeDiffPercent": 85.3,
-        "volumeState": "放量"
+        "mainFund": -0.16,
+        "change": 1.3,
+        "latestPrice": 156.2,
+        "volumeDiffPercent": -28.89,
+        "volumeState": "缩量"
       },
       {
         "time": "093400",
         "minute": "0934",
-        "mainFund": 0.01,
-        "change": 1.41,
-        "latestPrice": 155,
-        "volumeDiffPercent": 92.72,
-        "volumeState": "放量"
+        "mainFund": -0.25,
+        "change": 1.8,
+        "latestPrice": 156.98,
+        "volumeDiffPercent": -28.65,
+        "volumeState": "缩量"
       },
       {
         "time": "093500",
         "minute": "0935",
-        "mainFund": -0.02,
-        "change": 1.35,
-        "latestPrice": 154.92,
-        "volumeDiffPercent": 87.69,
-        "volumeState": "放量"
+        "mainFund": -0.42,
+        "change": 0.84,
+        "latestPrice": 155.5,
+        "volumeDiffPercent": -24.72,
+        "volumeState": "缩量"
       },
       {
         "time": "093600",
         "minute": "0936",
-        "mainFund": 0.02,
-        "change": 1.77,
-        "latestPrice": 155.56,
-        "volumeDiffPercent": 90.26,
-        "volumeState": "放量"
+        "mainFund": -0.58,
+        "change": 0.36,
+        "latestPrice": 154.75,
+        "volumeDiffPercent": -24.82,
+        "volumeState": "缩量"
       },
       {
         "time": "093700",
         "minute": "0937",
-        "mainFund": 0.1,
-        "change": 1.01,
-        "latestPrice": 154.4,
-        "volumeDiffPercent": 87.92,
-        "volumeState": "放量"
+        "mainFund": -0.71,
+        "change": 1.17,
+        "latestPrice": 156,
+        "volumeDiffPercent": -25.87,
+        "volumeState": "缩量"
       },
       {
         "time": "093800",
         "minute": "0938",
-        "mainFund": 0.01,
-        "change": 0.27,
-        "latestPrice": 153.27,
-        "volumeDiffPercent": 84.24,
-        "volumeState": "放量"
+        "mainFund": -0.73,
+        "change": 0.73,
+        "latestPrice": 155.33,
+        "volumeDiffPercent": -28.2,
+        "volumeState": "缩量"
       },
       {
         "time": "093900",
         "minute": "0939",
-        "mainFund": -0.16,
-        "change": 0.92,
-        "latestPrice": 154.25,
-        "volumeDiffPercent": 84.46,
-        "volumeState": "放量"
+        "mainFund": -0.84,
+        "change": 0.34,
+        "latestPrice": 154.72,
+        "volumeDiffPercent": -27.22,
+        "volumeState": "缩量"
       },
       {
         "time": "094000",
         "minute": "0940",
-        "mainFund": -0.12,
-        "change": 0.48,
-        "latestPrice": 153.59,
-        "volumeDiffPercent": 82.97,
-        "volumeState": "放量"
+        "mainFund": -0.93,
+        "change": 0.95,
+        "latestPrice": 155.67,
+        "volumeDiffPercent": -26.61,
+        "volumeState": "缩量"
       },
       {
         "time": "094100",
         "minute": "0941",
-        "mainFund": -0.22,
-        "change": 0.2,
-        "latestPrice": 153.15,
-        "volumeDiffPercent": 73.06,
-        "volumeState": "放量"
+        "mainFund": -1.01,
+        "change": 0.76,
+        "latestPrice": 155.37,
+        "volumeDiffPercent": -26.97,
+        "volumeState": "缩量"
       },
       {
         "time": "094200",
         "minute": "0942",
-        "mainFund": -0.23,
-        "change": 0.52,
-        "latestPrice": 153.65,
-        "volumeDiffPercent": 68.81,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094300",
-        "minute": "0943",
-        "mainFund": -0.23,
-        "change": 0.37,
-        "latestPrice": 153.41,
-        "volumeDiffPercent": 63.76,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094400",
-        "minute": "0944",
-        "mainFund": -0.17,
-        "change": 1.4,
-        "latestPrice": 154.99,
-        "volumeDiffPercent": 59.32,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094500",
-        "minute": "0945",
-        "mainFund": -0.12,
-        "change": 0.99,
-        "latestPrice": 154.37,
-        "volumeDiffPercent": 56.92,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094600",
-        "minute": "0946",
-        "mainFund": -0.1,
-        "change": 0.75,
-        "latestPrice": 154,
-        "volumeDiffPercent": 52.7,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094700",
-        "minute": "0947",
-        "mainFund": -0.1,
-        "change": 0.49,
-        "latestPrice": 153.6,
-        "volumeDiffPercent": 50.98,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094800",
-        "minute": "0948",
-        "mainFund": -0.18,
-        "change": 0.63,
-        "latestPrice": 153.81,
-        "volumeDiffPercent": 49.51,
-        "volumeState": "放量"
-      },
-      {
-        "time": "094900",
-        "minute": "0949",
-        "mainFund": -0.15,
-        "change": 1.25,
-        "latestPrice": 154.76,
-        "volumeDiffPercent": 48.81,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095000",
-        "minute": "0950",
-        "mainFund": -0.24,
-        "change": 0.39,
-        "latestPrice": 153.45,
-        "volumeDiffPercent": 48.31,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095100",
-        "minute": "0951",
-        "mainFund": -0.3,
-        "change": 0.33,
-        "latestPrice": 153.35,
-        "volumeDiffPercent": 48.22,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095200",
-        "minute": "0952",
-        "mainFund": -0.3,
-        "change": 1.51,
-        "latestPrice": 155.16,
-        "volumeDiffPercent": 48.89,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095300",
-        "minute": "0953",
-        "mainFund": -0.34,
-        "change": 1.08,
-        "latestPrice": 154.5,
-        "volumeDiffPercent": 51.63,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095400",
-        "minute": "0954",
-        "mainFund": -0.36,
-        "change": 1.9,
-        "latestPrice": 155.75,
-        "volumeDiffPercent": 54.3,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095500",
-        "minute": "0955",
-        "mainFund": -0.36,
-        "change": 1.79,
-        "latestPrice": 155.59,
-        "volumeDiffPercent": 52.28,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095600",
-        "minute": "0956",
-        "mainFund": -0.25,
-        "change": 1.77,
-        "latestPrice": 155.55,
-        "volumeDiffPercent": 46.68,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095700",
-        "minute": "0957",
-        "mainFund": -0.12,
-        "change": 2.26,
-        "latestPrice": 156.31,
-        "volumeDiffPercent": 42.71,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095800",
-        "minute": "0958",
-        "mainFund": -0.09,
-        "change": 2.22,
-        "latestPrice": 156.24,
-        "volumeDiffPercent": 40.19,
-        "volumeState": "放量"
-      },
-      {
-        "time": "095900",
-        "minute": "0959",
-        "mainFund": -0.1,
-        "change": 2.06,
-        "latestPrice": 156,
-        "volumeDiffPercent": 37.11,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100000",
-        "minute": "1000",
-        "mainFund": -0.03,
-        "change": 2.23,
-        "latestPrice": 156.26,
-        "volumeDiffPercent": 34.92,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100100",
-        "minute": "1001",
-        "mainFund": -0.01,
-        "change": 1.43,
-        "latestPrice": 155.03,
-        "volumeDiffPercent": 34.95,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100200",
-        "minute": "1002",
-        "mainFund": 0.01,
-        "change": 1.64,
-        "latestPrice": 155.35,
-        "volumeDiffPercent": 32.97,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100300",
-        "minute": "1003",
-        "mainFund": 0.28,
-        "change": 2.8,
-        "latestPrice": 157.13,
-        "volumeDiffPercent": 29.74,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100400",
-        "minute": "1004",
-        "mainFund": 0.36,
-        "change": 1.94,
-        "latestPrice": 155.82,
-        "volumeDiffPercent": 24.89,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100500",
-        "minute": "1005",
-        "mainFund": 0.48,
-        "change": 2.44,
-        "latestPrice": 156.58,
-        "volumeDiffPercent": 22.58,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100600",
-        "minute": "1006",
-        "mainFund": 0.5,
-        "change": 1.93,
-        "latestPrice": 155.8,
-        "volumeDiffPercent": 22.26,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100700",
-        "minute": "1007",
-        "mainFund": 0.44,
-        "change": 2.43,
-        "latestPrice": 156.56,
-        "volumeDiffPercent": 21.43,
-        "volumeState": "放量"
-      },
-      {
-        "time": "100800",
-        "minute": "1008",
-        "mainFund": 0.46,
-        "change": 2.31,
-        "latestPrice": 156.38,
-        "volumeDiffPercent": 19.6,
-        "volumeState": "平量"
-      },
-      {
-        "time": "100900",
-        "minute": "1009",
-        "mainFund": 0.47,
-        "change": 2.56,
-        "latestPrice": 156.76,
-        "volumeDiffPercent": 18.91,
-        "volumeState": "平量"
-      },
-      {
-        "time": "101000",
-        "minute": "1010",
-        "mainFund": 0.43,
-        "change": 2.26,
-        "latestPrice": 156.3,
-        "volumeDiffPercent": 17.94,
-        "volumeState": "平量"
-      },
-      {
-        "time": "101100",
-        "minute": "1011",
-        "mainFund": 0.43,
-        "change": 2.13,
-        "latestPrice": 156.1,
-        "volumeDiffPercent": 17.04,
-        "volumeState": "平量"
-      },
-      {
-        "time": "101200",
-        "minute": "1012",
-        "mainFund": 0.45,
-        "change": 2.39,
-        "latestPrice": 156.51,
-        "volumeDiffPercent": 16.72,
-        "volumeState": "平量"
-      },
-      {
-        "time": "101300",
-        "minute": "1013",
-        "mainFund": 0.45,
-        "change": 2.71,
-        "latestPrice": 156.99,
-        "volumeDiffPercent": 16.02,
-        "volumeState": "平量"
-      },
-      {
-        "time": "101400",
-        "minute": "1014",
-        "mainFund": 0.6,
-        "change": 3.1,
-        "latestPrice": 157.59,
-        "volumeDiffPercent": 16.51,
-        "volumeState": "平量"
-      },
-      {
-        "time": "101500",
-        "minute": "1015",
-        "mainFund": 0.53,
-        "change": 2.54,
-        "latestPrice": 156.73,
-        "volumeDiffPercent": 17.19,
-        "volumeState": "平量"
-      },
-      {
-        "time": "101600",
-        "minute": "1016",
-        "mainFund": 0.52,
-        "change": 2.5,
-        "latestPrice": 156.67,
-        "volumeDiffPercent": 16.55,
-        "volumeState": "平量"
-      },
-      {
-        "time": "101700",
-        "minute": "1017",
-        "mainFund": 0.51,
-        "change": 2.57,
-        "latestPrice": 156.78,
-        "volumeDiffPercent": 15.23,
-        "volumeState": "平量"
-      },
-      {
-        "time": "101800",
-        "minute": "1018",
-        "mainFund": 0.49,
-        "change": 2.72,
-        "latestPrice": 157,
-        "volumeDiffPercent": 14.8,
-        "volumeState": "平量"
-      },
-      {
-        "time": "101900",
-        "minute": "1019",
-        "mainFund": 0.42,
-        "change": 2.58,
-        "latestPrice": 156.8,
-        "volumeDiffPercent": 13.86,
-        "volumeState": "平量"
-      },
-      {
-        "time": "102000",
-        "minute": "1020",
-        "mainFund": 0.41,
-        "change": 2.55,
-        "latestPrice": 156.75,
-        "volumeDiffPercent": 11.45,
-        "volumeState": "平量"
-      },
-      {
-        "time": "102100",
-        "minute": "1021",
-        "mainFund": 0.51,
-        "change": 3.09,
-        "latestPrice": 157.58,
-        "volumeDiffPercent": 11.61,
-        "volumeState": "平量"
-      },
-      {
-        "time": "102200",
-        "minute": "1022",
-        "mainFund": 0.6,
-        "change": 3.28,
-        "latestPrice": 157.86,
-        "volumeDiffPercent": 11.92,
-        "volumeState": "平量"
-      },
-      {
-        "time": "102300",
-        "minute": "1023",
-        "mainFund": 0.63,
-        "change": 2.92,
-        "latestPrice": 157.31,
-        "volumeDiffPercent": 12.35,
-        "volumeState": "平量"
-      },
-      {
-        "time": "102400",
-        "minute": "1024",
-        "mainFund": 0.65,
-        "change": 2.79,
-        "latestPrice": 157.11,
-        "volumeDiffPercent": 12.13,
-        "volumeState": "平量"
-      },
-      {
-        "time": "102500",
-        "minute": "1025",
-        "mainFund": 0.65,
-        "change": 3.35,
-        "latestPrice": 157.97,
-        "volumeDiffPercent": 12.08,
-        "volumeState": "平量"
-      },
-      {
-        "time": "102600",
-        "minute": "1026",
-        "mainFund": 0.69,
-        "change": 3.35,
-        "latestPrice": 157.97,
-        "volumeDiffPercent": 12.56,
-        "volumeState": "平量"
-      },
-      {
-        "time": "102700",
-        "minute": "1027",
-        "mainFund": 0.79,
-        "change": 3.19,
-        "latestPrice": 157.72,
-        "volumeDiffPercent": 12.3,
-        "volumeState": "平量"
-      },
-      {
-        "time": "102800",
-        "minute": "1028",
-        "mainFund": 0.77,
-        "change": 3.24,
-        "latestPrice": 157.8,
-        "volumeDiffPercent": 11.64,
-        "volumeState": "平量"
-      },
-      {
-        "time": "102900",
-        "minute": "1029",
-        "mainFund": 0.84,
-        "change": 2.91,
-        "latestPrice": 157.3,
-        "volumeDiffPercent": 11.7,
-        "volumeState": "平量"
-      },
-      {
-        "time": "103000",
-        "minute": "1030",
-        "mainFund": 0.83,
-        "change": 2.5,
-        "latestPrice": 156.67,
-        "volumeDiffPercent": 11.81,
-        "volumeState": "平量"
-      },
-      {
-        "time": "103100",
-        "minute": "1031",
-        "mainFund": 0.72,
-        "change": 2.09,
-        "latestPrice": 156.04,
-        "volumeDiffPercent": 12.27,
-        "volumeState": "平量"
-      },
-      {
-        "time": "103200",
-        "minute": "1032",
-        "mainFund": 0.61,
-        "change": 2.3,
-        "latestPrice": 156.36,
-        "volumeDiffPercent": 12.47,
-        "volumeState": "平量"
-      },
-      {
-        "time": "103300",
-        "minute": "1033",
-        "mainFund": 0.6,
-        "change": 2.07,
-        "latestPrice": 156.02,
-        "volumeDiffPercent": 12.84,
-        "volumeState": "平量"
-      },
-      {
-        "time": "103400",
-        "minute": "1034",
-        "mainFund": 0.53,
-        "change": 2.44,
-        "latestPrice": 156.58,
-        "volumeDiffPercent": 13.34,
-        "volumeState": "平量"
-      },
-      {
-        "time": "103500",
-        "minute": "1035",
-        "mainFund": 0.48,
-        "change": 1.96,
-        "latestPrice": 155.84,
-        "volumeDiffPercent": 13.36,
-        "volumeState": "平量"
-      },
-      {
-        "time": "103600",
-        "minute": "1036",
-        "mainFund": 0.5,
-        "change": 2.32,
-        "latestPrice": 156.4,
-        "volumeDiffPercent": 13.92,
-        "volumeState": "平量"
-      },
-      {
-        "time": "103700",
-        "minute": "1037",
-        "mainFund": 0.49,
-        "change": 1.94,
-        "latestPrice": 155.81,
-        "volumeDiffPercent": 13.73,
-        "volumeState": "平量"
-      },
-      {
-        "time": "103800",
-        "minute": "1038",
-        "mainFund": 0.43,
-        "change": 1.9,
-        "latestPrice": 155.75,
-        "volumeDiffPercent": 13.45,
-        "volumeState": "平量"
-      },
-      {
-        "time": "103900",
-        "minute": "1039",
-        "mainFund": 0.42,
-        "change": 1.77,
-        "latestPrice": 155.55,
-        "volumeDiffPercent": 13.68,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104000",
-        "minute": "1040",
-        "mainFund": 0.29,
-        "change": 1.73,
-        "latestPrice": 155.49,
-        "volumeDiffPercent": 14.36,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104100",
-        "minute": "1041",
-        "mainFund": 0.18,
-        "change": 1.59,
-        "latestPrice": 155.28,
-        "volumeDiffPercent": 14.68,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104200",
-        "minute": "1042",
-        "mainFund": 0.02,
-        "change": 1.29,
-        "latestPrice": 154.82,
-        "volumeDiffPercent": 15.14,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104300",
-        "minute": "1043",
-        "mainFund": -0.06,
-        "change": 1.51,
-        "latestPrice": 155.16,
-        "volumeDiffPercent": 14.91,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104400",
-        "minute": "1044",
-        "mainFund": -0.15,
-        "change": 1.54,
-        "latestPrice": 155.2,
-        "volumeDiffPercent": 14.58,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104500",
-        "minute": "1045",
-        "mainFund": -0.19,
-        "change": 1.13,
-        "latestPrice": 154.58,
-        "volumeDiffPercent": 13.87,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104600",
-        "minute": "1046",
-        "mainFund": -0.4,
-        "change": 0.75,
-        "latestPrice": 153.99,
-        "volumeDiffPercent": 14.13,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104700",
-        "minute": "1047",
-        "mainFund": -0.46,
-        "change": 0.2,
-        "latestPrice": 153.16,
-        "volumeDiffPercent": 12.54,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104800",
-        "minute": "1048",
-        "mainFund": -0.78,
-        "change": 0.62,
-        "latestPrice": 153.8,
-        "volumeDiffPercent": 12.39,
-        "volumeState": "平量"
-      },
-      {
-        "time": "104900",
-        "minute": "1049",
-        "mainFund": -0.84,
-        "change": 0.46,
-        "latestPrice": 153.55,
-        "volumeDiffPercent": 9.8,
-        "volumeState": "平量"
-      },
-      {
-        "time": "105000",
-        "minute": "1050",
-        "mainFund": -0.89,
-        "change": 0.73,
-        "latestPrice": 153.97,
-        "volumeDiffPercent": 8.75,
-        "volumeState": "平量"
-      },
-      {
-        "time": "105100",
-        "minute": "1051",
-        "mainFund": -0.89,
-        "change": 0.73,
-        "latestPrice": 153.96,
-        "volumeDiffPercent": 8.35,
-        "volumeState": "平量"
-      },
-      {
-        "time": "105200",
-        "minute": "1052",
-        "mainFund": -0.91,
-        "change": 0.56,
-        "latestPrice": 153.7,
-        "volumeDiffPercent": 7.44,
-        "volumeState": "平量"
-      },
-      {
-        "time": "105300",
-        "minute": "1053",
-        "mainFund": -0.93,
-        "change": 0.9,
-        "latestPrice": 154.23,
-        "volumeDiffPercent": 7.18,
-        "volumeState": "平量"
-      },
-      {
-        "time": "105400",
-        "minute": "1054",
-        "mainFund": -0.94,
-        "change": 0.84,
-        "latestPrice": 154.13,
-        "volumeDiffPercent": 6.36,
-        "volumeState": "平量"
-      },
-      {
-        "time": "105500",
-        "minute": "1055",
-        "mainFund": -0.96,
-        "change": 0.62,
-        "latestPrice": 153.8,
-        "volumeDiffPercent": 5.9,
-        "volumeState": "平量"
-      },
-      {
-        "time": "105600",
-        "minute": "1056",
-        "mainFund": -1.02,
-        "change": 0.82,
-        "latestPrice": 154.11,
-        "volumeDiffPercent": 5.78,
-        "volumeState": "平量"
-      },
-      {
-        "time": "105700",
-        "minute": "1057",
-        "mainFund": -1.04,
-        "change": 0.77,
-        "latestPrice": 154.02,
-        "volumeDiffPercent": 5.25,
-        "volumeState": "平量"
-      },
-      {
-        "time": "105800",
-        "minute": "1058",
-        "mainFund": -1.04,
-        "change": 0.63,
-        "latestPrice": 153.82,
-        "volumeDiffPercent": 4.88,
-        "volumeState": "平量"
-      },
-      {
-        "time": "105900",
-        "minute": "1059",
-        "mainFund": -1.11,
-        "change": 0.61,
-        "latestPrice": 153.78,
-        "volumeDiffPercent": 4.5,
-        "volumeState": "平量"
-      },
-      {
-        "time": "110000",
-        "minute": "1100",
-        "mainFund": -1.15,
-        "change": 0.83,
-        "latestPrice": 154.12,
-        "volumeDiffPercent": 4.11,
-        "volumeState": "平量"
-      },
-      {
-        "time": "110100",
-        "minute": "1101",
-        "mainFund": -1.18,
-        "change": 0.79,
-        "latestPrice": 154.05,
-        "volumeDiffPercent": 3.07,
-        "volumeState": "平量"
-      },
-      {
-        "time": "110200",
-        "minute": "1102",
-        "mainFund": -1.21,
-        "change": 0.75,
-        "latestPrice": 154,
-        "volumeDiffPercent": 2.01,
-        "volumeState": "平量"
-      },
-      {
-        "time": "110300",
-        "minute": "1103",
-        "mainFund": -1.23,
-        "change": 0.61,
-        "latestPrice": 153.79,
-        "volumeDiffPercent": 1.11,
-        "volumeState": "平量"
-      },
-      {
-        "time": "110400",
-        "minute": "1104",
-        "mainFund": -1.24,
-        "change": 0.46,
-        "latestPrice": 153.56,
-        "volumeDiffPercent": 0.85,
-        "volumeState": "平量"
-      },
-      {
-        "time": "110500",
-        "minute": "1105",
-        "mainFund": -1.36,
-        "change": 0.1,
-        "latestPrice": 153,
-        "volumeDiffPercent": 1.2,
-        "volumeState": "平量"
-      },
-      {
-        "time": "110600",
-        "minute": "1106",
-        "mainFund": -1.56,
-        "change": -0.16,
-        "latestPrice": 152.6,
-        "volumeDiffPercent": 1.55,
-        "volumeState": "平量"
-      },
-      {
-        "time": "110700",
-        "minute": "1107",
-        "mainFund": -1.56,
-        "change": 0.01,
-        "latestPrice": 152.86,
-        "volumeDiffPercent": 1.14,
-        "volumeState": "平量"
-      },
-      {
-        "time": "110800",
-        "minute": "1108",
-        "mainFund": -1.6,
-        "change": 0.26,
-        "latestPrice": 153.25,
-        "volumeDiffPercent": 0.98,
-        "volumeState": "平量"
-      },
-      {
-        "time": "110900",
-        "minute": "1109",
-        "mainFund": -1.6,
-        "change": -0.01,
-        "latestPrice": 152.84,
-        "volumeDiffPercent": 0.46,
-        "volumeState": "平量"
-      },
-      {
-        "time": "111000",
-        "minute": "1110",
-        "mainFund": -1.63,
-        "change": -0.08,
-        "latestPrice": 152.73,
-        "volumeDiffPercent": -0.53,
-        "volumeState": "平量"
-      },
-      {
-        "time": "111100",
-        "minute": "1111",
-        "mainFund": -1.7,
-        "change": 0.2,
-        "latestPrice": 153.15,
-        "volumeDiffPercent": -1.36,
-        "volumeState": "平量"
-      },
-      {
-        "time": "111200",
-        "minute": "1112",
-        "mainFund": -1.72,
-        "change": 0.07,
-        "latestPrice": 152.95,
-        "volumeDiffPercent": -2.32,
-        "volumeState": "平量"
-      },
-      {
-        "time": "111300",
-        "minute": "1113",
-        "mainFund": -1.79,
-        "change": 0.27,
-        "latestPrice": 153.26,
-        "volumeDiffPercent": -4.26,
-        "volumeState": "平量"
-      },
-      {
-        "time": "111400",
-        "minute": "1114",
-        "mainFund": -1.82,
-        "change": 0.47,
-        "latestPrice": 153.57,
-        "volumeDiffPercent": -6.36,
-        "volumeState": "平量"
-      },
-      {
-        "time": "111500",
-        "minute": "1115",
-        "mainFund": -1.82,
-        "change": 0.63,
-        "latestPrice": 153.81,
-        "volumeDiffPercent": -7.3,
-        "volumeState": "平量"
-      },
-      {
-        "time": "111600",
-        "minute": "1116",
-        "mainFund": -1.83,
-        "change": 0.44,
-        "latestPrice": 153.53,
-        "volumeDiffPercent": -8.2,
-        "volumeState": "平量"
-      },
-      {
-        "time": "111700",
-        "minute": "1117",
-        "mainFund": -1.81,
-        "change": 0.45,
-        "latestPrice": 153.54,
-        "volumeDiffPercent": -9.12,
-        "volumeState": "平量"
-      },
-      {
-        "time": "111800",
-        "minute": "1118",
-        "mainFund": -1.82,
-        "change": 0.43,
-        "latestPrice": 153.51,
-        "volumeDiffPercent": -9.89,
-        "volumeState": "平量"
-      },
-      {
-        "time": "111900",
-        "minute": "1119",
-        "mainFund": -1.84,
-        "change": 0.6,
-        "latestPrice": 153.76,
-        "volumeDiffPercent": -10.44,
-        "volumeState": "平量"
-      },
-      {
-        "time": "112000",
-        "minute": "1120",
-        "mainFund": -1.85,
-        "change": 0.27,
-        "latestPrice": 153.26,
-        "volumeDiffPercent": -10.71,
-        "volumeState": "平量"
-      },
-      {
-        "time": "112100",
-        "minute": "1121",
-        "mainFund": -1.85,
-        "change": 0.58,
-        "latestPrice": 153.73,
-        "volumeDiffPercent": -11.09,
-        "volumeState": "平量"
-      },
-      {
-        "time": "112200",
-        "minute": "1122",
-        "mainFund": -1.83,
-        "change": 0.2,
-        "latestPrice": 153.15,
-        "volumeDiffPercent": -11.81,
-        "volumeState": "平量"
-      },
-      {
-        "time": "112300",
-        "minute": "1123",
-        "mainFund": -1.85,
-        "change": 0.23,
-        "latestPrice": 153.2,
-        "volumeDiffPercent": -11.93,
-        "volumeState": "平量"
-      },
-      {
-        "time": "112400",
-        "minute": "1124",
-        "mainFund": -1.86,
-        "change": 0.14,
-        "latestPrice": 153.06,
-        "volumeDiffPercent": -12.24,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "112500",
-        "minute": "1125",
-        "mainFund": -1.85,
-        "change": -0.09,
-        "latestPrice": 152.71,
-        "volumeDiffPercent": -12.25,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "112600",
-        "minute": "1126",
-        "mainFund": -1.9,
-        "change": 0.1,
-        "latestPrice": 153,
-        "volumeDiffPercent": -12.37,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "112700",
-        "minute": "1127",
-        "mainFund": -1.94,
-        "change": 0.19,
-        "latestPrice": 153.14,
-        "volumeDiffPercent": -12.73,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "112800",
-        "minute": "1128",
-        "mainFund": -1.95,
+        "mainFund": -1.16,
         "change": 0.06,
-        "latestPrice": 152.94,
-        "volumeDiffPercent": -12.89,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "112900",
-        "minute": "1129",
-        "mainFund": -1.99,
-        "change": 0.1,
-        "latestPrice": 153,
-        "volumeDiffPercent": -13.19,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "113000",
-        "minute": "1130",
-        "mainFund": -1.98,
-        "change": 0.2,
-        "latestPrice": 153.16,
-        "volumeDiffPercent": -13.02,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "130126",
-        "minute": "1301",
-        "mainFund": -1.91,
-        "change": 1.05,
-        "latestPrice": 154.45,
-        "volumeDiffPercent": -15.09,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "130226",
-        "minute": "1302",
-        "mainFund": -1.91,
-        "change": 1.19,
-        "latestPrice": 154.67,
-        "volumeDiffPercent": -15.17,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "130326",
-        "minute": "1303",
-        "mainFund": -1.86,
-        "change": 0.87,
-        "latestPrice": 154.18,
-        "volumeDiffPercent": -15.46,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "130426",
-        "minute": "1304",
-        "mainFund": -1.86,
-        "change": 1,
-        "latestPrice": 154.38,
-        "volumeDiffPercent": -15.57,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "130526",
-        "minute": "1305",
-        "mainFund": -1.87,
-        "change": 1.28,
-        "latestPrice": 154.81,
-        "volumeDiffPercent": -15.76,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "130626",
-        "minute": "1306",
-        "mainFund": -1.86,
-        "change": 0.95,
         "latestPrice": 154.3,
-        "volumeDiffPercent": -15.92,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "130726",
-        "minute": "1307",
-        "mainFund": -1.85,
-        "change": 0.75,
-        "latestPrice": 154,
-        "volumeDiffPercent": -16.31,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "130826",
-        "minute": "1308",
-        "mainFund": -1.84,
-        "change": 0.93,
-        "latestPrice": 154.27,
-        "volumeDiffPercent": -16.73,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "130926",
-        "minute": "1309",
-        "mainFund": -1.83,
-        "change": 0.77,
-        "latestPrice": 154.02,
-        "volumeDiffPercent": -16.89,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "131026",
-        "minute": "1310",
-        "mainFund": -1.82,
-        "change": 0.6,
-        "latestPrice": 153.77,
-        "volumeDiffPercent": -17.16,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "131126",
-        "minute": "1311",
-        "mainFund": -1.83,
-        "change": 0.49,
-        "latestPrice": 153.6,
-        "volumeDiffPercent": -17.25,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "131226",
-        "minute": "1312",
-        "mainFund": -1.83,
-        "change": 0.49,
-        "latestPrice": 153.6,
-        "volumeDiffPercent": -17.42,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "131326",
-        "minute": "1313",
-        "mainFund": -1.84,
-        "change": 0.46,
-        "latestPrice": 153.56,
-        "volumeDiffPercent": -17.84,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "131426",
-        "minute": "1314",
-        "mainFund": -1.85,
-        "change": 0.84,
-        "latestPrice": 154.14,
-        "volumeDiffPercent": -18.12,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "131526",
-        "minute": "1315",
-        "mainFund": -1.84,
-        "change": 0.8,
-        "latestPrice": 154.08,
-        "volumeDiffPercent": -18.44,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "131626",
-        "minute": "1316",
-        "mainFund": -1.83,
-        "change": 1.01,
-        "latestPrice": 154.39,
-        "volumeDiffPercent": -19.02,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "131726",
-        "minute": "1317",
-        "mainFund": -1.82,
-        "change": 1.02,
-        "latestPrice": 154.41,
-        "volumeDiffPercent": -19.71,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "131826",
-        "minute": "1318",
-        "mainFund": -1.85,
-        "change": 0.95,
-        "latestPrice": 154.3,
-        "volumeDiffPercent": -20.41,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "131926",
-        "minute": "1319",
-        "mainFund": -1.86,
-        "change": 0.9,
-        "latestPrice": 154.23,
-        "volumeDiffPercent": -20.93,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "132026",
-        "minute": "1320",
-        "mainFund": -1.89,
-        "change": 0.96,
-        "latestPrice": 154.31,
-        "volumeDiffPercent": -21.94,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "132126",
-        "minute": "1321",
-        "mainFund": -1.9,
-        "change": 0.64,
-        "latestPrice": 153.83,
-        "volumeDiffPercent": -22.45,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "132226",
-        "minute": "1322",
-        "mainFund": -1.91,
-        "change": 0.69,
-        "latestPrice": 153.9,
-        "volumeDiffPercent": -23.11,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "132326",
-        "minute": "1323",
-        "mainFund": -1.91,
-        "change": 1,
-        "latestPrice": 154.38,
-        "volumeDiffPercent": -23.19,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "132426",
-        "minute": "1324",
-        "mainFund": -1.86,
-        "change": 1.41,
-        "latestPrice": 155,
-        "volumeDiffPercent": -23.44,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "132526",
-        "minute": "1325",
-        "mainFund": -1.82,
-        "change": 2.05,
-        "latestPrice": 155.99,
-        "volumeDiffPercent": -23.17,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "132626",
-        "minute": "1326",
-        "mainFund": -1.7,
-        "change": 1.62,
-        "latestPrice": 155.32,
-        "volumeDiffPercent": -22.72,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "132726",
-        "minute": "1327",
-        "mainFund": -1.69,
-        "change": 2.03,
-        "latestPrice": 155.96,
-        "volumeDiffPercent": -22.67,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "132826",
-        "minute": "1328",
-        "mainFund": -1.58,
-        "change": 2,
-        "latestPrice": 155.9,
-        "volumeDiffPercent": -22.41,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "132926",
-        "minute": "1329",
-        "mainFund": -1.62,
-        "change": 1.98,
-        "latestPrice": 155.87,
-        "volumeDiffPercent": -22.48,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "133026",
-        "minute": "1330",
-        "mainFund": -1.63,
-        "change": 1.96,
-        "latestPrice": 155.84,
-        "volumeDiffPercent": -22.44,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "133126",
-        "minute": "1331",
-        "mainFund": -1.63,
-        "change": 2.06,
-        "latestPrice": 156,
-        "volumeDiffPercent": -22.16,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "133225",
-        "minute": "1332",
-        "mainFund": -1.59,
-        "change": 2.02,
-        "latestPrice": 155.93,
-        "volumeDiffPercent": -21.97,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "133325",
-        "minute": "1333",
-        "mainFund": -1.6,
-        "change": 1.67,
-        "latestPrice": 155.4,
-        "volumeDiffPercent": -22,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "133425",
-        "minute": "1334",
-        "mainFund": -1.6,
-        "change": 1.5,
-        "latestPrice": 155.14,
-        "volumeDiffPercent": -22.1,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "133525",
-        "minute": "1335",
-        "mainFund": -1.61,
-        "change": 1.26,
-        "latestPrice": 154.78,
-        "volumeDiffPercent": -22.18,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "133625",
-        "minute": "1336",
-        "mainFund": -1.63,
-        "change": 1.17,
-        "latestPrice": 154.64,
-        "volumeDiffPercent": -22.37,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "133725",
-        "minute": "1337",
-        "mainFund": -1.66,
-        "change": 0.95,
-        "latestPrice": 154.3,
-        "volumeDiffPercent": -22.31,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "133825",
-        "minute": "1338",
-        "mainFund": -1.7,
-        "change": 1.28,
-        "latestPrice": 154.81,
-        "volumeDiffPercent": -22.19,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "133925",
-        "minute": "1339",
-        "mainFund": -1.76,
-        "change": 1.26,
-        "latestPrice": 154.78,
-        "volumeDiffPercent": -22.21,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "134025",
-        "minute": "1340",
-        "mainFund": -1.76,
-        "change": 0.95,
-        "latestPrice": 154.3,
-        "volumeDiffPercent": -22.59,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "134125",
-        "minute": "1341",
-        "mainFund": -1.8,
-        "change": 0.68,
-        "latestPrice": 153.89,
-        "volumeDiffPercent": -22.71,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "134226",
-        "minute": "1342",
-        "mainFund": -1.85,
-        "change": 0.73,
-        "latestPrice": 153.97,
-        "volumeDiffPercent": -22.73,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "134326",
-        "minute": "1343",
-        "mainFund": -1.83,
-        "change": 0.84,
-        "latestPrice": 154.13,
-        "volumeDiffPercent": -22.77,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "134426",
-        "minute": "1344",
-        "mainFund": -1.85,
-        "change": 0.73,
-        "latestPrice": 153.96,
-        "volumeDiffPercent": -23,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "134526",
-        "minute": "1345",
-        "mainFund": -1.86,
-        "change": 0.6,
-        "latestPrice": 153.76,
-        "volumeDiffPercent": -23.18,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "134626",
-        "minute": "1346",
-        "mainFund": -1.91,
-        "change": 0.35,
-        "latestPrice": 153.39,
-        "volumeDiffPercent": -23.23,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "134726",
-        "minute": "1347",
-        "mainFund": -1.96,
-        "change": 0.31,
-        "latestPrice": 153.33,
-        "volumeDiffPercent": -23.14,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "134826",
-        "minute": "1348",
-        "mainFund": -1.96,
-        "change": 0.38,
-        "latestPrice": 153.43,
-        "volumeDiffPercent": -23.08,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "134926",
-        "minute": "1349",
-        "mainFund": -1.98,
-        "change": 0.22,
-        "latestPrice": 153.18,
-        "volumeDiffPercent": -23.12,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "135026",
-        "minute": "1350",
-        "mainFund": -2.01,
-        "change": 0.66,
-        "latestPrice": 153.86,
-        "volumeDiffPercent": -23.1,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "135126",
-        "minute": "1351",
-        "mainFund": -2.07,
-        "change": 0.42,
-        "latestPrice": 153.49,
-        "volumeDiffPercent": -23.05,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "135226",
-        "minute": "1352",
-        "mainFund": -2.1,
-        "change": 0.25,
-        "latestPrice": 153.23,
-        "volumeDiffPercent": -23.1,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "135326",
-        "minute": "1353",
-        "mainFund": -2.12,
-        "change": 0.39,
-        "latestPrice": 153.45,
-        "volumeDiffPercent": -23.14,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "135426",
-        "minute": "1354",
-        "mainFund": -2.12,
-        "change": 0.52,
-        "latestPrice": 153.64,
-        "volumeDiffPercent": -23.1,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "135526",
-        "minute": "1355",
-        "mainFund": -2.13,
-        "change": 0.57,
-        "latestPrice": 153.72,
-        "volumeDiffPercent": -23.19,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "135626",
-        "minute": "1356",
-        "mainFund": -2.11,
-        "change": 0.76,
-        "latestPrice": 154.01,
-        "volumeDiffPercent": -23.15,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "135726",
-        "minute": "1357",
-        "mainFund": -2.1,
-        "change": 0.76,
-        "latestPrice": 154.01,
-        "volumeDiffPercent": -23.05,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "135826",
-        "minute": "1358",
-        "mainFund": -2.09,
-        "change": 0.93,
-        "latestPrice": 154.27,
-        "volumeDiffPercent": -23.05,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "135926",
-        "minute": "1359",
-        "mainFund": -2.04,
-        "change": 0.88,
-        "latestPrice": 154.2,
-        "volumeDiffPercent": -23,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "140026",
-        "minute": "1400",
-        "mainFund": -2.03,
-        "change": 0.79,
-        "latestPrice": 154.05,
-        "volumeDiffPercent": -23.15,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "140126",
-        "minute": "1401",
-        "mainFund": -2.03,
-        "change": 0.75,
-        "latestPrice": 153.99,
-        "volumeDiffPercent": -23.12,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "140226",
-        "minute": "1402",
-        "mainFund": -2.06,
-        "change": 0.82,
-        "latestPrice": 154.11,
-        "volumeDiffPercent": -23.04,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "140326",
-        "minute": "1403",
-        "mainFund": -2.05,
-        "change": 0.94,
-        "latestPrice": 154.29,
-        "volumeDiffPercent": -23.08,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "140426",
-        "minute": "1404",
-        "mainFund": -2.06,
-        "change": 0.82,
-        "latestPrice": 154.11,
-        "volumeDiffPercent": -23.09,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "140526",
-        "minute": "1405",
-        "mainFund": -2.08,
-        "change": 0.5,
-        "latestPrice": 153.61,
-        "volumeDiffPercent": -23.14,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "140626",
-        "minute": "1406",
-        "mainFund": -2.12,
-        "change": 0.39,
-        "latestPrice": 153.44,
-        "volumeDiffPercent": -22.98,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "140726",
-        "minute": "1407",
-        "mainFund": -2.12,
-        "change": 0.49,
-        "latestPrice": 153.6,
-        "volumeDiffPercent": -22.82,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "140826",
-        "minute": "1408",
-        "mainFund": -2.14,
-        "change": 0.55,
-        "latestPrice": 153.69,
-        "volumeDiffPercent": -22.85,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "140926",
-        "minute": "1409",
-        "mainFund": -2.15,
-        "change": 0.58,
-        "latestPrice": 153.73,
-        "volumeDiffPercent": -22.86,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141026",
-        "minute": "1410",
-        "mainFund": -2.17,
-        "change": 1.02,
-        "latestPrice": 154.41,
-        "volumeDiffPercent": -22.79,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141126",
-        "minute": "1411",
-        "mainFund": -2.15,
-        "change": 1.14,
-        "latestPrice": 154.6,
-        "volumeDiffPercent": -22.83,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141226",
-        "minute": "1412",
-        "mainFund": -2.13,
-        "change": 1.13,
-        "latestPrice": 154.57,
-        "volumeDiffPercent": -22.71,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141326",
-        "minute": "1413",
-        "mainFund": -2.11,
-        "change": 1.3,
-        "latestPrice": 154.84,
-        "volumeDiffPercent": -22.47,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141426",
-        "minute": "1414",
-        "mainFund": -2.05,
-        "change": 1.28,
-        "latestPrice": 154.8,
-        "volumeDiffPercent": -22.31,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141526",
-        "minute": "1415",
-        "mainFund": -1.99,
-        "change": 1.34,
-        "latestPrice": 154.9,
-        "volumeDiffPercent": -21.94,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141626",
-        "minute": "1416",
-        "mainFund": -1.98,
-        "change": 1.36,
-        "latestPrice": 154.93,
-        "volumeDiffPercent": -21.81,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141726",
-        "minute": "1417",
-        "mainFund": -1.99,
-        "change": 1.16,
-        "latestPrice": 154.63,
-        "volumeDiffPercent": -21.95,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141826",
-        "minute": "1418",
-        "mainFund": -1.99,
-        "change": 1.06,
-        "latestPrice": 154.47,
-        "volumeDiffPercent": -22,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141926",
-        "minute": "1419",
-        "mainFund": -2.01,
-        "change": 1.07,
-        "latestPrice": 154.49,
-        "volumeDiffPercent": -21.98,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142026",
-        "minute": "1420",
-        "mainFund": -2.06,
-        "change": 1.01,
-        "latestPrice": 154.4,
-        "volumeDiffPercent": -21.97,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142126",
-        "minute": "1421",
-        "mainFund": -2.11,
-        "change": 1.18,
-        "latestPrice": 154.66,
-        "volumeDiffPercent": -21.92,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142226",
-        "minute": "1422",
-        "mainFund": -2.11,
-        "change": 1.16,
-        "latestPrice": 154.62,
-        "volumeDiffPercent": -21.95,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142326",
-        "minute": "1423",
-        "mainFund": -2.11,
-        "change": 1.07,
-        "latestPrice": 154.48,
-        "volumeDiffPercent": -21.96,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142426",
-        "minute": "1424",
-        "mainFund": -2.1,
-        "change": 0.87,
-        "latestPrice": 154.18,
-        "volumeDiffPercent": -21.89,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142526",
-        "minute": "1425",
-        "mainFund": -2.1,
-        "change": 1.05,
-        "latestPrice": 154.46,
-        "volumeDiffPercent": -21.96,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142626",
-        "minute": "1426",
-        "mainFund": -2.11,
-        "change": 1.24,
-        "latestPrice": 154.74,
-        "volumeDiffPercent": -21.98,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142726",
-        "minute": "1427",
-        "mainFund": -2.11,
-        "change": 1.08,
-        "latestPrice": 154.5,
-        "volumeDiffPercent": -22.01,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142826",
-        "minute": "1428",
-        "mainFund": -2.13,
-        "change": 1.01,
-        "latestPrice": 154.4,
-        "volumeDiffPercent": -22.14,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142926",
-        "minute": "1429",
-        "mainFund": -2.14,
-        "change": 1.05,
-        "latestPrice": 154.45,
-        "volumeDiffPercent": -22.23,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143026",
-        "minute": "1430",
-        "mainFund": -2.16,
-        "change": 0.88,
-        "latestPrice": 154.2,
-        "volumeDiffPercent": -22.26,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143126",
-        "minute": "1431",
-        "mainFund": -2.17,
-        "change": 0.84,
-        "latestPrice": 154.14,
-        "volumeDiffPercent": -22.17,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143226",
-        "minute": "1432",
-        "mainFund": -2.21,
-        "change": 0.88,
-        "latestPrice": 154.2,
-        "volumeDiffPercent": -22.11,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143326",
-        "minute": "1433",
-        "mainFund": -2.24,
-        "change": 0.89,
-        "latestPrice": 154.21,
-        "volumeDiffPercent": -22.39,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143426",
-        "minute": "1434",
-        "mainFund": -2.27,
-        "change": 0.75,
-        "latestPrice": 153.99,
-        "volumeDiffPercent": -22.26,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143526",
-        "minute": "1435",
-        "mainFund": -2.3,
-        "change": 0.69,
-        "latestPrice": 153.9,
-        "volumeDiffPercent": -22.25,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143626",
-        "minute": "1436",
-        "mainFund": -2.33,
-        "change": 0.96,
-        "latestPrice": 154.32,
-        "volumeDiffPercent": -22.14,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143726",
-        "minute": "1437",
-        "mainFund": -2.35,
-        "change": 0.74,
-        "latestPrice": 153.98,
-        "volumeDiffPercent": -21.94,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143826",
-        "minute": "1438",
-        "mainFund": -2.44,
-        "change": 0.57,
-        "latestPrice": 153.72,
-        "volumeDiffPercent": -21.87,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143926",
-        "minute": "1439",
-        "mainFund": -2.43,
-        "change": 0.67,
-        "latestPrice": 153.87,
-        "volumeDiffPercent": -21.73,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144026",
-        "minute": "1440",
-        "mainFund": -2.47,
-        "change": 0.66,
-        "latestPrice": 153.86,
-        "volumeDiffPercent": -21.62,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144126",
-        "minute": "1441",
-        "mainFund": -2.43,
-        "change": 0.67,
-        "latestPrice": 153.87,
-        "volumeDiffPercent": -21.44,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144226",
-        "minute": "1442",
-        "mainFund": -2.43,
-        "change": 0.67,
-        "latestPrice": 153.88,
-        "volumeDiffPercent": -21.41,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144326",
-        "minute": "1443",
-        "mainFund": -2.46,
-        "change": 0.58,
-        "latestPrice": 153.73,
-        "volumeDiffPercent": -21.38,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144426",
-        "minute": "1444",
-        "mainFund": -2.48,
-        "change": 0.62,
-        "latestPrice": 153.8,
-        "volumeDiffPercent": -21.11,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144526",
-        "minute": "1445",
-        "mainFund": -2.49,
-        "change": 0.77,
-        "latestPrice": 154.02,
-        "volumeDiffPercent": -20.95,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144626",
-        "minute": "1446",
-        "mainFund": -2.47,
-        "change": 0.66,
-        "latestPrice": 153.86,
-        "volumeDiffPercent": -20.91,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144726",
-        "minute": "1447",
-        "mainFund": -2.45,
-        "change": 0.67,
-        "latestPrice": 153.88,
-        "volumeDiffPercent": -20.72,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144826",
-        "minute": "1448",
-        "mainFund": -2.48,
-        "change": 0.61,
-        "latestPrice": 153.79,
-        "volumeDiffPercent": -20.69,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144926",
-        "minute": "1449",
-        "mainFund": -2.58,
-        "change": 0.44,
-        "latestPrice": 153.52,
-        "volumeDiffPercent": -20.62,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145026",
-        "minute": "1450",
-        "mainFund": -2.69,
-        "change": 0.54,
-        "latestPrice": 153.68,
-        "volumeDiffPercent": -20.23,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145126",
-        "minute": "1451",
-        "mainFund": -2.72,
-        "change": 0.5,
-        "latestPrice": 153.61,
-        "volumeDiffPercent": -20.14,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145226",
-        "minute": "1452",
-        "mainFund": -2.93,
-        "change": 0.48,
-        "latestPrice": 153.58,
-        "volumeDiffPercent": -20.04,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145326",
-        "minute": "1453",
-        "mainFund": -2.94,
-        "change": 0.4,
-        "latestPrice": 153.46,
-        "volumeDiffPercent": -20.05,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145426",
-        "minute": "1454",
-        "mainFund": -2.91,
-        "change": 0.34,
-        "latestPrice": 153.37,
-        "volumeDiffPercent": -19.99,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145526",
-        "minute": "1455",
-        "mainFund": -2.89,
-        "change": 0.32,
-        "latestPrice": 153.34,
-        "volumeDiffPercent": -19.78,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145626",
-        "minute": "1456",
-        "mainFund": -2.81,
-        "change": 0.33,
-        "latestPrice": 153.35,
-        "volumeDiffPercent": -19.61,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145726",
-        "minute": "1457",
-        "mainFund": -2.74,
-        "change": 0.28,
-        "latestPrice": 153.28,
-        "volumeDiffPercent": -19.24,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145826",
-        "minute": "1458",
-        "mainFund": -2.74,
-        "change": 0.28,
-        "latestPrice": 153.28,
-        "volumeDiffPercent": -19.24,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145926",
-        "minute": "1459",
-        "mainFund": -2.74,
-        "change": 0.28,
-        "latestPrice": 153.28,
-        "volumeDiffPercent": -19.24,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "150026",
-        "minute": "1500",
-        "mainFund": -2.74,
-        "change": 0.88,
-        "latestPrice": 154.2,
-        "volumeDiffPercent": -19.24,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "150126",
-        "minute": "1501",
-        "mainFund": -2.74,
-        "change": 0.88,
-        "latestPrice": 154.2,
-        "volumeDiffPercent": -19.24,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "150226",
-        "minute": "1502",
-        "mainFund": -2.74,
-        "change": 0.88,
-        "latestPrice": 154.2,
-        "volumeDiffPercent": -19.24,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "150326",
-        "minute": "1503",
-        "mainFund": -2.74,
-        "change": 0.88,
-        "latestPrice": 154.2,
-        "volumeDiffPercent": -19.24,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "150426",
-        "minute": "1504",
-        "mainFund": -2.74,
-        "change": 0.88,
-        "latestPrice": 154.2,
-        "volumeDiffPercent": -19.24,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "150526",
-        "minute": "1505",
-        "mainFund": -2.74,
-        "change": 0.88,
-        "latestPrice": 154.2,
-        "volumeDiffPercent": -19.24,
+        "volumeDiffPercent": -25.68,
         "volumeState": "缩量"
       }
     ],
     "sh688025": [
       {
-        "time": "132626",
-        "minute": "1326",
-        "mainFund": 0.96,
-        "change": 4.71,
-        "latestPrice": 342.64,
-        "volumeDiffPercent": -20.9,
+        "time": "091500",
+        "minute": "0915",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.66,
         "volumeState": "缩量"
       },
       {
-        "time": "132726",
-        "minute": "1327",
-        "mainFund": 0.96,
-        "change": 4.85,
-        "latestPrice": 343.1,
-        "volumeDiffPercent": -21.13,
+        "time": "091600",
+        "minute": "0916",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.66,
         "volumeState": "缩量"
       },
       {
-        "time": "132826",
-        "minute": "1328",
-        "mainFund": 0.96,
-        "change": 5.04,
-        "latestPrice": 343.73,
-        "volumeDiffPercent": -21.22,
+        "time": "091700",
+        "minute": "0917",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.66,
         "volumeState": "缩量"
       },
       {
-        "time": "132926",
-        "minute": "1329",
-        "mainFund": 0.96,
-        "change": 5.05,
-        "latestPrice": 343.76,
-        "volumeDiffPercent": -21.24,
+        "time": "091800",
+        "minute": "0918",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.66,
         "volumeState": "缩量"
       },
       {
-        "time": "133026",
-        "minute": "1330",
-        "mainFund": 0.96,
-        "change": 4.86,
-        "latestPrice": 343.14,
-        "volumeDiffPercent": -21.65,
+        "time": "091900",
+        "minute": "0919",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.66,
         "volumeState": "缩量"
       },
       {
-        "time": "133126",
-        "minute": "1331",
-        "mainFund": 0.97,
-        "change": 4.8,
-        "latestPrice": 342.93,
-        "volumeDiffPercent": -21.47,
+        "time": "092000",
+        "minute": "0920",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.66,
         "volumeState": "缩量"
       },
       {
-        "time": "133225",
-        "minute": "1332",
-        "mainFund": 0.96,
-        "change": 4.56,
-        "latestPrice": 342.16,
-        "volumeDiffPercent": -21.62,
+        "time": "092100",
+        "minute": "0921",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.66,
         "volumeState": "缩量"
       },
       {
-        "time": "133325",
-        "minute": "1333",
-        "mainFund": 0.95,
-        "change": 4.09,
-        "latestPrice": 340.63,
-        "volumeDiffPercent": -21.4,
+        "time": "092200",
+        "minute": "0922",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.66,
         "volumeState": "缩量"
       },
       {
-        "time": "133425",
-        "minute": "1334",
-        "mainFund": 0.96,
-        "change": 4.19,
-        "latestPrice": 340.93,
-        "volumeDiffPercent": -21.33,
+        "time": "092300",
+        "minute": "0923",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.66,
         "volumeState": "缩量"
       },
       {
-        "time": "133525",
-        "minute": "1335",
-        "mainFund": 0.96,
-        "change": 3.93,
-        "latestPrice": 340.1,
-        "volumeDiffPercent": -21.8,
+        "time": "092400",
+        "minute": "0924",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": -19.66,
         "volumeState": "缩量"
       },
       {
-        "time": "133625",
-        "minute": "1336",
-        "mainFund": 0.94,
-        "change": 3.9,
-        "latestPrice": 340,
-        "volumeDiffPercent": -21.48,
+        "time": "092500",
+        "minute": "0925",
+        "mainFund": 0,
+        "change": 3.8,
+        "latestPrice": 355,
+        "volumeDiffPercent": -100,
         "volumeState": "缩量"
       },
       {
-        "time": "133725",
-        "minute": "1337",
-        "mainFund": 0.92,
-        "change": 3.9,
-        "latestPrice": 340,
-        "volumeDiffPercent": -21.18,
+        "time": "092600",
+        "minute": "0926",
+        "mainFund": 0,
+        "change": 3.28,
+        "latestPrice": 353.23,
+        "volumeDiffPercent": 48.13,
+        "volumeState": "放量"
+      },
+      {
+        "time": "092700",
+        "minute": "0927",
+        "mainFund": 0,
+        "change": 3.28,
+        "latestPrice": 353.23,
+        "volumeDiffPercent": 48.13,
+        "volumeState": "放量"
+      },
+      {
+        "time": "092800",
+        "minute": "0928",
+        "mainFund": 0,
+        "change": 3.28,
+        "latestPrice": 353.23,
+        "volumeDiffPercent": 48.13,
+        "volumeState": "放量"
+      },
+      {
+        "time": "092900",
+        "minute": "0929",
+        "mainFund": 0,
+        "change": 3.28,
+        "latestPrice": 353.23,
+        "volumeDiffPercent": 48.13,
+        "volumeState": "放量"
+      },
+      {
+        "time": "093000",
+        "minute": "0930",
+        "mainFund": 0,
+        "change": 3.28,
+        "latestPrice": 353.23,
+        "volumeDiffPercent": -76.18,
         "volumeState": "缩量"
       },
       {
-        "time": "133825",
-        "minute": "1338",
-        "mainFund": 0.92,
-        "change": 4.53,
-        "latestPrice": 342.04,
-        "volumeDiffPercent": -21.16,
+        "time": "093100",
+        "minute": "0931",
+        "mainFund": 0.18,
+        "change": 1.83,
+        "latestPrice": 348.27,
+        "volumeDiffPercent": -13.89,
         "volumeState": "缩量"
       },
       {
-        "time": "133925",
-        "minute": "1339",
-        "mainFund": 0.9,
-        "change": 4.32,
-        "latestPrice": 341.36,
-        "volumeDiffPercent": -21.31,
+        "time": "093200",
+        "minute": "0932",
+        "mainFund": 0.22,
+        "change": 1.46,
+        "latestPrice": 347,
+        "volumeDiffPercent": -12.32,
         "volumeState": "缩量"
       },
       {
-        "time": "134025",
-        "minute": "1340",
-        "mainFund": 0.9,
-        "change": 3.93,
-        "latestPrice": 340.1,
-        "volumeDiffPercent": -21.37,
+        "time": "093300",
+        "minute": "0933",
+        "mainFund": 0.21,
+        "change": 1.23,
+        "latestPrice": 346.22,
+        "volumeDiffPercent": -14.82,
         "volumeState": "缩量"
       },
       {
-        "time": "134125",
-        "minute": "1341",
-        "mainFund": 0.88,
-        "change": 4.21,
-        "latestPrice": 341,
-        "volumeDiffPercent": -22.12,
+        "time": "093400",
+        "minute": "0934",
+        "mainFund": 0.22,
+        "change": 1.05,
+        "latestPrice": 345.6,
+        "volumeDiffPercent": -20.83,
         "volumeState": "缩量"
       },
       {
-        "time": "134226",
-        "minute": "1342",
-        "mainFund": 0.88,
-        "change": 4.42,
-        "latestPrice": 341.68,
-        "volumeDiffPercent": -22.16,
+        "time": "093500",
+        "minute": "0935",
+        "mainFund": 0.21,
+        "change": 1.42,
+        "latestPrice": 346.84,
+        "volumeDiffPercent": -18.43,
         "volumeState": "缩量"
       },
       {
-        "time": "134326",
-        "minute": "1343",
-        "mainFund": 0.88,
-        "change": 4.33,
-        "latestPrice": 341.41,
-        "volumeDiffPercent": -22.11,
+        "time": "093600",
+        "minute": "0936",
+        "mainFund": 0.22,
+        "change": 1.62,
+        "latestPrice": 347.55,
+        "volumeDiffPercent": -20.76,
         "volumeState": "缩量"
       },
       {
-        "time": "134426",
-        "minute": "1344",
-        "mainFund": 0.89,
-        "change": 4.35,
-        "latestPrice": 341.48,
-        "volumeDiffPercent": -22.16,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "134526",
-        "minute": "1345",
-        "mainFund": 0.89,
-        "change": 4.35,
-        "latestPrice": 341.48,
-        "volumeDiffPercent": -22.45,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "134626",
-        "minute": "1346",
-        "mainFund": 0.89,
-        "change": 4.04,
-        "latestPrice": 340.44,
-        "volumeDiffPercent": -22.38,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "134726",
-        "minute": "1347",
-        "mainFund": 0.89,
-        "change": 4.12,
-        "latestPrice": 340.72,
-        "volumeDiffPercent": -22.54,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "134826",
-        "minute": "1348",
-        "mainFund": 0.89,
-        "change": 3.98,
-        "latestPrice": 340.25,
-        "volumeDiffPercent": -22.47,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "134926",
-        "minute": "1349",
-        "mainFund": 0.9,
-        "change": 4.04,
-        "latestPrice": 340.44,
-        "volumeDiffPercent": -22.47,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "135026",
-        "minute": "1350",
-        "mainFund": 0.9,
-        "change": 4.19,
-        "latestPrice": 340.95,
-        "volumeDiffPercent": -22.4,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "135126",
-        "minute": "1351",
-        "mainFund": 0.9,
-        "change": 4.37,
-        "latestPrice": 341.52,
-        "volumeDiffPercent": -22.38,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "135226",
-        "minute": "1352",
-        "mainFund": 0.89,
-        "change": 4.23,
-        "latestPrice": 341.06,
-        "volumeDiffPercent": -22.23,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "135326",
-        "minute": "1353",
-        "mainFund": 0.9,
-        "change": 4.37,
-        "latestPrice": 341.54,
-        "volumeDiffPercent": -22.16,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "135426",
-        "minute": "1354",
-        "mainFund": 0.9,
-        "change": 4.08,
-        "latestPrice": 340.58,
-        "volumeDiffPercent": -22.05,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "135526",
-        "minute": "1355",
-        "mainFund": 0.9,
-        "change": 4.31,
-        "latestPrice": 341.33,
-        "volumeDiffPercent": -22.02,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "135626",
-        "minute": "1356",
-        "mainFund": 0.9,
-        "change": 4.37,
-        "latestPrice": 341.52,
+        "time": "093700",
+        "minute": "0937",
+        "mainFund": 0.24,
+        "change": 1.89,
+        "latestPrice": 348.47,
         "volumeDiffPercent": -22.06,
         "volumeState": "缩量"
       },
       {
-        "time": "135726",
-        "minute": "1357",
-        "mainFund": 0.9,
-        "change": 4.39,
-        "latestPrice": 341.6,
-        "volumeDiffPercent": -22.13,
+        "time": "093800",
+        "minute": "0938",
+        "mainFund": 0.28,
+        "change": 1.61,
+        "latestPrice": 347.5,
+        "volumeDiffPercent": -21.02,
         "volumeState": "缩量"
       },
       {
-        "time": "135826",
-        "minute": "1358",
-        "mainFund": 0.9,
-        "change": 4.45,
-        "latestPrice": 341.8,
-        "volumeDiffPercent": -22.27,
+        "time": "093900",
+        "minute": "0939",
+        "mainFund": 0.29,
+        "change": 1.17,
+        "latestPrice": 346.01,
+        "volumeDiffPercent": -22.26,
         "volumeState": "缩量"
       },
       {
-        "time": "135926",
-        "minute": "1359",
-        "mainFund": 0.9,
-        "change": 4.45,
-        "latestPrice": 341.8,
-        "volumeDiffPercent": -22.23,
+        "time": "094000",
+        "minute": "0940",
+        "mainFund": 0.31,
+        "change": 1.9,
+        "latestPrice": 348.5,
+        "volumeDiffPercent": -26.4,
         "volumeState": "缩量"
       },
       {
-        "time": "140026",
-        "minute": "1400",
-        "mainFund": 0.9,
-        "change": 4.3,
-        "latestPrice": 341.31,
-        "volumeDiffPercent": -22.23,
+        "time": "094100",
+        "minute": "0941",
+        "mainFund": 0.34,
+        "change": 1.33,
+        "latestPrice": 346.55,
+        "volumeDiffPercent": -26.32,
         "volumeState": "缩量"
       },
       {
-        "time": "140126",
-        "minute": "1401",
-        "mainFund": 0.9,
-        "change": 4.39,
-        "latestPrice": 341.6,
-        "volumeDiffPercent": -22.16,
+        "time": "094200",
+        "minute": "0942",
+        "mainFund": 0.35,
+        "change": 1.17,
+        "latestPrice": 346.01,
+        "volumeDiffPercent": -26.01,
         "volumeState": "缩量"
       },
       {
-        "time": "140226",
-        "minute": "1402",
-        "mainFund": 0.9,
-        "change": 4.24,
-        "latestPrice": 341.12,
-        "volumeDiffPercent": -22.09,
+        "time": "094300",
+        "minute": "0943",
+        "mainFund": 0.37,
+        "change": 1.33,
+        "latestPrice": 346.55,
+        "volumeDiffPercent": -24.19,
         "volumeState": "缩量"
       },
       {
-        "time": "140326",
-        "minute": "1403",
-        "mainFund": 0.89,
-        "change": 4.42,
-        "latestPrice": 341.7,
-        "volumeDiffPercent": -21.97,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "140426",
-        "minute": "1404",
-        "mainFund": 0.89,
-        "change": 4.51,
-        "latestPrice": 341.98,
-        "volumeDiffPercent": -21.84,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "140526",
-        "minute": "1405",
-        "mainFund": 0.89,
-        "change": 4.07,
-        "latestPrice": 340.54,
-        "volumeDiffPercent": -21.96,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "140626",
-        "minute": "1406",
-        "mainFund": 0.89,
-        "change": 4.23,
-        "latestPrice": 341.06,
-        "volumeDiffPercent": -22.19,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "140726",
-        "minute": "1407",
-        "mainFund": 0.88,
-        "change": 4.26,
-        "latestPrice": 341.17,
-        "volumeDiffPercent": -22.29,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "140826",
-        "minute": "1408",
-        "mainFund": 0.88,
-        "change": 4.5,
-        "latestPrice": 341.96,
-        "volumeDiffPercent": -22.38,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "140926",
-        "minute": "1409",
-        "mainFund": 0.89,
-        "change": 4.32,
-        "latestPrice": 341.37,
-        "volumeDiffPercent": -22.44,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141026",
-        "minute": "1410",
-        "mainFund": 0.89,
-        "change": 4.48,
-        "latestPrice": 341.89,
-        "volumeDiffPercent": -22.78,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141126",
-        "minute": "1411",
-        "mainFund": 0.89,
-        "change": 4.57,
-        "latestPrice": 342.2,
-        "volumeDiffPercent": -22.79,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141226",
-        "minute": "1412",
-        "mainFund": 0.89,
-        "change": 4.61,
-        "latestPrice": 342.3,
-        "volumeDiffPercent": -22.76,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141326",
-        "minute": "1413",
-        "mainFund": 0.89,
-        "change": 4.74,
-        "latestPrice": 342.75,
-        "volumeDiffPercent": -22.75,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141426",
-        "minute": "1414",
-        "mainFund": 0.89,
-        "change": 4.63,
-        "latestPrice": 342.37,
-        "volumeDiffPercent": -22.81,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141526",
-        "minute": "1415",
-        "mainFund": 0.89,
-        "change": 4.55,
-        "latestPrice": 342.12,
-        "volumeDiffPercent": -22.8,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141626",
-        "minute": "1416",
-        "mainFund": 0.89,
-        "change": 4.55,
-        "latestPrice": 342.11,
-        "volumeDiffPercent": -22.82,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141726",
-        "minute": "1417",
-        "mainFund": 0.89,
-        "change": 4.4,
-        "latestPrice": 341.62,
-        "volumeDiffPercent": -22.88,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141826",
-        "minute": "1418",
-        "mainFund": 0.9,
-        "change": 4.42,
-        "latestPrice": 341.68,
-        "volumeDiffPercent": -22.89,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "141926",
-        "minute": "1419",
-        "mainFund": 0.89,
-        "change": 4.54,
-        "latestPrice": 342.1,
-        "volumeDiffPercent": -22.87,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142026",
-        "minute": "1420",
-        "mainFund": 0.88,
-        "change": 4.22,
-        "latestPrice": 341.04,
-        "volumeDiffPercent": -22.7,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142126",
-        "minute": "1421",
-        "mainFund": 0.89,
-        "change": 4.01,
-        "latestPrice": 340.34,
-        "volumeDiffPercent": -22.71,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142226",
-        "minute": "1422",
-        "mainFund": 0.88,
-        "change": 4.25,
-        "latestPrice": 341.14,
-        "volumeDiffPercent": -22.69,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142326",
-        "minute": "1423",
-        "mainFund": 0.88,
-        "change": 4.23,
-        "latestPrice": 341.06,
-        "volumeDiffPercent": -22.59,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142426",
-        "minute": "1424",
-        "mainFund": 0.88,
-        "change": 4.21,
-        "latestPrice": 341,
-        "volumeDiffPercent": -22.63,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142526",
-        "minute": "1425",
-        "mainFund": 0.88,
-        "change": 4.21,
-        "latestPrice": 341,
-        "volumeDiffPercent": -22.66,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142626",
-        "minute": "1426",
-        "mainFund": 0.88,
-        "change": 4.36,
-        "latestPrice": 341.51,
-        "volumeDiffPercent": -22.68,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142726",
-        "minute": "1427",
-        "mainFund": 0.88,
-        "change": 4.39,
-        "latestPrice": 341.6,
-        "volumeDiffPercent": -22.74,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142826",
-        "minute": "1428",
-        "mainFund": 0.88,
-        "change": 4.36,
-        "latestPrice": 341.51,
-        "volumeDiffPercent": -22.68,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "142926",
-        "minute": "1429",
-        "mainFund": 0.88,
-        "change": 4.25,
-        "latestPrice": 341.14,
-        "volumeDiffPercent": -22.74,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143026",
-        "minute": "1430",
-        "mainFund": 0.87,
-        "change": 4.09,
-        "latestPrice": 340.62,
-        "volumeDiffPercent": -22.67,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143126",
-        "minute": "1431",
-        "mainFund": 0.89,
-        "change": 4.09,
-        "latestPrice": 340.63,
-        "volumeDiffPercent": -22.58,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143226",
-        "minute": "1432",
-        "mainFund": 0.89,
-        "change": 4.11,
-        "latestPrice": 340.69,
-        "volumeDiffPercent": -22.79,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143326",
-        "minute": "1433",
-        "mainFund": 0.89,
-        "change": 4.06,
-        "latestPrice": 340.5,
-        "volumeDiffPercent": -22.96,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143426",
-        "minute": "1434",
-        "mainFund": 0.89,
-        "change": 4.09,
-        "latestPrice": 340.63,
-        "volumeDiffPercent": -22.68,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143526",
-        "minute": "1435",
-        "mainFund": 0.89,
-        "change": 4.13,
-        "latestPrice": 340.73,
-        "volumeDiffPercent": -22.55,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143626",
-        "minute": "1436",
-        "mainFund": 0.89,
-        "change": 4.17,
-        "latestPrice": 340.88,
-        "volumeDiffPercent": -22.4,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143726",
-        "minute": "1437",
-        "mainFund": 0.86,
-        "change": 4.27,
-        "latestPrice": 341.2,
-        "volumeDiffPercent": -22.24,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143826",
-        "minute": "1438",
-        "mainFund": 0.87,
-        "change": 4.03,
-        "latestPrice": 340.42,
-        "volumeDiffPercent": -22.09,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "143926",
-        "minute": "1439",
-        "mainFund": 0.87,
-        "change": 4.07,
-        "latestPrice": 340.56,
-        "volumeDiffPercent": -22.01,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144026",
-        "minute": "1440",
-        "mainFund": 0.87,
-        "change": 4.14,
-        "latestPrice": 340.77,
-        "volumeDiffPercent": -22.18,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144126",
-        "minute": "1441",
-        "mainFund": 0.88,
-        "change": 4.13,
-        "latestPrice": 340.73,
-        "volumeDiffPercent": -22.15,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144226",
-        "minute": "1442",
-        "mainFund": 0.88,
-        "change": 4.12,
-        "latestPrice": 340.71,
-        "volumeDiffPercent": -22.04,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144326",
-        "minute": "1443",
-        "mainFund": 0.87,
-        "change": 4.12,
-        "latestPrice": 340.71,
-        "volumeDiffPercent": -21.93,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144426",
-        "minute": "1444",
-        "mainFund": 0.87,
-        "change": 4.02,
-        "latestPrice": 340.4,
-        "volumeDiffPercent": -21.84,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144526",
-        "minute": "1445",
-        "mainFund": 0.87,
-        "change": 4.05,
-        "latestPrice": 340.47,
-        "volumeDiffPercent": -21.8,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144626",
-        "minute": "1446",
-        "mainFund": 0.87,
-        "change": 4.09,
-        "latestPrice": 340.63,
-        "volumeDiffPercent": -21.54,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144726",
-        "minute": "1447",
-        "mainFund": 0.85,
-        "change": 4.17,
-        "latestPrice": 340.87,
-        "volumeDiffPercent": -21.46,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144826",
-        "minute": "1448",
-        "mainFund": 0.85,
-        "change": 4.13,
-        "latestPrice": 340.74,
-        "volumeDiffPercent": -21.39,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "144926",
-        "minute": "1449",
-        "mainFund": 0.84,
-        "change": 4.04,
-        "latestPrice": 340.44,
-        "volumeDiffPercent": -21.51,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145026",
-        "minute": "1450",
-        "mainFund": 0.85,
-        "change": 4,
-        "latestPrice": 340.32,
-        "volumeDiffPercent": -21.74,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145126",
-        "minute": "1451",
-        "mainFund": 0.89,
-        "change": 4.32,
-        "latestPrice": 341.38,
-        "volumeDiffPercent": -21.44,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145226",
-        "minute": "1452",
-        "mainFund": 0.88,
-        "change": 4.51,
-        "latestPrice": 342,
-        "volumeDiffPercent": -21.22,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145326",
-        "minute": "1453",
-        "mainFund": 0.95,
-        "change": 4.76,
-        "latestPrice": 342.79,
-        "volumeDiffPercent": -20.59,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145426",
-        "minute": "1454",
-        "mainFund": 0.95,
-        "change": 4.45,
-        "latestPrice": 341.79,
-        "volumeDiffPercent": -19.99,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145526",
-        "minute": "1455",
-        "mainFund": 0.96,
-        "change": 4.52,
-        "latestPrice": 342.01,
-        "volumeDiffPercent": -19.99,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145626",
-        "minute": "1456",
-        "mainFund": 0.97,
-        "change": 4.65,
-        "latestPrice": 342.44,
-        "volumeDiffPercent": -19.86,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145726",
-        "minute": "1457",
-        "mainFund": 0.97,
-        "change": 4.53,
-        "latestPrice": 342.05,
-        "volumeDiffPercent": -19.67,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145826",
-        "minute": "1458",
-        "mainFund": 0.97,
-        "change": 4.53,
-        "latestPrice": 342.05,
-        "volumeDiffPercent": -19.67,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "145926",
-        "minute": "1459",
-        "mainFund": 0.97,
-        "change": 4.53,
-        "latestPrice": 342.05,
-        "volumeDiffPercent": -19.68,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "150026",
-        "minute": "1500",
-        "mainFund": 0.97,
-        "change": 4.51,
-        "latestPrice": 342,
-        "volumeDiffPercent": -19.68,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "150126",
-        "minute": "1501",
-        "mainFund": 0.97,
-        "change": 4.51,
-        "latestPrice": 342,
-        "volumeDiffPercent": -19.68,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "150226",
-        "minute": "1502",
-        "mainFund": 0.97,
-        "change": 4.51,
-        "latestPrice": 342,
-        "volumeDiffPercent": -19.68,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "150326",
-        "minute": "1503",
-        "mainFund": 0.97,
-        "change": 4.51,
-        "latestPrice": 342,
-        "volumeDiffPercent": -19.68,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "150426",
-        "minute": "1504",
-        "mainFund": 0.97,
-        "change": 4.51,
-        "latestPrice": 342,
-        "volumeDiffPercent": -19.68,
-        "volumeState": "缩量"
-      },
-      {
-        "time": "150526",
-        "minute": "1505",
-        "mainFund": 0.97,
-        "change": 4.51,
-        "latestPrice": 342,
-        "volumeDiffPercent": -19.68,
+        "time": "094400",
+        "minute": "0944",
+        "mainFund": 0.38,
+        "change": 1.2,
+        "latestPrice": 346.09,
+        "volumeDiffPercent": -25.46,
         "volumeState": "缩量"
       }
     ],
     "sh600839": [
       {
-        "time": "135826",
+        "time": "091500",
+        "minute": "0915",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": 28.03,
+        "volumeState": "放量"
+      },
+      {
+        "time": "091600",
+        "minute": "0916",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": 28.03,
+        "volumeState": "放量"
+      },
+      {
+        "time": "091700",
+        "minute": "0917",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": 28.03,
+        "volumeState": "放量"
+      },
+      {
+        "time": "091800",
+        "minute": "0918",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": 28.03,
+        "volumeState": "放量"
+      },
+      {
+        "time": "091900",
+        "minute": "0919",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": 28.03,
+        "volumeState": "放量"
+      },
+      {
+        "time": "092000",
+        "minute": "0920",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": 28.03,
+        "volumeState": "放量"
+      },
+      {
+        "time": "092100",
+        "minute": "0921",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": 28.03,
+        "volumeState": "放量"
+      },
+      {
+        "time": "092200",
+        "minute": "0922",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": 28.03,
+        "volumeState": "放量"
+      },
+      {
+        "time": "092300",
+        "minute": "0923",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": 28.03,
+        "volumeState": "放量"
+      },
+      {
+        "time": "092400",
+        "minute": "0924",
+        "mainFund": 0,
+        "change": null,
+        "latestPrice": null,
+        "volumeDiffPercent": 28.03,
+        "volumeState": "放量"
+      },
+      {
+        "time": "092500",
+        "minute": "0925",
+        "mainFund": 0,
+        "change": -1.34,
+        "latestPrice": 6.65,
+        "volumeDiffPercent": -100,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "092600",
+        "minute": "0926",
+        "mainFund": 0,
+        "change": -1.34,
+        "latestPrice": 6.65,
+        "volumeDiffPercent": 30.64,
+        "volumeState": "放量"
+      },
+      {
+        "time": "092700",
+        "minute": "0927",
+        "mainFund": 0,
+        "change": -1.34,
+        "latestPrice": 6.65,
+        "volumeDiffPercent": 30.64,
+        "volumeState": "放量"
+      },
+      {
+        "time": "092800",
+        "minute": "0928",
+        "mainFund": 0,
+        "change": -1.34,
+        "latestPrice": 6.65,
+        "volumeDiffPercent": 30.64,
+        "volumeState": "放量"
+      },
+      {
+        "time": "092900",
+        "minute": "0929",
+        "mainFund": 0,
+        "change": -1.34,
+        "latestPrice": 6.65,
+        "volumeDiffPercent": 30.64,
+        "volumeState": "放量"
+      },
+      {
+        "time": "093000",
+        "minute": "0930",
+        "mainFund": 0,
+        "change": -1.34,
+        "latestPrice": 6.65,
+        "volumeDiffPercent": -67.1,
+        "volumeState": "缩量"
+      }
+    ],
+    "sh688361": [
+      {
+        "time": "100000",
+        "minute": "1000",
+        "mainFund": -0.48,
+        "change": 1.11,
+        "latestPrice": 319.6,
+        "volumeDiffPercent": -44.79,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "100100",
+        "minute": "1001",
+        "mainFund": -0.48,
+        "change": 1.4,
+        "latestPrice": 320.53,
+        "volumeDiffPercent": -44.77,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "100200",
+        "minute": "1002",
+        "mainFund": -0.47,
+        "change": 1.37,
+        "latestPrice": 320.42,
+        "volumeDiffPercent": -44.41,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "100300",
+        "minute": "1003",
+        "mainFund": -0.47,
+        "change": 0.99,
+        "latestPrice": 319.23,
+        "volumeDiffPercent": -44.05,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "100400",
+        "minute": "1004",
+        "mainFund": -0.45,
+        "change": 1.02,
+        "latestPrice": 319.32,
+        "volumeDiffPercent": -43.85,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "100500",
+        "minute": "1005",
+        "mainFund": -0.45,
+        "change": 1.49,
+        "latestPrice": 320.82,
+        "volumeDiffPercent": -43.94,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "100600",
+        "minute": "1006",
+        "mainFund": -0.45,
+        "change": 1.38,
+        "latestPrice": 320.46,
+        "volumeDiffPercent": -43.22,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "100700",
+        "minute": "1007",
+        "mainFund": -0.45,
+        "change": 1.46,
+        "latestPrice": 320.7,
+        "volumeDiffPercent": -42.89,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "100800",
+        "minute": "1008",
+        "mainFund": -0.46,
+        "change": 1.39,
+        "latestPrice": 320.5,
+        "volumeDiffPercent": -42.58,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "100900",
+        "minute": "1009",
+        "mainFund": -0.46,
+        "change": 1.72,
+        "latestPrice": 321.55,
+        "volumeDiffPercent": -42.07,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "101000",
+        "minute": "1010",
+        "mainFund": -0.45,
+        "change": 1.52,
+        "latestPrice": 320.91,
+        "volumeDiffPercent": -42.28,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "101100",
+        "minute": "1011",
+        "mainFund": -0.47,
+        "change": 1.3,
+        "latestPrice": 320.2,
+        "volumeDiffPercent": -42.27,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "101200",
+        "minute": "1012",
+        "mainFund": -0.5,
+        "change": 1.77,
+        "latestPrice": 321.7,
+        "volumeDiffPercent": -41.43,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "101300",
+        "minute": "1013",
+        "mainFund": -0.58,
+        "change": 1.48,
+        "latestPrice": 320.77,
+        "volumeDiffPercent": -40.17,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "101400",
+        "minute": "1014",
+        "mainFund": -0.65,
+        "change": 0.87,
+        "latestPrice": 318.84,
+        "volumeDiffPercent": -38.12,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "101500",
+        "minute": "1015",
+        "mainFund": -0.68,
+        "change": 0.8,
+        "latestPrice": 318.64,
+        "volumeDiffPercent": -37.96,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "101600",
+        "minute": "1016",
+        "mainFund": -0.7,
+        "change": 0.7,
+        "latestPrice": 318.3,
+        "volumeDiffPercent": -37.99,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "101700",
+        "minute": "1017",
+        "mainFund": -0.72,
+        "change": 0.75,
+        "latestPrice": 318.48,
+        "volumeDiffPercent": -37.72,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "101800",
+        "minute": "1018",
+        "mainFund": -0.73,
+        "change": 0.61,
+        "latestPrice": 318.03,
+        "volumeDiffPercent": -37.42,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "101900",
+        "minute": "1019",
+        "mainFund": -0.75,
+        "change": 0.79,
+        "latestPrice": 318.61,
+        "volumeDiffPercent": -37.36,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "102000",
+        "minute": "1020",
+        "mainFund": -0.76,
+        "change": 0.86,
+        "latestPrice": 318.82,
+        "volumeDiffPercent": -37.55,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "102100",
+        "minute": "1021",
+        "mainFund": -0.76,
+        "change": 1.08,
+        "latestPrice": 319.51,
+        "volumeDiffPercent": -37.54,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "102200",
+        "minute": "1022",
+        "mainFund": -0.76,
+        "change": 1.04,
+        "latestPrice": 319.38,
+        "volumeDiffPercent": -37.8,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "102300",
+        "minute": "1023",
+        "mainFund": -0.76,
+        "change": 0.82,
+        "latestPrice": 318.68,
+        "volumeDiffPercent": -38.21,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "102400",
+        "minute": "1024",
+        "mainFund": -0.77,
+        "change": 0.78,
+        "latestPrice": 318.57,
+        "volumeDiffPercent": -38.18,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "102500",
+        "minute": "1025",
+        "mainFund": -0.77,
+        "change": 0.63,
+        "latestPrice": 318.1,
+        "volumeDiffPercent": -38.05,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "102600",
+        "minute": "1026",
+        "mainFund": -0.77,
+        "change": 0.92,
+        "latestPrice": 319,
+        "volumeDiffPercent": -38.05,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "102700",
+        "minute": "1027",
+        "mainFund": -0.77,
+        "change": 1.08,
+        "latestPrice": 319.5,
+        "volumeDiffPercent": -37.62,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "102800",
+        "minute": "1028",
+        "mainFund": -0.76,
+        "change": 1.11,
+        "latestPrice": 319.6,
+        "volumeDiffPercent": -37.74,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "102900",
+        "minute": "1029",
+        "mainFund": -0.76,
+        "change": 1.03,
+        "latestPrice": 319.37,
+        "volumeDiffPercent": -37.87,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "103000",
+        "minute": "1030",
+        "mainFund": -0.75,
+        "change": 0.89,
+        "latestPrice": 318.9,
+        "volumeDiffPercent": -37.81,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "103100",
+        "minute": "1031",
+        "mainFund": -0.76,
+        "change": 0.92,
+        "latestPrice": 319,
+        "volumeDiffPercent": -37.83,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "103200",
+        "minute": "1032",
+        "mainFund": -0.76,
+        "change": 0.95,
+        "latestPrice": 319.11,
+        "volumeDiffPercent": -37.76,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "103300",
+        "minute": "1033",
+        "mainFund": -0.78,
+        "change": 0.69,
+        "latestPrice": 318.27,
+        "volumeDiffPercent": -37.46,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "103400",
+        "minute": "1034",
+        "mainFund": -0.8,
+        "change": 0.47,
+        "latestPrice": 317.6,
+        "volumeDiffPercent": -37.26,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "103500",
+        "minute": "1035",
+        "mainFund": -0.82,
+        "change": 0.59,
+        "latestPrice": 317.97,
+        "volumeDiffPercent": -36.92,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "103600",
+        "minute": "1036",
+        "mainFund": -0.81,
+        "change": 0.5,
+        "latestPrice": 317.67,
+        "volumeDiffPercent": -36.94,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "103700",
+        "minute": "1037",
+        "mainFund": -0.83,
+        "change": 0.57,
+        "latestPrice": 317.89,
+        "volumeDiffPercent": -36.67,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "103800",
+        "minute": "1038",
+        "mainFund": -0.83,
+        "change": 0.47,
+        "latestPrice": 317.59,
+        "volumeDiffPercent": -36.53,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "103900",
+        "minute": "1039",
+        "mainFund": -0.84,
+        "change": 0.19,
+        "latestPrice": 316.7,
+        "volumeDiffPercent": -36.22,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "104000",
+        "minute": "1040",
+        "mainFund": -0.84,
+        "change": 0.2,
+        "latestPrice": 316.73,
+        "volumeDiffPercent": -36.24,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "104100",
+        "minute": "1041",
+        "mainFund": -0.84,
+        "change": 0.14,
+        "latestPrice": 316.53,
+        "volumeDiffPercent": -36.34,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "104200",
+        "minute": "1042",
+        "mainFund": -0.84,
+        "change": 0.13,
+        "latestPrice": 316.51,
+        "volumeDiffPercent": -36.15,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "104300",
+        "minute": "1043",
+        "mainFund": -0.86,
+        "change": 0.18,
+        "latestPrice": 316.68,
+        "volumeDiffPercent": -36.14,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "104400",
+        "minute": "1044",
+        "mainFund": -0.86,
+        "change": 0.52,
+        "latestPrice": 317.73,
+        "volumeDiffPercent": -36.09,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "104500",
+        "minute": "1045",
+        "mainFund": -0.86,
+        "change": 0.6,
+        "latestPrice": 317.99,
+        "volumeDiffPercent": -35.94,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "104600",
+        "minute": "1046",
+        "mainFund": -0.87,
+        "change": 0.57,
+        "latestPrice": 317.91,
+        "volumeDiffPercent": -36.66,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "104700",
+        "minute": "1047",
+        "mainFund": -0.87,
+        "change": 0.73,
+        "latestPrice": 318.4,
+        "volumeDiffPercent": -37.32,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "104800",
+        "minute": "1048",
+        "mainFund": -0.86,
+        "change": 0.89,
+        "latestPrice": 318.9,
+        "volumeDiffPercent": -37.89,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "104900",
+        "minute": "1049",
+        "mainFund": -0.84,
+        "change": 0.75,
+        "latestPrice": 318.46,
+        "volumeDiffPercent": -37.87,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "105000",
+        "minute": "1050",
+        "mainFund": -0.85,
+        "change": 0.83,
+        "latestPrice": 318.71,
+        "volumeDiffPercent": -37.92,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "105100",
+        "minute": "1051",
+        "mainFund": -0.85,
+        "change": 0.85,
+        "latestPrice": 318.8,
+        "volumeDiffPercent": -37.88,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "105200",
+        "minute": "1052",
+        "mainFund": -0.85,
+        "change": 0.63,
+        "latestPrice": 318.1,
+        "volumeDiffPercent": -38.01,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "105300",
+        "minute": "1053",
+        "mainFund": -0.86,
+        "change": 0.6,
+        "latestPrice": 318,
+        "volumeDiffPercent": -37.9,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "105400",
+        "minute": "1054",
+        "mainFund": -0.85,
+        "change": 0.6,
+        "latestPrice": 318,
+        "volumeDiffPercent": -37.97,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "105500",
+        "minute": "1055",
+        "mainFund": -0.86,
+        "change": 0.47,
+        "latestPrice": 317.57,
+        "volumeDiffPercent": -38.25,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "105600",
+        "minute": "1056",
+        "mainFund": -0.86,
+        "change": 0.6,
+        "latestPrice": 317.99,
+        "volumeDiffPercent": -38.68,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "105700",
+        "minute": "1057",
+        "mainFund": -0.86,
+        "change": 0.53,
+        "latestPrice": 317.78,
+        "volumeDiffPercent": -38.73,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "105800",
+        "minute": "1058",
+        "mainFund": -0.86,
+        "change": 0.52,
+        "latestPrice": 317.73,
+        "volumeDiffPercent": -39.31,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "105900",
+        "minute": "1059",
+        "mainFund": -0.86,
+        "change": 0.67,
+        "latestPrice": 318.23,
+        "volumeDiffPercent": -39.47,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "110000",
+        "minute": "1100",
+        "mainFund": -0.86,
+        "change": 0.67,
+        "latestPrice": 318.23,
+        "volumeDiffPercent": -39.49,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "110100",
+        "minute": "1101",
+        "mainFund": -0.87,
+        "change": 0.6,
+        "latestPrice": 318,
+        "volumeDiffPercent": -39.53,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "110200",
+        "minute": "1102",
+        "mainFund": -0.88,
+        "change": 0.79,
+        "latestPrice": 318.6,
+        "volumeDiffPercent": -39.72,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "110300",
+        "minute": "1103",
+        "mainFund": -0.88,
+        "change": 1.04,
+        "latestPrice": 319.39,
+        "volumeDiffPercent": -39.68,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "110400",
+        "minute": "1104",
+        "mainFund": -0.87,
+        "change": 0.75,
+        "latestPrice": 318.46,
+        "volumeDiffPercent": -39.82,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "110500",
+        "minute": "1105",
+        "mainFund": -0.88,
+        "change": 0.45,
+        "latestPrice": 317.52,
+        "volumeDiffPercent": -40.16,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "110600",
+        "minute": "1106",
+        "mainFund": -0.89,
+        "change": 0.32,
+        "latestPrice": 317.11,
+        "volumeDiffPercent": -40.13,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "110700",
+        "minute": "1107",
+        "mainFund": -0.89,
+        "change": 0.45,
+        "latestPrice": 317.51,
+        "volumeDiffPercent": -40.16,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "110800",
+        "minute": "1108",
+        "mainFund": -0.89,
+        "change": 0.46,
+        "latestPrice": 317.55,
+        "volumeDiffPercent": -40.18,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "110900",
+        "minute": "1109",
+        "mainFund": -0.89,
+        "change": 0.4,
+        "latestPrice": 317.36,
+        "volumeDiffPercent": -40.15,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "111000",
+        "minute": "1110",
+        "mainFund": -0.88,
+        "change": 0.35,
+        "latestPrice": 317.2,
+        "volumeDiffPercent": -40.13,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "111100",
+        "minute": "1111",
+        "mainFund": -0.88,
+        "change": 0.34,
+        "latestPrice": 317.18,
+        "volumeDiffPercent": -40.27,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "111200",
+        "minute": "1112",
+        "mainFund": -0.88,
+        "change": 0.31,
+        "latestPrice": 317.08,
+        "volumeDiffPercent": -40.11,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "111300",
+        "minute": "1113",
+        "mainFund": -0.88,
+        "change": 0.2,
+        "latestPrice": 316.73,
+        "volumeDiffPercent": -40.44,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "111400",
+        "minute": "1114",
+        "mainFund": -0.87,
+        "change": 0.34,
+        "latestPrice": 317.18,
+        "volumeDiffPercent": -40.44,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "111500",
+        "minute": "1115",
+        "mainFund": -0.88,
+        "change": 0.32,
+        "latestPrice": 317.12,
+        "volumeDiffPercent": -40.45,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "111600",
+        "minute": "1116",
+        "mainFund": -0.88,
+        "change": 0.44,
+        "latestPrice": 317.49,
+        "volumeDiffPercent": -40.68,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "111700",
+        "minute": "1117",
+        "mainFund": -0.89,
+        "change": 0.34,
+        "latestPrice": 317.19,
+        "volumeDiffPercent": -40.51,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "111800",
+        "minute": "1118",
+        "mainFund": -0.9,
+        "change": 0.46,
+        "latestPrice": 317.56,
+        "volumeDiffPercent": -40.61,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "111900",
+        "minute": "1119",
+        "mainFund": -0.91,
+        "change": 0.49,
+        "latestPrice": 317.65,
+        "volumeDiffPercent": -40.79,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "112000",
+        "minute": "1120",
+        "mainFund": -0.91,
+        "change": 0.5,
+        "latestPrice": 317.68,
+        "volumeDiffPercent": -41.02,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "112100",
+        "minute": "1121",
+        "mainFund": -0.9,
+        "change": 0.44,
+        "latestPrice": 317.49,
+        "volumeDiffPercent": -41.07,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "112200",
+        "minute": "1122",
+        "mainFund": -0.9,
+        "change": 0.7,
+        "latestPrice": 318.3,
+        "volumeDiffPercent": -41.09,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "112300",
+        "minute": "1123",
+        "mainFund": -0.9,
+        "change": 0.6,
+        "latestPrice": 317.99,
+        "volumeDiffPercent": -41.18,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "112400",
+        "minute": "1124",
+        "mainFund": -0.9,
+        "change": 0.39,
+        "latestPrice": 317.33,
+        "volumeDiffPercent": -41.21,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "112500",
+        "minute": "1125",
+        "mainFund": -0.89,
+        "change": 0.25,
+        "latestPrice": 316.88,
+        "volumeDiffPercent": -41.27,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "112600",
+        "minute": "1126",
+        "mainFund": -0.89,
+        "change": 0.39,
+        "latestPrice": 317.33,
+        "volumeDiffPercent": -41.38,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "112700",
+        "minute": "1127",
+        "mainFund": -0.89,
+        "change": 0.36,
+        "latestPrice": 317.25,
+        "volumeDiffPercent": -41.85,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "112800",
+        "minute": "1128",
+        "mainFund": -0.89,
+        "change": 0.25,
+        "latestPrice": 316.89,
+        "volumeDiffPercent": -41.94,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "112900",
+        "minute": "1129",
+        "mainFund": -0.88,
+        "change": 0.33,
+        "latestPrice": 317.14,
+        "volumeDiffPercent": -41.78,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "113000",
+        "minute": "1130",
+        "mainFund": -0.88,
+        "change": 0.3,
+        "latestPrice": 317.05,
+        "volumeDiffPercent": -41.71,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "130100",
+        "minute": "1301",
+        "mainFund": -0.87,
+        "change": 0.05,
+        "latestPrice": 316.26,
+        "volumeDiffPercent": -41.59,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "130200",
+        "minute": "1302",
+        "mainFund": -0.88,
+        "change": 0.21,
+        "latestPrice": 316.76,
+        "volumeDiffPercent": -41.57,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "130300",
+        "minute": "1303",
+        "mainFund": -0.88,
+        "change": 0.31,
+        "latestPrice": 317.07,
+        "volumeDiffPercent": -41.61,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "130400",
+        "minute": "1304",
+        "mainFund": -0.87,
+        "change": 0.39,
+        "latestPrice": 317.32,
+        "volumeDiffPercent": -41.54,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "130500",
+        "minute": "1305",
+        "mainFund": -0.88,
+        "change": 0.39,
+        "latestPrice": 317.32,
+        "volumeDiffPercent": -41.59,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "130600",
+        "minute": "1306",
+        "mainFund": -0.89,
+        "change": 0.28,
+        "latestPrice": 317,
+        "volumeDiffPercent": -41.39,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "130700",
+        "minute": "1307",
+        "mainFund": -0.88,
+        "change": 0.07,
+        "latestPrice": 316.32,
+        "volumeDiffPercent": -41.39,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "130800",
+        "minute": "1308",
+        "mainFund": -0.89,
+        "change": -0.07,
+        "latestPrice": 315.89,
+        "volumeDiffPercent": -41.02,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "130900",
+        "minute": "1309",
+        "mainFund": -0.9,
+        "change": 0.17,
+        "latestPrice": 316.64,
+        "volumeDiffPercent": -41.02,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "131000",
+        "minute": "1310",
+        "mainFund": -0.9,
+        "change": 0.06,
+        "latestPrice": 316.3,
+        "volumeDiffPercent": -41.04,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "131100",
+        "minute": "1311",
+        "mainFund": -0.9,
+        "change": 0.11,
+        "latestPrice": 316.45,
+        "volumeDiffPercent": -41.89,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "131200",
+        "minute": "1312",
+        "mainFund": -0.89,
+        "change": 0.44,
+        "latestPrice": 317.5,
+        "volumeDiffPercent": -42.33,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "131300",
+        "minute": "1313",
+        "mainFund": -0.89,
+        "change": 0.45,
+        "latestPrice": 317.53,
+        "volumeDiffPercent": -42.44,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "131400",
+        "minute": "1314",
+        "mainFund": -0.89,
+        "change": 0.35,
+        "latestPrice": 317.2,
+        "volumeDiffPercent": -43.46,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "131500",
+        "minute": "1315",
+        "mainFund": -0.88,
+        "change": 0.35,
+        "latestPrice": 317.2,
+        "volumeDiffPercent": -43.76,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "131600",
+        "minute": "1316",
+        "mainFund": -0.87,
+        "change": 0.01,
+        "latestPrice": 316.13,
+        "volumeDiffPercent": -44.05,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "131700",
+        "minute": "1317",
+        "mainFund": -0.87,
+        "change": 0.05,
+        "latestPrice": 316.27,
+        "volumeDiffPercent": -43.96,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "131800",
+        "minute": "1318",
+        "mainFund": -0.87,
+        "change": -0.02,
+        "latestPrice": 316.05,
+        "volumeDiffPercent": -43.97,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "131900",
+        "minute": "1319",
+        "mainFund": -0.87,
+        "change": 0.38,
+        "latestPrice": 317.29,
+        "volumeDiffPercent": -43.82,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "132000",
+        "minute": "1320",
+        "mainFund": -0.88,
+        "change": 0.3,
+        "latestPrice": 317.04,
+        "volumeDiffPercent": -44.03,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "132100",
+        "minute": "1321",
+        "mainFund": -0.87,
+        "change": 0.19,
+        "latestPrice": 316.7,
+        "volumeDiffPercent": -43.94,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "132200",
+        "minute": "1322",
+        "mainFund": -0.85,
+        "change": 0.39,
+        "latestPrice": 317.32,
+        "volumeDiffPercent": -43.92,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "132300",
+        "minute": "1323",
+        "mainFund": -0.85,
+        "change": 0.4,
+        "latestPrice": 317.36,
+        "volumeDiffPercent": -43.95,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "132400",
+        "minute": "1324",
+        "mainFund": -0.83,
+        "change": 0.22,
+        "latestPrice": 316.78,
+        "volumeDiffPercent": -43.86,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "132500",
+        "minute": "1325",
+        "mainFund": -0.83,
+        "change": 0.03,
+        "latestPrice": 316.19,
+        "volumeDiffPercent": -43.71,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "132600",
+        "minute": "1326",
+        "mainFund": -0.86,
+        "change": -0.03,
+        "latestPrice": 316.02,
+        "volumeDiffPercent": -43.78,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "132700",
+        "minute": "1327",
+        "mainFund": -0.86,
+        "change": 0.06,
+        "latestPrice": 316.29,
+        "volumeDiffPercent": -43.68,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "132800",
+        "minute": "1328",
+        "mainFund": -0.87,
+        "change": 0.22,
+        "latestPrice": 316.8,
+        "volumeDiffPercent": -43.88,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "132900",
+        "minute": "1329",
+        "mainFund": -0.86,
+        "change": 0.13,
+        "latestPrice": 316.5,
+        "volumeDiffPercent": -44.26,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "133000",
+        "minute": "1330",
+        "mainFund": -0.86,
+        "change": -0.03,
+        "latestPrice": 316.02,
+        "volumeDiffPercent": -44.24,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "133100",
+        "minute": "1331",
+        "mainFund": -0.87,
+        "change": 0.09,
+        "latestPrice": 316.39,
+        "volumeDiffPercent": -44.19,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "133200",
+        "minute": "1332",
+        "mainFund": -0.87,
+        "change": 0.18,
+        "latestPrice": 316.66,
+        "volumeDiffPercent": -44.1,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "133300",
+        "minute": "1333",
+        "mainFund": -0.86,
+        "change": 0.17,
+        "latestPrice": 316.63,
+        "volumeDiffPercent": -44.03,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "133400",
+        "minute": "1334",
+        "mainFund": -0.87,
+        "change": 0.22,
+        "latestPrice": 316.79,
+        "volumeDiffPercent": -43.89,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "133500",
+        "minute": "1335",
+        "mainFund": -0.84,
+        "change": 0.3,
+        "latestPrice": 317.05,
+        "volumeDiffPercent": -43.66,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "133600",
+        "minute": "1336",
+        "mainFund": -0.83,
+        "change": 0.26,
+        "latestPrice": 316.92,
+        "volumeDiffPercent": -43.52,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "133700",
+        "minute": "1337",
+        "mainFund": -0.83,
+        "change": 0.47,
+        "latestPrice": 317.6,
+        "volumeDiffPercent": -43.58,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "133800",
+        "minute": "1338",
+        "mainFund": -0.83,
+        "change": 0.53,
+        "latestPrice": 317.77,
+        "volumeDiffPercent": -44.07,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "133900",
+        "minute": "1339",
+        "mainFund": -0.83,
+        "change": 0.25,
+        "latestPrice": 316.88,
+        "volumeDiffPercent": -44.12,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "134000",
+        "minute": "1340",
+        "mainFund": -0.85,
+        "change": 0.22,
+        "latestPrice": 316.78,
+        "volumeDiffPercent": -44,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "134100",
+        "minute": "1341",
+        "mainFund": -0.85,
+        "change": 0.29,
+        "latestPrice": 317.02,
+        "volumeDiffPercent": -43.98,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "134200",
+        "minute": "1342",
+        "mainFund": -0.84,
+        "change": -0.03,
+        "latestPrice": 316,
+        "volumeDiffPercent": -43.93,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "134300",
+        "minute": "1343",
+        "mainFund": -0.85,
+        "change": -0.17,
+        "latestPrice": 315.55,
+        "volumeDiffPercent": -43.75,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "134400",
+        "minute": "1344",
+        "mainFund": -0.85,
+        "change": -0.16,
+        "latestPrice": 315.61,
+        "volumeDiffPercent": -43.68,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "134500",
+        "minute": "1345",
+        "mainFund": -0.86,
+        "change": -0.28,
+        "latestPrice": 315.21,
+        "volumeDiffPercent": -43.56,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "134600",
+        "minute": "1346",
+        "mainFund": -0.84,
+        "change": 0.14,
+        "latestPrice": 316.55,
+        "volumeDiffPercent": -42.64,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "134700",
+        "minute": "1347",
+        "mainFund": -0.83,
+        "change": 0.58,
+        "latestPrice": 317.92,
+        "volumeDiffPercent": -42.01,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "134800",
+        "minute": "1348",
+        "mainFund": -0.82,
+        "change": 0.46,
+        "latestPrice": 317.55,
+        "volumeDiffPercent": -41.74,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "134900",
+        "minute": "1349",
+        "mainFund": -0.79,
+        "change": 0.6,
+        "latestPrice": 318,
+        "volumeDiffPercent": -41.26,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "135000",
+        "minute": "1350",
+        "mainFund": -0.8,
+        "change": 0.9,
+        "latestPrice": 318.93,
+        "volumeDiffPercent": -40.51,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "135100",
+        "minute": "1351",
+        "mainFund": -0.77,
+        "change": 0.94,
+        "latestPrice": 319.08,
+        "volumeDiffPercent": -40.22,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "135200",
+        "minute": "1352",
+        "mainFund": -0.78,
+        "change": 0.67,
+        "latestPrice": 318.22,
+        "volumeDiffPercent": -40.22,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "135300",
+        "minute": "1353",
+        "mainFund": -0.78,
+        "change": 0.85,
+        "latestPrice": 318.78,
+        "volumeDiffPercent": -39.63,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "135500",
+        "minute": "1355",
+        "mainFund": -0.77,
+        "change": 0.46,
+        "latestPrice": 317.56,
+        "volumeDiffPercent": -39.35,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "135600",
+        "minute": "1356",
+        "mainFund": -0.77,
+        "change": 0.35,
+        "latestPrice": 317.21,
+        "volumeDiffPercent": -39.5,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "135700",
+        "minute": "1357",
+        "mainFund": -0.77,
+        "change": 0.19,
+        "latestPrice": 316.71,
+        "volumeDiffPercent": -39.36,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "135800",
         "minute": "1358",
-        "mainFund": -0.57,
-        "change": 3.81,
-        "latestPrice": 6.81,
-        "volumeDiffPercent": 13.93,
-        "volumeState": "平量"
+        "mainFund": -0.78,
+        "change": 0.37,
+        "latestPrice": 317.26,
+        "volumeDiffPercent": -39.3,
+        "volumeState": "缩量"
       },
       {
-        "time": "135926",
+        "time": "135900",
         "minute": "1359",
-        "mainFund": -0.69,
-        "change": 3.2,
-        "latestPrice": 6.77,
-        "volumeDiffPercent": 16.67,
-        "volumeState": "平量"
+        "mainFund": -0.76,
+        "change": 0.26,
+        "latestPrice": 316.93,
+        "volumeDiffPercent": -39.23,
+        "volumeState": "缩量"
       },
       {
-        "time": "140026",
+        "time": "140000",
         "minute": "1400",
         "mainFund": -0.76,
-        "change": 3.66,
-        "latestPrice": 6.8,
-        "volumeDiffPercent": 19.12,
-        "volumeState": "平量"
+        "change": 0.19,
+        "latestPrice": 316.7,
+        "volumeDiffPercent": -39.2,
+        "volumeState": "缩量"
       },
       {
-        "time": "140126",
+        "time": "140100",
         "minute": "1401",
-        "mainFund": -0.79,
-        "change": 3.35,
-        "latestPrice": 6.78,
-        "volumeDiffPercent": 21.25,
-        "volumeState": "放量"
+        "mainFund": -0.77,
+        "change": 0.14,
+        "latestPrice": 316.54,
+        "volumeDiffPercent": -38.8,
+        "volumeState": "缩量"
       },
       {
-        "time": "140226",
+        "time": "140200",
         "minute": "1402",
-        "mainFund": -0.83,
-        "change": 3.35,
-        "latestPrice": 6.78,
-        "volumeDiffPercent": 22.86,
-        "volumeState": "放量"
+        "mainFund": -0.77,
+        "change": 0.25,
+        "latestPrice": 316.9,
+        "volumeDiffPercent": -38.74,
+        "volumeState": "缩量"
       },
       {
-        "time": "140326",
+        "time": "140300",
         "minute": "1403",
-        "mainFund": -0.82,
-        "change": 3.05,
-        "latestPrice": 6.76,
-        "volumeDiffPercent": 23.78,
-        "volumeState": "放量"
+        "mainFund": -0.79,
+        "change": 0.47,
+        "latestPrice": 317.58,
+        "volumeDiffPercent": -38.21,
+        "volumeState": "缩量"
       },
       {
-        "time": "140426",
+        "time": "140400",
         "minute": "1404",
-        "mainFund": -0.84,
-        "change": 2.74,
-        "latestPrice": 6.74,
-        "volumeDiffPercent": 24.62,
-        "volumeState": "放量"
+        "mainFund": -0.79,
+        "change": 0.19,
+        "latestPrice": 316.69,
+        "volumeDiffPercent": -38.06,
+        "volumeState": "缩量"
       },
       {
-        "time": "140526",
+        "time": "140500",
         "minute": "1405",
-        "mainFund": -0.88,
-        "change": 2.59,
-        "latestPrice": 6.73,
-        "volumeDiffPercent": 25.4,
-        "volumeState": "放量"
+        "mainFund": -0.79,
+        "change": 0.05,
+        "latestPrice": 316.25,
+        "volumeDiffPercent": -38.09,
+        "volumeState": "缩量"
       },
       {
-        "time": "140626",
+        "time": "140600",
         "minute": "1406",
-        "mainFund": -0.88,
-        "change": 2.59,
-        "latestPrice": 6.73,
-        "volumeDiffPercent": 25.95,
-        "volumeState": "放量"
+        "mainFund": -0.76,
+        "change": -0.04,
+        "latestPrice": 315.98,
+        "volumeDiffPercent": -37.95,
+        "volumeState": "缩量"
       },
       {
-        "time": "140726",
+        "time": "140700",
         "minute": "1407",
-        "mainFund": -0.95,
-        "change": 2.44,
-        "latestPrice": 6.72,
-        "volumeDiffPercent": 26.6,
-        "volumeState": "放量"
+        "mainFund": -0.75,
+        "change": 0.12,
+        "latestPrice": 316.49,
+        "volumeDiffPercent": -37.8,
+        "volumeState": "缩量"
       },
       {
-        "time": "140826",
+        "time": "140800",
         "minute": "1408",
-        "mainFund": -0.99,
-        "change": 2.44,
-        "latestPrice": 6.72,
-        "volumeDiffPercent": 26.99,
-        "volumeState": "放量"
+        "mainFund": -0.74,
+        "change": 0.11,
+        "latestPrice": 316.46,
+        "volumeDiffPercent": -37.77,
+        "volumeState": "缩量"
       },
       {
-        "time": "140926",
+        "time": "140900",
         "minute": "1409",
-        "mainFund": -0.99,
-        "change": 2.29,
-        "latestPrice": 6.71,
-        "volumeDiffPercent": 27.27,
-        "volumeState": "放量"
+        "mainFund": -0.74,
+        "change": 0.25,
+        "latestPrice": 316.9,
+        "volumeDiffPercent": -37.7,
+        "volumeState": "缩量"
       },
       {
-        "time": "141026",
+        "time": "141000",
         "minute": "1410",
-        "mainFund": -0.99,
-        "change": 2.59,
-        "latestPrice": 6.73,
-        "volumeDiffPercent": 27.47,
-        "volumeState": "放量"
+        "mainFund": -0.73,
+        "change": 0.14,
+        "latestPrice": 316.53,
+        "volumeDiffPercent": -37.68,
+        "volumeState": "缩量"
       },
       {
-        "time": "141126",
+        "time": "141100",
         "minute": "1411",
-        "mainFund": -1.01,
-        "change": 2.74,
-        "latestPrice": 6.74,
-        "volumeDiffPercent": 27.71,
-        "volumeState": "放量"
+        "mainFund": -0.72,
+        "change": 0.06,
+        "latestPrice": 316.29,
+        "volumeDiffPercent": -37.63,
+        "volumeState": "缩量"
       },
       {
-        "time": "141226",
+        "time": "141200",
         "minute": "1412",
-        "mainFund": -1.01,
-        "change": 2.59,
-        "latestPrice": 6.73,
-        "volumeDiffPercent": 27.77,
-        "volumeState": "放量"
+        "mainFund": -0.74,
+        "change": -0.04,
+        "latestPrice": 315.97,
+        "volumeDiffPercent": -37.64,
+        "volumeState": "缩量"
       },
       {
-        "time": "141326",
+        "time": "141300",
         "minute": "1413",
-        "mainFund": -1.02,
-        "change": 2.74,
-        "latestPrice": 6.74,
-        "volumeDiffPercent": 27.78,
-        "volumeState": "放量"
+        "mainFund": -0.73,
+        "change": -0.01,
+        "latestPrice": 316.06,
+        "volumeDiffPercent": -37.64,
+        "volumeState": "缩量"
       },
       {
-        "time": "141426",
+        "time": "141400",
         "minute": "1414",
-        "mainFund": -1.01,
-        "change": 2.74,
-        "latestPrice": 6.74,
-        "volumeDiffPercent": 28,
-        "volumeState": "放量"
+        "mainFund": -0.73,
+        "change": -0.09,
+        "latestPrice": 315.81,
+        "volumeDiffPercent": -37.61,
+        "volumeState": "缩量"
       },
       {
-        "time": "141526",
+        "time": "141500",
         "minute": "1415",
-        "mainFund": -1.01,
-        "change": 2.59,
-        "latestPrice": 6.73,
-        "volumeDiffPercent": 27.94,
-        "volumeState": "放量"
+        "mainFund": -0.72,
+        "change": -0.19,
+        "latestPrice": 315.5,
+        "volumeDiffPercent": -37.61,
+        "volumeState": "缩量"
       },
       {
-        "time": "141626",
+        "time": "141600",
         "minute": "1416",
-        "mainFund": -1.01,
-        "change": 2.44,
-        "latestPrice": 6.72,
-        "volumeDiffPercent": 27.68,
-        "volumeState": "放量"
+        "mainFund": -0.72,
+        "change": -0.2,
+        "latestPrice": 315.48,
+        "volumeDiffPercent": -37.49,
+        "volumeState": "缩量"
       },
       {
-        "time": "141726",
+        "time": "141700",
         "minute": "1417",
-        "mainFund": -1,
-        "change": 2.59,
-        "latestPrice": 6.73,
-        "volumeDiffPercent": 27.41,
-        "volumeState": "放量"
+        "mainFund": -0.73,
+        "change": -0.18,
+        "latestPrice": 315.53,
+        "volumeDiffPercent": -37.35,
+        "volumeState": "缩量"
       },
       {
-        "time": "141826",
+        "time": "141800",
         "minute": "1418",
-        "mainFund": -0.98,
-        "change": 2.59,
-        "latestPrice": 6.73,
-        "volumeDiffPercent": 27.43,
-        "volumeState": "放量"
+        "mainFund": -0.71,
+        "change": -0.25,
+        "latestPrice": 315.32,
+        "volumeDiffPercent": -37.21,
+        "volumeState": "缩量"
       },
       {
-        "time": "141926",
+        "time": "141900",
         "minute": "1419",
-        "mainFund": -0.97,
-        "change": 2.74,
-        "latestPrice": 6.74,
-        "volumeDiffPercent": 27.46,
-        "volumeState": "放量"
+        "mainFund": -0.7,
+        "change": -0.17,
+        "latestPrice": 315.56,
+        "volumeDiffPercent": -37.09,
+        "volumeState": "缩量"
       },
       {
-        "time": "142026",
+        "time": "142000",
         "minute": "1420",
-        "mainFund": -0.97,
-        "change": 2.74,
-        "latestPrice": 6.74,
-        "volumeDiffPercent": 27.57,
-        "volumeState": "放量"
+        "mainFund": -0.64,
+        "change": -0.11,
+        "latestPrice": 315.75,
+        "volumeDiffPercent": -36.75,
+        "volumeState": "缩量"
       },
       {
-        "time": "142126",
+        "time": "142100",
         "minute": "1421",
-        "mainFund": -0.95,
-        "change": 2.59,
-        "latestPrice": 6.73,
-        "volumeDiffPercent": 27.85,
-        "volumeState": "放量"
+        "mainFund": -0.64,
+        "change": -0.21,
+        "latestPrice": 315.45,
+        "volumeDiffPercent": -36.58,
+        "volumeState": "缩量"
       },
       {
-        "time": "142226",
+        "time": "142200",
         "minute": "1422",
-        "mainFund": -0.98,
-        "change": 2.59,
-        "latestPrice": 6.73,
-        "volumeDiffPercent": 28.01,
-        "volumeState": "放量"
+        "mainFund": -0.64,
+        "change": -0.22,
+        "latestPrice": 315.41,
+        "volumeDiffPercent": -36.4,
+        "volumeState": "缩量"
       },
       {
-        "time": "142326",
+        "time": "142300",
         "minute": "1423",
-        "mainFund": -0.97,
-        "change": 2.44,
-        "latestPrice": 6.72,
-        "volumeDiffPercent": 27.72,
-        "volumeState": "放量"
+        "mainFund": -0.62,
+        "change": -0.34,
+        "latestPrice": 315.01,
+        "volumeDiffPercent": -36.18,
+        "volumeState": "缩量"
       },
       {
-        "time": "142426",
+        "time": "142400",
         "minute": "1424",
-        "mainFund": -1,
-        "change": 2.29,
-        "latestPrice": 6.71,
-        "volumeDiffPercent": 27.91,
-        "volumeState": "放量"
+        "mainFund": -0.64,
+        "change": -0.31,
+        "latestPrice": 315.11,
+        "volumeDiffPercent": -36.14,
+        "volumeState": "缩量"
       },
       {
-        "time": "142526",
-        "minute": "1425",
-        "mainFund": -1,
-        "change": 2.29,
-        "latestPrice": 6.71,
-        "volumeDiffPercent": 28.26,
-        "volumeState": "放量"
-      },
-      {
-        "time": "142626",
+        "time": "142600",
         "minute": "1426",
-        "mainFund": -1,
-        "change": 2.13,
-        "latestPrice": 6.7,
-        "volumeDiffPercent": 28.42,
-        "volumeState": "放量"
+        "mainFund": -0.65,
+        "change": -0.12,
+        "latestPrice": 315.73,
+        "volumeDiffPercent": -36.17,
+        "volumeState": "缩量"
       },
       {
-        "time": "142726",
-        "minute": "1427",
-        "mainFund": -1.01,
-        "change": 1.98,
-        "latestPrice": 6.69,
-        "volumeDiffPercent": 28.65,
-        "volumeState": "放量"
-      },
-      {
-        "time": "142826",
-        "minute": "1428",
-        "mainFund": -1,
-        "change": 2.13,
-        "latestPrice": 6.7,
-        "volumeDiffPercent": 28.68,
-        "volumeState": "放量"
-      },
-      {
-        "time": "142926",
-        "minute": "1429",
-        "mainFund": -0.98,
-        "change": 1.98,
-        "latestPrice": 6.69,
-        "volumeDiffPercent": 28.77,
-        "volumeState": "放量"
-      },
-      {
-        "time": "143026",
-        "minute": "1430",
-        "mainFund": -0.98,
-        "change": 2.13,
-        "latestPrice": 6.7,
-        "volumeDiffPercent": 28.59,
-        "volumeState": "放量"
-      },
-      {
-        "time": "143126",
+        "time": "143100",
         "minute": "1431",
-        "mainFund": -1,
-        "change": 1.98,
-        "latestPrice": 6.69,
-        "volumeDiffPercent": 28.51,
-        "volumeState": "放量"
+        "mainFund": -0.65,
+        "change": -0.28,
+        "latestPrice": 315.23,
+        "volumeDiffPercent": -35.97,
+        "volumeState": "缩量"
       },
       {
-        "time": "143226",
+        "time": "143200",
         "minute": "1432",
-        "mainFund": -1,
-        "change": 1.98,
-        "latestPrice": 6.69,
-        "volumeDiffPercent": 28.57,
-        "volumeState": "放量"
+        "mainFund": -0.68,
+        "change": -0.33,
+        "latestPrice": 315.06,
+        "volumeDiffPercent": -35.87,
+        "volumeState": "缩量"
       },
       {
-        "time": "143326",
+        "time": "143300",
         "minute": "1433",
-        "mainFund": -1.01,
-        "change": 1.83,
-        "latestPrice": 6.68,
-        "volumeDiffPercent": 28.88,
-        "volumeState": "放量"
+        "mainFund": -0.67,
+        "change": -0.38,
+        "latestPrice": 314.91,
+        "volumeDiffPercent": -35.71,
+        "volumeState": "缩量"
       },
       {
-        "time": "143426",
-        "minute": "1434",
-        "mainFund": -1,
-        "change": 1.83,
-        "latestPrice": 6.68,
-        "volumeDiffPercent": 28.88,
-        "volumeState": "放量"
-      },
-      {
-        "time": "143526",
-        "minute": "1435",
-        "mainFund": -1.01,
-        "change": 1.98,
-        "latestPrice": 6.69,
-        "volumeDiffPercent": 28.75,
-        "volumeState": "放量"
-      },
-      {
-        "time": "143626",
+        "time": "143600",
         "minute": "1436",
-        "mainFund": -1,
-        "change": 1.98,
-        "latestPrice": 6.69,
-        "volumeDiffPercent": 28.64,
-        "volumeState": "放量"
+        "mainFund": -0.67,
+        "change": -0.12,
+        "latestPrice": 315.71,
+        "volumeDiffPercent": -35.02,
+        "volumeState": "缩量"
       },
       {
-        "time": "143726",
+        "time": "143700",
         "minute": "1437",
-        "mainFund": -1.01,
-        "change": 1.98,
-        "latestPrice": 6.69,
-        "volumeDiffPercent": 28.67,
-        "volumeState": "放量"
+        "mainFund": -0.67,
+        "change": -0.06,
+        "latestPrice": 315.9,
+        "volumeDiffPercent": -35.01,
+        "volumeState": "缩量"
       },
       {
-        "time": "143826",
+        "time": "143800",
         "minute": "1438",
-        "mainFund": -1.04,
-        "change": 1.83,
-        "latestPrice": 6.68,
-        "volumeDiffPercent": 29.11,
-        "volumeState": "放量"
+        "mainFund": -0.67,
+        "change": -0.18,
+        "latestPrice": 315.52,
+        "volumeDiffPercent": -35.07,
+        "volumeState": "缩量"
       },
       {
-        "time": "143926",
+        "time": "143900",
         "minute": "1439",
-        "mainFund": -1.1,
-        "change": 1.83,
-        "latestPrice": 6.68,
-        "volumeDiffPercent": 29.19,
-        "volumeState": "放量"
+        "mainFund": -0.66,
+        "change": -0.18,
+        "latestPrice": 315.53,
+        "volumeDiffPercent": -35.04,
+        "volumeState": "缩量"
       },
       {
-        "time": "144026",
+        "time": "144000",
         "minute": "1440",
-        "mainFund": -1.09,
-        "change": 1.98,
-        "latestPrice": 6.69,
-        "volumeDiffPercent": 29.31,
-        "volumeState": "放量"
+        "mainFund": -0.66,
+        "change": -0.22,
+        "latestPrice": 315.4,
+        "volumeDiffPercent": -34.95,
+        "volumeState": "缩量"
       },
       {
-        "time": "144126",
+        "time": "144100",
         "minute": "1441",
-        "mainFund": -1.1,
-        "change": 1.98,
-        "latestPrice": 6.69,
-        "volumeDiffPercent": 29.35,
-        "volumeState": "放量"
+        "mainFund": -0.67,
+        "change": 0.18,
+        "latestPrice": 316.66,
+        "volumeDiffPercent": -34.82,
+        "volumeState": "缩量"
       },
       {
-        "time": "144226",
+        "time": "144200",
         "minute": "1442",
-        "mainFund": -1.11,
-        "change": 1.83,
-        "latestPrice": 6.68,
-        "volumeDiffPercent": 29.26,
-        "volumeState": "放量"
+        "mainFund": -0.66,
+        "change": 0.43,
+        "latestPrice": 317.46,
+        "volumeDiffPercent": -34.65,
+        "volumeState": "缩量"
       },
       {
-        "time": "144326",
+        "time": "144300",
         "minute": "1443",
-        "mainFund": -1.11,
-        "change": 1.98,
-        "latestPrice": 6.69,
-        "volumeDiffPercent": 29.02,
-        "volumeState": "放量"
+        "mainFund": -0.66,
+        "change": -0.02,
+        "latestPrice": 316.05,
+        "volumeDiffPercent": -34.64,
+        "volumeState": "缩量"
       },
       {
-        "time": "144426",
+        "time": "144400",
         "minute": "1444",
-        "mainFund": -1.1,
-        "change": 1.98,
-        "latestPrice": 6.69,
-        "volumeDiffPercent": 28.86,
-        "volumeState": "放量"
+        "mainFund": -0.66,
+        "change": -0.17,
+        "latestPrice": 315.56,
+        "volumeDiffPercent": -34.69,
+        "volumeState": "缩量"
       },
       {
-        "time": "144526",
+        "time": "144500",
         "minute": "1445",
-        "mainFund": -1.18,
-        "change": 1.68,
-        "latestPrice": 6.67,
-        "volumeDiffPercent": 29.13,
-        "volumeState": "放量"
+        "mainFund": -0.66,
+        "change": -0.3,
+        "latestPrice": 315.15,
+        "volumeDiffPercent": -34.62,
+        "volumeState": "缩量"
       },
       {
-        "time": "144626",
+        "time": "144600",
         "minute": "1446",
-        "mainFund": -1.17,
-        "change": 1.83,
-        "latestPrice": 6.68,
-        "volumeDiffPercent": 29.06,
-        "volumeState": "放量"
+        "mainFund": -0.65,
+        "change": -0.34,
+        "latestPrice": 315.01,
+        "volumeDiffPercent": -34.55,
+        "volumeState": "缩量"
       },
       {
-        "time": "144726",
+        "time": "144701",
         "minute": "1447",
-        "mainFund": -1.17,
-        "change": 1.68,
-        "latestPrice": 6.67,
-        "volumeDiffPercent": 28.84,
-        "volumeState": "放量"
+        "mainFund": -0.64,
+        "change": -0.34,
+        "latestPrice": 315.04,
+        "volumeDiffPercent": -34.39,
+        "volumeState": "缩量"
       },
       {
-        "time": "144826",
+        "time": "144801",
         "minute": "1448",
-        "mainFund": -1.15,
-        "change": 1.68,
-        "latestPrice": 6.67,
-        "volumeDiffPercent": 28,
-        "volumeState": "放量"
+        "mainFund": -0.64,
+        "change": -0.34,
+        "latestPrice": 315.01,
+        "volumeDiffPercent": -34.37,
+        "volumeState": "缩量"
       },
       {
-        "time": "144926",
+        "time": "144901",
         "minute": "1449",
-        "mainFund": -1.15,
-        "change": 1.68,
-        "latestPrice": 6.67,
-        "volumeDiffPercent": 27.75,
-        "volumeState": "放量"
+        "mainFund": -0.65,
+        "change": -0.29,
+        "latestPrice": 315.17,
+        "volumeDiffPercent": -34.54,
+        "volumeState": "缩量"
       },
       {
-        "time": "145026",
+        "time": "145001",
         "minute": "1450",
-        "mainFund": -1.14,
-        "change": 1.68,
-        "latestPrice": 6.67,
-        "volumeDiffPercent": 27.42,
-        "volumeState": "放量"
+        "mainFund": -0.63,
+        "change": -0.22,
+        "latestPrice": 315.4,
+        "volumeDiffPercent": -34.55,
+        "volumeState": "缩量"
       },
       {
-        "time": "145126",
+        "time": "145101",
         "minute": "1451",
-        "mainFund": -1.16,
-        "change": 1.68,
-        "latestPrice": 6.67,
-        "volumeDiffPercent": 27.2,
-        "volumeState": "放量"
+        "mainFund": -0.64,
+        "change": -0.33,
+        "latestPrice": 315.06,
+        "volumeDiffPercent": -34.49,
+        "volumeState": "缩量"
       },
       {
-        "time": "145226",
+        "time": "145201",
         "minute": "1452",
-        "mainFund": -1.09,
-        "change": 1.83,
-        "latestPrice": 6.68,
-        "volumeDiffPercent": 27.11,
-        "volumeState": "放量"
+        "mainFund": -0.68,
+        "change": -0.22,
+        "latestPrice": 315.4,
+        "volumeDiffPercent": -34.33,
+        "volumeState": "缩量"
       },
       {
-        "time": "145326",
+        "time": "145301",
         "minute": "1453",
-        "mainFund": -1.03,
-        "change": 1.83,
-        "latestPrice": 6.68,
-        "volumeDiffPercent": 27.34,
-        "volumeState": "放量"
+        "mainFund": -0.69,
+        "change": -0.25,
+        "latestPrice": 315.32,
+        "volumeDiffPercent": -34.42,
+        "volumeState": "缩量"
       },
       {
-        "time": "145426",
+        "time": "145401",
         "minute": "1454",
-        "mainFund": -0.99,
-        "change": 2.13,
-        "latestPrice": 6.7,
-        "volumeDiffPercent": 27.32,
-        "volumeState": "放量"
+        "mainFund": -0.7,
+        "change": -0.37,
+        "latestPrice": 314.93,
+        "volumeDiffPercent": -34.48,
+        "volumeState": "缩量"
       },
       {
-        "time": "145526",
+        "time": "145501",
         "minute": "1455",
-        "mainFund": -0.97,
-        "change": 2.44,
-        "latestPrice": 6.72,
-        "volumeDiffPercent": 27.11,
-        "volumeState": "放量"
+        "mainFund": -0.72,
+        "change": -0.16,
+        "latestPrice": 315.58,
+        "volumeDiffPercent": -34.18,
+        "volumeState": "缩量"
       },
       {
-        "time": "145626",
+        "time": "145601",
         "minute": "1456",
-        "mainFund": -0.98,
-        "change": 2.59,
-        "latestPrice": 6.73,
-        "volumeDiffPercent": 27.09,
-        "volumeState": "放量"
+        "mainFund": -0.75,
+        "change": -0.27,
+        "latestPrice": 315.24,
+        "volumeDiffPercent": -33.77,
+        "volumeState": "缩量"
       },
       {
-        "time": "145726",
+        "time": "145701",
         "minute": "1457",
-        "mainFund": -0.98,
-        "change": 2.74,
-        "latestPrice": 6.74,
-        "volumeDiffPercent": 28.03,
-        "volumeState": "放量"
+        "mainFund": -0.74,
+        "change": -0.33,
+        "latestPrice": 315.07,
+        "volumeDiffPercent": -33.58,
+        "volumeState": "缩量"
       },
       {
-        "time": "145826",
-        "minute": "1458",
-        "mainFund": -0.98,
-        "change": 2.74,
-        "latestPrice": 6.74,
-        "volumeDiffPercent": 28.03,
-        "volumeState": "放量"
-      },
-      {
-        "time": "145926",
-        "minute": "1459",
-        "mainFund": -0.98,
-        "change": 2.74,
-        "latestPrice": 6.74,
-        "volumeDiffPercent": 28.03,
-        "volumeState": "放量"
-      },
-      {
-        "time": "150026",
-        "minute": "1500",
-        "mainFund": -0.98,
-        "change": 2.74,
-        "latestPrice": 6.74,
-        "volumeDiffPercent": 28.03,
-        "volumeState": "放量"
-      },
-      {
-        "time": "150126",
+        "time": "150101",
         "minute": "1501",
-        "mainFund": -0.98,
-        "change": 2.74,
-        "latestPrice": 6.74,
-        "volumeDiffPercent": 28.03,
-        "volumeState": "放量"
+        "mainFund": -0.74,
+        "change": -0.3,
+        "latestPrice": 315.14,
+        "volumeDiffPercent": -33.62,
+        "volumeState": "缩量"
       },
       {
-        "time": "150226",
+        "time": "150201",
         "minute": "1502",
-        "mainFund": -0.98,
-        "change": 2.74,
-        "latestPrice": 6.74,
-        "volumeDiffPercent": 28.03,
-        "volumeState": "放量"
+        "mainFund": -0.74,
+        "change": -0.3,
+        "latestPrice": 315.14,
+        "volumeDiffPercent": -33.62,
+        "volumeState": "缩量"
       },
       {
-        "time": "150326",
+        "time": "150301",
         "minute": "1503",
-        "mainFund": -0.98,
-        "change": 2.74,
-        "latestPrice": 6.74,
-        "volumeDiffPercent": 28.03,
-        "volumeState": "放量"
+        "mainFund": -0.74,
+        "change": -0.3,
+        "latestPrice": 315.14,
+        "volumeDiffPercent": -33.62,
+        "volumeState": "缩量"
       },
       {
-        "time": "150426",
+        "time": "150401",
         "minute": "1504",
-        "mainFund": -0.98,
-        "change": 2.74,
-        "latestPrice": 6.74,
-        "volumeDiffPercent": 28.03,
-        "volumeState": "放量"
+        "mainFund": -0.74,
+        "change": -0.3,
+        "latestPrice": 315.14,
+        "volumeDiffPercent": -33.62,
+        "volumeState": "缩量"
       },
       {
-        "time": "150526",
+        "time": "150501",
         "minute": "1505",
-        "mainFund": -0.98,
-        "change": 2.74,
-        "latestPrice": 6.74,
-        "volumeDiffPercent": 28.03,
-        "volumeState": "放量"
+        "mainFund": -0.74,
+        "change": -0.3,
+        "latestPrice": 315.14,
+        "volumeDiffPercent": -33.62,
+        "volumeState": "缩量"
       }
     ]
   }

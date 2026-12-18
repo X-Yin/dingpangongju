@@ -1,5 +1,208 @@
 [
   {
+    "date": "20261218",
+    "blocks": {
+      "煤炭": {
+        "avgChange": 2.75
+      },
+      "MFC": {
+        "avgChange": 2.14
+      },
+      "电力": {
+        "avgChange": 1.96
+      },
+      "消费": {
+        "avgChange": 1.65
+      },
+      "化工": {
+        "avgChange": 1.32
+      },
+      "银行": {
+        "avgChange": 0.82
+      },
+      "核聚变": {
+        "avgChange": 0.66
+      },
+      "特高压": {
+        "avgChange": 0.65
+      },
+      "染料": {
+        "avgChange": 0.52
+      },
+      "医药": {
+        "avgChange": 0.33
+      },
+      "DS上市": {
+        "avgChange": 0.3
+      },
+      "厄尔尼诺": {
+        "avgChange": 0.17
+      },
+      "半导体": {
+        "avgChange": 0.16
+      },
+      "军工": {
+        "avgChange": 0
+      },
+      "AI 医药": {
+        "avgChange": -0.14
+      },
+      "房地产": {
+        "avgChange": -0.25
+      },
+      "商业航天": {
+        "avgChange": -0.33
+      },
+      "证券": {
+        "avgChange": -0.42
+      },
+      "氧化锆": {
+        "avgChange": -0.45
+      },
+      "cpu": {
+        "avgChange": -0.47
+      },
+      "先进封装": {
+        "avgChange": -0.5
+      },
+      "功率半导体": {
+        "avgChange": -0.67
+      },
+      "游戏": {
+        "avgChange": -0.7
+      },
+      "特种化工": {
+        "avgChange": -0.8
+      },
+      "北美缺电": {
+        "avgChange": -0.85
+      },
+      "钨": {
+        "avgChange": -0.89
+      },
+      "贵金属": {
+        "avgChange": -0.95
+      },
+      "AI电源": {
+        "avgChange": -0.97
+      },
+      "光伏": {
+        "avgChange": -0.98
+      },
+      "国产超节点": {
+        "avgChange": -1.02
+      },
+      "光刻机": {
+        "avgChange": -1.04
+      },
+      "阿里耳机": {
+        "avgChange": -1.05
+      },
+      "存储": {
+        "avgChange": -1.09
+      },
+      "粮食": {
+        "avgChange": -1.22
+      },
+      "光刻胶": {
+        "avgChange": -1.24
+      },
+      "锂电": {
+        "avgChange": -1.25
+      },
+      "互联网金融": {
+        "avgChange": -1.29
+      },
+      "太空算力": {
+        "avgChange": -1.33
+      },
+      "字节 pico": {
+        "avgChange": -1.36
+      },
+      "固态电池": {
+        "avgChange": -1.42
+      },
+      "半导体材料": {
+        "avgChange": -1.45
+      },
+      "端侧SOC": {
+        "avgChange": -1.49
+      },
+      "AI-EDA": {
+        "avgChange": -1.57
+      },
+      "电子布": {
+        "avgChange": -1.62
+      },
+      "pcb": {
+        "avgChange": -1.67
+      },
+      "玻璃基板": {
+        "avgChange": -1.8
+      },
+      "AI 剧": {
+        "avgChange": -1.91
+      },
+      "AI 安全": {
+        "avgChange": -2
+      },
+      "PPE树脂": {
+        "avgChange": -2.05
+      },
+      "金刚石散热": {
+        "avgChange": -2.1
+      },
+      "AIDC": {
+        "avgChange": -2.3
+      },
+      "液冷": {
+        "avgChange": -2.56
+      },
+      "铜箔": {
+        "avgChange": -2.63
+      },
+      "MLCC": {
+        "avgChange": -2.79
+      },
+      "光纤": {
+        "avgChange": -2.84
+      },
+      "华为": {
+        "avgChange": -2.85
+      },
+      "智能驾驶": {
+        "avgChange": -3.02
+      },
+      "光通信": {
+        "avgChange": -3.04
+      },
+      "CCL": {
+        "avgChange": -3.31
+      },
+      "量子科技": {
+        "avgChange": -3.59
+      },
+      "磷化铟": {
+        "avgChange": -3.72
+      },
+      "物理AI": {
+        "avgChange": -4.08
+      },
+      "AI 应用": {
+        "avgChange": -4.32
+      },
+      "MPO": {
+        "avgChange": -4.5
+      },
+      "3D 打印": {
+        "avgChange": -5.66
+      },
+      "灵巧手": {
+        "avgChange": -6.09
+      }
+    }
+  },
+  {
     "date": "20261217",
     "blocks": {
       "AI 安全": {

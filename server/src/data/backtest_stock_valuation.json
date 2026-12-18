@@ -3960,5 +3960,12 @@
     "marketValue": 7536328369,
     "circulatingMarketValue": 7536328369,
     "updatedAt": "2026-12-17 09:05:33"
+  },
+  {
+    "code": "sz001382",
+    "name": "新亚电缆",
+    "marketValue": 6402480000,
+    "circulatingMarketValue": 979020000,
+    "updatedAt": "2026-12-18 09:05:13"
   }
 ]
