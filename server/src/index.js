@@ -120,6 +120,8 @@ const { getAllGroups: getAllIndexOverlayGroups, saveGroup: saveIndexOverlayGroup
 const { getTrainingCampDates, loadTrainingCampData, getTrainingCampGroups, saveTrainingCampGroup, deleteTrainingCampGroup, getDailyBacktestStrategies, saveDailyBacktestStrategies, getBacktestNote, saveBacktestNote, getTrainingCampBlockStocks, getTrainingCampMode, getTrainingCampMultiModes, isTrainingCampMultiMode, setTrainingCampMode, setTrainingCampModes } = require('./service/trainingCamp');
 // 训练营买卖点诊断（与线上同一套逻辑，2026-12-06）
 const { getTrainingCampBuySignals, getTrainingCampBuyDiagnosis, diagnoseTrainingCampSell } = require('./service/trainingCampDiagnose');
+// AI 战略（战略进攻 / 相持 / 防御）：数据聚合 + 阶段/战术分析结果持久化
+const { getAiStrategyContext, getAiStrategyState, saveAiStrategyState } = require('./service/aiStrategy');
 const beijingToday = () => new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10).replace(/-/g, ''); // 北京今天 YYYYMMDD
 const { runRangeBacktest, STRATEGIES, readCachedBacktest, writeCachedBacktest, attachHoldingDays, attachBuyDayReturn, getStockRecentReports, queryLiveIndexGate, BUY_TIME_MAX_MINUTE } = require('./service/buySellBacktest');
 const { startRandomSim, getRandomSimStatus, getRandomSimDetail } = require('./service/randomSim');
@@ -4420,45 +4422,49 @@ app.post('/fupan/trading_reflections', (req, res) => {
 });
 
 // ==================== 主升诊断（2026-12-18 用户新增） ====================
-// 富文本（Markdown）诊断笔记按交易日持久化，落盘 data/zhusheng_diagnosis_notes.json（key=YYYYMMDD）
-const zhuShengNotesFile = path.resolve(__dirname, './data/zhusheng_diagnosis_notes.json');
+// 结构化诊断结果按交易日持久化，落盘 data/zhusheng_diagnosis_state.json（key=YYYYMMDD，value={ result: { raw, parsed, updatedAt } | null }）
+const zhuShengStateFile = path.resolve(__dirname, './data/zhusheng_diagnosis_state.json');
 
-const readZhuShengNotes = () => {
+const readZhuShengState = () => {
   try {
-    if (!fs.existsSync(zhuShengNotesFile)) return {};
-    const raw = JSON.parse(fs.readFileSync(zhuShengNotesFile, 'utf-8'));
+    if (!fs.existsSync(zhuShengStateFile)) return {};
+    const raw = JSON.parse(fs.readFileSync(zhuShengStateFile, 'utf-8'));
     return raw && typeof raw === 'object' ? raw : {};
   } catch (e) {
     return {};
   }
 };
 
-app.get('/zhusheng_diagnosis/note', (req, res) => {
+app.get('/zhusheng_diagnosis/state', (req, res) => {
   try {
     const date = String(req.query.date || beijingToday()).replace(/-/g, '');
-    const hit = readZhuShengNotes()[date];
-    res.json({ success: true, date, content: hit?.content || '', updatedAt: hit?.updatedAt || null });
+    const hit = readZhuShengState()[date];
+    res.json({ success: true, date, data: { result: hit?.result || null } });
   } catch (error) {
-    console.error('获取主升诊断笔记失败:', error);
+    console.error('获取主升诊断结果失败:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 });
 
-app.post('/zhusheng_diagnosis/note', (req, res) => {
+app.post('/zhusheng_diagnosis/state', (req, res) => {
   try {
     const date = String(req.body?.date || beijingToday()).replace(/-/g, '');
-    const content = String(req.body?.content ?? '');
     if (!/^\d{8}$/.test(date)) {
       return res.status(400).json({ success: false, message: 'date 参数格式错误' });
     }
-    const notes = readZhuShengNotes();
-    notes[date] = { content, updatedAt: new Date().toISOString() };
-    const tmpFile = `${zhuShengNotesFile}.${process.pid}.tmp`;
-    fs.writeFileSync(tmpFile, JSON.stringify(notes, null, 2));
-    fs.renameSync(tmpFile, zhuShengNotesFile);
-    res.json({ success: true, date, updatedAt: notes[date].updatedAt });
+    const result = req.body?.result ?? null;
+    const state = readZhuShengState();
+    if (result == null) {
+      delete state[date];
+    } else {
+      state[date] = { result };
+    }
+    const tmpFile = `${zhuShengStateFile}.${process.pid}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify(state, null, 2));
+    fs.renameSync(tmpFile, zhuShengStateFile);
+    res.json({ success: true, date, data: { result } });
   } catch (error) {
-    console.error('保存主升诊断笔记失败:', error);
+    console.error('保存主升诊断结果失败:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 });
@@ -4490,6 +4496,42 @@ app.post('/zhusheng_diagnosis/prompt', (req, res) => {
   } catch (error) {
     console.error('保存主升诊断提示词失败:', error);
     res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// ==================== AI 战略（2026-12-18 用户新增） ====================
+// 聚合战略阶段判断与战术制定所需的全部市场数据，供前端「复制提示词+数据」使用
+app.get('/ai_strategy/context', async (req, res) => {
+  try {
+    const data = await getAiStrategyContext();
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('获取AI战略数据失败:', error);
+    res.status(500).json({ success: false, message: error.message || '获取AI战略数据失败' });
+  }
+});
+
+// 读取已粘贴解析的阶段 / 战术分析结果
+app.get('/ai_strategy/state', (req, res) => {
+  try {
+    res.json({ success: true, data: getAiStrategyState() });
+  } catch (error) {
+    console.error('获取AI战略分析状态失败:', error);
+    res.status(500).json({ success: false, message: error.message || '获取AI战略分析状态失败' });
+  }
+});
+
+// 保存阶段 + 战术合并分析结果（result 传 null 表示清空）
+app.post('/ai_strategy/state', (req, res) => {
+  try {
+    const body = req.body || {};
+    const payload = {};
+    if (Object.prototype.hasOwnProperty.call(body, 'result')) payload.result = body.result;
+    const saved = saveAiStrategyState(payload);
+    res.json({ success: true, data: saved });
+  } catch (error) {
+    console.error('保存AI战略分析状态失败:', error);
+    res.status(500).json({ success: false, message: error.message || '保存AI战略分析状态失败' });
   }
 });
 

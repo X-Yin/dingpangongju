@@ -26,6 +26,12 @@
       min-height: 200px;
     }
 
+    .fupan-strategy-pane {
+      .strategy-center-page.is-embedded {
+        padding: 0;
+      }
+    }
+
     .loading-container {
       display: flex;
       justify-content: center;

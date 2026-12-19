@@ -11,6 +11,7 @@ const BACKEND_PREFIXES = [
   'ai_prediction',
   'ai_provider',
   'ai_stock_screen',
+  'ai_strategy',
   'amount_day_history',
   'amount_history',
   'api',            // 后端部分接口挂在 /api/xxx（block/refresh、ak/stock_zyjs、zhipu_chat 等）

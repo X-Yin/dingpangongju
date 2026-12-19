@@ -1,10 +1,10 @@
-// 主升诊断悬浮窗（2026-12-18 用户新增）：
-//   右侧悬浮球点击打开弹窗；弹窗左侧 Vditor 富文本编辑器（粘贴 AI 回答后点「保存」按交易日
-//   持久化到后端 data/zhusheng_diagnosis_notes.json），右侧提示词 textarea（可编辑，
-//   blur 自动保存到后端 data/zhusheng_diagnosis_prompt.json）。
-//   标题栏「复制数据」拉取最新数据 + 最新提示词文案组装成 Markdown 复制到剪贴板
-//   （用户粘贴到豆包/千问提问）。
-//   自动触发：每个交易日 9:35 自动打开弹窗并复制数据到剪贴板（每天仅一次，localStorage 去重；
+// 主升诊断悬浮窗（2026-12-18 用户新增；2026-12-19 改造为抽屉）：
+//   右侧悬浮球点击打开抽屉，抽屉分左右两部分：
+//   左侧：复制数据按钮 + 粘贴 AI 返回的标准 JSON（解析后按自定义模块渲染：主升结论 / 逐条条件核查 /
+//         关键信号与风险 / 操作建议），解析结果按交易日持久化到后端 data/zhusheng_diagnosis_state.json；
+//   右侧：提示词 textarea（可编辑，blur 自动保存到后端 data/zhusheng_diagnosis_prompt.json）。
+//   复制内容 = 六类实时数据 + 右侧最新提示词 + 标准 JSON 输出格式要求（用户粘贴到豆包/千问提问）。
+//   自动触发：每个交易日 9:35 自动打开抽屉并复制数据到剪贴板（每天仅一次，localStorage 去重；
 //   浏览器拦截无手势剪贴板写入时仅提示手动复制）。
 //
 //   复制数据内容：
@@ -13,15 +13,26 @@
 //     3. 重点板块（光通信/半导体/MPO/CCL/PCB）实时涨幅分时 + 板块内个股实时涨幅快照
 //        （/block_history/today 与 MainFund 板块涨幅 Tab 同源；/block 为成分股实时涨幅）
 //     4. 外盘涨跌监控（纳指期货/韩国综合指数/日经225，/rihan_data）+ 美股暗盘全部数据（/us_perp_dark_snapshot）
+//     5. 判断规则与提示词（右侧可编辑文案）
+//     6. 标准 JSON 输出格式要求（供外部 AI 输出后粘贴回左侧解析渲染）
 import { useState, useEffect, useRef } from 'react';
-import { Modal, Button, Spin, Typography, Input } from 'antd';
-import { DashboardOutlined, CopyOutlined } from '@ant-design/icons';
+import { Drawer, Button, Spin, Typography, Input } from 'antd';
+import {
+  DashboardOutlined,
+  CopyOutlined,
+  CheckOutlined,
+  ClearOutlined,
+  WarningOutlined,
+  ProfileOutlined,
+  AimOutlined,
+  RiseOutlined,
+  ThunderboltOutlined,
+  RadarChartOutlined,
+} from '@ant-design/icons';
 import axios from 'axios';
 import dayjs from 'dayjs';
-import Vditor from 'vditor';
-import 'vditor/dist/index.css';
-import { VDITOR_CDN } from '../../utils/vditorConfig';
 import { isTradingDay } from '../../utils/tradingDay';
+import { extractJsonFromText } from '../../pages/aiStrategy/promptBuilder';
 import toast from '../Toast';
 import './index.scss';
 
@@ -37,7 +48,7 @@ const INDEX_CODES = [
 const TARGET_BLOCKS = ['光通信', '半导体', 'MPO', 'CCL', 'PCB'];
 const OUTSIDE_NAMES = ['纳指期货', '韩国综合指数', '日经225'];
 
-// 提示词默认文案（后端未保存过自定义文案时使用；保存后以后端文案为准，可在弹窗右侧 textarea 中修改）
+// 提示词默认文案（后端未保存过自定义文案时使用；保存后以后端文案为准，可在抽屉右侧 textarea 中修改）
 const DEFAULT_PROMPT = `以下是当日主升的前提条件，请根据上方提供的数据逐条比对，分析当前是否满足「当日主升」的条件；如果不满足，请逐条列举哪些条件不满足，并给出对应的数据依据；最后给出明确结论（当日是否主升日、当前是否允许盘中买入）：
 1. 前一日买的先手如果早上因为下跌而卖掉了，那么当日盘中的这种急拉而触发的资金 + 量能阈值，这种情况要非常小心。
 2. 10:30 之前的急拉往往有问题，最好不要因为这段时间内的急拉而上当。
@@ -47,6 +58,46 @@ const DEFAULT_PROMPT = `以下是当日主升的前提条件，请根据上方�
 6. 周四和周五要尤其谨慎，一般来说大涨日出现在周一到周三的概率高一点。
 7. 隔夜美股不能大跌，永续实时涨幅不能大跌，当日的韩国和日本不能大跌，甚至要上涨。
 8. 尤其忌讳一点：早上的先手仓位因为开盘之后下跌而卖掉了。结果盘中出现了一次急拉，因为担心害怕踏空（前一日 A，今天有可能是 B），所以早上没有等资金 + 成交量 + 板块内所有个股的涨幅同时出现信号，而提前买入，变成了拿先手。要记住，拿先手只有两种类型：一个是早上开盘之后的冰点反弹，一个是尾盘翘尾的时候买。在盘中买入只有做主升，没有拿先手。因为前一日 A，次日不是 B 就是 D。如果在盘中急拉的时候追高买入，一旦当日博弈失败，那么当日不是 B，就必然是 D，当日就会冲高回落被套住很多，次日再竞价低开往下砸，就会非常被动。`;
+
+// 主升诊断标准输出 JSON 结构（复制内容将这份结构发给外部 AI，AI 按此输出后粘贴回左侧解析渲染）
+const ZHUSHENG_JSON_SCHEMA_TEXT = `{
+  "isMainUprise": true,
+  "allowBuy": false,
+  "confidence": 75,
+  "verdict": "一句话总结论：当日是否主升日、当前是否允许盘中买入",
+  "checks": [
+    {
+      "no": 1,
+      "rule": "条件简述，对应提示词中的第 1 条",
+      "status": "pass | fail | warn | unknown",
+      "evidence": "引用具体数据说明是否满足",
+      "advice": "对应的应对建议"
+    }
+  ],
+  "highlights": ["支持结论的关键信号"],
+  "risks": ["风险提示"],
+  "operation": {
+    "action": "观望 | 轻仓试错 | 按信号介入 | 立即介入",
+    "buyPoint": "买点触发条件",
+    "position": "建议仓位",
+    "stopLoss": "止损纪律"
+  }
+}`;
+
+const ZHUSHENG_OUTPUT_REQUIREMENT = `## 七、输出格式要求（必须严格遵守）
+请只输出一个合法的 JSON 对象，不要输出任何解释文字，不要使用 Markdown 代码块。
+严禁在 JSON 之前或之后输出任何寒暄、总结、追问、建议或后续服务提议（例如「需要我帮你……吗」「好的，帮我……」这类内容），JSON 输出结束立即停止，不要附加任何其他文字或选项。结构如下：
+${ZHUSHENG_JSON_SCHEMA_TEXT}
+
+字段说明：
+- isMainUprise：布尔值，当日是否为「主升日」。
+- allowBuy：布尔值，当前是否允许盘中买入。
+- confidence：0-100 的整数，判断置信度。
+- verdict：一句话总结论（当日是否主升日、当前是否允许盘中买入）。
+- checks：逐条核查提示词中的全部前提条件（no 对应条件序号），status 只能取 "pass"（满足）/ "fail"（不满足）/ "warn"（存疑）/ "unknown"（数据不足），evidence 引用具体数据依据，advice 给出应对建议。
+- highlights：支持结论的关键信号数组。
+- risks：风险提示数组。
+- operation：操作建议，包含 action（观望 / 轻仓试错 / 按信号介入 / 立即介入）、buyPoint（买点触发条件）、position（建议仓位）、stopLoss（止损纪律）。`;
 
 const fmtPct = (v, digits = 2) => {
   const num = Number(v);
@@ -87,7 +138,7 @@ const formatTlineSeries = (line) => {
 const copyToClipboard = async (text) => {
   try {
     await navigator.clipboard.writeText(text);
-  } catch (e) {
+  } catch {
     // 非安全上下文兜底：隐藏 textarea + execCommand
     const ta = document.createElement('textarea');
     ta.value = text;
@@ -100,24 +151,312 @@ const copyToClipboard = async (text) => {
   }
 };
 
+const pad2 = (n) => String(n).padStart(2, '0');
+const formatTime = (value) => {
+  if (!value) return '--';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+};
+
+// ==================== AI 返回 JSON 的宽松归一化 ====================
+const toArray = (value) => {
+  if (value == null) return [];
+  return Array.isArray(value) ? value : [value];
+};
+
+const toText = (value) => {
+  if (value == null) return '';
+  if (typeof value === 'string') return value.trim();
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (Array.isArray(value)) return value.map(toText).filter(Boolean).join('；');
+  if (typeof value === 'object') {
+    const picked = value.text ?? value.content ?? value.detail ?? value.description ?? value.evidence ?? value.reason ?? value.name ?? value.title;
+    if (picked != null) return toText(picked);
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return '';
+    }
+  }
+  return '';
+};
+
+const toNumberOrNull = (value) => {
+  if (value == null || value === '') return null;
+  const num = Number(value);
+  return Number.isFinite(num) ? num : null;
+};
+
+const normalizeBool = (value) => {
+  if (typeof value === 'boolean') return value;
+  if (value == null) return null;
+  const s = String(value).trim().toLowerCase();
+  if (!s) return null;
+  if (/^(true|yes|1|是|满足|可以|允许|主升日|是主升日)$/.test(s)) return true;
+  if (/^(false|no|0|否|不满足|不可以|不允许|不是主升日)$/.test(s)) return false;
+  if (/不是|不满足|不允许|不可以|不能|否/.test(s)) return false;
+  if (/是|满足|允许|可以|主升/.test(s)) return true;
+  return null;
+};
+
+const normalizeStatus = (item) => {
+  const raw = item.status ?? item.passed ?? item.pass ?? item.result ?? item.satisfied ?? item.met ?? item.ok ?? item.judgement ?? item.conclusion;
+  if (typeof raw === 'boolean') return raw ? 'pass' : 'fail';
+  const s = toText(raw);
+  if (!s) return 'unknown';
+  if (/不满足|未满足|不通过|未通过|不成立|失败|不达标|fail|false/i.test(s) || /^否$|^no$/i.test(s)) return 'fail';
+  if (/存疑|部分满足|部分|待观察|谨慎|警告|warn|partial/i.test(s)) return 'warn';
+  if (/数据不足|未知|无法判断|unknown|n\/a/i.test(s)) return 'unknown';
+  if (/满足|通过|成立|达标|pass|true/i.test(s) || /^是$|^yes$/i.test(s)) return 'pass';
+  return 'unknown';
+};
+
+const STATUS_META = {
+  pass: { label: '满足', cls: 'pass' },
+  fail: { label: '不满足', cls: 'fail' },
+  warn: { label: '存疑', cls: 'warn' },
+  unknown: { label: '数据不足', cls: 'unknown' },
+};
+
+const normalizeZhuShengResult = (raw) => {
+  let root = raw && typeof raw === 'object' ? raw : {};
+  if (root.diagnosis && typeof root.diagnosis === 'object') root = root.diagnosis;
+  else if (root.result && typeof root.result === 'object') root = root.result;
+  else if (root['主升诊断'] && typeof root['主升诊断'] === 'object') root = root['主升诊断'];
+
+  const isMainUprise = normalizeBool(
+    root.isMainUprise ?? root.isMainUprising ?? root.isMainDay ?? root.mainUprise ?? root.isMain升日 ?? root.isMainPromotion
+  );
+  const allowBuy = normalizeBool(
+    root.allowBuy ?? root.canBuy ?? root.buyAllowed ?? root.allowIntradayBuy ?? root.intradayBuyAllowed
+  );
+  const confidenceRaw = toNumberOrNull(root.confidence ?? root.score ?? root.probability);
+  const verdict = toText(root.verdict ?? root.summary ?? root.conclusion ?? root.overall ?? root.conclusionText);
+
+  const checks = toArray(root.checks ?? root.items ?? root.conditions ?? root.rules ?? root.criteria ?? root.checklist)
+    .map((item, idx) => {
+      if (item == null) return null;
+      if (typeof item === 'string') {
+        return { no: idx + 1, rule: item.trim(), status: 'unknown', evidence: '', advice: '' };
+      }
+      if (typeof item !== 'object') return null;
+      const noRaw = toNumberOrNull(item.no ?? item.index ?? item.step ?? item.ruleNo ?? item.id);
+      return {
+        no: noRaw != null ? noRaw : idx + 1,
+        rule: toText(item.rule ?? item.name ?? item.title ?? item.condition ?? item.criterion ?? item.ruleName ?? item.item) || `条件 ${idx + 1}`,
+        status: normalizeStatus(item),
+        evidence: toText(item.evidence ?? item.reason ?? item.basis ?? item.data ?? item.explanation ?? item.detail ?? item.analysis),
+        advice: toText(item.advice ?? item.suggestion ?? item.countermeasure ?? item.action ?? item.tip ?? item.response),
+      };
+    })
+    .filter(Boolean);
+
+  const highlights = toArray(root.highlights ?? root.keySignals ?? root.signals ?? root.strengths ?? root.positives)
+    .map(toText)
+    .filter(Boolean);
+  const risks = toArray(root.risks ?? root.riskWarnings ?? root.warnings ?? root.risk)
+    .map(toText)
+    .filter(Boolean);
+
+  const opRaw = root.operation ?? root.operationAdvice ?? root.operationPlan ?? root.actionPlan ?? root.advicePlan ?? root.plan;
+  let operation = null;
+  if (typeof opRaw === 'string') {
+    operation = { action: opRaw.trim(), buyPoint: '', position: '', stopLoss: '' };
+  } else if (opRaw && typeof opRaw === 'object') {
+    operation = {
+      action: toText(opRaw.action ?? opRaw.advice ?? opRaw.conclusion ?? opRaw.actionName ?? opRaw.operation),
+      buyPoint: toText(opRaw.buyPoint ?? opRaw.buy ?? opRaw.entry ?? opRaw.trigger ?? opRaw.entryCondition ?? opRaw.buyCondition),
+      position: toText(opRaw.position ?? opRaw.positionAdvice ?? opRaw.allocation ?? opRaw.weight),
+      stopLoss: toText(opRaw.stopLoss ?? opRaw.stop_loss ?? opRaw.stop ?? opRaw.stoploss ?? opRaw.riskControl),
+    };
+  }
+
+  const hasOperation = operation && (operation.action || operation.buyPoint || operation.position || operation.stopLoss);
+  if (isMainUprise == null && allowBuy == null && !verdict && !checks.length && !hasOperation && !highlights.length && !risks.length) {
+    throw new Error('JSON 中未找到主升诊断字段（isMainUprise / allowBuy / verdict / checks / operation）');
+  }
+
+  return {
+    isMainUprise,
+    allowBuy,
+    confidence: confidenceRaw == null ? null : Math.max(0, Math.min(100, Math.round(confidenceRaw))),
+    verdict,
+    checks,
+    highlights,
+    risks,
+    operation: hasOperation ? operation : null,
+  };
+};
+
+// ==================== 自定义模块渲染 ====================
+const EmptyHint = ({ text }) => (
+  <div className="fzsd-empty">
+    <div className="fzsd-empty-icon"><RadarChartOutlined /></div>
+    <div className="fzsd-empty-text">{text}</div>
+  </div>
+);
+
+const ResultView = ({ result }) => {
+  const mainCls = result.isMainUprise === true ? 'yes' : result.isMainUprise === false ? 'no' : 'unknown';
+  const allowCls = result.allowBuy === true ? 'yes' : result.allowBuy === false ? 'no' : 'unknown';
+  const opItems = result.operation ? [
+    { label: '操作动作', icon: <ThunderboltOutlined />, value: result.operation.action },
+    { label: '买点触发条件', icon: <AimOutlined />, value: result.operation.buyPoint },
+    { label: '建议仓位', icon: <ProfileOutlined />, value: result.operation.position },
+    { label: '止损纪律', icon: <WarningOutlined />, value: result.operation.stopLoss },
+  ].filter((item) => item.value) : [];
+
+  return (
+    <div className="fzsd-result">
+      {/* 01 主升结论 */}
+      <section className="fzsd-module">
+        <div className="fzsd-module-head">
+          <div className="fzsd-module-index">01</div>
+          <div className="fzsd-module-titles">
+            <div className="fzsd-module-title">主升结论</div>
+            <div className="fzsd-module-sub">当日是否主升日、当前是否允许盘中买入</div>
+          </div>
+        </div>
+        <div className="fzsd-module-body">
+          <div className={`fzsd-hero ${mainCls}`}>
+            <div className="fzsd-hero-main">
+              <div className="fzsd-hero-badges">
+                <span className={`fzsd-verdict-badge ${mainCls}`}>
+                  当日主升日：{result.isMainUprise === true ? '是' : result.isMainUprise === false ? '否' : '待判断'}
+                </span>
+                <span className={`fzsd-verdict-badge ${allowCls}`}>
+                  盘中买入：{result.allowBuy === true ? '允许' : result.allowBuy === false ? '不允许' : '待判断'}
+                </span>
+              </div>
+              {result.verdict && <div className="fzsd-hero-verdict">{result.verdict}</div>}
+              {result.highlights.length > 0 && (
+                <div className="fzsd-highlights">
+                  <div className="fzsd-highlights-title"><RiseOutlined /> 关键信号</div>
+                  <div className="fzsd-chip-list">
+                    {result.highlights.map((h, idx) => <span className="fzsd-chip up" key={idx}>{h}</span>)}
+                  </div>
+                </div>
+              )}
+              {result.risks.length > 0 && (
+                <div className="fzsd-risks">
+                  <div className="fzsd-risks-title"><WarningOutlined /> 风险提示</div>
+                  <ul>
+                    {result.risks.map((r, idx) => <li key={idx}>{r}</li>)}
+                  </ul>
+                </div>
+              )}
+            </div>
+            {result.confidence != null && (
+              <div className="fzsd-confidence">
+                <div className="fzsd-confidence-num">{result.confidence}<span>%</span></div>
+                <div className="fzsd-confidence-label">判断置信度</div>
+                <div className="fzsd-confidence-bar">
+                  <i style={{ width: `${result.confidence}%` }} />
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 02 逐条条件核查 */}
+      <section className="fzsd-module">
+        <div className="fzsd-module-head">
+          <div className="fzsd-module-index">02</div>
+          <div className="fzsd-module-titles">
+            <div className="fzsd-module-title">逐条条件核查</div>
+            <div className="fzsd-module-sub">逐条比对主升前提条件，并给出数据依据与应对建议</div>
+          </div>
+          {result.checks.length > 0 && (
+            <div className="fzsd-checks-summary">
+              满足 {result.checks.filter((c) => c.status === 'pass').length} / {result.checks.length}
+            </div>
+          )}
+        </div>
+        <div className="fzsd-module-body">
+          {result.checks.length > 0 ? (
+            <div className="fzsd-check-list">
+              {result.checks.map((c, idx) => {
+                const meta = STATUS_META[c.status] || STATUS_META.unknown;
+                return (
+                  <div className={`fzsd-check-card ${meta.cls}`} key={`${c.no}-${idx}`}>
+                    <div className="fzsd-check-head">
+                      <span className="fzsd-check-no">条件 {c.no}</span>
+                      <span className="fzsd-check-rule">{c.rule}</span>
+                      <span className={`fzsd-check-status ${meta.cls}`}>{meta.label}</span>
+                    </div>
+                    {c.evidence && (
+                      <div className="fzsd-check-row">
+                        <span className="fzsd-check-label">数据依据</span>
+                        <span className="fzsd-check-text">{c.evidence}</span>
+                      </div>
+                    )}
+                    {c.advice && (
+                      <div className="fzsd-check-row">
+                        <span className="fzsd-check-label">应对建议</span>
+                        <span className="fzsd-check-text">{c.advice}</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <EmptyHint text="AI 未返回逐条条件核查（checks 为空）" />
+          )}
+        </div>
+      </section>
+
+      {/* 03 操作建议 */}
+      <section className="fzsd-module">
+        <div className="fzsd-module-head">
+          <div className="fzsd-module-index">03</div>
+          <div className="fzsd-module-titles">
+            <div className="fzsd-module-title">操作建议</div>
+            <div className="fzsd-module-sub">操作动作、买点条件、建议仓位与止损纪律</div>
+          </div>
+        </div>
+        <div className="fzsd-module-body">
+          {opItems.length > 0 ? (
+            <div className="fzsd-op-grid">
+              {opItems.map((item, idx) => (
+                <div className="fzsd-op-cell" key={idx}>
+                  <div className="fzsd-op-label">{item.icon} {item.label}</div>
+                  <div className="fzsd-op-value">{item.value}</div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <EmptyHint text="AI 未返回操作建议（operation 为空）" />
+          )}
+        </div>
+      </section>
+    </div>
+  );
+};
+
 const FloatingZhuShengDiagnosis = () => {
   const [pos, setPos] = useState({ x: window.innerWidth - 76, y: Math.round(window.innerHeight / 2 - 28 - 112) });
   const dragRef = useRef({ dragging: false, offsetX: 0, offsetY: 0 });
   const containerRef = useRef(null);
 
-  const [modalOpen, setModalOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [copying, setCopying] = useState(false);
   const [copiedAt, setCopiedAt] = useState(null);
-  const [noteLoading, setNoteLoading] = useState(false);
+  const [resultLoading, setResultLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [updatedAt, setUpdatedAt] = useState(null);
-  // 提示词：弹窗右侧 textarea 可编辑，blur 时与后端已保存文案对比、有变更才自动保存
+  // 左侧：AI 返回 JSON 粘贴与解析结果
+  const [rawText, setRawText] = useState('');
+  const [parsed, setParsed] = useState(null);
+  const [parseError, setParseError] = useState('');
+  const [showSchema, setShowSchema] = useState(false);
+  // 右侧：提示词（可编辑，blur 时与后端已保存文案对比、有变更才自动保存）
   const [promptText, setPromptText] = useState(DEFAULT_PROMPT);
   const [promptUpdatedAt, setPromptUpdatedAt] = useState(null);
   const [promptSaving, setPromptSaving] = useState(false);
   const savedPromptRef = useRef(DEFAULT_PROMPT);
-  const vditorRef = useRef(null);
-  const editorRef = useRef(null);
 
   // 拖拽：仅标题区域可拖动
   useEffect(() => {
@@ -156,83 +495,98 @@ const FloatingZhuShengDiagnosis = () => {
     document.body.style.userSelect = 'none';
   };
 
-  // 弹窗打开：读取当日笔记 + 初始化富文本编辑器（等弹窗动画完成后再初始化，与项目其它 Vditor 弹窗一致）
+  // 抽屉打开：读取后端已保存的提示词文案 + 当日已解析的诊断结果
   useEffect(() => {
-    if (!modalOpen) return undefined;
+    if (!drawerOpen) return undefined;
     let cancelled = false;
-    const timer = setTimeout(() => {
-      if (cancelled) return;
-      setNoteLoading(true);
-      setUpdatedAt(null);
-      // 并行读取当日笔记与后端保存的提示词文案（无保存记录时回退默认文案）
-      axios.get('/zhusheng_diagnosis/prompt')
-        .then(r => {
-          if (cancelled) return;
-          const content = r.data?.content || DEFAULT_PROMPT;
-          setPromptText(content);
-          savedPromptRef.current = content;
-          setPromptUpdatedAt(r.data?.updatedAt || null);
-        })
-        .catch(() => {
-          if (!cancelled) {
-            setPromptText(DEFAULT_PROMPT);
-            savedPromptRef.current = DEFAULT_PROMPT;
-          }
-        });
-      axios.get('/zhusheng_diagnosis/note', { params: { date: dayjs().format('YYYY-MM-DD') } })
-        .then(r => {
-          if (cancelled) return null;
-          setUpdatedAt(r.data?.updatedAt || null);
-          return r.data?.content || '';
-        })
-        .then(content => {
-          if (cancelled || content == null) return;
-          if (editorRef.current) {
-            editorRef.current.destroy();
-            editorRef.current = null;
-          }
-          editorRef.current = new Vditor(vditorRef.current, {
-            cdn: VDITOR_CDN,
-            minHeight: 420,
-            value: content,
-            cache: { enable: false }, // 内容以后端为准，不启用浏览器本地草稿缓存
-            toolbar: [
-              'headings', 'bold', 'italic', 'strike', 'line', 'quote',
-              'list', 'ordered-list', 'check', 'outdent', 'indent',
-              'code', 'inline-code', 'link', 'table',
-              'color', 'highlight', 'undo', 'redo', 'fullscreen',
-            ],
-            after: () => { if (!cancelled) setNoteLoading(false); },
-          });
-        })
-        .catch(() => {
-          if (!cancelled) {
-            toast.error('获取主升诊断笔记失败');
-            setNoteLoading(false);
-          }
-        });
-    }, 300);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-      if (editorRef.current) {
-        try { editorRef.current.destroy(); } catch { /* 弹窗卸载后元素已移除，忽略 */ }
-        editorRef.current = null;
-      }
-    };
-  }, [modalOpen]);
 
-  const handleSave = () => {
-    if (!editorRef.current) return;
-    const content = editorRef.current.getValue();
-    setSaving(true);
-    axios.post('/zhusheng_diagnosis/note', { date: dayjs().format('YYYY-MM-DD'), content })
+    axios.get('/zhusheng_diagnosis/prompt')
       .then(r => {
-        setUpdatedAt(r.data?.updatedAt || new Date().toISOString());
-        toast.success('主升诊断笔记已保存');
+        if (cancelled) return;
+        const content = r.data?.content || DEFAULT_PROMPT;
+        setPromptText(content);
+        savedPromptRef.current = content;
+        setPromptUpdatedAt(r.data?.updatedAt || null);
       })
-      .catch(() => toast.error('保存主升诊断笔记失败'))
-      .finally(() => setSaving(false));
+      .catch(() => {
+        if (!cancelled) {
+          setPromptText(DEFAULT_PROMPT);
+          savedPromptRef.current = DEFAULT_PROMPT;
+        }
+      });
+
+    axios.get('/zhusheng_diagnosis/state', { params: { date: dayjs().format('YYYY-MM-DD') } })
+      .then(r => {
+        if (cancelled) return;
+        const result = r.data?.data?.result;
+        if (result) {
+          setRawText(result.raw || '');
+          setParsed(result.parsed || null);
+          setUpdatedAt(result.updatedAt || null);
+        } else {
+          setRawText('');
+          setParsed(null);
+          setUpdatedAt(null);
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setRawText('');
+        setParsed(null);
+        setUpdatedAt(null);
+      })
+      .finally(() => {
+        if (!cancelled) setResultLoading(false);
+      });
+
+    return () => { cancelled = true; };
+  }, [drawerOpen]);
+
+  // 解析 AI 返回的 JSON → 归一化 → 自定义模块渲染 → 按交易日保存
+  const handleParse = async () => {
+    setParseError('');
+    if (!rawText.trim()) {
+      setParseError('请先粘贴 AI 返回的 JSON');
+      return;
+    }
+    let normalized;
+    try {
+      const obj = extractJsonFromText(rawText);
+      normalized = normalizeZhuShengResult(obj);
+    } catch (e) {
+      setParseError(e.message || 'JSON 解析失败');
+      toast.error('JSON 解析失败，请检查粘贴内容');
+      return;
+    }
+    setParsed(normalized);
+    setSaving(true);
+    try {
+      const nowIso = new Date().toISOString();
+      const res = await axios.post('/zhusheng_diagnosis/state', {
+        date: dayjs().format('YYYY-MM-DD'),
+        result: { raw: rawText, parsed: normalized, updatedAt: nowIso },
+      });
+      setUpdatedAt(res.data?.data?.result?.updatedAt || nowIso);
+      toast.success('解析成功，已渲染主升诊断模块');
+    } catch (e) {
+      console.error('保存主升诊断结果失败:', e);
+      toast.error('解析成功，但保存失败（刷新后可能丢失）');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleClear = async () => {
+    setRawText('');
+    setParsed(null);
+    setParseError('');
+    setUpdatedAt(null);
+    try {
+      await axios.post('/zhusheng_diagnosis/state', { date: dayjs().format('YYYY-MM-DD'), result: null });
+      toast.success('已清空主升诊断结果');
+    } catch {
+      toast.error('清空失败，请重试');
+    }
   };
 
   // 提示词失焦自动保存：与后端已保存文案对比，有变更才提交（避免每次 blur 都写盘）
@@ -250,7 +604,7 @@ const FloatingZhuShengDiagnosis = () => {
       .finally(() => setPromptSaving(false));
   };
 
-  // 组装复制文本：数据（Markdown）+ 判断规则与提示词（runCopy 已取到后端最新文案）
+  // 组装复制文本：六类数据（Markdown）+ 判断规则与提示词 + 标准 JSON 输出格式要求
   const buildCopyText = ({ indexes, positions, stocksTline, blocks, blockList, rihan, usDark, prompt }) => {
     const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
     const parts = [];
@@ -324,8 +678,11 @@ const FloatingZhuShengDiagnosis = () => {
     ].join('\n');
     parts.push(`## 五、美股暗盘（永续）监控（全部标的）\n${usText}`);
 
-    // 六、判断规则与提示词（textarea 最新文案，可编辑）
+    // 六、判断规则与提示词（右侧 textarea 最新文案，可编辑）
     parts.push(`## 六、判断规则与提示词\n${(prompt || promptText || '').trim() || '（提示词为空）'}`);
+
+    // 七、标准 JSON 输出格式要求（AI 按此返回，粘贴回左侧解析即自动渲染模块）
+    parts.push(ZHUSHENG_OUTPUT_REQUIREMENT);
 
     return parts.join('\n\n');
   };
@@ -335,7 +692,7 @@ const FloatingZhuShengDiagnosis = () => {
   const runCopy = async ({ silent = false } = {}) => {
     setCopying(true);
     try {
-      // 弹窗未打开时 state 可能还是默认文案，每次复制前先取后端最新提示词（取失败沿用当前文案）
+      // 抽屉未打开时 state 可能还是默认文案，每次复制前先取后端最新提示词（取失败沿用当前文案）
       let prompt = promptText;
       try {
         const pr = await axios.get('/zhusheng_diagnosis/prompt', { timeout: 10000 });
@@ -384,12 +741,12 @@ const FloatingZhuShengDiagnosis = () => {
       if (silent) {
         toast.success('今日 9:35 主升诊断已自动复制数据到剪贴板，可粘贴到豆包/千问提问');
       } else {
-        toast.success('主升诊断数据已复制到剪贴板，可粘贴到豆包/千问提问');
+        toast.success('主升诊断数据 + 提示词 + JSON 输出要求已复制到剪贴板，可粘贴到豆包/千问提问');
       }
     } catch (e) {
       console.error('主升诊断复制数据失败:', e);
       if (silent) {
-        toast.warning('9:35 自动复制失败（可能被浏览器拦截），请在主升诊断弹窗中手动点击「复制数据」');
+        toast.warning('9:35 自动复制失败（可能被浏览器拦截），请在主升诊断抽屉中手动点击「复制数据」');
       } else {
         toast.error('复制数据失败，请重试');
       }
@@ -398,10 +755,10 @@ const FloatingZhuShengDiagnosis = () => {
     }
   };
 
-  // 自动触发：每个交易日 9:35:00~9:40:00 窗口内自动打开弹窗并复制数据（每天仅一次）
+  // 自动触发：每个交易日 9:35:00~9:40:00 窗口内自动打开抽屉并复制数据（每天仅一次）
   // 通过 ref 调用最新 runCopy，避免闭包过期；localStorage 记录当日已触发，防止页面刷新重复弹窗
   const runCopyRef = useRef(null);
-  runCopyRef.current = runCopy;
+  useEffect(() => { runCopyRef.current = runCopy; });
   useEffect(() => {
     const AUTO_KEY_PREFIX = 'zhusheng_auto_';
     const check = () => {
@@ -411,10 +768,11 @@ const FloatingZhuShengDiagnosis = () => {
       if (mins < 9 * 60 + 35 || mins > 9 * 60 + 40) return;
       const dateStr = dayjs(now).format('YYYYMMDD');
       let done = false;
-      try { done = localStorage.getItem(`${AUTO_KEY_PREFIX}${dateStr}`) === '1'; } catch (e) { /* 忽略读取失败 */ }
+      try { done = localStorage.getItem(`${AUTO_KEY_PREFIX}${dateStr}`) === '1'; } catch { /* 忽略读取失败 */ }
       if (done) return;
-      try { localStorage.setItem(`${AUTO_KEY_PREFIX}${dateStr}`, '1'); } catch (e) { /* 忽略写入失败 */ }
-      setModalOpen(true);
+      try { localStorage.setItem(`${AUTO_KEY_PREFIX}${dateStr}`, '1'); } catch { /* 忽略写入失败 */ }
+      setResultLoading(true);
+      setDrawerOpen(true);
       runCopyRef.current?.({ silent: true });
     };
     const timer = setInterval(check, 20 * 1000);
@@ -431,59 +789,107 @@ const FloatingZhuShengDiagnosis = () => {
         <div className="fzsd-header" onMouseDown={handleMouseDown}>
           <span className="fzsd-header-text">主升诊断</span>
         </div>
-        <div className="fzsd-action" onClick={() => setModalOpen(true)}>诊断</div>
+        <div
+          className="fzsd-action"
+          onClick={() => { setResultLoading(true); setDrawerOpen(true); }}
+        >
+          诊断
+        </div>
       </div>
 
-      <Modal
+      <Drawer
+        className="fzsd-drawer"
         title={(
-          <span>
+          <span className="fzsd-drawer-title">
             <DashboardOutlined style={{ color: '#d97706', marginRight: 8 }} />
             主升诊断
             {updatedAt && (
-              <span style={{ fontSize: 12, color: '#9ca3af', fontWeight: 400, marginLeft: 10 }}>
-                上次保存：{new Date(updatedAt).toLocaleString('zh-CN')}
+              <span className="fzsd-drawer-sub">
+                上次解析：{formatTime(updatedAt)}
               </span>
             )}
           </span>
         )}
-        open={modalOpen}
-        onCancel={() => setModalOpen(false)}
-        width={1380}
-        style={{ maxWidth: '96vw' }}
-        centered
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        width="92vw"
+        zIndex={2000}
         destroyOnHidden
-        footer={[
-          <Button key="close" onClick={() => setModalOpen(false)}>关闭</Button>,
-          <Button key="save" type="primary" loading={saving} disabled={noteLoading} onClick={handleSave}>保存</Button>,
-        ]}
+        styles={{ body: { padding: 0, display: 'flex', overflow: 'hidden' } }}
       >
-        <div className="fzsd-modal-toolbar">
-          <Button
-            type="primary"
-            ghost
-            icon={<CopyOutlined />}
-            loading={copying}
-            onClick={() => runCopy()}
-          >
-            复制数据
-          </Button>
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            复制最新数据 + 右侧最新提示词，粘贴到豆包/千问提问，回答粘贴到左侧编辑器保存
-            {copiedAt ? `（上次复制 ${copiedAt.toLocaleTimeString('zh-CN')}）` : ''}
-          </Text>
-        </div>
-        <div className="fzsd-editor-layout">
-          <div className="fzsd-editor-main">
-            <Spin spinning={noteLoading} tip="正在加载当日笔记……">
-              <div ref={vditorRef} style={{ minHeight: 480 }} />
+        <div className="fzsd-layout">
+          {/* 左侧：复制数据 + 粘贴解析 + 自定义模块渲染 */}
+          <div className="fzsd-left">
+            <div className="fzsd-toolbar">
+              <Button
+                type="primary"
+                icon={<CopyOutlined />}
+                loading={copying}
+                onClick={() => runCopy()}
+              >
+                复制数据 + 提示词 + 输出要求
+              </Button>
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                复制后粘贴到豆包/千问提问，把 AI 返回的 JSON 粘贴到下方输入框解析渲染
+                {copiedAt ? `（上次复制 ${copiedAt.toLocaleTimeString('zh-CN')}）` : ''}
+              </Text>
+            </div>
+
+            <div className="fzsd-paste-card">
+              <div className="fzsd-paste-head">
+                <div className="fzsd-paste-title">
+                  <ThunderboltOutlined /> 粘贴 AI 返回的 JSON
+                  <span className="fzsd-paste-title-sub">一份 JSON 同时包含结论、逐条条件核查与操作建议</span>
+                </div>
+                <div className="fzsd-paste-head-right">
+                  <Button type="link" size="small" onClick={() => setShowSchema((v) => !v)}>
+                    {showSchema ? '收起 JSON 格式说明' : '查看 JSON 格式说明'}
+                  </Button>
+                </div>
+              </div>
+              {showSchema && <pre className="fzsd-schema">{ZHUSHENG_JSON_SCHEMA_TEXT}</pre>}
+              <TextArea
+                value={rawText}
+                onChange={(e) => setRawText(e.target.value)}
+                placeholder='把豆包 / 千问返回的 JSON 粘贴到这里（支持 ```json 代码块或前后带解释文字）...'
+                autoSize={{ minRows: 4, maxRows: 10 }}
+                className="fzsd-paste-input"
+              />
+              {parseError && <div className="fzsd-parse-error"><WarningOutlined /> {parseError}</div>}
+              <div className="fzsd-paste-footer">
+                <Button
+                  type="primary"
+                  icon={<CheckOutlined />}
+                  loading={saving}
+                  onClick={handleParse}
+                  disabled={!rawText.trim()}
+                >
+                  解析并渲染
+                </Button>
+                <Button icon={<ClearOutlined />} onClick={handleClear} disabled={!rawText && !parsed}>
+                  清空
+                </Button>
+              </div>
+            </div>
+
+            <Spin spinning={resultLoading} tip="正在加载当日诊断结果……">
+              {parsed
+                ? <ResultView result={parsed} />
+                : (
+                  <div className="fzsd-placeholder">
+                    <EmptyHint text="尚未解析主升诊断：点击上方「复制数据 + 提示词 + 输出要求」，粘贴到豆包 / 千问，再把返回的 JSON 粘贴到输入框并点击「解析并渲染」" />
+                  </div>
+                )}
             </Spin>
           </div>
-          <div className="fzsd-prompt-panel">
+
+          {/* 右侧：可编辑提示词文案 */}
+          <div className="fzsd-right">
             <div className="fzsd-prompt-header">
               <span className="fzsd-prompt-title">提示词</span>
               <Text type="secondary" style={{ fontSize: 11 }}>
                 {promptSaving ? '保存中…' : '修改后失焦自动保存'}
-                {promptUpdatedAt ? `（上次保存 ${new Date(promptUpdatedAt).toLocaleTimeString('zh-CN')}）` : ''}
+                {promptUpdatedAt ? `（上次保存 ${formatTime(promptUpdatedAt)}）` : ''}
               </Text>
             </div>
             <TextArea
@@ -495,7 +901,7 @@ const FloatingZhuShengDiagnosis = () => {
             />
           </div>
         </div>
-      </Modal>
+      </Drawer>
     </>
   );
 };

@@ -1322,6 +1322,11 @@ function App() {
       label: '市场盯盘',
     },
     {
+      key: '/ai_strategy',
+      icon: <RobotOutlined />,
+      label: 'AI 战略',
+    },
+    {
       key: '/opening_battle',
       icon: <RocketOutlined />,
       label: '专注交易',
@@ -1361,11 +1366,6 @@ function App() {
       key: '/fupan',
       icon: <HistoryOutlined />,
       label: '复盘分析',
-    },
-    {
-      key: '/strategy_center',
-      icon: <ThunderboltOutlined />,
-      label: '策略中心',
     },
     {
       key: '/backtest',

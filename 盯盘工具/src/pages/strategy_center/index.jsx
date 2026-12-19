@@ -382,7 +382,7 @@ const VolumeChart = ({ data, height = 240, title = '' }) => {
   );
 };
 
-const StrategyCenter = () => {
+const StrategyCenter = ({ hideHeader = false } = {}) => {
   const [availableDates, setAvailableDates] = useState([]);
   const [strategies, setStrategies] = useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
@@ -668,16 +668,18 @@ const StrategyCenter = () => {
   const volumeData = backtestResult?.chartData?.volume || [];
 
   return (
-    <div className="strategy-center-page">
-      <div className="page-header">
-        <div className="page-header-main">
-          <div className="page-header-icon"><ThunderboltOutlined /></div>
-          <div className="page-header-text">
-            <h2>策略中心</h2>
-            <div className="page-header-sub">策略回测与数据库管理</div>
+    <div className={`strategy-center-page${hideHeader ? ' is-embedded' : ''}`}>
+      {!hideHeader && (
+        <div className="page-header">
+          <div className="page-header-main">
+            <div className="page-header-icon"><ThunderboltOutlined /></div>
+            <div className="page-header-text">
+              <h2>策略中心</h2>
+              <div className="page-header-sub">策略回测与数据库管理</div>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <Tabs
         defaultActiveKey="backtest"

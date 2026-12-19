@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { Layout, Row, Col, Card, Button, Input, Spin, Empty, Tag, Space, Tooltip as AntTooltip, Popconfirm, Tabs } from 'antd';
-import { FileTextOutlined, LineChartOutlined, SaveOutlined, DeleteOutlined, HistoryOutlined, ReloadOutlined, CalendarOutlined, EditOutlined, TagOutlined, GlobalOutlined, BarChartOutlined } from '@ant-design/icons';
+import { FileTextOutlined, LineChartOutlined, SaveOutlined, DeleteOutlined, HistoryOutlined, ReloadOutlined, CalendarOutlined, EditOutlined, TagOutlined, GlobalOutlined, BarChartOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { createChart, ColorType, LineStyle } from 'lightweight-charts';
@@ -10,6 +10,7 @@ import { VDITOR_CDN } from '../../utils/vditorConfig';
 import dayjs from 'dayjs';
 import { local_ip } from '../../constant';
 import SiweiLiti from './SiweiLiti';
+import StrategyCenter from '../strategy_center/index.jsx';
 import './index.scss';
 import toast from '../../components/Toast';
 
@@ -1130,13 +1131,14 @@ const Fupan = () => {
   const [meiguData, setMeiguData] = useState([]);
   const [meiguLoading, setMeiguLoading] = useState(false);
   const [notesList, setNotesList] = useState([]);
-  // 页面双 Tab：默认四维立体（主线与情绪周期），复盘手记通过 ?tab=notes 进入
-  const [activeTab, setActiveTab] = useState(queryTab === 'notes' ? 'notes' : 'siwei');
+  // 页面三 Tab：默认四维立体（主线与情绪周期），复盘手记通过 ?tab=notes 进入，策略中心通过 ?tab=strategy 进入
+  const resolveTab = (tab) => (tab === 'notes' ? 'notes' : tab === 'strategy' ? 'strategy' : 'siwei');
+  const [activeTab, setActiveTab] = useState(resolveTab(queryTab));
   // 已停留在复盘页时，从收盘流水线等外部携带 ?tab=... 进入也能切换
   const [prevQueryTab, setPrevQueryTab] = useState(queryTab);
   if (queryTab !== prevQueryTab) {
     setPrevQueryTab(queryTab);
-    setActiveTab(queryTab === 'notes' ? 'notes' : 'siwei');
+    setActiveTab(resolveTab(queryTab));
   }
   const [currentNote, setCurrentNote] = useState('');
   const [currentTitle, setCurrentTitle] = useState('');
@@ -1887,6 +1889,15 @@ const Fupan = () => {
             )}
           </>
         )}
+                </div>
+              ),
+            },
+            {
+              key: 'strategy',
+              label: <span><ThunderboltOutlined /> 策略中心</span>,
+              children: (
+                <div className="fupan-strategy-pane">
+                  <StrategyCenter hideHeader />
                 </div>
               ),
             },
