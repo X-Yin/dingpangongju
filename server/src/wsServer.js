@@ -6,6 +6,11 @@ const crypto = require('crypto');
 const WS_PATH = '/ws';
 let wss = null;
 
+// 「AI 转发」浏览器扩展连接登记（2026-12-19 用户新增）：
+// 扩展连接后发送 ai_extension_hello 登记，用于前端发起分析时提示插件是否在线；
+// 扩展回传的 zhusheng_ai_result / zhusheng_ai_error 会再广播给所有前端连接。
+const aiExtensionSockets = new Set();
+
 // ==================== 弹卡对账登记（2026-11-09 用户新增） ====================
 // 凡 open:true 的弹卡类广播（买点/卖点/冰点/极致赔率/板块异动/策略命中/情绪共振等）都登记在册：
 //   - 每条广播补上全局唯一 aid，前端在线收到即记录「已弹」；
@@ -46,6 +51,7 @@ const attach = (server, port) => {
   wss = new WebSocketServer({ server, path: WS_PATH });
   wss.on('connection', (socket) => {
     socket.on('error', () => { /* 忽略单连接错误，避免影响服务 */ });
+    socket.on('close', () => { aiExtensionSockets.delete(socket); });
     // debug 双向连通性自检协议（前端调试面板使用）：
     //   ① 客户端发 {type:'debug_ping', src:'client'} → 后端立即回 {type:'debug_pong', src:'server'}（方向一：前端→后端→前端）
     //   ② 1s 后后端主动推送 {type:'debug_ping', src:'server'} → 客户端回 {type:'debug_pong', src:'client'} → 后端回 {type:'debug_pong_ack'}（方向二：后端→前端→后端）
@@ -53,6 +59,22 @@ const attach = (server, port) => {
       let msg;
       try { msg = JSON.parse(raw.toString()); } catch (e) { return; }
       if (!msg || !msg.type) return;
+      // 「AI 转发」扩展握手 / 心跳
+      if (msg.type === 'ai_extension_hello') {
+        socket.isAiExtension = true;
+        aiExtensionSockets.add(socket);
+        sendTo(socket, { type: 'ai_extension_ack', ok: true, ts: Date.now() });
+        return;
+      }
+      if (msg.type === 'ai_extension_ping') {
+        sendTo(socket, { type: 'ai_extension_pong', ts: Date.now() });
+        return;
+      }
+      // 扩展完成豆包/千问分析后回传结果（或失败原因）→ 广播给所有前端，抽屉直接渲染
+      if (msg.type === 'zhusheng_ai_result' || msg.type === 'zhusheng_ai_error') {
+        broadcast(msg);
+        return;
+      }
       if (msg.type === 'debug_ping' && msg.src === 'client') {
         sendTo(socket, { type: 'debug_pong', seq: msg.seq, src: 'server' });
         setTimeout(() => sendTo(socket, { type: 'debug_ping', seq: msg.seq, src: 'server' }), 1000);
@@ -115,6 +137,15 @@ const broadcast = (msg) => {
 
 const clientCount = () => (wss ? wss.clients.size : 0);
 
+// 「AI 转发」浏览器扩展是否在线（有已握手且处于 OPEN 状态的连接）
+const aiExtensionConnected = () => {
+  let count = 0;
+  aiExtensionSockets.forEach((socket) => {
+    if (socket && socket.readyState === 1 /* OPEN */) count += 1;
+  });
+  return count > 0;
+};
+
 // 待对账弹卡列表（先裁剪过期条目再返回；每条含 id / ts / msg，msg 自带 aid）
 const getPendingAlerts = () => {
   prunePendingAlerts();
@@ -129,6 +160,7 @@ const close = () => {
   }
   try { wss.close(); } catch (e) { /* 忽略 */ }
   wss = null;
+  aiExtensionSockets.clear();
 };
 
-module.exports = { attach, broadcast, getPendingAlerts, clientCount, close, WS_PATH };
+module.exports = { attach, broadcast, getPendingAlerts, clientCount, aiExtensionConnected, close, WS_PATH };

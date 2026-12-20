@@ -12,7 +12,7 @@ import axios from 'axios';
 const WS_URL = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws`;
 const RECONNECT_BASE_MS = 2000;
 const RECONNECT_MAX_MS = 30000;
-const PUSH_TYPES = ['buy_point', 'sell_point', 'buy_point_blocked', 'fund_gate', 'ice_delay_wait', 'wash_fusion_candidates', 'wash_fusion_buy', 'ice_rebound_candidates', 'ice_rebound_buy', 'strategy_signal', 'emotion_resonance', 'buy_point_preheat', 'monitor_snapshot', 'market_surge_alert'];
+const PUSH_TYPES = ['buy_point', 'sell_point', 'buy_point_blocked', 'fund_gate', 'ice_delay_wait', 'wash_fusion_candidates', 'wash_fusion_buy', 'ice_rebound_candidates', 'ice_rebound_buy', 'strategy_signal', 'emotion_resonance', 'buy_point_preheat', 'monitor_snapshot', 'market_surge_alert', 'zhusheng_ai_result', 'zhusheng_ai_error'];
 
 let socket = null;
 let reconnectTimer = null;

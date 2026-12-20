@@ -15,6 +15,7 @@ const cors = require('cors');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 const axios = require('axios');
 const { filterUnNormalDaPanData, getAllDaPanData } = require('./service/dapan');
 const { filterUnNormalStockData, getSingleStockData, getSingleStockTlineData, getSingleStockTlineDataByDate, getAllStockData, getActiveStockRanking, getJiSuYiDongRankData, triggerUpdateStockData, refreshStockData, getOpeningPrices, getStockValuation } = require('./service/stock');
@@ -4495,6 +4496,33 @@ app.post('/zhusheng_diagnosis/prompt', (req, res) => {
     res.json({ success: true, updatedAt: payload.updatedAt });
   } catch (error) {
     console.error('保存主升诊断提示词失败:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// 主升诊断：AI 转发请求（2026-12-19 用户新增）
+// 前端点击「豆包分析 / 千问分析」→ 把完整数据+提示词+输出要求 POST 到此；
+// 后端经 WS 广播 { type:'zhusheng_ai_request', reqId, platform, prompt } 给「AI 转发」浏览器扩展；
+// 扩展自动打开对应平台新对话、填入并发送、等待完成后回传 zhusheng_ai_result，后端再广播给前端抽屉渲染。
+app.post('/zhusheng_diagnosis/ai_request', (req, res) => {
+  try {
+    const platform = String(req.body?.platform || '').trim().toLowerCase();
+    if (!['doubao', 'qwen'].includes(platform)) {
+      return res.status(400).json({ success: false, message: 'platform 仅支持 doubao / qwen' });
+    }
+    const prompt = String(req.body?.prompt || '');
+    if (!prompt.trim()) {
+      return res.status(400).json({ success: false, message: 'prompt 不能为空' });
+    }
+    const reqId = `zsa_${Date.now().toString(36)}_${crypto.randomBytes(4).toString('hex')}`;
+    const extensionConnected = typeof wsServer.aiExtensionConnected === 'function'
+      ? wsServer.aiExtensionConnected()
+      : false;
+    wsServer.broadcast({ type: 'zhusheng_ai_request', reqId, platform, prompt, ts: Date.now() });
+    console.log(`[主升诊断] AI 转发请求已广播 platform=${platform} reqId=${reqId} 插件在线=${extensionConnected}`);
+    res.json({ success: true, reqId, platform, extensionConnected });
+  } catch (error) {
+    console.error('广播主升诊断 AI 转发请求失败:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 });

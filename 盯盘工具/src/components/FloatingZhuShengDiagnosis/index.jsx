@@ -28,10 +28,14 @@ import {
   RiseOutlined,
   ThunderboltOutlined,
   RadarChartOutlined,
+  RobotOutlined,
+  ClockCircleOutlined,
+  LoadingOutlined,
 } from '@ant-design/icons';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import { isTradingDay } from '../../utils/tradingDay';
+import { subscribePush } from '../../utils/buyPointWs';
 import { extractJsonFromText } from '../../pages/aiStrategy/promptBuilder';
 import toast from '../Toast';
 import './index.scss';
@@ -47,6 +51,7 @@ const INDEX_CODES = [
 // 重点板块涨幅分时取这五个板块（与 MainFund 板块涨幅 Tab 同一数据源 /block_history/today）
 const TARGET_BLOCKS = ['光通信', '半导体', 'MPO', 'CCL', 'PCB'];
 const OUTSIDE_NAMES = ['纳指期货', '韩国综合指数', '日经225'];
+const AI_PLATFORM_LABEL = { doubao: '豆包', qwen: '千问' };
 
 // 提示词默认文案（后端未保存过自定义文案时使用；保存后以后端文案为准，可在抽屉右侧 textarea 中修改）
 const DEFAULT_PROMPT = `以下是当日主升的前提条件，请根据上方提供的数据逐条比对，分析当前是否满足「当日主升」的条件；如果不满足，请逐条列举哪些条件不满足，并给出对应的数据依据；最后给出明确结论（当日是否主升日、当前是否允许盘中买入）：
@@ -157,6 +162,16 @@ const formatTime = (value) => {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return String(value);
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+};
+
+const formatDuration = (ms) => {
+  const num = Number(ms);
+  if (!Number.isFinite(num) || num < 0) return '--';
+  const totalSec = num / 1000;
+  if (totalSec < 60) return `${totalSec.toFixed(1)} 秒`;
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec - mins * 60;
+  return `${mins} 分 ${secs.toFixed(1)} 秒`;
 };
 
 // ==================== AI 返回 JSON 的宽松归一化 ====================
@@ -438,10 +453,16 @@ const ResultView = ({ result }) => {
 
 const FloatingZhuShengDiagnosis = () => {
   const [pos, setPos] = useState({ x: window.innerWidth - 76, y: Math.round(window.innerHeight / 2 - 28 - 112) });
-  const dragRef = useRef({ dragging: false, offsetX: 0, offsetY: 0 });
+  const dragRef = useRef({ dragging: false, moved: false, startX: 0, startY: 0, offsetX: 0, offsetY: 0 });
   const containerRef = useRef(null);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawerOpenRef = useRef(false);
+  // 插件结果回传后由前端直接打开抽屉时，跳过打开瞬间的 state 回读，避免用旧数据覆盖刚解析的内容
+  const skipNextStateFetchRef = useRef(false);
+  useEffect(() => {
+    drawerOpenRef.current = drawerOpen;
+  }, [drawerOpen]);
   const [copying, setCopying] = useState(false);
   const [copiedAt, setCopiedAt] = useState(null);
   const [resultLoading, setResultLoading] = useState(false);
@@ -457,15 +478,29 @@ const FloatingZhuShengDiagnosis = () => {
   const [promptUpdatedAt, setPromptUpdatedAt] = useState(null);
   const [promptSaving, setPromptSaving] = useState(false);
   const savedPromptRef = useRef(DEFAULT_PROMPT);
+  // AI 转发（豆包 / 千问）：{ platform, reqId, phase: 'preparing' | 'waiting' }
+  const [aiTask, setAiTask] = useState(null);
+  // 最近一次豆包/千问分析整体耗时：{ platform, durationMs, ok, finishedAt }
+  const [aiElapsed, setAiElapsed] = useState(null);
+  const [aiNow, setAiNow] = useState(() => Date.now());
+  const aiTaskRef = useRef(null);
+  const handledAiReqRef = useRef(new Set());
+  const parseAndRenderRef = useRef(null);
 
   // 拖拽：仅标题区域可拖动
   useEffect(() => {
     const handleMove = (e) => {
       if (!dragRef.current.dragging || !containerRef.current) return;
+      if (
+        Math.abs(e.clientX - dragRef.current.startX) > 3
+        || Math.abs(e.clientY - dragRef.current.startY) > 3
+      ) {
+        dragRef.current.moved = true;
+      }
       const x = e.clientX - dragRef.current.offsetX;
       const y = e.clientY - dragRef.current.offsetY;
       const newX = Math.max(0, Math.min(x, window.innerWidth - 76));
-      const newY = Math.max(0, Math.min(y, window.innerHeight - 90));
+      const newY = Math.max(0, Math.min(y, window.innerHeight - 100));
       containerRef.current.style.left = `${newX}px`;
       containerRef.current.style.top = `${newY}px`;
     };
@@ -489,10 +524,20 @@ const FloatingZhuShengDiagnosis = () => {
   const handleMouseDown = (e) => {
     dragRef.current = {
       dragging: true,
+      moved: false,
+      startX: e.clientX,
+      startY: e.clientY,
       offsetX: e.clientX - pos.x,
       offsetY: e.clientY - pos.y,
     };
     document.body.style.userSelect = 'none';
+  };
+
+  // 点击标题（非拖动）打开主升诊断弹窗
+  const handleHeaderClick = () => {
+    if (dragRef.current?.moved) return;
+    setResultLoading(true);
+    setDrawerOpen(true);
   };
 
   // 抽屉打开：读取后端已保存的提示词文案 + 当日已解析的诊断结果
@@ -515,48 +560,56 @@ const FloatingZhuShengDiagnosis = () => {
         }
       });
 
-    axios.get('/zhusheng_diagnosis/state', { params: { date: dayjs().format('YYYY-MM-DD') } })
-      .then(r => {
-        if (cancelled) return;
-        const result = r.data?.data?.result;
-        if (result) {
-          setRawText(result.raw || '');
-          setParsed(result.parsed || null);
-          setUpdatedAt(result.updatedAt || null);
-        } else {
+    if (skipNextStateFetchRef.current) {
+      // 插件结果刚回传并已完成解析渲染，弹窗自动打开时不再回读旧 state
+      skipNextStateFetchRef.current = false;
+      setResultLoading(false);
+    } else {
+      axios.get('/zhusheng_diagnosis/state', { params: { date: dayjs().format('YYYY-MM-DD') } })
+        .then(r => {
+          if (cancelled) return;
+          const result = r.data?.data?.result;
+          if (result) {
+            setRawText(result.raw || '');
+            setParsed(result.parsed || null);
+            setUpdatedAt(result.updatedAt || null);
+          } else {
+            setRawText('');
+            setParsed(null);
+            setUpdatedAt(null);
+          }
+        })
+        .catch(() => {
+          if (cancelled) return;
           setRawText('');
           setParsed(null);
           setUpdatedAt(null);
-        }
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setRawText('');
-        setParsed(null);
-        setUpdatedAt(null);
-      })
-      .finally(() => {
-        if (!cancelled) setResultLoading(false);
-      });
+        })
+        .finally(() => {
+          if (!cancelled) setResultLoading(false);
+        });
+    }
 
     return () => { cancelled = true; };
   }, [drawerOpen]);
 
   // 解析 AI 返回的 JSON → 归一化 → 自定义模块渲染 → 按交易日保存
-  const handleParse = async () => {
+  // 手动粘贴解析与插件自动回传结果共用同一套流程
+  const parseAndRender = async (text, { successMessage = '解析成功，已渲染主升诊断模块' } = {}) => {
     setParseError('');
-    if (!rawText.trim()) {
+    const content = String(text ?? '');
+    if (!content.trim()) {
       setParseError('请先粘贴 AI 返回的 JSON');
-      return;
+      return false;
     }
     let normalized;
     try {
-      const obj = extractJsonFromText(rawText);
+      const obj = extractJsonFromText(content);
       normalized = normalizeZhuShengResult(obj);
     } catch (e) {
       setParseError(e.message || 'JSON 解析失败');
       toast.error('JSON 解析失败，请检查粘贴内容');
-      return;
+      return false;
     }
     setParsed(normalized);
     setSaving(true);
@@ -564,17 +617,25 @@ const FloatingZhuShengDiagnosis = () => {
       const nowIso = new Date().toISOString();
       const res = await axios.post('/zhusheng_diagnosis/state', {
         date: dayjs().format('YYYY-MM-DD'),
-        result: { raw: rawText, parsed: normalized, updatedAt: nowIso },
+        result: { raw: content, parsed: normalized, updatedAt: nowIso },
       });
       setUpdatedAt(res.data?.data?.result?.updatedAt || nowIso);
-      toast.success('解析成功，已渲染主升诊断模块');
+      toast.success(successMessage);
+      return true;
     } catch (e) {
       console.error('保存主升诊断结果失败:', e);
       toast.error('解析成功，但保存失败（刷新后可能丢失）');
+      return true;
     } finally {
       setSaving(false);
     }
   };
+  const handleParse = () => parseAndRender(rawText);
+
+  // 保持 WS 回调中始终调用最新的解析函数
+  useEffect(() => {
+    parseAndRenderRef.current = parseAndRender;
+  });
 
   const handleClear = async () => {
     setRawText('');
@@ -687,55 +748,60 @@ const FloatingZhuShengDiagnosis = () => {
     return parts.join('\n\n');
   };
 
-  // 复制数据：先取后端最新提示词文案 → 并行拉取六类数据源 → 组装 Markdown → 写入剪贴板
+  // 取后端最新提示词 + 并行拉取六类数据源 → 组装完整提问文本（复制数据与豆包/千问分析共用）
+  const collectDiagnosisText = async () => {
+    // 抽屉未打开时 state 可能还是默认文案，每次复制前先取后端最新提示词（取失败沿用当前文案）
+    let prompt = promptText;
+    try {
+      const pr = await axios.get('/zhusheng_diagnosis/prompt', { timeout: 10000 });
+      if (pr.data?.content) {
+        prompt = pr.data.content;
+        setPromptText(prompt);
+        savedPromptRef.current = prompt;
+        setPromptUpdatedAt(pr.data?.updatedAt || null);
+      }
+    } catch (e) {
+      console.error('获取最新提示词失败，沿用当前文案:', e);
+    }
+
+    const [indexesRes, positionRes, blocksRes, blockListRes, rihanRes, usDarkRes] = await Promise.allSettled([
+      axios.post('/data_center/indexes_tline', { codes: INDEX_CODES.map(c => c.code) }, { timeout: 15000 }),
+      axios.get('/get_stock_position', { timeout: 15000 }),
+      axios.get('/block_history/today', { timeout: 15000 }),
+      axios.get('/block', { timeout: 30000 }),
+      axios.get('/rihan_data', { timeout: 15000 }),
+      axios.get('/us_perp_dark_snapshot', { timeout: 30000 }),
+    ]);
+    const indexes = indexesRes.status === 'fulfilled' ? indexesRes.value.data?.data : null;
+
+    let positions = positionRes.status === 'fulfilled' ? positionRes.value.data : [];
+    if (!Array.isArray(positions)) positions = [];
+    // 持仓股分时：批量拉取（失败不影响其余数据段）
+    let stocksTline = null;
+    const codes = positions.map(p => p.code).filter(Boolean);
+    if (codes.length) {
+      try {
+        const r = await axios.get('/get_stocks_tline', { params: { codes: codes.join(',') }, timeout: 15000 });
+        stocksTline = r.data?.data || null;
+      } catch (e) {
+        console.error('获取持仓股分时失败:', e);
+      }
+    }
+
+    const blocks = blocksRes.status === 'fulfilled' ? (blocksRes.value.data?.data || []) : [];
+    const blockList = blockListRes.status === 'fulfilled' ? (blockListRes.value.data || []) : [];
+    const rihan = rihanRes.status === 'fulfilled' ? (rihanRes.value.data || []) : [];
+    const usDark = usDarkRes.status === 'fulfilled' ? usDarkRes.value.data : null;
+
+    return buildCopyText({ indexes, positions, stocksTline, blocks, blockList, rihan, usDark, prompt });
+  };
+
+  // 复制数据：组装 Markdown → 写入剪贴板
   // silent=true（9:35 自动触发）时失败只提示手动复制，不弹错误打断
   const runCopy = async ({ silent = false } = {}) => {
     setCopying(true);
     try {
-      // 抽屉未打开时 state 可能还是默认文案，每次复制前先取后端最新提示词（取失败沿用当前文案）
-      let prompt = promptText;
-      try {
-        const pr = await axios.get('/zhusheng_diagnosis/prompt', { timeout: 10000 });
-        if (pr.data?.content) {
-          prompt = pr.data.content;
-          setPromptText(prompt);
-          savedPromptRef.current = prompt;
-          setPromptUpdatedAt(pr.data?.updatedAt || null);
-        }
-      } catch (e) {
-        console.error('获取最新提示词失败，沿用当前文案:', e);
-      }
-
-      const [indexesRes, positionRes, blocksRes, blockListRes, rihanRes, usDarkRes] = await Promise.allSettled([
-        axios.post('/data_center/indexes_tline', { codes: INDEX_CODES.map(c => c.code) }, { timeout: 15000 }),
-        axios.get('/get_stock_position', { timeout: 15000 }),
-        axios.get('/block_history/today', { timeout: 15000 }),
-        axios.get('/block', { timeout: 30000 }),
-        axios.get('/rihan_data', { timeout: 15000 }),
-        axios.get('/us_perp_dark_snapshot', { timeout: 30000 }),
-      ]);
-      const indexes = indexesRes.status === 'fulfilled' ? indexesRes.value.data?.data : null;
-
-      let positions = positionRes.status === 'fulfilled' ? positionRes.value.data : [];
-      if (!Array.isArray(positions)) positions = [];
-      // 持仓股分时：批量拉取（失败不影响其余数据段）
-      let stocksTline = null;
-      const codes = positions.map(p => p.code).filter(Boolean);
-      if (codes.length) {
-        try {
-          const r = await axios.get('/get_stocks_tline', { params: { codes: codes.join(',') }, timeout: 15000 });
-          stocksTline = r.data?.data || null;
-        } catch (e) {
-          console.error('获取持仓股分时失败:', e);
-        }
-      }
-
-      const blocks = blocksRes.status === 'fulfilled' ? (blocksRes.value.data?.data || []) : [];
-      const blockList = blockListRes.status === 'fulfilled' ? (blockListRes.value.data || []) : [];
-      const rihan = rihanRes.status === 'fulfilled' ? (rihanRes.value.data || []) : [];
-      const usDark = usDarkRes.status === 'fulfilled' ? usDarkRes.value.data : null;
-
-      const text = buildCopyText({ indexes, positions, stocksTline, blocks, blockList, rihan, usDark, prompt });
+      const text = await collectDiagnosisText();
       await copyToClipboard(text);
       setCopiedAt(new Date());
       if (silent) {
@@ -754,6 +820,130 @@ const FloatingZhuShengDiagnosis = () => {
       setCopying(false);
     }
   };
+
+  // 新增「豆包分析 / 千问分析」：组装同一份提问文本 → POST 后端 → 后端经 WS 广播给「AI 转发」插件；
+  // 插件打开平台新对话、发送并等待完成后回传结果，前端收到 zhusheng_ai_result 自动解析渲染
+  const handleAiAnalyze = async (platform) => {
+    if (aiTaskRef.current) {
+      toast.warning('已有 AI 分析任务进行中，请等待返回');
+      return;
+    }
+    const label = AI_PLATFORM_LABEL[platform] || platform;
+    const startedAt = Date.now();
+    const preparing = { platform, reqId: '', phase: 'preparing', startedAt };
+    aiTaskRef.current = preparing;
+    setAiTask(preparing);
+    try {
+      const text = await collectDiagnosisText();
+      const res = await axios.post('/zhusheng_diagnosis/ai_request', { platform, prompt: text }, { timeout: 15000 });
+      if (!res.data?.success) throw new Error(res.data?.message || '发送 AI 分析请求失败');
+      const waiting = { platform, reqId: res.data.reqId || '', phase: 'waiting', startedAt };
+      aiTaskRef.current = waiting;
+      setAiTask(waiting);
+      if (res.data.extensionConnected === false) {
+        toast.warning(`未检测到「AI 转发」浏览器插件连接本地服务，请确认插件已安装并启用；${label}分析请求已发送`);
+      } else {
+        toast.success(`已发送到${label}分析，完成后将自动回填并渲染`);
+      }
+    } catch (e) {
+      console.error('发起 AI 分析失败:', e);
+      aiTaskRef.current = null;
+      setAiTask(null);
+      toast.error(e.message || `发起${label}分析失败，请检查后端服务与「AI 转发」插件`);
+    }
+  };
+
+  // 订阅插件回传的 AI 分析结果 / 失败消息（经后端 WS 广播）
+  useEffect(() => {
+    const clearMatchingTask = (reqId) => {
+      const current = aiTaskRef.current;
+      if (!current) return;
+      if (!reqId || !current.reqId || current.reqId === reqId) {
+        aiTaskRef.current = null;
+        setAiTask(null);
+      }
+    };
+
+    const recordAiElapsed = (task, platform, ok) => {
+      if (!task?.startedAt) return;
+      const finishedAt = Date.now();
+      setAiElapsed({
+        platform: platform || task.platform || '',
+        durationMs: Math.max(0, finishedAt - task.startedAt),
+        ok,
+        finishedAt,
+      });
+    };
+
+    const unsubscribeResult = subscribePush('zhusheng_ai_result', async (msg) => {
+      const reqId = String(msg?.reqId || '');
+      const currentTask = aiTaskRef.current;
+      // 只处理本抽屉发起的请求，忽略 AI 战略页等其他场景的广播结果
+      if (!currentTask) return;
+      if (reqId && currentTask.reqId && currentTask.reqId !== reqId) return;
+      if (reqId && handledAiReqRef.current.has(reqId)) return;
+      if (reqId) handledAiReqRef.current.add(reqId);
+      const matchedTask = currentTask;
+      const platform = msg?.platform || currentTask.platform || '';
+      const label = AI_PLATFORM_LABEL[platform] || 'AI';
+      recordAiElapsed(matchedTask, platform, true);
+      clearMatchingTask(reqId);
+      const content = String(msg?.content || '').trim();
+      if (!content) {
+        toast.error(`${label}返回内容为空，请打开对应窗口查看`);
+        return;
+      }
+      setRawText(content);
+      try {
+        await parseAndRenderRef.current?.(content, { successMessage: `已收到${label}分析结果，并完成解析渲染` });
+      } finally {
+        // 完整 JSON 已返回并完成解析后再自动打开弹窗（等待期间不打开）
+        if (!drawerOpenRef.current) {
+          skipNextStateFetchRef.current = true;
+          setResultLoading(false);
+          setDrawerOpen(true);
+        }
+      }
+    });
+
+    const unsubscribeError = subscribePush('zhusheng_ai_error', (msg) => {
+      const reqId = String(msg?.reqId || '');
+      const currentTask = aiTaskRef.current;
+      if (!currentTask) return;
+      if (reqId && currentTask.reqId && currentTask.reqId !== reqId) return;
+      const platform = msg?.platform || currentTask.platform || '';
+      const label = AI_PLATFORM_LABEL[platform] || 'AI';
+      recordAiElapsed(currentTask, platform, false);
+      clearMatchingTask(reqId);
+      toast.error(`${label}分析失败：${msg?.error || '未知错误'}`);
+    });
+
+    return () => {
+      unsubscribeResult();
+      unsubscribeError();
+    };
+  }, []);
+
+  // AI 分析等待期间实时刷新耗时显示
+  useEffect(() => {
+    if (!aiTask?.startedAt) return undefined;
+    setAiNow(Date.now());
+    const timer = setInterval(() => setAiNow(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, [aiTask]);
+
+  // 等待 AI 返回超时兜底（6 分钟）
+  useEffect(() => {
+    if (!aiTask || aiTask.phase !== 'waiting') return undefined;
+    const timer = setTimeout(() => {
+      if (aiTaskRef.current?.reqId === aiTask.reqId) {
+        aiTaskRef.current = null;
+        setAiTask(null);
+        toast.warning('等待 AI 返回超时，请查看豆包/千问窗口或手动复制结果');
+      }
+    }, 10 * 60 * 1000);
+    return () => clearTimeout(timer);
+  }, [aiTask]);
 
   // 自动触发：每个交易日 9:35:00~9:40:00 窗口内自动打开抽屉并复制数据（每天仅一次）
   // 通过 ref 调用最新 runCopy，避免闭包过期；localStorage 记录当日已触发，防止页面刷新重复弹窗
@@ -786,14 +976,31 @@ const FloatingZhuShengDiagnosis = () => {
         className="floating-zhusheng-diagnosis"
         style={{ left: pos.x, top: pos.y }}
       >
-        <div className="fzsd-header" onMouseDown={handleMouseDown}>
+        <div
+          className="fzsd-header"
+          onMouseDown={handleMouseDown}
+          onClick={handleHeaderClick}
+          title="点击打开主升诊断，按住可拖动"
+        >
           <span className="fzsd-header-text">主升诊断</span>
         </div>
-        <div
-          className="fzsd-action"
-          onClick={() => { setResultLoading(true); setDrawerOpen(true); }}
-        >
-          诊断
+        <div className="fzsd-actions">
+          <div
+            className={`fzsd-action${aiTask?.platform === 'doubao' ? ' is-loading' : ''}${aiTask || copying ? ' is-disabled' : ''}`}
+            onClick={() => { if (!aiTask && !copying) handleAiAnalyze('doubao'); }}
+            title="豆包分析（不打开弹窗，结果返回后自动打开）"
+          >
+            {aiTask?.platform === 'doubao' && <LoadingOutlined spin />}
+            <span>豆包</span>
+          </div>
+          <div
+            className={`fzsd-action${aiTask?.platform === 'qwen' ? ' is-loading' : ''}${aiTask || copying ? ' is-disabled' : ''}`}
+            onClick={() => { if (!aiTask && !copying) handleAiAnalyze('qwen'); }}
+            title="千问分析（不打开弹窗，结果返回后自动打开）"
+          >
+            {aiTask?.platform === 'qwen' && <LoadingOutlined spin />}
+            <span>千问</span>
+          </div>
         </div>
       </div>
 
@@ -829,10 +1036,37 @@ const FloatingZhuShengDiagnosis = () => {
               >
                 复制数据 + 提示词 + 输出要求
               </Button>
+              <Button
+                icon={<RobotOutlined />}
+                loading={aiTask?.platform === 'doubao'}
+                disabled={!!aiTask || copying}
+                onClick={() => handleAiAnalyze('doubao')}
+              >
+                豆包分析
+              </Button>
+              <Button
+                icon={<RobotOutlined />}
+                loading={aiTask?.platform === 'qwen'}
+                disabled={!!aiTask || copying}
+                onClick={() => handleAiAnalyze('qwen')}
+              >
+                千问分析
+              </Button>
               <Text type="secondary" style={{ fontSize: 12 }}>
-                复制后粘贴到豆包/千问提问，把 AI 返回的 JSON 粘贴到下方输入框解析渲染
+                {aiTask
+                  ? (aiTask.phase === 'waiting'
+                    ? `正在等待${AI_PLATFORM_LABEL[aiTask.platform] || ''}分析返回…（已耗时 ${formatDuration(Math.max(0, aiNow - (aiTask.startedAt || aiNow)))}）`
+                    : `正在整理数据并发送分析请求…（已耗时 ${formatDuration(Math.max(0, aiNow - (aiTask.startedAt || aiNow)))}）`)
+                  : '复制后粘贴到豆包/千问提问，或点击「豆包分析 / 千问分析」由 AI 转发插件自动完成并回填'}
                 {copiedAt ? `（上次复制 ${copiedAt.toLocaleTimeString('zh-CN')}）` : ''}
               </Text>
+              {aiElapsed && !aiTask && (
+                <span className="fzsd-ai-elapsed" title={`完成时间：${formatTime(aiElapsed.finishedAt)}`}>
+                  <ClockCircleOutlined />
+                  上次{AI_PLATFORM_LABEL[aiElapsed.platform] || 'AI'}分析整体耗时：{formatDuration(aiElapsed.durationMs)}
+                  {aiElapsed.ok ? '' : '（失败）'}
+                </span>
+              )}
             </div>
 
             <div className="fzsd-paste-card">
@@ -877,7 +1111,7 @@ const FloatingZhuShengDiagnosis = () => {
                 ? <ResultView result={parsed} />
                 : (
                   <div className="fzsd-placeholder">
-                    <EmptyHint text="尚未解析主升诊断：点击上方「复制数据 + 提示词 + 输出要求」，粘贴到豆包 / 千问，再把返回的 JSON 粘贴到输入框并点击「解析并渲染」" />
+                    <EmptyHint text="尚未解析主升诊断：可点击上方「豆包分析 / 千问分析」由 AI 转发插件自动完成并回填，或点击「复制数据 + 提示词 + 输出要求」粘贴到豆包 / 千问，再把返回的 JSON 粘贴到输入框并点击「解析并渲染」" />
                   </div>
                 )}
             </Spin>

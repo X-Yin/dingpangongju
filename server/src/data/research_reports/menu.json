@@ -26885,5 +26885,144 @@
         "updatedAt": "2026-12-18T14:52:08.466Z"
       }
     ]
+  },
+  {
+    "id": "mxuggnrkndsxu2ge5lg",
+    "name": "20261219",
+    "type": "folder",
+    "isImportant": false,
+    "isHidden": false,
+    "createdAt": "2026-12-19T13:31:03.632Z",
+    "updatedAt": "2026-12-19T13:31:03.632Z",
+    "children": [
+      {
+        "id": "mxuggnrkweprx1jda3k",
+        "name": "【东吴电子陈海进】AI热管理：国产算力放量，液冷及光模块散热迎来业绩兑现期",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-19T13:31:03.632Z",
+        "updatedAt": "2026-12-19T13:31:03.632Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxuggsloblfddneqiz9",
+        "name": "【广发机械】联讯仪器重要更新：子公司正式引入长鑫，光+算力+存储测试布局完成",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-19T13:31:09.900Z",
+        "updatedAt": "2026-12-19T13:31:09.900Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxuggwkygs4rmontple",
+        "name": "【华泰电子】Skydive重磅面世，重视端侧AI硬件机会",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-19T13:31:15.058Z",
+        "updatedAt": "2026-12-19T13:31:15.058Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxugh3wiezi2o1dw3ed",
+        "name": "金山办公：AI 智能体与公司 AI 数据系统推动用户付费，移动端 WPS 月活环比下滑",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-19T13:31:24.546Z",
+        "updatedAt": "2026-12-19T13:31:24.546Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxugh9elhjaz9t9ilus",
+        "name": "【东吴电新曾朵红团队】机器人&物理AI每日新闻速递261218",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-19T13:31:31.677Z",
+        "updatedAt": "2026-12-19T13:31:31.677Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxughh5rrrk6ng4sigi",
+        "name": "美股AI应用三季报总结：从“讲AI”到“算AI账”，增长提速+私有数据+盈利兑现+大模型不抢占预算成为新定价锚",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-19T13:31:41.727Z",
+        "updatedAt": "2026-12-19T13:31:41.727Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxughkq1y69jz032rjq",
+        "name": "12/18全球网络安全观点更新",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-19T13:31:46.345Z",
+        "updatedAt": "2026-12-19T13:31:46.345Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxughw8x37eobiztg9s",
+        "name": "唐佳@财通电子&新科技",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-19T13:32:01.280Z",
+        "updatedAt": "2026-12-19T13:32:01.280Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxugi50b8u9oldrxa5w",
+        "name": "英伟达发布SuperSONIC，探索人形机器人领域的FSD，Astra与Skydive赋能全身自主操作20261219【",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-19T13:32:12.635Z",
+        "updatedAt": "2026-12-19T13:32:12.635Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxugiltgfz05rq99o7e",
+        "name": "特朗普：不把芯片卖给中国很荒唐",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-19T13:32:34.420Z",
+        "updatedAt": "2026-12-19T13:32:34.420Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxugiq7pqvfvq28hsoh",
+        "name": "【DW电子】算力周思考",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-19T13:32:40.117Z",
+        "updatedAt": "2026-12-19T13:32:40.117Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxujmxozy1ukb0616y8",
+        "name": "菲利华",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-19T14:59:55.283Z",
+        "updatedAt": "2026-12-19T14:59:58.029Z"
+      },
+      {
+        "id": "mxujns4jx4cumrghpsa",
+        "name": "天孚通信",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-19T15:00:34.723Z",
+        "updatedAt": "2026-12-19T15:00:35.763Z"
+      }
+    ]
   }
 ]

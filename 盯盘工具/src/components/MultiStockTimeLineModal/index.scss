@@ -95,23 +95,42 @@
     }
   }
 
-  /* 资金曲线开关（位于坐标轴放大按钮左侧）：打开后卡片体切换为板块资金趋势折线图 */
-  .ant-card-head .mtlm-fund-curve-switch {
+  /* 曲线 tab（位于坐标轴放大按钮左侧）：资金曲线 / 板块曲线，再次点击当前项返回叠加分时图 */
+  .ant-card-head .mtlm-curve-tabs {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 2px;
+    padding: 2px;
+    height: 28px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    background: rgba(241, 245, 249, 0.9);
+    border: 1px solid rgba(157, 176, 207, 0.2);
 
-    .mtlm-fund-curve-switch-label {
-      font-size: 12px;
+    .mtlm-curve-tab {
+      height: 22px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
       color: #64748b;
-      white-space: nowrap;
-      user-select: none;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 22px;
       cursor: pointer;
-    }
+      white-space: nowrap;
+      transition: all 0.2s ease;
 
-    &.active .mtlm-fund-curve-switch-label {
-      color: #1677ff;
-      font-weight: 600;
+      &:hover {
+        color: #1677ff;
+      }
+
+      &.active {
+        background: #ffffff;
+        color: #1677ff;
+        font-weight: 600;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+      }
     }
   }
 }
@@ -420,6 +439,17 @@
         border-radius: 0 3px 3px 0;
         padding: 0 4px;
       }
+    }
+
+    /* 5% 赔率胜率均衡线 label：深紫色背景 + 白色文字，固定在线位置，不响应悬浮高亮 */
+    &.label-equilibrium {
+      background: #6b21a8;
+      border-color: #6b21a8;
+      padding: 2px 6px;
+      cursor: default;
+      pointer-events: none;
+      z-index: 2;
+      box-shadow: 0 1px 6px rgba(107, 33, 168, 0.35);
     }
   }
 

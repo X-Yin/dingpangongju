@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "AI 转发",
+  "version": "1.1.1",
+  "description": "监听盯盘工具 WebSocket 请求，自动在豆包 / 千问新对话中发送提示词，分析完成后将结果回传并渲染到盯盘工具抽屉。",
+  "permissions": ["storage", "tabs", "alarms", "scripting"],
+  "host_permissions": [
+    "https://www.doubao.com/*",
+    "https://doubao.com/*",
+    "https://www.qianwen.com/*",
+    "https://qianwen.com/*",
+    "https://tongyi.aliyun.com/*",
+    "https://www.tongyi.com/*",
+    "https://tongyi.com/*",
+    "http://127.0.0.1:3000/*",
+    "http://localhost:3000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.doubao.com/*",
+        "https://doubao.com/*",
+        "https://www.qianwen.com/*",
+        "https://qianwen.com/*",
+        "https://tongyi.aliyun.com/*",
+        "https://www.tongyi.com/*",
+        "https://tongyi.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AI 转发"
+  }
+}

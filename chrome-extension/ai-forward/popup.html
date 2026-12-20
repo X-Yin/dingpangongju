@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 转发</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { width: 340px; margin: 0; color: #1f2937; background: #fff; font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    main { padding: 18px; }
+    h1 { margin: 0 0 5px; font-size: 17px; }
+    .desc { margin: 0 0 14px; color: #6b7280; font-size: 12px; }
+    .conn { display: flex; align-items: center; gap: 8px; padding: 9px 11px; margin-bottom: 14px; border-radius: 8px; background: #f8fafc; border: 1px solid #e5e7eb; font-size: 12.5px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; flex-shrink: 0; }
+    .dot.connected { background: #16a34a; }
+    .dot.connecting { background: #d97706; }
+    .dot.disconnected { background: #dc2626; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px; }
+    input { width: 100%; height: 38px; padding: 0 10px; border: 1px solid #d1d5db; border-radius: 7px; outline: none; font: inherit; }
+    input:focus { border-color: #d97706; box-shadow: 0 0 0 3px rgba(217,119,6,.12); }
+    .row { display: flex; gap: 8px; margin-top: 10px; }
+    button { min-height: 36px; padding: 0 13px; border-radius: 7px; border: 1px solid #d1d5db; background: #fff; color: #374151; font: inherit; font-weight: 600; cursor: pointer; }
+    button.primary { color: #fff; border-color: #d97706; background: #d97706; }
+    button:hover { filter: brightness(.97); }
+    button:disabled { opacity: .6; cursor: default; }
+    .status { min-height: 20px; margin: 10px 0 0; color: #6b7280; font-size: 12px; white-space: pre-wrap; }
+    .status.ok { color: #15803d; }
+    .status.error { color: #b42318; }
+    .info { margin-top: 14px; padding-top: 12px; border-top: 1px solid #eef2f7; color: #4b5563; font-size: 12px; line-height: 1.7; }
+    .info .line { margin: 2px 0; word-break: break-all; }
+    ol { margin: 12px 0 0; padding-left: 20px; color: #4b5563; font-size: 12px; }
+    li { margin: 4px 0; }
+    code { padding: 1px 4px; border-radius: 4px; background: #f3f4f6; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>AI 转发</h1>
+    <p class="desc">监听盯盘工具 WebSocket，自动在豆包 / 千问新对话中发送提示词并回传分析结果。</p>
+
+    <div class="conn">
+      <span id="dot" class="dot disconnected"></span>
+      <span id="conn-text">正在连接本地服务…</span>
+    </div>
+
+    <label for="ws-url">本地服务 WebSocket 地址</label>
+    <input id="ws-url" type="text" spellcheck="false" placeholder="ws://127.0.0.1:3000/ws" />
+    <div class="row">
+      <button id="save" class="primary" type="button">保存并重连</button>
+      <button id="reconnect" type="button">重新连接</button>
+    </div>
+    <p id="status" class="status"></p>
+
+    <div class="info">
+      <div class="line">任务状态：<span id="task-text">暂无</span></div>
+      <div class="line">最近结果：<span id="result-text">暂无</span></div>
+    </div>
+
+    <ol>
+      <li>启动盯盘工具后端 <code>server</code>（端口 3000），并确认扩展状态为「已连接」。</li>
+      <li>在 Chrome 中提前登录豆包（<code>doubao.com</code>）和千问（<code>qianwen.com</code>）。</li>
+      <li>打开主升诊断抽屉，点击「豆包分析」或「千问分析」，插件会在后台复用已打开的豆包 / 千问标签页（没有则在后台新开，不切换当前盯盘标签页），自动点击左侧「新对话」→ 发送提示词并等待，完成后结果自动回填到抽屉。</li>
+      <li>运行期间请保持对应的豆包 / 千问标签页处于打开状态，不要关闭。</li>
+    </ol>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

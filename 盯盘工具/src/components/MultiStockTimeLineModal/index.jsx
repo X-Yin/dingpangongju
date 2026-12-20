@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Modal, Spin, Tag, Button, Input, Checkbox, Empty, Card, Switch } from 'antd';
+import { Modal, Spin, Tag, Button, Input, Checkbox, Empty, Card } from 'antd';
 import { LineChartOutlined, PlusOutlined, SearchOutlined, GroupOutlined, CaretUpOutlined, CaretDownOutlined, ReloadOutlined, FullscreenOutlined, ZoomInOutlined, ZoomOutOutlined, VerticalAlignTopOutlined } from '@ant-design/icons';
 import { createChart, ColorType, LineStyle } from 'lightweight-charts';
 import dayjs from 'dayjs';
@@ -9,7 +9,15 @@ import { local_ip } from '../../constant';
 import { getThemeColor } from '../../utils/theme';
 import { calculateReplayResilience, ensureReplayMinuteTlineByDate, getReplayMinuteTlineByDate, subscribeMinuteTlineUpdate } from '../../utils/replayResilience';
 import BlockMoneyCurve from '../../pages/dingpan/components/BlockMoneyCurve';
+import BlockChangeCurve from '../../pages/dingpan/components/BlockChangeCurve';
 import './index.scss';
+
+// 叠加分时观察：赔率胜率均衡线（5% 红色参考线）
+const EQUILIBRIUM_CHANGE = 5;
+const EQUILIBRIUM_VISIBLE_THRESHOLD = 3; // 仅当个股最大涨幅 >= 3% 时才展示均衡线
+const EQUILIBRIUM_LINE_COLOR = '#6b21a8';
+const EQUILIBRIUM_LABEL_KEY = '__equilibrium__';
+const EQUILIBRIUM_LABEL_NAME = '赔率胜率均衡线';
 
 const hexToRgba = (hex, alpha = 1) => {
   if (!hex || !hex.startsWith('#')) return hex;
@@ -208,8 +216,8 @@ const MultiStockTimeLineModal = ({
   // 分时图槽位：0 = 未开启上下分组时的唯一图表 / 开启后的上方图表（当前价高于开盘价），
   // 1 = 开启上下分组后的下方图表（当前价低于开盘价）
   const slotRefs = useRef([
-    { chart: null, series: [], infoList: [], lastValues: [], minuteDelta: [], forcedPriceRange: null },
-    { chart: null, series: [], infoList: [], lastValues: [], minuteDelta: [], forcedPriceRange: null },
+    { chart: null, series: [], infoList: [], lastValues: [], minuteDelta: [], forcedPriceRange: null, equilibriumPriceLine: null, showEquilibrium: false },
+    { chart: null, series: [], infoList: [], lastValues: [], minuteDelta: [], forcedPriceRange: null, equilibriumPriceLine: null, showEquilibrium: false },
   ]);
   const containerRefTop = useRef(null);
   const containerRefBottom = useRef(null);
@@ -263,16 +271,25 @@ const MultiStockTimeLineModal = ({
   const axisZoomInRef = useRef(axisZoomIn); // 供图表增量更新路径读取（避免闭包捕获旧值）
   useEffect(() => { axisZoomInRef.current = axisZoomIn; }, [axisZoomIn]);
 
-  // 资金曲线开关（仅盯盘页叠加分时观察启用）：打开后卡片体切换为板块资金趋势折线图（默认板块），
-  // 刷新按钮改为刷新实时板块资金数据；每次打开开关都会重新挂载图表并自动拉取最新数据
-  const [fundCurveOn, setFundCurveOn] = useState(() => enableFundCurve && Boolean(Number(localStorage.getItem('die_jia_fen_shi_guan_cha_fund_curve'))));
+  // 标题栏曲线 tab（仅盯盘页叠加分时观察启用）：'fund'=资金曲线 / 'sector'=板块曲线 / null=叠加分时图；
+  // 再次点击当前选中项返回叠加分时图。localStorage 沿用原开关 key：0 分时、1 资金曲线、2 板块曲线
+  const [curveTab, setCurveTab] = useState(() => {
+    if (!enableFundCurve) return null;
+    const saved = Number(localStorage.getItem('die_jia_fen_shi_guan_cha_fund_curve'));
+    if (saved === 2) return 'sector';
+    if (saved === 1) return 'fund';
+    return null;
+  });
   const fundCurveRef = useRef(null);
+  const blockChangeCurveRef = useRef(null);
   const [fundCurveRefreshing, setFundCurveRefreshing] = useState(false);
-  const handleFundCurveToggle = (on) => {
-    setFundCurveOn(on);
-    localStorage.setItem('die_jia_fen_shi_guan_cha_fund_curve', Number(on));
+  const [blockChangeCurveRefreshing, setBlockChangeCurveRefreshing] = useState(false);
+  const handleCurveTabClick = (tab) => {
+    const next = curveTab === tab ? null : tab;
+    setCurveTab(next);
+    localStorage.setItem('die_jia_fen_shi_guan_cha_fund_curve', next === 'fund' ? 1 : next === 'sector' ? 2 : 0);
     // 切回股票分时图时容器节点已随 renderBody 重建，强制重建图表以恢复右侧坐标轴
-    if (!on) {
+    if (next === null) {
       setChartReloadVersion((v) => v + 1);
     }
   };
@@ -344,22 +361,53 @@ const MultiStockTimeLineModal = ({
       });
     });
 
+    // 赔率胜率均衡线 label：仅当个股最大涨幅 >= 3% 时展示，固定在 5% 对应纵坐标
+    let equilibriumLabel = null;
+    const equilibriumY = slot.showEquilibrium && slot.series[0]
+      ? slot.series[0].priceToCoordinate(EQUILIBRIUM_CHANGE)
+      : null;
+    if (equilibriumY != null) {
+      equilibriumLabel = {
+        key: EQUILIBRIUM_LABEL_KEY,
+        name: EQUILIBRIUM_LABEL_NAME,
+        color: EQUILIBRIUM_LINE_COLOR,
+        isEquilibrium: true,
+        y: equilibriumY,
+      };
+    }
+
     // 按纵向位置排序并处理重叠
     labels.sort((a, b) => a.y - b.y);
+    const allLabels = equilibriumLabel ? [...labels, equilibriumLabel] : labels;
+    allLabels.sort((a, b) => a.y - b.y);
     const minGap = 18;
-    for (let i = 1; i < labels.length; i++) {
-      if (labels[i].y - labels[i - 1].y < minGap) {
-        labels[i].y = labels[i - 1].y + minGap;
+    if (equilibriumLabel) {
+      const equilibriumIdx = allLabels.findIndex(l => l.isEquilibrium);
+      for (let i = equilibriumIdx + 1; i < allLabels.length; i++) {
+        if (allLabels[i].y - allLabels[i - 1].y < minGap) {
+          allLabels[i].y = allLabels[i - 1].y + minGap;
+        }
+      }
+      for (let i = equilibriumIdx - 1; i >= 0; i--) {
+        if (allLabels[i + 1].y - allLabels[i].y < minGap) {
+          allLabels[i].y = allLabels[i + 1].y - minGap;
+        }
+      }
+    } else {
+      for (let i = 1; i < allLabels.length; i++) {
+        if (allLabels[i].y - allLabels[i - 1].y < minGap) {
+          allLabels[i].y = allLabels[i - 1].y + minGap;
+        }
       }
     }
-    labels.forEach(label => {
+    allLabels.forEach(label => {
       label.y = Math.max(10, Math.min(containerHeight - 10, label.y));
     });
 
-    const visibleLabels = labels.filter(i => i.name !== '科创指数' && i.name !== '创业板指数');
+    const visibleLabels = allLabels.filter(i => i.isEquilibrium || (i.name !== '科创指数' && i.name !== '创业板指数'));
     // 统计过去一分钟内涨幅最高的前三名股票，标注 1/2/3 序号
     visibleLabels
-      .filter(l => l.minuteChange != null && l.minuteChange > 0)
+      .filter(l => !l.isEquilibrium && l.minuteChange != null && l.minuteChange > 0)
       .sort((a, b) => b.minuteChange - a.minuteChange)
       .slice(0, 3)
       .forEach((lbl, idx) => {
@@ -784,6 +832,7 @@ const MultiStockTimeLineModal = ({
       slot.chart = null;
     }
     slot.series = [];
+    slot.equilibriumPriceLine = null;
     setSlotLabels((prev) => {
       const next = [...prev];
       next[slotIdx] = [];
@@ -866,16 +915,40 @@ const MultiStockTimeLineModal = ({
           formatter: (value) => `${value > 0 ? '+' : ''}${value.toFixed(2)}%`,
         },
         lastValueVisible: false,
-        // 坐标轴放大模式：每条序列都返回同一固定范围（slot.forcedPriceRange 增量更新时刷新），
-        // 图表取并集后即为该范围；返回 null 时回退默认自动缩放
-        autoscaleInfoProvider: () => (slot.forcedPriceRange
-          ? { priceRange: slot.forcedPriceRange }
-          : null),
+        // 坐标轴范围：坐标轴放大模式返回固定范围；展示均衡线时把 5% 纳入范围，
+        // 保证红线与右侧 label 可见，不展示时保持默认缩放
+        autoscaleInfoProvider: (original) => {
+          const baseRange = slot.forcedPriceRange
+            ? { priceRange: { ...slot.forcedPriceRange } }
+            : original();
+          if (!baseRange || !baseRange.priceRange) return baseRange;
+          if (!slot.showEquilibrium) return baseRange;
+          return {
+            ...baseRange,
+            priceRange: {
+              minValue: Math.min(baseRange.priceRange.minValue, EQUILIBRIUM_CHANGE),
+              maxValue: Math.max(baseRange.priceRange.maxValue, EQUILIBRIUM_CHANGE),
+            },
+          };
+        },
       });
 
       lineSeries.setData(formatSeriesData(line));
       slot.series.push(lineSeries);
     });
+
+    // 5% 赔率胜率均衡线：仅个股最大涨幅 >= 3% 时显示
+    if (slot.series.length > 0) {
+      slot.equilibriumPriceLine = slot.series[0].createPriceLine({
+        price: EQUILIBRIUM_CHANGE,
+        color: EQUILIBRIUM_LINE_COLOR,
+        lineWidth: 2,
+        lineStyle: LineStyle.Solid,
+        lineVisible: slot.showEquilibrium,
+        axisLabelVisible: false,
+        title: '',
+      });
+    }
 
     chart.timeScale().fitContent();
 
@@ -1010,6 +1083,8 @@ const MultiStockTimeLineModal = ({
         slot.lastValues = [];
         slot.minuteDelta = [];
         slot.forcedPriceRange = null;
+        slot.equilibriumPriceLine = null;
+        slot.showEquilibrium = false;
         return;
       }
       const container = getSlotContainer(slotIdx);
@@ -1025,6 +1100,7 @@ const MultiStockTimeLineModal = ({
         line && line.length >= 2 ? line[line.length - 1].change - line[line.length - 2].change : null
       );
       slot.forcedPriceRange = computeForcedPriceRange(lines);
+      slot.showEquilibrium = slot.lastValues.some(v => v != null && Number.isFinite(Number(v)) && Number(v) >= EQUILIBRIUM_VISIBLE_THRESHOLD);
 
       // 容器为空说明图表随 renderBody 在卡片/弹窗间迁移后 React 换了新容器节点，需要重建
       const containerIsEmpty = container.childElementCount === 0;
@@ -1044,6 +1120,9 @@ const MultiStockTimeLineModal = ({
           }
           series.setData(formatSeriesData(lines[idx] || []));
         });
+        if (slot.equilibriumPriceLine) {
+          slot.equilibriumPriceLine.applyOptions({ lineVisible: slot.showEquilibrium });
+        }
         slot.chart.timeScale().fitContent();
       }
     });
@@ -1266,31 +1345,43 @@ const MultiStockTimeLineModal = ({
           <div ref={slotIdx === 0 ? tooltipRefTop : tooltipRefBottom} className="mtlm-lw-tooltip" />
           <div className="mtlm-right-axis-labels">
             {slotLabels[slotIdx].map(label => (
-              <div
-                key={label.key}
-                className={`mtlm-right-label ${label.isImportant ? 'label-important' : ''} ${hoveredCode && hoveredCode !== label.key ? 'label-dimmed' : ''} ${hoveredCode === label.key ? 'label-highlighted' : ''}`}
-                style={{ top: `${label.y}px`, borderColor: label.color }}
-                onMouseDown={(e) => handleLabelMouseDown(e, label.key)}
-                onDoubleClick={() => onStockClick({
-                  code: label.key,
-                  stockName: label.name,
-                  name: label.name,
-                  change: label.changeStr,
-                })}
-              >
-                <span className="mtlm-right-label-name" style={label.isImportant ? { color: '#ffffff', background: label.color } : { color: label.color }}>
-                  {label.rank && <span className={`mtlm-right-label-rank rank-${label.rank}`}>{label.rank}</span>}
-                  {label.name.length > 4 ? label.name.slice(0, 4) : label.name}
-                </span>
-                <span className={`mtlm-right-label-change ${label.changeClass}`}>
-                  {label.changeStr}
-                </span>
-                {label.fundStr && (
-                  <span className={`mtlm-right-label-fund ${label.fundClass}`}>
-                    {label.fundStr}
+              label.isEquilibrium ? (
+                <div
+                  key={label.key}
+                  className="mtlm-right-label label-equilibrium"
+                  style={{ top: `${label.y}px`, borderColor: label.color }}
+                >
+                  <span className="mtlm-right-label-name" style={{ color: '#ffffff' }}>
+                    {label.name}
                   </span>
-                )}
-              </div>
+                </div>
+              ) : (
+                <div
+                  key={label.key}
+                  className={`mtlm-right-label ${label.isImportant ? 'label-important' : ''} ${hoveredCode && hoveredCode !== label.key ? 'label-dimmed' : ''} ${hoveredCode === label.key ? 'label-highlighted' : ''}`}
+                  style={{ top: `${label.y}px`, borderColor: label.color }}
+                  onMouseDown={(e) => handleLabelMouseDown(e, label.key)}
+                  onDoubleClick={() => onStockClick({
+                    code: label.key,
+                    stockName: label.name,
+                    name: label.name,
+                    change: label.changeStr,
+                  })}
+                >
+                  <span className="mtlm-right-label-name" style={label.isImportant ? { color: '#ffffff', background: label.color } : { color: label.color }}>
+                    {label.rank && <span className={`mtlm-right-label-rank rank-${label.rank}`}>{label.rank}</span>}
+                    {label.name.length > 4 ? label.name.slice(0, 4) : label.name}
+                  </span>
+                  <span className={`mtlm-right-label-change ${label.changeClass}`}>
+                    {label.changeStr}
+                  </span>
+                  {label.fundStr && (
+                    <span className={`mtlm-right-label-fund ${label.fundClass}`}>
+                      {label.fundStr}
+                    </span>
+                  )}
+                </div>
+              )
             ))}
           </div>
         </div>
@@ -1512,7 +1603,13 @@ const MultiStockTimeLineModal = ({
       styles={{ body: { height: 'calc(90vh - 56px)', padding: 12, overflow: 'hidden' } }}
     >
       <div className="mtlm-fullscreen-body">
-        {fullscreenOpen && (fundCurveOn ? <BlockMoneyCurve onRefreshingChange={setFundCurveRefreshing} /> : renderBody(true))}
+        {fullscreenOpen && (
+          curveTab === 'fund'
+            ? <BlockMoneyCurve onRefreshingChange={setFundCurveRefreshing} />
+            : curveTab === 'sector'
+              ? <BlockChangeCurve onRefreshingChange={setBlockChangeCurveRefreshing} />
+              : renderBody(true)
+        )}
       </div>
     </Modal>
   );
@@ -1587,11 +1684,28 @@ const MultiStockTimeLineModal = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 {enableFundCurve && (
                   <div
-                    className={`mtlm-fund-curve-switch${fundCurveOn ? ' active' : ''}`}
-                    title="打开后展示板块资金趋势折线图（默认板块），刷新按钮将改为刷新实时板块资金数据"
+                    className="mtlm-curve-tabs"
+                    role="tablist"
+                    title="点击切换曲线视图，再次点击当前选中项返回叠加分时图"
                   >
-                    <Switch size="small" checked={fundCurveOn} onChange={handleFundCurveToggle} />
-                    <span className="mtlm-fund-curve-switch-label">资金曲线</span>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={curveTab === 'fund'}
+                      className={`mtlm-curve-tab${curveTab === 'fund' ? ' active' : ''}`}
+                      onClick={() => handleCurveTabClick('fund')}
+                    >
+                      资金曲线
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={curveTab === 'sector'}
+                      className={`mtlm-curve-tab${curveTab === 'sector' ? ' active' : ''}`}
+                      onClick={() => handleCurveTabClick('sector')}
+                    >
+                      板块曲线
+                    </button>
                   </div>
                 )}
                 <Button
@@ -1616,12 +1730,27 @@ const MultiStockTimeLineModal = ({
                   className="mtlm-fullscreen-btn"
                 />
                 <Button
-                  icon={<ReloadOutlined spin={fundCurveOn ? fundCurveRefreshing : timelineRefreshing} />}
-                  title={fundCurveOn ? '刷新实时板块资金数据' : '刷新全部叠加分时数据'}
+                  icon={<ReloadOutlined spin={
+                    curveTab === 'fund'
+                      ? fundCurveRefreshing
+                      : curveTab === 'sector'
+                        ? blockChangeCurveRefreshing
+                        : timelineRefreshing
+                  } />}
+                  title={
+                    curveTab === 'fund'
+                      ? '刷新实时板块资金数据'
+                      : curveTab === 'sector'
+                        ? '刷新实时板块涨幅数据'
+                        : '刷新全部叠加分时数据'
+                  }
                   onClick={() => {
-                    if (fundCurveOn) {
+                    if (curveTab === 'fund') {
                       // 资金曲线模式下：刷新实时的板块资金数据
                       fundCurveRef.current?.refresh();
+                    } else if (curveTab === 'sector') {
+                      // 板块曲线模式下：刷新实时的板块涨幅数据
+                      blockChangeCurveRef.current?.refresh();
                     } else {
                       handleRefresh();
                     }
@@ -1648,11 +1777,23 @@ const MultiStockTimeLineModal = ({
         >
           {fullscreenOpen ? (
             <div className="mtlm-fullscreen-placeholder">
-              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={fundCurveOn ? '板块资金图已在放大弹窗中显示，关闭弹窗后恢复' : '分时图已在放大弹窗中显示，关闭弹窗后恢复'} />
+              <Empty
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                description={
+                  curveTab === 'fund'
+                    ? '板块资金图已在放大弹窗中显示，关闭弹窗后恢复'
+                    : curveTab === 'sector'
+                      ? '板块涨幅图已在放大弹窗中显示，关闭弹窗后恢复'
+                      : '分时图已在放大弹窗中显示，关闭弹窗后恢复'
+                }
+              />
             </div>
-          ) : fundCurveOn ? (
+          ) : curveTab === 'fund' ? (
             // 资金曲线模式：卡片体切换为板块资金趋势折线图（重新挂载即自动拉取最新数据）
             <BlockMoneyCurve ref={fundCurveRef} onRefreshingChange={setFundCurveRefreshing} />
+          ) : curveTab === 'sector' ? (
+            // 板块曲线模式：卡片体切换为板块涨幅合并视图折线（默认选中板块自动解析）
+            <BlockChangeCurve ref={blockChangeCurveRef} onRefreshingChange={setBlockChangeCurveRefreshing} />
           ) : renderBody()}
         </Card>
         {renderFullscreenModal()}

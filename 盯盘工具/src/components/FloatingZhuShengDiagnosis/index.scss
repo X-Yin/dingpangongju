@@ -52,6 +52,11 @@
     padding-bottom: 6px;
     border-bottom: 1px solid rgba(148, 163, 184, 0.16);
     cursor: move;
+    transition: color 0.2s ease;
+
+    &:hover .fzsd-header-text {
+      color: #d97706;
+    }
 
     .fzsd-header-text {
       font-size: 10px;
@@ -61,23 +66,37 @@
       padding-left: 2px;
       color: #64748b;
       white-space: nowrap;
+      transition: color 0.2s ease;
     }
+  }
+
+  .fzsd-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+    padding: 0 8px;
   }
 
   .fzsd-action {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 18px;
-    margin: 6px 8px 0;
+    gap: 3px;
+    height: 20px;
     border-radius: 8px;
     font-size: 10px;
     font-weight: 700;
     line-height: 1;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.04em;
     color: #334155;
+    white-space: nowrap;
     cursor: pointer;
     transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+
+    .anticon {
+      font-size: 10px;
+    }
 
     &:hover {
       color: #d97706;
@@ -87,6 +106,23 @@
 
     &:active {
       transform: translateY(0) scale(0.98);
+    }
+
+    &.is-disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+
+      &:hover {
+        background: transparent;
+        transform: none;
+      }
+    }
+
+    &.is-loading {
+      opacity: 1;
+      color: #d97706;
+      background: rgba(217, 119, 6, 0.1);
+      cursor: wait;
     }
   }
 }
@@ -176,6 +212,24 @@
 
     .ant-typography {
       line-height: 1.5;
+    }
+
+    .fzsd-ai-elapsed {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.6;
+      color: #b45309;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+
+      .anticon {
+        font-size: 12px;
+      }
     }
   }
 
