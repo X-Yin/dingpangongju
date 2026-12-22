@@ -410,6 +410,9 @@ const CACHE_VERSION_BY_STRATEGY = {
   ice_rebound_first_hit_3: 6,
   ice_rebound_first_hit_4: 6,
   ice_rebound_first_hit_5: 6,
+  // v1（2026-12-22 用户新增）：冰点反弹-率先冲击5%-延迟买入——在 ice_rebound_first_hit_5 基础上衍生，
+  //   仅将买点时段由 9:30–11:30 限制为 10:30–11:30，其余逻辑完全一致
+  ice_rebound_first_hit_5_delayed_buy: 1,
   // v1（2026-11-01 用户新增）：放量洗盘-二板起爆初始版本
   // v2（2026-11-01）：卖点新增⑥「收益率未拉开 +20% 之前，只要某一天收盘未涨停就在当日收盘卖出」
   //   （含买入当日；已拉开 +20% 后该条不再触发，④ 仍按原口径生效）

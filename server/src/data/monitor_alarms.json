@@ -1,377 +1,199 @@
 [
   {
-    "id": "3bdd4b40128ef067",
-    "time": "2026-12-18 14:32:05",
+    "id": "b38356e1c8db69e2",
+    "time": "2026-12-22 14:39:05",
     "read": false,
     "alarms": [
       {
-        "time": "2026-12-18 14:32:05",
+        "time": "2026-12-22 14:39:05",
         "title": "板块排名变化",
-        "description": "<b>房地产</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">19/66</span>",
+        "description": "<b>粮食</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">10/66</span>",
+        "path": "/block"
+      },
+      {
+        "time": "2026-12-22 14:39:05",
+        "title": "板块资金变化",
+        "description": "<b>半导体概念</b> 资金变化 <span style=\"color: #389e0d; font-weight: bold;\">-6.59亿</span><br/><b>CPO概念</b> 资金变化 <span style=\"color: #389e0d; font-weight: bold;\">-5.08亿</span>",
+        "path": "/block_money_change"
+      }
+    ]
+  },
+  {
+    "id": "d4d3ff1a35acbaa5",
+    "time": "2026-12-22 14:40:05",
+    "read": false,
+    "alarms": [
+      {
+        "time": "2026-12-22 14:40:05",
+        "title": "板块排名变化",
+        "description": "<b>粮食</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">13/66</span>",
         "path": "/block"
       }
     ]
   },
   {
-    "id": "dd321c417e6d466a",
-    "time": "2026-12-18 14:33:05",
+    "id": "9f918b30659dc539",
+    "time": "2026-12-22 14:42:05",
     "read": false,
     "alarms": [
       {
-        "time": "2026-12-18 14:33:05",
+        "time": "2026-12-22 14:42:05",
         "title": "板块排名变化",
-        "description": "<b>锂电</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">33/66</span><br/><b>光刻机</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">27/66</span><br/><b>钨</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">36/66</span>",
+        "description": "<b>华为</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">50/66</span><br/><b>半导体</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">53/66</span>",
+        "path": "/block"
+      },
+      {
+        "time": "2026-12-22 14:42:05",
+        "title": "板块资金变化",
+        "description": "<b>半导体概念</b> 资金变化 <span style=\"color: #389e0d; font-weight: bold;\">-7.58亿</span><br/><b>机器人概念</b> 资金变化 <span style=\"color: #389e0d; font-weight: bold;\">-5.11亿</span><br/><b>CPO概念</b> 资金变化 <span style=\"color: #389e0d; font-weight: bold;\">-5.05亿</span>",
+        "path": "/block_money_change"
+      }
+    ]
+  },
+  {
+    "id": "95afb3e9ad66ffab",
+    "time": "2026-12-22 14:43:05",
+    "read": false,
+    "alarms": [
+      {
+        "time": "2026-12-22 14:43:05",
+        "title": "板块排名变化",
+        "description": "<b>cpu</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">32/66</span><br/><b>华为</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">53/66</span>",
         "path": "/block"
       }
     ]
   },
   {
-    "id": "879cffde539c77c1",
-    "time": "2026-12-18 14:34:05",
+    "id": "45cb7a6ddc64fe64",
+    "time": "2026-12-22 14:46:05",
     "read": false,
     "alarms": [
       {
-        "time": "2026-12-18 14:34:05",
+        "time": "2026-12-22 14:46:05",
         "title": "板块排名变化",
-        "description": "<b>特种化工</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">17/66</span><br/><b>证券</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">18/66</span><br/><b>AI电源</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">20/66</span><br/><b>粮食</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">42/66</span>",
+        "description": "<b>铜箔</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">52/66</span>",
         "path": "/block"
       }
     ]
   },
   {
-    "id": "f5ad4deb67d1cd7d",
-    "time": "2026-12-18 14:35:05",
+    "id": "95056155b45015f6",
+    "time": "2026-12-22 14:48:05",
     "read": false,
     "alarms": [
       {
-        "time": "2026-12-18 14:35:05",
+        "time": "2026-12-22 14:48:05",
         "title": "板块排名变化",
-        "description": "<b>cpu</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">7名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">16/66</span><br/><b>国产超节点</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">4名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">26/66</span><br/><b>半导体</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">10/66</span><br/><b>证券</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">15/66</span><br/><b>房地产</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">18/66</span><br/><b>先进封装</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">23/66</span><br/><b>AI电源</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">12名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">32/66</span><br/><b>商业航天</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">4名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">19/66</span><br/><b>特种化工</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">4名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">21/66</span><br/><b>光伏</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">27/66</span>",
+        "description": "<b>MFC</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">51/66</span>",
         "path": "/block"
       }
     ]
   },
   {
-    "id": "153752c66f8cce36",
-    "time": "2026-12-18 14:36:05",
+    "id": "ffe575b085880f3b",
+    "time": "2026-12-22 14:51:05",
     "read": false,
     "alarms": [
       {
-        "time": "2026-12-18 14:36:05",
+        "time": "2026-12-22 14:51:05",
         "title": "板块排名变化",
-        "description": "<b>AI电源</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">9名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">23/66</span><br/><b>钨</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">7名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">28/66</span><br/><b>商业航天</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">16/66</span><br/><b>cpu</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">19/66</span><br/><b>国产超节点</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">29/66</span><br/><b>光刻胶</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">32/66</span><br/><b>存储</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">34/66</span>",
+        "description": "<b>MFC</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">4名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">53/66</span>",
         "path": "/block"
+      },
+      {
+        "time": "2026-12-22 14:51:05",
+        "title": "板块资金变化",
+        "description": "<b>半导体概念</b> 资金变化 <span style=\"color: #389e0d; font-weight: bold;\">-7.11亿</span>",
+        "path": "/block_money_change"
       }
     ]
   },
   {
-    "id": "a94ebcc74b2c8a41",
-    "time": "2026-12-18 14:37:05",
+    "id": "040dd522ad304aa7",
+    "time": "2026-12-22 14:54:05",
     "read": false,
     "alarms": [
       {
-        "time": "2026-12-18 14:37:05",
+        "time": "2026-12-22 14:54:05",
         "title": "板块排名变化",
-        "description": "<b>军工</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">11/66</span><br/><b>光刻胶</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">29/66</span>",
+        "description": "<b>半导体</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">5名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">49/66</span><br/><b>cpu</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">32/66</span><br/><b>光刻胶</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">35/66</span><br/><b>MFC</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">55/66</span>",
         "path": "/block"
+      },
+      {
+        "time": "2026-12-22 14:54:05",
+        "title": "板块资金变化",
+        "description": "<b>半导体概念</b> 资金变化 <span style=\"color: #389e0d; font-weight: bold;\">-6.12亿</span>",
+        "path": "/block_money_change"
       }
     ]
   },
   {
-    "id": "9e50ebf8994a1ac2",
-    "time": "2026-12-18 14:38:05",
+    "id": "348a66265a3ae01f",
+    "time": "2026-12-22 14:55:35",
     "read": false,
     "alarms": [
       {
-        "time": "2026-12-18 14:38:05",
-        "title": "板块排名变化",
-        "description": "<b>钨</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">27/66</span>",
-        "path": "/block"
-      }
-    ]
-  },
-  {
-    "id": "2f66d684fdb9058a",
-    "time": "2026-12-18 14:39:05",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 14:39:05",
-        "title": "板块排名变化",
-        "description": "<b>贵金属</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">29/66</span><br/><b>粮食</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">39/66</span><br/><b>国产超节点</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">5名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">34/66</span><br/><b>AI电源</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">26/66</span>",
-        "path": "/block"
-      }
-    ]
-  },
-  {
-    "id": "c4a598a49a80e183",
-    "time": "2026-12-18 14:40:05",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 14:40:05",
-        "title": "板块排名变化",
-        "description": "<b>AI电源</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">6名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">32/66</span><br/><b>玻璃基板</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">47/66</span>",
-        "path": "/block"
-      }
-    ]
-  },
-  {
-    "id": "73da8157d525e425",
-    "time": "2026-12-18 14:41:05",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 14:41:05",
-        "title": "板块排名变化",
-        "description": "<b>国产超节点</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">5名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">30/66</span><br/><b>AI 医药</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">15/66</span><br/><b>cpu</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">19/66</span><br/><b>AI电源</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">8名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">40/66</span>",
-        "path": "/block"
-      }
-    ]
-  },
-  {
-    "id": "194c048640593cdb",
-    "time": "2026-12-18 14:42:05",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 14:42:05",
-        "title": "板块排名变化",
-        "description": "<b>字节 pico</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">4名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">38/66</span><br/><b>AI电源</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">6名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">46/66</span>",
-        "path": "/block"
-      }
-    ]
-  },
-  {
-    "id": "8afef1ec7ce22c5b",
-    "time": "2026-12-18 14:43:05",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 14:43:05",
-        "title": "板块排名变化",
-        "description": "<b>固态电池</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">38/66</span>",
-        "path": "/block"
-      }
-    ]
-  },
-  {
-    "id": "94db4a80011c3983",
-    "time": "2026-12-18 14:44:05",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 14:44:05",
-        "title": "板块排名变化",
-        "description": "<b>AI电源</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">14名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">32/66</span><br/><b>半导体材料</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">38/66</span>",
-        "path": "/block"
-      }
-    ]
-  },
-  {
-    "id": "2e0f9d7444d966f2",
-    "time": "2026-12-18 14:45:05",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 14:45:05",
-        "title": "板块排名变化",
-        "description": "<b>粮食</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">37/66</span><br/><b>AI电源</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">4名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">36/66</span>",
-        "path": "/block"
-      }
-    ]
-  },
-  {
-    "id": "4137641f2c49ede1",
-    "time": "2026-12-18 14:46:05",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 14:46:05",
-        "title": "板块排名变化",
-        "description": "<b>固态电池</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">4名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">36/66</span><br/><b>AI电源</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">8名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">44/66</span><br/><b>cpu</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">22/66</span>",
-        "path": "/block"
-      }
-    ]
-  },
-  {
-    "id": "d4790cdd1a76b9a0",
-    "time": "2026-12-18 14:47:05",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 14:47:05",
-        "title": "板块排名变化",
-        "description": "<b>AI电源</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">6名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">38/66</span><br/><b>粮食</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">4名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">34/66</span><br/><b>量子科技</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">58/66</span><br/><b>半导体材料</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">40/66</span>",
-        "path": "/block"
-      }
-    ]
-  },
-  {
-    "id": "0d90f5455e66b704",
-    "time": "2026-12-18 14:48:05",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 14:48:05",
-        "title": "板块排名变化",
-        "description": "<b>AI电源</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">35/66</span>",
-        "path": "/block"
-      }
-    ]
-  },
-  {
-    "id": "564ef3f7fadd84ed",
-    "time": "2026-12-18 14:49:05",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 14:49:05",
-        "title": "板块排名变化",
-        "description": "<b>互联网金融</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">6名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">32/66</span><br/><b>AI电源</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">4名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">39/66</span>",
-        "path": "/block"
-      }
-    ]
-  },
-  {
-    "id": "a08e6bdb3e629819",
-    "time": "2026-12-18 14:50:05",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 14:50:05",
-        "title": "板块排名变化",
-        "description": "<b>粮食</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">6名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">29/66</span><br/><b>光刻机</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">34/66</span><br/><b>互联网金融</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">35/66</span>",
-        "path": "/block"
-      }
-    ]
-  },
-  {
-    "id": "ea3bed2e6e7b5d54",
-    "time": "2026-12-18 14:51:05",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 14:51:05",
-        "title": "板块排名变化",
-        "description": "<b>北美缺电</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">20/66</span><br/><b>光刻机</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">31/66</span><br/><b>粮食</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">7名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">36/66</span>",
-        "path": "/block"
-      }
-    ]
-  },
-  {
-    "id": "e56ea501df7a149f",
-    "time": "2026-12-18 14:53:05",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 14:53:05",
-        "title": "板块排名变化",
-        "description": "<b>AI电源</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">8名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">30/66</span><br/><b>互联网金融</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">4名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">37/66</span>",
-        "path": "/block"
-      }
-    ]
-  },
-  {
-    "id": "49ef35e2dde36f02",
-    "time": "2026-12-18 14:54:05",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 14:54:05",
-        "title": "板块排名变化",
-        "description": "<b>AI电源</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">5名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">25/66</span>",
-        "path": "/block"
-      }
-    ]
-  },
-  {
-    "id": "4cddf74ba7112abd",
-    "time": "2026-12-18 14:55:05",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 14:55:05",
-        "title": "板块排名变化",
-        "description": "<b>AI电源</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">4名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">21/66</span><br/><b>先进封装</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">4名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">24/66</span>",
-        "path": "/block"
-      }
-    ]
-  },
-  {
-    "id": "70a341f09ca9c7c7",
-    "time": "2026-12-18 14:57:05",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 14:57:05",
-        "title": "板块排名变化",
-        "description": "<b>先进封装</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">4名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">20/66</span><br/><b>AI电源</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">24/66</span>",
-        "path": "/block"
-      }
-    ]
-  },
-  {
-    "id": "538ca5a69f56d4ae",
-    "time": "2026-12-18 14:59:06",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 14:59:06",
-        "title": "板块排名变化",
-        "description": "<b>AI电源</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">21/66</span><br/><b>先进封装</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">4名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">24/66</span>",
-        "path": "/block"
-      }
-    ]
-  },
-  {
-    "id": "22dfbf9f8be32fc8",
-    "time": "2026-12-18 15:00:26",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 15:00:26",
+        "time": "2026-12-22 14:55:35",
         "title": "大盘主力资金变化",
-        "description": "成交量变化 <span style=\"color: #ff4d4f; font-weight: bold;\">+255.42亿</span>",
+        "description": "主力资金变化 <span style=\"color: #52c41a; font-weight: bold;\">-5.25亿</span>",
         "path": "/volume"
       }
     ]
   },
   {
-    "id": "fda08bb1ef79088e",
-    "time": "2026-12-18 15:00:36",
+    "id": "d223844162d2984c",
+    "time": "2026-12-22 14:56:05",
     "read": false,
     "alarms": [
       {
-        "time": "2026-12-18 15:00:36",
-        "title": "大盘主力资金变化",
-        "description": "主力资金变化 <span style=\"color: #ff4d4f; font-weight: bold;\">+5.66亿</span>",
-        "path": "/volume"
-      }
-    ]
-  },
-  {
-    "id": "826a2f604a0620ef",
-    "time": "2026-12-18 15:00:46",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 15:00:46",
-        "title": "大盘主力资金变化",
-        "description": "主力资金变化 <span style=\"color: #ff4d4f; font-weight: bold;\">+11.89亿</span>",
-        "path": "/volume"
-      }
-    ]
-  },
-  {
-    "id": "cedf30735f808bc4",
-    "time": "2026-12-18 15:01:06",
-    "read": false,
-    "alarms": [
-      {
-        "time": "2026-12-18 15:01:06",
+        "time": "2026-12-22 14:56:05",
         "title": "板块排名变化",
-        "description": "<b>粮食</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">5名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">34/66</span><br/><b>银行</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">6/66</span><br/><b>先进封装</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">21/66</span><br/><b>游戏</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">23/66</span><br/><b>端侧SOC</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">42/66</span><br/><b>AI电源</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">7名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">28/66</span><br/><b>固态电池</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">6名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">40/66</span><br/><b>功率半导体</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">22/66</span>",
+        "description": "<b>3D 打印</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">13/66</span>",
+        "path": "/block"
+      }
+    ]
+  },
+  {
+    "id": "2a1a2b9db04313c0",
+    "time": "2026-12-22 14:57:05",
+    "read": false,
+    "alarms": [
+      {
+        "time": "2026-12-22 14:57:05",
+        "title": "板块排名变化",
+        "description": "<b>cpu</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">36/66</span>",
+        "path": "/block"
+      },
+      {
+        "time": "2026-12-22 14:57:05",
+        "title": "板块资金变化",
+        "description": "<b>半导体概念</b> 资金变化 <span style=\"color: #389e0d; font-weight: bold;\">-6.15亿</span>",
+        "path": "/block_money_change"
+      }
+    ]
+  },
+  {
+    "id": "ab420bc8862c012e",
+    "time": "2026-12-22 14:58:04",
+    "read": false,
+    "alarms": [
+      {
+        "time": "2026-12-22 14:58:04",
+        "title": "板块排名变化",
+        "description": "<b>MFC</b>: 排名上升 <span style=\"color: #ff4d4f; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">52/66</span>",
+        "path": "/block"
+      }
+    ]
+  },
+  {
+    "id": "267aea73d821a71f",
+    "time": "2026-12-22 15:01:04",
+    "read": false,
+    "alarms": [
+      {
+        "time": "2026-12-22 15:01:04",
+        "title": "板块排名变化",
+        "description": "<b>MFC</b>: 排名下降 <span style=\"color: #52c41a; font-weight: bold;\">3名</span>，当前 <span style=\"color: #8c8c8c; font-weight: bold;\">55/66</span>",
         "path": "/block"
       }
     ]

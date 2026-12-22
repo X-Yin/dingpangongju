@@ -1646,5 +1646,37 @@
       "lowAvg": -0.509
     },
     "timestamp": "2026-12-18 15:01:03"
+  },
+  {
+    "date": 20261221,
+    "score": 91,
+    "level": 3,
+    "label": "中性均衡",
+    "desc": "业绩与叙事定价大体平衡，市场没有明确的风偏方向",
+    "detail": {
+      "spread": -0.076,
+      "breadth": -0.061,
+      "attackTilt": -0.2,
+      "avgChange": -0.365,
+      "highAvg": -0.491,
+      "lowAvg": -0.415
+    },
+    "timestamp": "2026-12-21 15:01:02"
+  },
+  {
+    "date": 20261222,
+    "score": 57,
+    "level": 2,
+    "label": "防御收缩",
+    "desc": "风险偏好低位：资金只认最近可兑现的业绩，叙事股被持续抛弃",
+    "detail": {
+      "spread": -1.158,
+      "breadth": 0,
+      "attackTilt": -0.367,
+      "avgChange": -6.457,
+      "highAvg": -7.521,
+      "lowAvg": -6.363
+    },
+    "timestamp": "2026-12-22 15:01:03"
   }
 ]

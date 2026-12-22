@@ -13,11 +13,15 @@ import {
   RadarChartOutlined,
   RiseOutlined,
   FundOutlined,
+  DownloadOutlined,
+  GlobalOutlined,
+  HistoryOutlined,
 } from '@ant-design/icons';
 import axios from 'axios';
 import toast from '../../components/Toast';
 import { buildStrategyPrompt, extractJsonFromText, STRATEGY_JSON_SCHEMA_TEXT } from './promptBuilder';
 import { normalizeStrategyResult } from './normalizeStrategyResult';
+import HistoryExplorer from './HistoryExplorer';
 import { subscribePush } from '../../utils/buyPointWs';
 import './index.scss';
 
@@ -282,6 +286,9 @@ const TacticView = ({ tactic }) => {
 };
 
 const AiStrategy = () => {
+  const [activeTab, setActiveTab] = useState('global');
+  const historyRef = useRef(null);
+  const [historyAction, setHistoryAction] = useState('');
   const [context, setContext] = useState(null);
   const [loading, setLoading] = useState(false);
   const [copying, setCopying] = useState(false);
@@ -527,6 +534,24 @@ const AiStrategy = () => {
     }
   };
 
+  const handleHistoryRefresh = async () => {
+    setHistoryAction('refresh');
+    try {
+      await historyRef.current?.refresh?.();
+    } finally {
+      setHistoryAction('');
+    }
+  };
+
+  const handleHistoryDownload = async () => {
+    setHistoryAction('download');
+    try {
+      await historyRef.current?.download?.();
+    } finally {
+      setHistoryAction('');
+    }
+  };
+
   const overview = context?.overview;
   const latestTech = overview?.latestTech;
   const latestFund = overview?.latestFund;
@@ -543,37 +568,83 @@ const AiStrategy = () => {
           </div>
         </div>
         <div className="as-header-right">
-          <div className="as-data-meta">
-            <span>数据时间 {context?.generatedAt || '--'}</span>
-            <span>研报 {overview?.researchReportCount ?? '--'} 篇 / {overview?.researchFolderCount ?? '--'} 天</span>
-          </div>
-          <Button icon={<ReloadOutlined />} onClick={() => loadContext(true)} loading={loading}>
-            刷新数据
-          </Button>
-          <Tooltip title="复制完整提示词与全部市场数据，粘贴到豆包 / 千问，返回的 JSON 粘贴到下方输入框即可同时渲染两个模块">
-            <Button type="primary" icon={<CopyOutlined />} loading={copying} onClick={handleCopy} className="as-copy-btn">
-              复制提示词 + 市场数据
-            </Button>
-          </Tooltip>
-          <Button
-            icon={<RobotOutlined />}
-            loading={aiTask?.platform === 'doubao'}
-            disabled={!!aiTask || copying}
-            onClick={() => handleAiAnalyze('doubao')}
-          >
-            豆包分析
-          </Button>
-          <Button
-            icon={<RobotOutlined />}
-            loading={aiTask?.platform === 'qwen'}
-            disabled={!!aiTask || copying}
-            onClick={() => handleAiAnalyze('qwen')}
-          >
-            千问分析
-          </Button>
+          {activeTab === 'global' ? (
+            <>
+              <div className="as-data-meta">
+                <span>数据时间 {context?.generatedAt || '--'}</span>
+                <span>研报 {overview?.researchReportCount ?? '--'} 篇 / {overview?.researchFolderCount ?? '--'} 天</span>
+              </div>
+              <Button icon={<ReloadOutlined />} onClick={() => loadContext(true)} loading={loading}>
+                刷新数据
+              </Button>
+              <Tooltip title="复制完整提示词与全部市场数据，粘贴到豆包 / 千问，返回的 JSON 粘贴到下方输入框即可同时渲染两个模块">
+                <Button type="primary" icon={<CopyOutlined />} loading={copying} onClick={handleCopy} className="as-copy-btn">
+                  复制提示词 + 市场数据
+                </Button>
+              </Tooltip>
+              <Button
+                icon={<RobotOutlined />}
+                loading={aiTask?.platform === 'doubao'}
+                disabled={!!aiTask || copying}
+                onClick={() => handleAiAnalyze('doubao')}
+              >
+                豆包分析
+              </Button>
+              <Button
+                icon={<RobotOutlined />}
+                loading={aiTask?.platform === 'qwen'}
+                disabled={!!aiTask || copying}
+                onClick={() => handleAiAnalyze('qwen')}
+              >
+                千问分析
+              </Button>
+            </>
+          ) : (
+            <>
+              <div className="as-data-meta">
+                <span>历史探查 · 三大指数过去 100 天 K 线 / 分时</span>
+                <span>全部历史科技情绪 · 成交量 · 资金净流入流出</span>
+              </div>
+              <Button icon={<ReloadOutlined />} onClick={handleHistoryRefresh} loading={historyAction === 'refresh'}>
+                刷新数据
+              </Button>
+              <Tooltip title="下载完整提示词与历史数据 txt 文件，发给 AI 提问，返回的 JSON 粘贴到下方输入框即可渲染三个模块">
+                <Button
+                  type="primary"
+                  icon={<DownloadOutlined />}
+                  loading={historyAction === 'download'}
+                  onClick={handleHistoryDownload}
+                  className="as-copy-btn"
+                >
+                  下载提示词 + 数据
+                </Button>
+              </Tooltip>
+            </>
+          )}
         </div>
       </div>
 
+      <div className="as-tabs">
+        <button
+          type="button"
+          className={`as-tab ${activeTab === 'global' ? 'active' : ''}`}
+          onClick={() => setActiveTab('global')}
+        >
+          <GlobalOutlined /> 全局战略
+        </button>
+        <button
+          type="button"
+          className={`as-tab ${activeTab === 'history' ? 'active' : ''}`}
+          onClick={() => setActiveTab('history')}
+        >
+          <HistoryOutlined /> 历史探查
+        </button>
+      </div>
+
+      {activeTab === 'history' ? (
+        <HistoryExplorer ref={historyRef} />
+      ) : (
+        <>
       <div className="as-paste-card">
         <div className="as-paste-head">
           <div className="as-paste-title">
@@ -605,7 +676,7 @@ const AiStrategy = () => {
           value={rawText}
           onChange={(e) => setRawText(e.target.value)}
           placeholder='把豆包 / 千问返回的 JSON 粘贴到这里（支持 ```json 代码块或前后带解释文字）...'
-          autoSize={{ minRows: 4, maxRows: 10 }}
+          autoSize={{ minRows: 2, maxRows: 6 }}
           className="as-paste-input"
         />
         {parseError && <div className="as-parse-error"><WarningOutlined /> {parseError}</div>}
@@ -716,6 +787,8 @@ const AiStrategy = () => {
                 : <EmptyHint text="尚未解析战术分析：与阶段分析共用同一份 JSON，解析一次即可同时渲染本模块" />}
             </div>
           </section>
+        </>
+      )}
         </>
       )}
     </div>

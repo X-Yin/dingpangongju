@@ -56,9 +56,9 @@ const RihanMonitor = ({ themeColor }) => {
     // 一次只保留一列的排序；涨幅为 null（该股无此行情）的行始终排在末尾
     const [darkSort, setDarkSort] = useState({ key: null, dir: 'desc' });
     const DARK_SORT_COLS = [
+        { key: 'perp', label: '永续', field: 'perpPct' },
         { key: 'prev', label: '前日收盘', field: 'prevPct' },
         { key: 'night', label: '夜盘', field: 'nightPct' },
-        { key: 'perp', label: '永续', field: 'perpPct' },
     ];
     const toggleDarkSort = useCallback((key) => {
         setDarkSort((prev) => {
@@ -315,16 +315,16 @@ const RihanMonitor = ({ themeColor }) => {
                                     <span className="cname">{row.name}</span>
                                 </div>
                                 <div className="us-perp-dark-cell">
+                                    <span className="p">{fmtPrice(row.indexPrice)}</span>
+                                    <span className={`pct ${pctClass(row.perpPct)}`} style={{ color: pctColor(row.perpPct) }}>{fmtPct(row.perpPct)}</span>
+                                </div>
+                                <div className="us-perp-dark-cell">
                                     <span className="p">{fmtPrice(row.todayClose)}</span>
                                     <span className={`pct ${pctClass(row.prevPct)}`} style={{ color: pctColor(row.prevPct) }}>{fmtPct(row.prevPct)}</span>
                                 </div>
                                 <div className="us-perp-dark-cell">
                                     <span className="p">{fmtPrice(row.nightPrice)}</span>
                                     <span className={`pct ${pctClass(row.nightPct)}`} style={{ color: pctColor(row.nightPct) }}>{fmtPct(row.nightPct)}</span>
-                                </div>
-                                <div className="us-perp-dark-cell">
-                                    <span className="p">{fmtPrice(row.indexPrice)}</span>
-                                    <span className={`pct ${pctClass(row.perpPct)}`} style={{ color: pctColor(row.perpPct) }}>{fmtPct(row.perpPct)}</span>
                                 </div>
                             </div>
                         ))}

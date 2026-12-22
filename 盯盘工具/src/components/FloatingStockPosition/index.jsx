@@ -51,6 +51,8 @@ const SELL_STRATEGY_OPTIONS = [
   { value: 'second_board_wash', label: '二板起爆' },
   // 冰点反弹（2026-11-28 用户要求）：通用卖点 + 低于成本价即卖（costLinePct=0）+ 禁用竞价低开自救
   { value: 'ice_rebound', label: '冰点反弹' },
+  // 游击战（2026-12-22 用户要求）：独立卖点集合——跌破成本线即卖 / 竞价低开即卖 / 竞价高开+盘中翻绿即卖 / 科技情绪指数 < -20 大盘退潮即卖
+  { value: 'guerrilla', label: '游击战' },
 ];
 const SELL_STRATEGY_LABELS = Object.fromEntries(SELL_STRATEGY_OPTIONS.map((o) => [o.value, o.label]));
 
@@ -91,7 +93,7 @@ const diagnosePositionSellPoint = async (stock, todayStr, mode) => {
       mode,
       // 顺逆周期标记：旧口径回退用（sellStrategy 未设置时后端据此决定⑪⑫是否启用）
       cycle: stock.cycle || 'pro',
-      // 统一卖点策略：科技进攻 / 极致胜率顺周期 / 极致胜率逆周期 / 首板起爆 / 二板起爆 / 冰点反弹（2026-11-01 用户要求）
+      // 统一卖点策略：科技进攻 / 极致胜率顺周期 / 极致胜率逆周期 / 首板起爆 / 二板起爆 / 冰点反弹 / 游击战（2026-11-01 用户要求）
       sellStrategy: stock.sellStrategy || null,
     });
     return { ...res.data, ...base };
@@ -202,7 +204,7 @@ const FloatingStockPosition = () => {
     }
   };
 
-  // 修改某笔持仓的统一卖点策略（科技进攻 / 极致胜率顺周期 / 极致胜率逆周期 / 首板起爆 / 二板起爆 / 冰点反弹）
+  // 修改某笔持仓的统一卖点策略（科技进攻 / 极致胜率顺周期 / 极致胜率逆周期 / 首板起爆 / 二板起爆 / 冰点反弹 / 游击战）
   //   sellStrategy=null（清空）时后端回退到当前全局策略模式
   const handleSellStrategyChange = async (stock, sellStrategy) => {
     const key = stock.id || stock.code;

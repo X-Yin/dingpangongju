@@ -1,0 +1,4274 @@
+[
+  {
+    "id": "202612220940",
+    "date": "2026-12-22",
+    "time": "09:40",
+    "createdAt": "2026-12-22 09:40:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "灵巧手",
+          "value": 4.02,
+          "delta": 3.16
+        },
+        {
+          "name": "固态电池",
+          "value": 3,
+          "delta": 2.84
+        },
+        {
+          "name": "3D 打印",
+          "value": 2.58,
+          "delta": 2.18
+        },
+        {
+          "name": "物理AI",
+          "value": 3.13,
+          "delta": 2.13
+        },
+        {
+          "name": "磷化铟",
+          "value": 1.41,
+          "delta": 2.06
+        }
+      ],
+      "down": [
+        {
+          "name": "AI 安全",
+          "value": -1.58,
+          "delta": -2.71
+        },
+        {
+          "name": "AI电源",
+          "value": -3.52,
+          "delta": -2.26
+        },
+        {
+          "name": "量子科技",
+          "value": -2.54,
+          "delta": -1.72
+        },
+        {
+          "name": "医药",
+          "value": 0.87,
+          "delta": -1.11
+        },
+        {
+          "name": "cpu",
+          "value": 0.32,
+          "delta": -1.08
+        }
+      ],
+      "baseTime": "09:30"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "人形机器人",
+          "value": 10.78,
+          "delta": 10.78
+        },
+        {
+          "name": "减速器",
+          "value": 9.2,
+          "delta": 9.2
+        },
+        {
+          "name": "机器人概念",
+          "value": 2.12,
+          "delta": 2.12
+        },
+        {
+          "name": "铜缆高速连接",
+          "value": 0.89,
+          "delta": 0.89
+        },
+        {
+          "name": "飞行汽车(eVTOL)",
+          "value": 0.71,
+          "delta": 0.71
+        }
+      ],
+      "down": [
+        {
+          "name": "华为昇腾",
+          "value": -13.32,
+          "delta": -13.32
+        },
+        {
+          "name": "军工",
+          "value": -11.36,
+          "delta": -11.36
+        },
+        {
+          "name": "抖音概念(字节概念)",
+          "value": -9.97,
+          "delta": -9.97
+        },
+        {
+          "name": "CPO概念",
+          "value": -9.57,
+          "delta": -9.57
+        },
+        {
+          "name": "半导体概念",
+          "value": -8.98,
+          "delta": -8.98
+        }
+      ],
+      "baseTime": "093030"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "机器人",
+          "value": 26.64,
+          "delta": 3.4
+        },
+        {
+          "name": "商业航天",
+          "value": 14.1,
+          "delta": 0.8
+        },
+        {
+          "name": "半导体",
+          "value": 31.12,
+          "delta": 0.63
+        },
+        {
+          "name": "固态电池",
+          "value": 5.46,
+          "delta": 0.56
+        },
+        {
+          "name": "科技",
+          "value": 33.69,
+          "delta": 0
+        }
+      ],
+      "down": [
+        {
+          "name": "光通信",
+          "value": 9.93,
+          "delta": -1.85
+        },
+        {
+          "name": "pcb",
+          "value": 4.52,
+          "delta": -1.21
+        },
+        {
+          "name": "光纤",
+          "value": 3.37,
+          "delta": -0.96
+        },
+        {
+          "name": "银行",
+          "value": 1.23,
+          "delta": -0.77
+        },
+        {
+          "name": "先进封装",
+          "value": 3.43,
+          "delta": -0.69
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612220950",
+    "date": "2026-12-22",
+    "time": "09:50",
+    "createdAt": "2026-12-22 09:50:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "游戏",
+          "value": 2.72,
+          "delta": 1.24
+        },
+        {
+          "name": "AI电源",
+          "value": -2.79,
+          "delta": 0.73
+        },
+        {
+          "name": "贵金属",
+          "value": -0.04,
+          "delta": 0.48
+        },
+        {
+          "name": "锂电",
+          "value": 1.33,
+          "delta": 0.45
+        },
+        {
+          "name": "染料",
+          "value": -0.05,
+          "delta": 0.45
+        }
+      ],
+      "down": [
+        {
+          "name": "MFC",
+          "value": -1.14,
+          "delta": -1.47
+        },
+        {
+          "name": "光刻机",
+          "value": -0.34,
+          "delta": -1.18
+        },
+        {
+          "name": "AI-EDA",
+          "value": 3.93,
+          "delta": -1.01
+        },
+        {
+          "name": "AI 剧",
+          "value": -0.66,
+          "delta": -0.84
+        },
+        {
+          "name": "AI 安全",
+          "value": -2.39,
+          "delta": -0.81
+        }
+      ],
+      "baseTime": "09:40"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "人形机器人",
+          "value": 18.1,
+          "delta": 6.31
+        },
+        {
+          "name": "机器人概念",
+          "value": 6.98,
+          "delta": 3.75
+        },
+        {
+          "name": "减速器",
+          "value": 12.16,
+          "delta": 2.37
+        },
+        {
+          "name": "锂电池概念",
+          "value": 2.3,
+          "delta": 2.34
+        },
+        {
+          "name": "商业航天",
+          "value": -3.47,
+          "delta": 1.92
+        }
+      ],
+      "down": [
+        {
+          "name": "华为昇腾",
+          "value": -18.08,
+          "delta": -4.4
+        },
+        {
+          "name": "CPO概念",
+          "value": -12.29,
+          "delta": -2.44
+        },
+        {
+          "name": "存储芯片",
+          "value": -6.14,
+          "delta": -2.34
+        },
+        {
+          "name": "半导体概念",
+          "value": -10.24,
+          "delta": -2.29
+        },
+        {
+          "name": "跨境支付",
+          "value": -11.21,
+          "delta": -2.14
+        }
+      ],
+      "baseTime": "094030"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "机器人",
+          "value": 26.88,
+          "delta": 3.64
+        },
+        {
+          "name": "固态电池",
+          "value": 5.77,
+          "delta": 0.86
+        },
+        {
+          "name": "科技",
+          "value": 33.95,
+          "delta": 0
+        },
+        {
+          "name": "玻璃基板",
+          "value": 1.86,
+          "delta": -0.26
+        },
+        {
+          "name": "煤炭",
+          "value": 0.39,
+          "delta": -0.27
+        }
+      ],
+      "down": [
+        {
+          "name": "光通信",
+          "value": 10.09,
+          "delta": -1.69
+        },
+        {
+          "name": "pcb",
+          "value": 4.72,
+          "delta": -1.01
+        },
+        {
+          "name": "光纤",
+          "value": 3.48,
+          "delta": -0.86
+        },
+        {
+          "name": "消费",
+          "value": 10.55,
+          "delta": -0.76
+        },
+        {
+          "name": "银行",
+          "value": 1.24,
+          "delta": -0.75
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221000",
+    "date": "2026-12-22",
+    "time": "10:00",
+    "createdAt": "2026-12-22 10:00:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "智能驾驶",
+          "value": 1.47,
+          "delta": 0.5
+        },
+        {
+          "name": "固态电池",
+          "value": 3.14,
+          "delta": 0.45
+        },
+        {
+          "name": "cpu",
+          "value": 0.75,
+          "delta": 0.45
+        },
+        {
+          "name": "银行",
+          "value": 0.19,
+          "delta": 0.35
+        },
+        {
+          "name": "锂电",
+          "value": 1.66,
+          "delta": 0.33
+        }
+      ],
+      "down": [
+        {
+          "name": "AI 剧",
+          "value": -1.67,
+          "delta": -1.01
+        },
+        {
+          "name": "磷化铟",
+          "value": -0.27,
+          "delta": -0.9
+        },
+        {
+          "name": "灵巧手",
+          "value": 3.09,
+          "delta": -0.83
+        },
+        {
+          "name": "半导体",
+          "value": -0.57,
+          "delta": -0.83
+        },
+        {
+          "name": "光刻机",
+          "value": -1.16,
+          "delta": -0.82
+        }
+      ],
+      "baseTime": "09:50"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "稀土永磁",
+          "value": 2.13,
+          "delta": 1.93
+        },
+        {
+          "name": "白酒",
+          "value": -0.64,
+          "delta": 0.42
+        },
+        {
+          "name": "氟化工概念",
+          "value": 0.63,
+          "delta": 0.39
+        },
+        {
+          "name": "保险Ⅱ",
+          "value": 0.14,
+          "delta": 0.18
+        },
+        {
+          "name": "海工装备",
+          "value": -2.41,
+          "delta": 0.13
+        }
+      ],
+      "down": [
+        {
+          "name": "半导体概念",
+          "value": -19.99,
+          "delta": -9.36
+        },
+        {
+          "name": "存储芯片",
+          "value": -12.95,
+          "delta": -6.4
+        },
+        {
+          "name": "机器人概念",
+          "value": 2.58,
+          "delta": -4.61
+        },
+        {
+          "name": "先进封装",
+          "value": -5.36,
+          "delta": -3.97
+        },
+        {
+          "name": "人形机器人",
+          "value": 14.58,
+          "delta": -3.68
+        }
+      ],
+      "baseTime": "095030"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "MLCC",
+          "value": 1.26,
+          "delta": -0.24
+        },
+        {
+          "name": "贵金属",
+          "value": 0.53,
+          "delta": -0.32
+        },
+        {
+          "name": "先进封装",
+          "value": 3.78,
+          "delta": -0.34
+        },
+        {
+          "name": "核聚变",
+          "value": 1.72,
+          "delta": -0.38
+        },
+        {
+          "name": "存储芯片",
+          "value": 8.67,
+          "delta": -0.41
+        }
+      ],
+      "down": [
+        {
+          "name": "光通信",
+          "value": 10.29,
+          "delta": -1.49
+        },
+        {
+          "name": "消费",
+          "value": 10.52,
+          "delta": -0.78
+        },
+        {
+          "name": "pcb",
+          "value": 5.03,
+          "delta": -0.7
+        },
+        {
+          "name": "银行",
+          "value": 1.33,
+          "delta": -0.67
+        },
+        {
+          "name": "光纤",
+          "value": 3.69,
+          "delta": -0.65
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221010",
+    "date": "2026-12-22",
+    "time": "10:10",
+    "createdAt": "2026-12-22 10:10:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "消费",
+          "value": -0.36,
+          "delta": 0.95
+        },
+        {
+          "name": "物理AI",
+          "value": 2.61,
+          "delta": 0.56
+        },
+        {
+          "name": "灵巧手",
+          "value": 3.5,
+          "delta": 0.41
+        },
+        {
+          "name": "端侧SOC",
+          "value": 0.56,
+          "delta": 0.38
+        },
+        {
+          "name": "3D 打印",
+          "value": 2.17,
+          "delta": 0.18
+        }
+      ],
+      "down": [
+        {
+          "name": "AI 安全",
+          "value": -3.74,
+          "delta": -0.93
+        },
+        {
+          "name": "游戏",
+          "value": 1.45,
+          "delta": -0.9
+        },
+        {
+          "name": "AI-EDA",
+          "value": 2.93,
+          "delta": -0.88
+        },
+        {
+          "name": "医药",
+          "value": 0.39,
+          "delta": -0.57
+        },
+        {
+          "name": "AI电源",
+          "value": -3.96,
+          "delta": -0.56
+        }
+      ],
+      "baseTime": "10:00"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "白酒",
+          "value": 0.04,
+          "delta": 0.83
+        },
+        {
+          "name": "银行Ⅱ",
+          "value": -0.99,
+          "delta": 0.59
+        },
+        {
+          "name": "保险Ⅱ",
+          "value": 0.29,
+          "delta": 0.17
+        },
+        {
+          "name": "农业种植",
+          "value": 0.12,
+          "delta": 0.09
+        },
+        {
+          "name": "稀土永磁",
+          "value": 2.09,
+          "delta": 0.04
+        }
+      ],
+      "down": [
+        {
+          "name": "半导体概念",
+          "value": -34.08,
+          "delta": -14.98
+        },
+        {
+          "name": "存储芯片",
+          "value": -22.45,
+          "delta": -9.9
+        },
+        {
+          "name": "机器人概念",
+          "value": -6.64,
+          "delta": -9.45
+        },
+        {
+          "name": "光通信模块",
+          "value": -16.76,
+          "delta": -5.85
+        },
+        {
+          "name": "CPO概念",
+          "value": -19.5,
+          "delta": -5.76
+        }
+      ],
+      "baseTime": "095931"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "半导体",
+          "value": 30.96,
+          "delta": 0.47
+        },
+        {
+          "name": "科技",
+          "value": 34.73,
+          "delta": 0
+        },
+        {
+          "name": "存储芯片",
+          "value": 8.92,
+          "delta": -0.16
+        },
+        {
+          "name": "玻璃基板",
+          "value": 1.96,
+          "delta": -0.17
+        },
+        {
+          "name": "先进封装",
+          "value": 3.94,
+          "delta": -0.18
+        }
+      ],
+      "down": [
+        {
+          "name": "光通信",
+          "value": 10.56,
+          "delta": -1.22
+        },
+        {
+          "name": "银行",
+          "value": 1.35,
+          "delta": -0.65
+        },
+        {
+          "name": "pcb",
+          "value": 5.09,
+          "delta": -0.64
+        },
+        {
+          "name": "电力",
+          "value": 9.67,
+          "delta": -0.54
+        },
+        {
+          "name": "消费",
+          "value": 10.77,
+          "delta": -0.53
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221020",
+    "date": "2026-12-22",
+    "time": "10:20",
+    "createdAt": "2026-12-22 10:20:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "游戏",
+          "value": 2.06,
+          "delta": 0.61
+        },
+        {
+          "name": "半导体",
+          "value": -0.51,
+          "delta": 0.42
+        },
+        {
+          "name": "先进封装",
+          "value": -1.67,
+          "delta": 0.26
+        },
+        {
+          "name": "消费",
+          "value": -0.16,
+          "delta": 0.2
+        },
+        {
+          "name": "国产超节点",
+          "value": 0.04,
+          "delta": 0.19
+        }
+      ],
+      "down": [
+        {
+          "name": "房地产",
+          "value": -2.08,
+          "delta": -1.26
+        },
+        {
+          "name": "端侧SOC",
+          "value": -0.38,
+          "delta": -0.94
+        },
+        {
+          "name": "光通信",
+          "value": -1.4,
+          "delta": -0.78
+        },
+        {
+          "name": "磷化铟",
+          "value": -0.95,
+          "delta": -0.72
+        },
+        {
+          "name": "MPO",
+          "value": -0.18,
+          "delta": -0.69
+        }
+      ],
+      "baseTime": "10:10"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "减速器",
+          "value": 14.91,
+          "delta": 4.17
+        },
+        {
+          "name": "人形机器人",
+          "value": 12.34,
+          "delta": 2.22
+        },
+        {
+          "name": "稀土永磁",
+          "value": 2.94,
+          "delta": 0.74
+        },
+        {
+          "name": "飞行汽车(eVTOL)",
+          "value": 2.01,
+          "delta": 0.67
+        },
+        {
+          "name": "农业种植",
+          "value": 0.49,
+          "delta": 0.38
+        }
+      ],
+      "down": [
+        {
+          "name": "半导体概念",
+          "value": -43.25,
+          "delta": -12.52
+        },
+        {
+          "name": "光通信模块",
+          "value": -25.42,
+          "delta": -10.08
+        },
+        {
+          "name": "存储芯片",
+          "value": -29.7,
+          "delta": -9.93
+        },
+        {
+          "name": "CPO概念",
+          "value": -27.64,
+          "delta": -9.43
+        },
+        {
+          "name": "PCB",
+          "value": -15.52,
+          "delta": -5.71
+        }
+      ],
+      "baseTime": "100601"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "房地产",
+          "value": 0.8,
+          "delta": 0.07
+        },
+        {
+          "name": "科技",
+          "value": 34.98,
+          "delta": 0
+        },
+        {
+          "name": "存储芯片",
+          "value": 9.04,
+          "delta": -0.04
+        },
+        {
+          "name": "先进封装",
+          "value": 4.02,
+          "delta": -0.11
+        },
+        {
+          "name": "液冷",
+          "value": 7.08,
+          "delta": -0.12
+        }
+      ],
+      "down": [
+        {
+          "name": "光通信",
+          "value": 10.62,
+          "delta": -1.16
+        },
+        {
+          "name": "pcb",
+          "value": 5.11,
+          "delta": -0.62
+        },
+        {
+          "name": "银行",
+          "value": 1.38,
+          "delta": -0.62
+        },
+        {
+          "name": "电力",
+          "value": 9.68,
+          "delta": -0.53
+        },
+        {
+          "name": "光纤",
+          "value": 3.83,
+          "delta": -0.5
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221030",
+    "date": "2026-12-22",
+    "time": "10:30",
+    "createdAt": "2026-12-22 10:30:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "核聚变",
+          "value": 0.85,
+          "delta": 1.09
+        },
+        {
+          "name": "钨",
+          "value": 0.33,
+          "delta": 0.73
+        },
+        {
+          "name": "AI 安全",
+          "value": -3.86,
+          "delta": 0.39
+        },
+        {
+          "name": "北美缺电",
+          "value": 0.19,
+          "delta": 0.34
+        },
+        {
+          "name": "化工",
+          "value": 0.94,
+          "delta": 0.1
+        }
+      ],
+      "down": [
+        {
+          "name": "灵巧手",
+          "value": 1.95,
+          "delta": -1.26
+        },
+        {
+          "name": "固态电池",
+          "value": 1.62,
+          "delta": -1.07
+        },
+        {
+          "name": "3D 打印",
+          "value": 1.04,
+          "delta": -0.78
+        },
+        {
+          "name": "AI-EDA",
+          "value": 2.05,
+          "delta": -0.76
+        },
+        {
+          "name": "MFC",
+          "value": -2.52,
+          "delta": -0.63
+        }
+      ],
+      "baseTime": "10:20"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "白酒",
+          "value": 1.35,
+          "delta": 1.22
+        },
+        {
+          "name": "稀土永磁",
+          "value": 3.77,
+          "delta": 0.83
+        },
+        {
+          "name": "可控核聚变",
+          "value": -2.93,
+          "delta": 0.74
+        },
+        {
+          "name": "减速器",
+          "value": 15.46,
+          "delta": 0.54
+        },
+        {
+          "name": "保险Ⅱ",
+          "value": 0.56,
+          "delta": 0.07
+        }
+      ],
+      "down": [
+        {
+          "name": "CPO概念",
+          "value": -37.54,
+          "delta": -9.9
+        },
+        {
+          "name": "光通信模块",
+          "value": -34.48,
+          "delta": -9.06
+        },
+        {
+          "name": "半导体概念",
+          "value": -52.26,
+          "delta": -9.01
+        },
+        {
+          "name": "机器人概念",
+          "value": -12,
+          "delta": -6
+        },
+        {
+          "name": "光纤概念",
+          "value": -22.32,
+          "delta": -5.92
+        }
+      ],
+      "baseTime": "101801"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "农业",
+          "value": 6.29,
+          "delta": 0.16
+        },
+        {
+          "name": "消费电子",
+          "value": 13.98,
+          "delta": 0.11
+        },
+        {
+          "name": "存储芯片",
+          "value": 9.15,
+          "delta": 0.07
+        },
+        {
+          "name": "科技",
+          "value": 35.52,
+          "delta": 0
+        },
+        {
+          "name": "先进封装",
+          "value": 4.08,
+          "delta": -0.05
+        }
+      ],
+      "down": [
+        {
+          "name": "光通信",
+          "value": 11.1,
+          "delta": -0.67
+        },
+        {
+          "name": "银行",
+          "value": 1.39,
+          "delta": -0.61
+        },
+        {
+          "name": "电力",
+          "value": 9.6,
+          "delta": -0.6
+        },
+        {
+          "name": "证券",
+          "value": 0.7,
+          "delta": -0.46
+        },
+        {
+          "name": "化工",
+          "value": 3.68,
+          "delta": -0.44
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221040",
+    "date": "2026-12-22",
+    "time": "10:40",
+    "createdAt": "2026-12-22 10:40:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "化工",
+          "value": 1.43,
+          "delta": 0.49
+        },
+        {
+          "name": "银行",
+          "value": 0.18,
+          "delta": 0.37
+        },
+        {
+          "name": "游戏",
+          "value": 2.39,
+          "delta": 0.35
+        },
+        {
+          "name": "房地产",
+          "value": -1.92,
+          "delta": 0.35
+        },
+        {
+          "name": "煤炭",
+          "value": -0.34,
+          "delta": 0.32
+        }
+      ],
+      "down": [
+        {
+          "name": "AI 安全",
+          "value": -5.1,
+          "delta": -1.24
+        },
+        {
+          "name": "3D 打印",
+          "value": -0.15,
+          "delta": -1.19
+        },
+        {
+          "name": "MPO",
+          "value": -1.7,
+          "delta": -1.07
+        },
+        {
+          "name": "AI-EDA",
+          "value": 1.02,
+          "delta": -1.03
+        },
+        {
+          "name": "CCL",
+          "value": -2.9,
+          "delta": -1.03
+        }
+      ],
+      "baseTime": "10:30"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "可控核聚变",
+          "value": -1.9,
+          "delta": 2.32
+        },
+        {
+          "name": "油气资源",
+          "value": -0.89,
+          "delta": 0.61
+        },
+        {
+          "name": "海工装备",
+          "value": -4.59,
+          "delta": 0.53
+        },
+        {
+          "name": "飞行汽车(eVTOL)",
+          "value": 2.25,
+          "delta": 0.49
+        },
+        {
+          "name": "白酒",
+          "value": 1.28,
+          "delta": 0.38
+        }
+      ],
+      "down": [
+        {
+          "name": "半导体概念",
+          "value": -64.71,
+          "delta": -13.58
+        },
+        {
+          "name": "机器人概念",
+          "value": -21.47,
+          "delta": -11.1
+        },
+        {
+          "name": "CPO概念",
+          "value": -46.96,
+          "delta": -10.3
+        },
+        {
+          "name": "光通信模块",
+          "value": -42.76,
+          "delta": -8.96
+        },
+        {
+          "name": "存储芯片",
+          "value": -42.44,
+          "delta": -8.01
+        }
+      ],
+      "baseTime": "102701"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "消费电子",
+          "value": 14.1,
+          "delta": 0.23
+        },
+        {
+          "name": "存储芯片",
+          "value": 9.3,
+          "delta": 0.22
+        },
+        {
+          "name": "液冷",
+          "value": 7.23,
+          "delta": 0.03
+        },
+        {
+          "name": "科技",
+          "value": 36.13,
+          "delta": 0
+        },
+        {
+          "name": "玻璃基板",
+          "value": 2.1,
+          "delta": -0.02
+        }
+      ],
+      "down": [
+        {
+          "name": "银行",
+          "value": 1.4,
+          "delta": -0.6
+        },
+        {
+          "name": "电力",
+          "value": 9.69,
+          "delta": -0.52
+        },
+        {
+          "name": "证券",
+          "value": 0.71,
+          "delta": -0.44
+        },
+        {
+          "name": "消费",
+          "value": 10.88,
+          "delta": -0.43
+        },
+        {
+          "name": "贵金属",
+          "value": 0.49,
+          "delta": -0.35
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221050",
+    "date": "2026-12-22",
+    "time": "10:50",
+    "createdAt": "2026-12-22 10:50:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "房地产",
+          "value": -0.75,
+          "delta": 1.17
+        },
+        {
+          "name": "消费",
+          "value": 0.23,
+          "delta": 0.75
+        },
+        {
+          "name": "粮食",
+          "value": 0.13,
+          "delta": 0.57
+        },
+        {
+          "name": "端侧SOC",
+          "value": -0.88,
+          "delta": 0.39
+        },
+        {
+          "name": "AI 应用",
+          "value": -2.57,
+          "delta": 0.39
+        }
+      ],
+      "down": [
+        {
+          "name": "金刚石散热",
+          "value": -2.73,
+          "delta": -0.3
+        },
+        {
+          "name": "煤炭",
+          "value": -0.63,
+          "delta": -0.29
+        },
+        {
+          "name": "AI 医药",
+          "value": -0.27,
+          "delta": -0.22
+        },
+        {
+          "name": "MFC",
+          "value": -3.09,
+          "delta": -0.21
+        },
+        {
+          "name": "液冷",
+          "value": -2.51,
+          "delta": -0.18
+        }
+      ],
+      "baseTime": "10:40"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "银行Ⅱ",
+          "value": -0.73,
+          "delta": 0.61
+        },
+        {
+          "name": "农业种植",
+          "value": 1.07,
+          "delta": 0.45
+        },
+        {
+          "name": "可控核聚变",
+          "value": -1.59,
+          "delta": 0.35
+        },
+        {
+          "name": "白酒",
+          "value": 1.41,
+          "delta": 0.25
+        },
+        {
+          "name": "飞行汽车(eVTOL)",
+          "value": 2.17,
+          "delta": 0.19
+        }
+      ],
+      "down": [
+        {
+          "name": "半导体概念",
+          "value": -75.16,
+          "delta": -16.2
+        },
+        {
+          "name": "CPO概念",
+          "value": -54.55,
+          "delta": -12.5
+        },
+        {
+          "name": "光通信模块",
+          "value": -49.13,
+          "delta": -10.51
+        },
+        {
+          "name": "存储芯片",
+          "value": -49.01,
+          "delta": -10.25
+        },
+        {
+          "name": "机器人概念",
+          "value": -28.23,
+          "delta": -9.65
+        }
+      ],
+      "baseTime": "103601"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "存储芯片",
+          "value": 9.37,
+          "delta": 0.29
+        },
+        {
+          "name": "铜缆高速连接",
+          "value": 1.62,
+          "delta": 0.17
+        },
+        {
+          "name": "先进封装",
+          "value": 4.17,
+          "delta": 0.05
+        },
+        {
+          "name": "科技",
+          "value": 36.24,
+          "delta": 0
+        },
+        {
+          "name": "玻璃基板",
+          "value": 2.1,
+          "delta": -0.02
+        }
+      ],
+      "down": [
+        {
+          "name": "银行",
+          "value": 1.41,
+          "delta": -0.59
+        },
+        {
+          "name": "电力",
+          "value": 9.68,
+          "delta": -0.53
+        },
+        {
+          "name": "消费",
+          "value": 10.87,
+          "delta": -0.44
+        },
+        {
+          "name": "证券",
+          "value": 0.72,
+          "delta": -0.44
+        },
+        {
+          "name": "贵金属",
+          "value": 0.49,
+          "delta": -0.35
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221100",
+    "date": "2026-12-22",
+    "time": "11:00",
+    "createdAt": "2026-12-22 11:00:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "房地产",
+          "value": -0.02,
+          "delta": 0.73
+        },
+        {
+          "name": "AI 安全",
+          "value": -4.19,
+          "delta": 0.69
+        },
+        {
+          "name": "量子科技",
+          "value": -5.08,
+          "delta": 0.67
+        },
+        {
+          "name": "MFC",
+          "value": -2.61,
+          "delta": 0.48
+        },
+        {
+          "name": "核聚变",
+          "value": 0.86,
+          "delta": 0.42
+        }
+      ],
+      "down": [
+        {
+          "name": "MPO",
+          "value": -2.5,
+          "delta": -0.77
+        },
+        {
+          "name": "光通信",
+          "value": -3.28,
+          "delta": -0.63
+        },
+        {
+          "name": "消费",
+          "value": -0.32,
+          "delta": -0.55
+        },
+        {
+          "name": "灵巧手",
+          "value": 1.78,
+          "delta": -0.51
+        },
+        {
+          "name": "游戏",
+          "value": 2,
+          "delta": -0.48
+        }
+      ],
+      "baseTime": "10:50"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "海工装备",
+          "value": -3.8,
+          "delta": 0.56
+        },
+        {
+          "name": "银行Ⅱ",
+          "value": -0.36,
+          "delta": 0.37
+        },
+        {
+          "name": "可控核聚变",
+          "value": -1.26,
+          "delta": 0.33
+        },
+        {
+          "name": "减速器",
+          "value": 14.49,
+          "delta": 0.25
+        },
+        {
+          "name": "农业种植",
+          "value": 1.3,
+          "delta": 0.23
+        }
+      ],
+      "down": [
+        {
+          "name": "CPO概念",
+          "value": -62.43,
+          "delta": -7.88
+        },
+        {
+          "name": "光通信模块",
+          "value": -56.77,
+          "delta": -7.64
+        },
+        {
+          "name": "PCB",
+          "value": -35.84,
+          "delta": -4.57
+        },
+        {
+          "name": "光纤概念",
+          "value": -34.99,
+          "delta": -3.86
+        },
+        {
+          "name": "半导体概念",
+          "value": -78.73,
+          "delta": -3.58
+        }
+      ],
+      "baseTime": "104801"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "存储芯片",
+          "value": 9.46,
+          "delta": 0.38
+        },
+        {
+          "name": "农业",
+          "value": 6.42,
+          "delta": 0.29
+        },
+        {
+          "name": "铜缆高速连接",
+          "value": 1.64,
+          "delta": 0.19
+        },
+        {
+          "name": "先进封装",
+          "value": 4.19,
+          "delta": 0.07
+        },
+        {
+          "name": "科技",
+          "value": 36.43,
+          "delta": 0
+        }
+      ],
+      "down": [
+        {
+          "name": "银行",
+          "value": 1.43,
+          "delta": -0.57
+        },
+        {
+          "name": "电力",
+          "value": 9.66,
+          "delta": -0.55
+        },
+        {
+          "name": "证券",
+          "value": 0.73,
+          "delta": -0.42
+        },
+        {
+          "name": "消费",
+          "value": 10.92,
+          "delta": -0.39
+        },
+        {
+          "name": "贵金属",
+          "value": 0.49,
+          "delta": -0.36
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221110",
+    "date": "2026-12-22",
+    "time": "11:10",
+    "createdAt": "2026-12-22 11:10:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "房地产",
+          "value": 0.49,
+          "delta": 0.51
+        },
+        {
+          "name": "银行",
+          "value": 0.48,
+          "delta": 0.35
+        },
+        {
+          "name": "消费",
+          "value": -0.25,
+          "delta": 0.07
+        },
+        {
+          "name": "特高压",
+          "value": 0.13,
+          "delta": -0.11
+        },
+        {
+          "name": "核聚变",
+          "value": 0.74,
+          "delta": -0.12
+        }
+      ],
+      "down": [
+        {
+          "name": "MPO",
+          "value": -4.04,
+          "delta": -1.54
+        },
+        {
+          "name": "光通信",
+          "value": -4.71,
+          "delta": -1.43
+        },
+        {
+          "name": "钨",
+          "value": -1.55,
+          "delta": -1.4
+        },
+        {
+          "name": "CCL",
+          "value": -4.45,
+          "delta": -1.15
+        },
+        {
+          "name": "3D 打印",
+          "value": -1.67,
+          "delta": -1.14
+        }
+      ],
+      "baseTime": "11:00"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "银行Ⅱ",
+          "value": 1.34,
+          "delta": 1.68
+        },
+        {
+          "name": "跨境支付",
+          "value": -20.59,
+          "delta": 0.46
+        },
+        {
+          "name": "农业种植",
+          "value": 1.45,
+          "delta": 0.09
+        },
+        {
+          "name": "第四代半导体",
+          "value": -0.14,
+          "delta": 0.01
+        },
+        {
+          "name": "保险Ⅱ",
+          "value": 0.75,
+          "delta": 0
+        }
+      ],
+      "down": [
+        {
+          "name": "CPO概念",
+          "value": -76.97,
+          "delta": -17.59
+        },
+        {
+          "name": "光通信模块",
+          "value": -69.98,
+          "delta": -16.2
+        },
+        {
+          "name": "机器人概念",
+          "value": -42.23,
+          "delta": -11.22
+        },
+        {
+          "name": "半导体概念",
+          "value": -89.25,
+          "delta": -10.9
+        },
+        {
+          "name": "光纤概念",
+          "value": -43.85,
+          "delta": -10.3
+        }
+      ],
+      "baseTime": "105701"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "半导体",
+          "value": 31.22,
+          "delta": 0.73
+        },
+        {
+          "name": "存储芯片",
+          "value": 9.58,
+          "delta": 0.5
+        },
+        {
+          "name": "光通信",
+          "value": 12.2,
+          "delta": 0.42
+        },
+        {
+          "name": "消费电子",
+          "value": 14.12,
+          "delta": 0.25
+        },
+        {
+          "name": "铜缆高速连接",
+          "value": 1.66,
+          "delta": 0.22
+        }
+      ],
+      "down": [
+        {
+          "name": "银行",
+          "value": 1.47,
+          "delta": -0.53
+        },
+        {
+          "name": "电力",
+          "value": 9.69,
+          "delta": -0.52
+        },
+        {
+          "name": "消费",
+          "value": 10.87,
+          "delta": -0.44
+        },
+        {
+          "name": "证券",
+          "value": 0.74,
+          "delta": -0.41
+        },
+        {
+          "name": "贵金属",
+          "value": 0.49,
+          "delta": -0.36
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221120",
+    "date": "2026-12-22",
+    "time": "11:20",
+    "createdAt": "2026-12-22 11:20:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "房地产",
+          "value": 2.34,
+          "delta": 1.85
+        },
+        {
+          "name": "消费",
+          "value": 0.05,
+          "delta": 0.3
+        },
+        {
+          "name": "粮食",
+          "value": -0.02,
+          "delta": 0.15
+        },
+        {
+          "name": "灵巧手",
+          "value": 1.06,
+          "delta": 0.14
+        },
+        {
+          "name": "贵金属",
+          "value": -0.71,
+          "delta": 0.1
+        }
+      ],
+      "down": [
+        {
+          "name": "AI电源",
+          "value": -6.57,
+          "delta": -0.62
+        },
+        {
+          "name": "半导体",
+          "value": -2.27,
+          "delta": -0.61
+        },
+        {
+          "name": "端侧SOC",
+          "value": -2.43,
+          "delta": -0.61
+        },
+        {
+          "name": "磷化铟",
+          "value": -4.18,
+          "delta": -0.56
+        },
+        {
+          "name": "光刻胶",
+          "value": -1.94,
+          "delta": -0.54
+        }
+      ],
+      "baseTime": "11:10"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "银行Ⅱ",
+          "value": 2.25,
+          "delta": 1.86
+        },
+        {
+          "name": "跨境支付",
+          "value": -20.6,
+          "delta": 0.42
+        },
+        {
+          "name": "白酒",
+          "value": 1.69,
+          "delta": 0.27
+        },
+        {
+          "name": "农业种植",
+          "value": 1.65,
+          "delta": 0.21
+        },
+        {
+          "name": "保险Ⅱ",
+          "value": 0.91,
+          "delta": 0.17
+        }
+      ],
+      "down": [
+        {
+          "name": "半导体概念",
+          "value": -101.28,
+          "delta": -16.66
+        },
+        {
+          "name": "CPO概念",
+          "value": -86.62,
+          "delta": -13.67
+        },
+        {
+          "name": "光通信模块",
+          "value": -79.3,
+          "delta": -12.62
+        },
+        {
+          "name": "机器人概念",
+          "value": -50.26,
+          "delta": -12.27
+        },
+        {
+          "name": "存储芯片",
+          "value": -63.9,
+          "delta": -9.42
+        }
+      ],
+      "baseTime": "110601"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "半导体",
+          "value": 31.3,
+          "delta": 0.8
+        },
+        {
+          "name": "光通信",
+          "value": 12.55,
+          "delta": 0.77
+        },
+        {
+          "name": "固态电池",
+          "value": 5.54,
+          "delta": 0.63
+        },
+        {
+          "name": "存储芯片",
+          "value": 9.68,
+          "delta": 0.6
+        },
+        {
+          "name": "pcb",
+          "value": 6.1,
+          "delta": 0.37
+        }
+      ],
+      "down": [
+        {
+          "name": "消费",
+          "value": 10.79,
+          "delta": -0.52
+        },
+        {
+          "name": "电力",
+          "value": 9.7,
+          "delta": -0.51
+        },
+        {
+          "name": "银行",
+          "value": 1.49,
+          "delta": -0.51
+        },
+        {
+          "name": "证券",
+          "value": 0.78,
+          "delta": -0.38
+        },
+        {
+          "name": "贵金属",
+          "value": 0.48,
+          "delta": -0.36
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221300",
+    "date": "2026-12-22",
+    "time": "13:00",
+    "createdAt": "2026-12-22 13:00:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "房地产",
+          "value": 2.98,
+          "delta": 0.64
+        },
+        {
+          "name": "固态电池",
+          "value": 0.95,
+          "delta": 0.49
+        },
+        {
+          "name": "3D 打印",
+          "value": -1.43,
+          "delta": 0.35
+        },
+        {
+          "name": "cpu",
+          "value": -1.39,
+          "delta": 0.34
+        },
+        {
+          "name": "灵巧手",
+          "value": 1.33,
+          "delta": 0.27
+        }
+      ],
+      "down": [
+        {
+          "name": "AI电源",
+          "value": -6.91,
+          "delta": -0.34
+        },
+        {
+          "name": "商业航天",
+          "value": -1.79,
+          "delta": -0.24
+        },
+        {
+          "name": "核聚变",
+          "value": 0.04,
+          "delta": -0.23
+        },
+        {
+          "name": "钨",
+          "value": -1.89,
+          "delta": -0.22
+        },
+        {
+          "name": "pcb",
+          "value": -3.91,
+          "delta": -0.19
+        }
+      ],
+      "baseTime": "11:20"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "减速器",
+          "value": 12.68,
+          "delta": 0
+        },
+        {
+          "name": "稀土永磁",
+          "value": 3.65,
+          "delta": 0
+        },
+        {
+          "name": "农业种植",
+          "value": 2.28,
+          "delta": 0
+        },
+        {
+          "name": "白酒",
+          "value": 1.58,
+          "delta": 0
+        },
+        {
+          "name": "飞行汽车(eVTOL)",
+          "value": 1.39,
+          "delta": 0
+        }
+      ],
+      "down": [
+        {
+          "name": "减速器",
+          "value": 12.68,
+          "delta": 0
+        },
+        {
+          "name": "稀土永磁",
+          "value": 3.65,
+          "delta": 0
+        },
+        {
+          "name": "农业种植",
+          "value": 2.28,
+          "delta": 0
+        },
+        {
+          "name": "白酒",
+          "value": 1.58,
+          "delta": 0
+        },
+        {
+          "name": "飞行汽车(eVTOL)",
+          "value": 1.39,
+          "delta": 0
+        }
+      ],
+      "baseTime": "124803"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "半导体",
+          "value": 31.51,
+          "delta": 1.01
+        },
+        {
+          "name": "光通信",
+          "value": 12.77,
+          "delta": 0.99
+        },
+        {
+          "name": "存储芯片",
+          "value": 9.83,
+          "delta": 0.75
+        },
+        {
+          "name": "固态电池",
+          "value": 5.56,
+          "delta": 0.66
+        },
+        {
+          "name": "pcb",
+          "value": 6.21,
+          "delta": 0.48
+        }
+      ],
+      "down": [
+        {
+          "name": "消费",
+          "value": 10.69,
+          "delta": -0.62
+        },
+        {
+          "name": "电力",
+          "value": 9.7,
+          "delta": -0.5
+        },
+        {
+          "name": "银行",
+          "value": 1.51,
+          "delta": -0.49
+        },
+        {
+          "name": "贵金属",
+          "value": 0.48,
+          "delta": -0.37
+        },
+        {
+          "name": "证券",
+          "value": 0.8,
+          "delta": -0.35
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221310",
+    "date": "2026-12-22",
+    "time": "13:10",
+    "createdAt": "2026-12-22 13:10:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "智能驾驶",
+          "value": 0.42,
+          "delta": 0.39
+        },
+        {
+          "name": "煤炭",
+          "value": -0.59,
+          "delta": 0.29
+        },
+        {
+          "name": "银行",
+          "value": 0.48,
+          "delta": 0.09
+        },
+        {
+          "name": "房地产",
+          "value": 2.91,
+          "delta": -0.07
+        },
+        {
+          "name": "3D 打印",
+          "value": -1.54,
+          "delta": -0.11
+        }
+      ],
+      "down": [
+        {
+          "name": "光通信",
+          "value": -6.67,
+          "delta": -1.68
+        },
+        {
+          "name": "CCL",
+          "value": -6.37,
+          "delta": -1.55
+        },
+        {
+          "name": "MFC",
+          "value": -5.23,
+          "delta": -1.51
+        },
+        {
+          "name": "pcb",
+          "value": -5.4,
+          "delta": -1.49
+        },
+        {
+          "name": "光纤",
+          "value": -5.04,
+          "delta": -1.43
+        }
+      ],
+      "baseTime": "11:30"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "稀土永磁",
+          "value": 5.67,
+          "delta": 2.03
+        },
+        {
+          "name": "银行Ⅱ",
+          "value": 3.59,
+          "delta": 0.71
+        },
+        {
+          "name": "农业种植",
+          "value": 2.54,
+          "delta": 0.26
+        },
+        {
+          "name": "保险Ⅱ",
+          "value": 0.98,
+          "delta": -0.03
+        },
+        {
+          "name": "白酒",
+          "value": 1.54,
+          "delta": -0.04
+        }
+      ],
+      "down": [
+        {
+          "name": "半导体概念",
+          "value": -130.56,
+          "delta": -19
+        },
+        {
+          "name": "CPO概念",
+          "value": -111.49,
+          "delta": -16.61
+        },
+        {
+          "name": "光通信模块",
+          "value": -102.14,
+          "delta": -14.53
+        },
+        {
+          "name": "机器人概念",
+          "value": -71.57,
+          "delta": -14.21
+        },
+        {
+          "name": "PCB",
+          "value": -66.28,
+          "delta": -11.4
+        }
+      ],
+      "baseTime": "125703"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "科技",
+          "value": 28.14,
+          "delta": 0
+        },
+        {
+          "name": "MLCC",
+          "value": 1.46,
+          "delta": -0.05
+        },
+        {
+          "name": "铜缆高速连接",
+          "value": 1.35,
+          "delta": -0.09
+        },
+        {
+          "name": "房地产",
+          "value": 0.63,
+          "delta": -0.1
+        },
+        {
+          "name": "煤炭",
+          "value": 0.44,
+          "delta": -0.22
+        }
+      ],
+      "down": [
+        {
+          "name": "医药",
+          "value": 0,
+          "delta": -13.77
+        },
+        {
+          "name": "传媒",
+          "value": 0,
+          "delta": -12.44
+        },
+        {
+          "name": "国产算力",
+          "value": 17.09,
+          "delta": -11.48
+        },
+        {
+          "name": "消费",
+          "value": 0,
+          "delta": -11.3
+        },
+        {
+          "name": "半导体",
+          "value": 21.55,
+          "delta": -8.95
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221320",
+    "date": "2026-12-22",
+    "time": "13:20",
+    "createdAt": "2026-12-22 13:20:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "华为",
+          "value": -3.7,
+          "delta": 1.92
+        },
+        {
+          "name": "灵巧手",
+          "value": 2.82,
+          "delta": 1.65
+        },
+        {
+          "name": "国产超节点",
+          "value": -1.77,
+          "delta": 1.2
+        },
+        {
+          "name": "DS上市",
+          "value": -2.96,
+          "delta": 1.13
+        },
+        {
+          "name": "物理AI",
+          "value": 1.19,
+          "delta": 1.12
+        }
+      ],
+      "down": [
+        {
+          "name": "光通信",
+          "value": -7.18,
+          "delta": -0.51
+        },
+        {
+          "name": "医药",
+          "value": -1.49,
+          "delta": -0.25
+        },
+        {
+          "name": "粮食",
+          "value": -0.3,
+          "delta": -0.16
+        },
+        {
+          "name": "MPO",
+          "value": -5.84,
+          "delta": -0.1
+        },
+        {
+          "name": "银行",
+          "value": 0.4,
+          "delta": -0.08
+        }
+      ],
+      "baseTime": "13:10"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "华为昇腾",
+          "value": -47.3,
+          "delta": 1.28
+        },
+        {
+          "name": "稀土永磁",
+          "value": 6.37,
+          "delta": 0.75
+        },
+        {
+          "name": "银行Ⅱ",
+          "value": 4,
+          "delta": 0.6
+        },
+        {
+          "name": "白酒",
+          "value": 1.69,
+          "delta": 0.12
+        },
+        {
+          "name": "农业种植",
+          "value": 2.54,
+          "delta": 0.04
+        }
+      ],
+      "down": [
+        {
+          "name": "CPO概念",
+          "value": -123.57,
+          "delta": -16.17
+        },
+        {
+          "name": "光通信模块",
+          "value": -113.8,
+          "delta": -15.29
+        },
+        {
+          "name": "半导体概念",
+          "value": -138.59,
+          "delta": -14.87
+        },
+        {
+          "name": "机器人概念",
+          "value": -77.04,
+          "delta": -10.19
+        },
+        {
+          "name": "光纤概念",
+          "value": -73.53,
+          "delta": -9.35
+        }
+      ],
+      "baseTime": "130603"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "光通信",
+          "value": 13.32,
+          "delta": 1.54
+        },
+        {
+          "name": "pcb",
+          "value": 6.55,
+          "delta": 0.82
+        },
+        {
+          "name": "光纤",
+          "value": 4.74,
+          "delta": 0.4
+        },
+        {
+          "name": "玻璃基板",
+          "value": 2.31,
+          "delta": 0.19
+        },
+        {
+          "name": "MLCC",
+          "value": 1.58,
+          "delta": 0.08
+        }
+      ],
+      "down": [
+        {
+          "name": "消费",
+          "value": 10.6,
+          "delta": -0.7
+        },
+        {
+          "name": "电力",
+          "value": 9.71,
+          "delta": -0.5
+        },
+        {
+          "name": "传媒",
+          "value": 12.03,
+          "delta": -0.42
+        },
+        {
+          "name": "医药",
+          "value": 13.37,
+          "delta": -0.4
+        },
+        {
+          "name": "银行",
+          "value": 1.62,
+          "delta": -0.38
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221330",
+    "date": "2026-12-22",
+    "time": "13:30",
+    "createdAt": "2026-12-22 13:30:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "AI 安全",
+          "value": -3.91,
+          "delta": 1.05
+        },
+        {
+          "name": "3D 打印",
+          "value": 0.08,
+          "delta": 0.84
+        },
+        {
+          "name": "粮食",
+          "value": 0.47,
+          "delta": 0.77
+        },
+        {
+          "name": "核聚变",
+          "value": 0.24,
+          "delta": 0.61
+        },
+        {
+          "name": "MPO",
+          "value": -5.23,
+          "delta": 0.61
+        }
+      ],
+      "down": [
+        {
+          "name": "房地产",
+          "value": 2.98,
+          "delta": -0.68
+        },
+        {
+          "name": "消费",
+          "value": -0.12,
+          "delta": -0.24
+        },
+        {
+          "name": "医药",
+          "value": -1.67,
+          "delta": -0.18
+        },
+        {
+          "name": "AI电源",
+          "value": -6.75,
+          "delta": -0.09
+        },
+        {
+          "name": "灵巧手",
+          "value": 2.74,
+          "delta": -0.08
+        }
+      ],
+      "baseTime": "13:20"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "稀土永磁",
+          "value": 7.31,
+          "delta": 0.94
+        },
+        {
+          "name": "跨境支付",
+          "value": -21.58,
+          "delta": 0.86
+        },
+        {
+          "name": "半导体概念",
+          "value": -137.83,
+          "delta": 0.75
+        },
+        {
+          "name": "华为欧拉",
+          "value": -11.42,
+          "delta": 0.62
+        },
+        {
+          "name": "存储芯片",
+          "value": -82.65,
+          "delta": 0.61
+        }
+      ],
+      "down": [
+        {
+          "name": "CPO概念",
+          "value": -133.98,
+          "delta": -10.4
+        },
+        {
+          "name": "光通信模块",
+          "value": -121.3,
+          "delta": -7.5
+        },
+        {
+          "name": "光纤概念",
+          "value": -78.17,
+          "delta": -4.64
+        },
+        {
+          "name": "PCB",
+          "value": -75.41,
+          "delta": -3.2
+        },
+        {
+          "name": "智能驾驶",
+          "value": -61.79,
+          "delta": -1.84
+        }
+      ],
+      "baseTime": "131803"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "银行",
+          "value": 1.62,
+          "delta": -0.38
+        },
+        {
+          "name": "MLCC",
+          "value": 1.51,
+          "delta": 0
+        },
+        {
+          "name": "科技",
+          "value": 29.19,
+          "delta": 0
+        },
+        {
+          "name": "铜缆高速连接",
+          "value": 1.43,
+          "delta": -0.01
+        },
+        {
+          "name": "pcb",
+          "value": 5.62,
+          "delta": -0.11
+        }
+      ],
+      "down": [
+        {
+          "name": "医药",
+          "value": 0,
+          "delta": -13.77
+        },
+        {
+          "name": "传媒",
+          "value": 0,
+          "delta": -12.44
+        },
+        {
+          "name": "消费",
+          "value": 0,
+          "delta": -11.3
+        },
+        {
+          "name": "国产算力",
+          "value": 17.49,
+          "delta": -11.08
+        },
+        {
+          "name": "半导体",
+          "value": 22.05,
+          "delta": -8.44
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221340",
+    "date": "2026-12-22",
+    "time": "13:40",
+    "createdAt": "2026-12-22 13:40:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "灵巧手",
+          "value": 3.6,
+          "delta": 0.86
+        },
+        {
+          "name": "3D 打印",
+          "value": 0.78,
+          "delta": 0.7
+        },
+        {
+          "name": "物理AI",
+          "value": 1.98,
+          "delta": 0.66
+        },
+        {
+          "name": "太空算力",
+          "value": -1.87,
+          "delta": 0.57
+        },
+        {
+          "name": "商业航天",
+          "value": -1.59,
+          "delta": 0.47
+        }
+      ],
+      "down": [
+        {
+          "name": "cpu",
+          "value": -1.49,
+          "delta": -0.61
+        },
+        {
+          "name": "半导体",
+          "value": -2.9,
+          "delta": -0.6
+        },
+        {
+          "name": "AI-EDA",
+          "value": 0.17,
+          "delta": -0.49
+        },
+        {
+          "name": "先进封装",
+          "value": -3.3,
+          "delta": -0.44
+        },
+        {
+          "name": "MPO",
+          "value": -5.58,
+          "delta": -0.35
+        }
+      ],
+      "baseTime": "13:30"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "机器人概念",
+          "value": -70.86,
+          "delta": 6.74
+        },
+        {
+          "name": "减速器",
+          "value": 17.04,
+          "delta": 4.87
+        },
+        {
+          "name": "人形机器人",
+          "value": -21.88,
+          "delta": 4.61
+        },
+        {
+          "name": "军工",
+          "value": -38.56,
+          "delta": 4.28
+        },
+        {
+          "name": "华为昇腾",
+          "value": -44.56,
+          "delta": 3.98
+        }
+      ],
+      "down": [
+        {
+          "name": "CPO概念",
+          "value": -137.88,
+          "delta": -6.21
+        },
+        {
+          "name": "光通信模块",
+          "value": -125.15,
+          "delta": -5.92
+        },
+        {
+          "name": "光纤概念",
+          "value": -81.09,
+          "delta": -4.41
+        },
+        {
+          "name": "PCB",
+          "value": -77.06,
+          "delta": -2.55
+        },
+        {
+          "name": "智能驾驶",
+          "value": -61.69,
+          "delta": -0.59
+        }
+      ],
+      "baseTime": "132703"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "煤炭",
+          "value": 0.46,
+          "delta": -0.2
+        },
+        {
+          "name": "证券",
+          "value": 0.84,
+          "delta": -0.32
+        },
+        {
+          "name": "贵金属",
+          "value": 0.5,
+          "delta": -0.35
+        },
+        {
+          "name": "pcb",
+          "value": 5.98,
+          "delta": 0.25
+        },
+        {
+          "name": "铜缆高速连接",
+          "value": 1.59,
+          "delta": 0.14
+        }
+      ],
+      "down": [
+        {
+          "name": "传媒",
+          "value": 0,
+          "delta": -12.44
+        },
+        {
+          "name": "消费",
+          "value": 0,
+          "delta": -11.3
+        },
+        {
+          "name": "国产算力",
+          "value": 19.77,
+          "delta": -8.81
+        },
+        {
+          "name": "医药",
+          "value": 7.25,
+          "delta": -6.52
+        },
+        {
+          "name": "农业",
+          "value": 0,
+          "delta": -6.13
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221350",
+    "date": "2026-12-22",
+    "time": "13:50",
+    "createdAt": "2026-12-22 13:50:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "AI 应用",
+          "value": -2.18,
+          "delta": 0.65
+        },
+        {
+          "name": "房地产",
+          "value": 3.38,
+          "delta": 0.64
+        },
+        {
+          "name": "光刻机",
+          "value": -2.6,
+          "delta": 0.62
+        },
+        {
+          "name": "AI 安全",
+          "value": -3.43,
+          "delta": 0.47
+        },
+        {
+          "name": "特高压",
+          "value": 0.13,
+          "delta": 0.28
+        }
+      ],
+      "down": [
+        {
+          "name": "光通信",
+          "value": -8.38,
+          "delta": -1.09
+        },
+        {
+          "name": "MPO",
+          "value": -6.46,
+          "delta": -0.88
+        },
+        {
+          "name": "灵巧手",
+          "value": 2.81,
+          "delta": -0.79
+        },
+        {
+          "name": "pcb",
+          "value": -5.98,
+          "delta": -0.78
+        },
+        {
+          "name": "CCL",
+          "value": -6.58,
+          "delta": -0.77
+        }
+      ],
+      "baseTime": "13:40"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "华为昇腾",
+          "value": -42.96,
+          "delta": 2.22
+        },
+        {
+          "name": "机器人概念",
+          "value": -71.1,
+          "delta": 2.06
+        },
+        {
+          "name": "银行Ⅱ",
+          "value": 6.11,
+          "delta": 1.62
+        },
+        {
+          "name": "减速器",
+          "value": 17.56,
+          "delta": 1.3
+        },
+        {
+          "name": "跨境支付",
+          "value": -19.81,
+          "delta": 1.26
+        }
+      ],
+      "down": [
+        {
+          "name": "CPO概念",
+          "value": -146.31,
+          "delta": -9.78
+        },
+        {
+          "name": "光通信模块",
+          "value": -132.65,
+          "delta": -8.92
+        },
+        {
+          "name": "光纤概念",
+          "value": -86.77,
+          "delta": -6.87
+        },
+        {
+          "name": "PCB",
+          "value": -81.97,
+          "delta": -5.46
+        },
+        {
+          "name": "半导体概念",
+          "value": -141.58,
+          "delta": -3.7
+        }
+      ],
+      "baseTime": "133603"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "光通信",
+          "value": 13.9,
+          "delta": 2.12
+        },
+        {
+          "name": "pcb",
+          "value": 6.76,
+          "delta": 1.03
+        },
+        {
+          "name": "存储芯片",
+          "value": 10.04,
+          "delta": 0.96
+        },
+        {
+          "name": "消费电子",
+          "value": 14.44,
+          "delta": 0.57
+        },
+        {
+          "name": "光纤",
+          "value": 4.9,
+          "delta": 0.56
+        }
+      ],
+      "down": [
+        {
+          "name": "消费",
+          "value": 10.34,
+          "delta": -0.96
+        },
+        {
+          "name": "电力",
+          "value": 9.55,
+          "delta": -0.66
+        },
+        {
+          "name": "医药",
+          "value": 13.22,
+          "delta": -0.55
+        },
+        {
+          "name": "传媒",
+          "value": 11.9,
+          "delta": -0.54
+        },
+        {
+          "name": "商业航天",
+          "value": 12.92,
+          "delta": -0.38
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221400",
+    "date": "2026-12-22",
+    "time": "14:00",
+    "createdAt": "2026-12-22 14:00:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "医药",
+          "value": -0.34,
+          "delta": 1.17
+        },
+        {
+          "name": "光刻机",
+          "value": -2.18,
+          "delta": 0.42
+        },
+        {
+          "name": "AI-EDA",
+          "value": 0.4,
+          "delta": 0.3
+        },
+        {
+          "name": "AI 医药",
+          "value": -0.84,
+          "delta": 0.29
+        },
+        {
+          "name": "量子科技",
+          "value": -6.89,
+          "delta": 0.25
+        }
+      ],
+      "down": [
+        {
+          "name": "灵巧手",
+          "value": 2.47,
+          "delta": -0.34
+        },
+        {
+          "name": "MFC",
+          "value": -5.2,
+          "delta": -0.23
+        },
+        {
+          "name": "电子布",
+          "value": -4.18,
+          "delta": -0.22
+        },
+        {
+          "name": "3D 打印",
+          "value": 0.17,
+          "delta": -0.21
+        },
+        {
+          "name": "房地产",
+          "value": 3.18,
+          "delta": -0.2
+        }
+      ],
+      "baseTime": "13:50"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "银行Ⅱ",
+          "value": 6.83,
+          "delta": 1.13
+        },
+        {
+          "name": "华为昇腾",
+          "value": -42.36,
+          "delta": 1.05
+        },
+        {
+          "name": "跨境支付",
+          "value": -19.19,
+          "delta": 0.95
+        },
+        {
+          "name": "白酒",
+          "value": 2.08,
+          "delta": 0.7
+        },
+        {
+          "name": "减速器",
+          "value": 18.12,
+          "delta": 0.69
+        }
+      ],
+      "down": [
+        {
+          "name": "CPO概念",
+          "value": -155.59,
+          "delta": -11.77
+        },
+        {
+          "name": "光通信模块",
+          "value": -140.83,
+          "delta": -10.56
+        },
+        {
+          "name": "半导体概念",
+          "value": -148.26,
+          "delta": -8.1
+        },
+        {
+          "name": "PCB",
+          "value": -88.24,
+          "delta": -7.82
+        },
+        {
+          "name": "光纤概念",
+          "value": -92.67,
+          "delta": -7.77
+        }
+      ],
+      "baseTime": "134503"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "光通信",
+          "value": 13.93,
+          "delta": 2.15
+        },
+        {
+          "name": "pcb",
+          "value": 6.79,
+          "delta": 1.06
+        },
+        {
+          "name": "光纤",
+          "value": 4.92,
+          "delta": 0.58
+        },
+        {
+          "name": "消费电子",
+          "value": 14.44,
+          "delta": 0.57
+        },
+        {
+          "name": "MLCC",
+          "value": 1.62,
+          "delta": 0.12
+        }
+      ],
+      "down": [
+        {
+          "name": "消费",
+          "value": 10.36,
+          "delta": -0.95
+        },
+        {
+          "name": "电力",
+          "value": 9.51,
+          "delta": -0.7
+        },
+        {
+          "name": "医药",
+          "value": 13.2,
+          "delta": -0.58
+        },
+        {
+          "name": "传媒",
+          "value": 11.92,
+          "delta": -0.53
+        },
+        {
+          "name": "商业航天",
+          "value": 12.86,
+          "delta": -0.44
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221410",
+    "date": "2026-12-22",
+    "time": "14:10",
+    "createdAt": "2026-12-22 14:10:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "MPO",
+          "value": -6.21,
+          "delta": 0.29
+        },
+        {
+          "name": "固态电池",
+          "value": 0.47,
+          "delta": 0.25
+        },
+        {
+          "name": "磷化铟",
+          "value": -5.07,
+          "delta": 0.21
+        },
+        {
+          "name": "消费",
+          "value": 0.12,
+          "delta": 0.19
+        },
+        {
+          "name": "贵金属",
+          "value": -0.77,
+          "delta": 0.19
+        }
+      ],
+      "down": [
+        {
+          "name": "灵巧手",
+          "value": 1.85,
+          "delta": -0.62
+        },
+        {
+          "name": "MFC",
+          "value": -5.55,
+          "delta": -0.35
+        },
+        {
+          "name": "物理AI",
+          "value": 1.01,
+          "delta": -0.31
+        },
+        {
+          "name": "光刻机",
+          "value": -2.41,
+          "delta": -0.23
+        },
+        {
+          "name": "医药",
+          "value": -0.53,
+          "delta": -0.19
+        }
+      ],
+      "baseTime": "14:00"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "稀土永磁",
+          "value": 9.89,
+          "delta": 1.47
+        },
+        {
+          "name": "银行Ⅱ",
+          "value": 7.93,
+          "delta": 1.09
+        },
+        {
+          "name": "华为昇腾",
+          "value": -41.58,
+          "delta": 0.78
+        },
+        {
+          "name": "军工",
+          "value": -37.09,
+          "delta": 0.52
+        },
+        {
+          "name": "航天航空",
+          "value": -2.52,
+          "delta": 0.31
+        }
+      ],
+      "down": [
+        {
+          "name": "CPO概念",
+          "value": -160.97,
+          "delta": -5.38
+        },
+        {
+          "name": "光通信模块",
+          "value": -145.83,
+          "delta": -5
+        },
+        {
+          "name": "PCB",
+          "value": -92.03,
+          "delta": -3.79
+        },
+        {
+          "name": "半导体概念",
+          "value": -152.02,
+          "delta": -3.76
+        },
+        {
+          "name": "光纤概念",
+          "value": -96.1,
+          "delta": -3.44
+        }
+      ],
+      "baseTime": "135703"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "pcb",
+          "value": 6.84,
+          "delta": 1.11
+        },
+        {
+          "name": "煤炭",
+          "value": 0.48,
+          "delta": -0.18
+        },
+        {
+          "name": "银行",
+          "value": 1.75,
+          "delta": -0.25
+        },
+        {
+          "name": "光通信",
+          "value": 14,
+          "delta": 2.22
+        },
+        {
+          "name": "国产算力",
+          "value": 29.9,
+          "delta": 1.33
+        }
+      ],
+      "down": [
+        {
+          "name": "消费",
+          "value": 10.34,
+          "delta": -0.96
+        },
+        {
+          "name": "电力",
+          "value": 9.49,
+          "delta": -0.72
+        },
+        {
+          "name": "医药",
+          "value": 13.17,
+          "delta": -0.6
+        },
+        {
+          "name": "传媒",
+          "value": 11.9,
+          "delta": -0.54
+        },
+        {
+          "name": "商业航天",
+          "value": 12.82,
+          "delta": -0.48
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221420",
+    "date": "2026-12-22",
+    "time": "14:20",
+    "createdAt": "2026-12-22 14:20:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "AI-EDA",
+          "value": 1.37,
+          "delta": 1.14
+        },
+        {
+          "name": "MFC",
+          "value": -5.06,
+          "delta": 0.49
+        },
+        {
+          "name": "固态电池",
+          "value": 0.78,
+          "delta": 0.31
+        },
+        {
+          "name": "证券",
+          "value": -0.29,
+          "delta": 0.27
+        },
+        {
+          "name": "智能驾驶",
+          "value": 1.36,
+          "delta": 0.26
+        }
+      ],
+      "down": [
+        {
+          "name": "国产超节点",
+          "value": -2.25,
+          "delta": -0.3
+        },
+        {
+          "name": "PPE树脂",
+          "value": -3.21,
+          "delta": -0.26
+        },
+        {
+          "name": "AI 剧",
+          "value": -3.49,
+          "delta": -0.26
+        },
+        {
+          "name": "半导体",
+          "value": -3.46,
+          "delta": -0.25
+        },
+        {
+          "name": "CCL",
+          "value": -6.86,
+          "delta": -0.23
+        }
+      ],
+      "baseTime": "14:10"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "白酒",
+          "value": 3.77,
+          "delta": 1.64
+        },
+        {
+          "name": "绿色电力",
+          "value": -7.66,
+          "delta": 0.89
+        },
+        {
+          "name": "银行Ⅱ",
+          "value": 8.27,
+          "delta": 0.4
+        },
+        {
+          "name": "农业种植",
+          "value": 3.6,
+          "delta": 0.34
+        },
+        {
+          "name": "航天航空",
+          "value": -2.45,
+          "delta": 0.16
+        }
+      ],
+      "down": [
+        {
+          "name": "CPO概念",
+          "value": -167.96,
+          "delta": -8.8
+        },
+        {
+          "name": "半导体概念",
+          "value": -158.97,
+          "delta": -8.34
+        },
+        {
+          "name": "光通信模块",
+          "value": -152.19,
+          "delta": -8.1
+        },
+        {
+          "name": "PCB",
+          "value": -97.37,
+          "delta": -6.61
+        },
+        {
+          "name": "光纤概念",
+          "value": -100.74,
+          "delta": -5.7
+        }
+      ],
+      "baseTime": "140604"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "光通信",
+          "value": 14,
+          "delta": 2.23
+        },
+        {
+          "name": "pcb",
+          "value": 6.88,
+          "delta": 1.15
+        },
+        {
+          "name": "存储芯片",
+          "value": 10.08,
+          "delta": 1
+        },
+        {
+          "name": "光纤",
+          "value": 4.97,
+          "delta": 0.64
+        },
+        {
+          "name": "固态电池",
+          "value": 5.47,
+          "delta": 0.56
+        }
+      ],
+      "down": [
+        {
+          "name": "消费",
+          "value": 10.32,
+          "delta": -0.99
+        },
+        {
+          "name": "电力",
+          "value": 9.46,
+          "delta": -0.75
+        },
+        {
+          "name": "传媒",
+          "value": 11.8,
+          "delta": -0.65
+        },
+        {
+          "name": "医药",
+          "value": 13.13,
+          "delta": -0.64
+        },
+        {
+          "name": "商业航天",
+          "value": 12.73,
+          "delta": -0.57
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221430",
+    "date": "2026-12-22",
+    "time": "14:30",
+    "createdAt": "2026-12-22 14:30:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "AI-EDA",
+          "value": 2.72,
+          "delta": 1.35
+        },
+        {
+          "name": "光刻机",
+          "value": -1.01,
+          "delta": 1.17
+        },
+        {
+          "name": "光刻胶",
+          "value": -1.68,
+          "delta": 0.3
+        },
+        {
+          "name": "量子科技",
+          "value": -6.36,
+          "delta": 0.26
+        },
+        {
+          "name": "染料",
+          "value": -0.7,
+          "delta": 0.15
+        }
+      ],
+      "down": [
+        {
+          "name": "cpu",
+          "value": -2.01,
+          "delta": -0.38
+        },
+        {
+          "name": "固态电池",
+          "value": 0.43,
+          "delta": -0.35
+        },
+        {
+          "name": "灵巧手",
+          "value": 1.86,
+          "delta": -0.23
+        },
+        {
+          "name": "粮食",
+          "value": 0.1,
+          "delta": -0.19
+        },
+        {
+          "name": "存储",
+          "value": -4.4,
+          "delta": -0.18
+        }
+      ],
+      "baseTime": "14:20"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "光刻机",
+          "value": -15.03,
+          "delta": 0.74
+        },
+        {
+          "name": "白酒",
+          "value": 4.44,
+          "delta": 0.67
+        },
+        {
+          "name": "跨境支付",
+          "value": -18.54,
+          "delta": 0.27
+        },
+        {
+          "name": "创新药",
+          "value": -10.9,
+          "delta": 0.21
+        },
+        {
+          "name": "汽车整车",
+          "value": -5.12,
+          "delta": 0.19
+        }
+      ],
+      "down": [
+        {
+          "name": "光通信模块",
+          "value": -156.51,
+          "delta": -4.32
+        },
+        {
+          "name": "CPO概念",
+          "value": -172.25,
+          "delta": -4.29
+        },
+        {
+          "name": "半导体概念",
+          "value": -162.64,
+          "delta": -3.67
+        },
+        {
+          "name": "PCB",
+          "value": -100.59,
+          "delta": -3.22
+        },
+        {
+          "name": "先进封装",
+          "value": -61.2,
+          "delta": -2.32
+        }
+      ],
+      "baseTime": "141804"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "煤炭",
+          "value": 0.51,
+          "delta": -0.15
+        },
+        {
+          "name": "银行",
+          "value": 1.82,
+          "delta": -0.17
+        },
+        {
+          "name": "化工",
+          "value": 3.92,
+          "delta": -0.2
+        },
+        {
+          "name": "汽车整车",
+          "value": 0.51,
+          "delta": -0.21
+        },
+        {
+          "name": "证券",
+          "value": 0.86,
+          "delta": -0.29
+        }
+      ],
+      "down": [
+        {
+          "name": "消费",
+          "value": 10.37,
+          "delta": -0.93
+        },
+        {
+          "name": "电力",
+          "value": 9.46,
+          "delta": -0.75
+        },
+        {
+          "name": "传媒",
+          "value": 11.74,
+          "delta": -0.7
+        },
+        {
+          "name": "医药",
+          "value": 13.13,
+          "delta": -0.65
+        },
+        {
+          "name": "商业航天",
+          "value": 12.71,
+          "delta": -0.59
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221440",
+    "date": "2026-12-22",
+    "time": "14:40",
+    "createdAt": "2026-12-22 14:40:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "银行",
+          "value": 0.97,
+          "delta": 0.17
+        },
+        {
+          "name": "化工",
+          "value": 0.49,
+          "delta": -0.02
+        },
+        {
+          "name": "特高压",
+          "value": -0.16,
+          "delta": -0.06
+        },
+        {
+          "name": "游戏",
+          "value": 1.71,
+          "delta": -0.07
+        },
+        {
+          "name": "消费",
+          "value": 0.03,
+          "delta": -0.11
+        }
+      ],
+      "down": [
+        {
+          "name": "AI-EDA",
+          "value": 1.34,
+          "delta": -1.38
+        },
+        {
+          "name": "半导体",
+          "value": -4.57,
+          "delta": -1.06
+        },
+        {
+          "name": "MPO",
+          "value": -7.46,
+          "delta": -0.92
+        },
+        {
+          "name": "先进封装",
+          "value": -4.44,
+          "delta": -0.88
+        },
+        {
+          "name": "CCL",
+          "value": -7.77,
+          "delta": -0.88
+        }
+      ],
+      "baseTime": "14:30"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "白酒",
+          "value": 5.37,
+          "delta": 1.12
+        },
+        {
+          "name": "银行Ⅱ",
+          "value": 9.22,
+          "delta": 0.95
+        },
+        {
+          "name": "跨境支付",
+          "value": -18.26,
+          "delta": 0.52
+        },
+        {
+          "name": "CRO",
+          "value": -8.25,
+          "delta": 0.14
+        },
+        {
+          "name": "绿色电力",
+          "value": -7.91,
+          "delta": 0.13
+        }
+      ],
+      "down": [
+        {
+          "name": "半导体概念",
+          "value": -176.98,
+          "delta": -15.41
+        },
+        {
+          "name": "CPO概念",
+          "value": -184.67,
+          "delta": -13.66
+        },
+        {
+          "name": "光通信模块",
+          "value": -167.66,
+          "delta": -12.49
+        },
+        {
+          "name": "存储芯片",
+          "value": -108.99,
+          "delta": -10.77
+        },
+        {
+          "name": "PCB",
+          "value": -107.97,
+          "delta": -8.51
+        }
+      ],
+      "baseTime": "142704"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "pcb",
+          "value": 6.97,
+          "delta": 1.24
+        },
+        {
+          "name": "存储芯片",
+          "value": 10.19,
+          "delta": 1.11
+        },
+        {
+          "name": "煤炭",
+          "value": 0.52,
+          "delta": -0.15
+        },
+        {
+          "name": "光通信",
+          "value": 14.07,
+          "delta": 2.29
+        },
+        {
+          "name": "半导体",
+          "value": 31.63,
+          "delta": 1.14
+        }
+      ],
+      "down": [
+        {
+          "name": "消费",
+          "value": 10.37,
+          "delta": -0.93
+        },
+        {
+          "name": "传媒",
+          "value": 11.66,
+          "delta": -0.79
+        },
+        {
+          "name": "电力",
+          "value": 9.44,
+          "delta": -0.77
+        },
+        {
+          "name": "医药",
+          "value": 13.04,
+          "delta": -0.74
+        },
+        {
+          "name": "商业航天",
+          "value": 12.66,
+          "delta": -0.64
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221450",
+    "date": "2026-12-22",
+    "time": "14:50",
+    "createdAt": "2026-12-22 14:50:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "MFC",
+          "value": -4.54,
+          "delta": 0.91
+        },
+        {
+          "name": "房地产",
+          "value": 3.13,
+          "delta": 0.37
+        },
+        {
+          "name": "证券",
+          "value": -0.23,
+          "delta": 0.26
+        },
+        {
+          "name": "消费",
+          "value": 0.23,
+          "delta": 0.2
+        },
+        {
+          "name": "钨",
+          "value": -3.35,
+          "delta": 0.2
+        }
+      ],
+      "down": [
+        {
+          "name": "半导体",
+          "value": -4.93,
+          "delta": -0.36
+        },
+        {
+          "name": "AI-EDA",
+          "value": 1.06,
+          "delta": -0.28
+        },
+        {
+          "name": "光刻胶",
+          "value": -2.6,
+          "delta": -0.23
+        },
+        {
+          "name": "金刚石散热",
+          "value": -5.44,
+          "delta": -0.23
+        },
+        {
+          "name": "光通信",
+          "value": -9.84,
+          "delta": -0.23
+        }
+      ],
+      "baseTime": "14:40"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "白酒",
+          "value": 6.32,
+          "delta": 1.15
+        },
+        {
+          "name": "银行Ⅱ",
+          "value": 8.82,
+          "delta": 0.15
+        },
+        {
+          "name": "CRO",
+          "value": -8.16,
+          "delta": 0.14
+        },
+        {
+          "name": "第四代半导体",
+          "value": -0.58,
+          "delta": 0
+        },
+        {
+          "name": "汽车整车",
+          "value": -5.15,
+          "delta": -0.01
+        }
+      ],
+      "down": [
+        {
+          "name": "半导体概念",
+          "value": -193.34,
+          "delta": -22.95
+        },
+        {
+          "name": "CPO概念",
+          "value": -195.73,
+          "delta": -16.15
+        },
+        {
+          "name": "光通信模块",
+          "value": -178.02,
+          "delta": -14.61
+        },
+        {
+          "name": "存储芯片",
+          "value": -117.84,
+          "delta": -13.3
+        },
+        {
+          "name": "机器人概念",
+          "value": -94.2,
+          "delta": -11.43
+        }
+      ],
+      "baseTime": "143604"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "银行",
+          "value": 1.93,
+          "delta": -0.06
+        },
+        {
+          "name": "煤炭",
+          "value": 0.53,
+          "delta": -0.13
+        },
+        {
+          "name": "证券",
+          "value": 0.89,
+          "delta": -0.26
+        },
+        {
+          "name": "光通信",
+          "value": 14.2,
+          "delta": 2.42
+        },
+        {
+          "name": "pcb",
+          "value": 7.04,
+          "delta": 1.31
+        }
+      ],
+      "down": [
+        {
+          "name": "消费",
+          "value": 10.39,
+          "delta": -0.91
+        },
+        {
+          "name": "传媒",
+          "value": 11.57,
+          "delta": -0.88
+        },
+        {
+          "name": "医药",
+          "value": 12.96,
+          "delta": -0.82
+        },
+        {
+          "name": "电力",
+          "value": 9.45,
+          "delta": -0.76
+        },
+        {
+          "name": "商业航天",
+          "value": 12.61,
+          "delta": -0.69
+        }
+      ],
+      "baseTime": null
+    }
+  },
+  {
+    "id": "202612221500",
+    "date": "2026-12-22",
+    "time": "15:00",
+    "createdAt": "2026-12-22 15:00:00",
+    "windowMinutes": 10,
+    "change": {
+      "up": [
+        {
+          "name": "AI-EDA",
+          "value": 1.62,
+          "delta": 0.57
+        },
+        {
+          "name": "粮食",
+          "value": 0.17,
+          "delta": 0.34
+        },
+        {
+          "name": "银行",
+          "value": 1.42,
+          "delta": 0.27
+        },
+        {
+          "name": "消费",
+          "value": 0.56,
+          "delta": 0.26
+        },
+        {
+          "name": "3D 打印",
+          "value": -0.07,
+          "delta": 0.21
+        }
+      ],
+      "down": [
+        {
+          "name": "MFC",
+          "value": -4.96,
+          "delta": -0.48
+        },
+        {
+          "name": "半导体材料",
+          "value": -4.97,
+          "delta": -0.41
+        },
+        {
+          "name": "功率半导体",
+          "value": -3.26,
+          "delta": -0.39
+        },
+        {
+          "name": "铜箔",
+          "value": -5.1,
+          "delta": -0.37
+        },
+        {
+          "name": "CCL",
+          "value": -8.04,
+          "delta": -0.36
+        }
+      ],
+      "baseTime": "14:49"
+    },
+    "fund": {
+      "up": [
+        {
+          "name": "白酒",
+          "value": 7.88,
+          "delta": 1.91
+        },
+        {
+          "name": "CRO",
+          "value": -8.15,
+          "delta": 0.12
+        },
+        {
+          "name": "农业种植",
+          "value": 3.38,
+          "delta": 0.08
+        },
+        {
+          "name": "汽车整车",
+          "value": -5.15,
+          "delta": 0.03
+        },
+        {
+          "name": "氟化工概念",
+          "value": -3.9,
+          "delta": -0.03
+        }
+      ],
+      "down": [
+        {
+          "name": "半导体概念",
+          "value": -212.72,
+          "delta": -23.94
+        },
+        {
+          "name": "CPO概念",
+          "value": -208.95,
+          "delta": -16.34
+        },
+        {
+          "name": "光通信模块",
+          "value": -190.89,
+          "delta": -15.95
+        },
+        {
+          "name": "存储芯片",
+          "value": -128.96,
+          "delta": -13.73
+        },
+        {
+          "name": "PCB",
+          "value": -124.49,
+          "delta": -11.87
+        }
+      ],
+      "baseTime": "144504"
+    },
+    "volume": {
+      "up": [
+        {
+          "name": "光通信",
+          "value": 14.32,
+          "delta": 2.54
+        },
+        {
+          "name": "半导体",
+          "value": 32,
+          "delta": 1.5
+        },
+        {
+          "name": "存储芯片",
+          "value": 10.5,
+          "delta": 1.42
+        },
+        {
+          "name": "pcb",
+          "value": 7.12,
+          "delta": 1.39
+        },
+        {
+          "name": "国产算力",
+          "value": 29.6,
+          "delta": 1.02
+        }
+      ],
+      "down": [
+        {
+          "name": "传媒",
+          "value": 11.53,
+          "delta": -0.92
+        },
+        {
+          "name": "消费",
+          "value": 10.49,
+          "delta": -0.82
+        },
+        {
+          "name": "医药",
+          "value": 12.98,
+          "delta": -0.8
+        },
+        {
+          "name": "电力",
+          "value": 9.49,
+          "delta": -0.72
+        },
+        {
+          "name": "商业航天",
+          "value": 12.63,
+          "delta": -0.67
+        }
+      ],
+      "baseTime": null
+    }
+  }
+]

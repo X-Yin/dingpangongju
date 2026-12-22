@@ -1,12 +1,46 @@
 [
   {
-    "id": "sh688361_1797559148270_0f61",
+    "id": "sh688361_1797834125338_5c76",
     "code": "sh688361",
     "name": "中科飞测",
-    "buyDate": "2026-12-18",
-    "buyTime": "09:59",
-    "weight": 50,
-    "costPrice": 320.47,
-    "sellStrategy": "ice_rebound"
+    "buyDate": "2026-12-22",
+    "buyTime": "14:15",
+    "weight": 25,
+    "costPrice": 303,
+    "sellStrategy": "guerrilla"
+  },
+  {
+    "id": "sh688386_1797903194773_o6n9",
+    "code": "sh688386",
+    "name": "泛亚微透",
+    "buyDate": "2026-12-22",
+    "buyTime": "09:33",
+    "weight": 25,
+    "costPrice": 56,
+    "sellStrategy": "guerrilla"
+  },
+  {
+    "id": "sh688489_1797931340462_92mn",
+    "code": "sh688489",
+    "name": "三未信安",
+    "buyDate": "2026-12-22",
+    "buyTime": "17:22",
+    "weight": 50
+  },
+  {
+    "id": "sh688629_1797931346835_t4b1",
+    "code": "sh688629",
+    "name": "华丰科技",
+    "buyDate": "2026-12-22",
+    "buyTime": "17:22",
+    "weight": 50
+  },
+  {
+    "id": "sh688820_1797931353735_u2g2",
+    "code": "sh688820",
+    "name": "盛合晶微",
+    "buyDate": "2026-12-22",
+    "buyTime": "17:22",
+    "weight": 50
   }
 ]

@@ -1,5 +1,6 @@
 // ============================================================
-// 冰点反弹-率先冲击n%（2026-11-28 用户新增；仅回测；独立引擎，n = 5 / 6 / 7 / 8）
+// 冰点反弹-率先冲击n%（2026-11-28 用户新增；仅回测；独立引擎，n = 3 / 4 / 5；
+// 2026-12-22 新增衍生策略「冰点反弹-率先冲击5%-延迟买入」：仅将买点时段限制为 10:30–11:30，其余不变）
 // 2026-11-28 用户追加 4 条限制：
 //   ① 触发时涨幅窗口 [n, n+3]：最多向上浮动 3 个点，超过 n+3 不能买——个股「率先达到 n%」那一刻
 //     的涨幅若已 > n+3（含 9:30 开盘即 > n+3），该股整日不买，向后顺延其他股票；
@@ -184,18 +185,28 @@ const getDayTline = async (cache, code, dateNum) => {
   return pts;
 };
 
-// 个股当日「第一个涨幅达到 n%」的分钟事件（9:30–13:30 内首次触及；返回 { minute, px, pct } 或 null）
-const firstHitEventOf = (pts, hitPct) => {
+// 买点时段（可由策略覆盖；冰点反弹-率先冲击5%-延迟买入 配置 10:30–11:30）
+const resolveBuyWindow = (strategy) => {
+  const min = Number(strategy && strategy.buyTimeMinMinute);
+  const max = Number(strategy && strategy.buyTimeMaxMinute);
+  return {
+    min: Number.isFinite(min) && min > 0 ? min : BUY_TIME_MIN_MINUTE,
+    max: Number.isFinite(max) && max > 0 ? max : BUY_TIME_MAX_MINUTE,
+  };
+};
+
+// 个股当日「第一个涨幅达到 n%」的分钟事件（默认 9:30–11:30 内首次触及；返回 { minute, px, pct } 或 null）
+const firstHitEventOf = (pts, hitPct, buyMin = BUY_TIME_MIN_MINUTE, buyMax = BUY_TIME_MAX_MINUTE) => {
   if (!pts) return null;
   for (const p of pts.points) {
-    if (p.minute < BUY_TIME_MIN_MINUTE) continue;
-    if (p.minute > BUY_TIME_MAX_MINUTE) break;
+    if (p.minute < buyMin) continue;
+    if (p.minute > buyMax) break;
     if (p.pct >= hitPct) return { minute: p.minute, px: p.lastPx, pct: p.pct };
   }
   return null;
 };
 
-const buildBuyChecks = ({ prevTechEmotion, recentOver, iceSeq, hitPct, event, poolSize, skippedOverCap, skippedLimitUp, skippedStockCap, skippedTriggerEmo, stockCapYi, triggerEmo }) => [
+const buildBuyChecks = ({ prevTechEmotion, recentOver, iceSeq, hitPct, event, poolSize, skippedOverCap, skippedLimitUp, skippedStockCap, skippedTriggerEmo, stockCapYi, triggerEmo, buyMin = BUY_TIME_MIN_MINUTE, buyMax = BUY_TIME_MAX_MINUTE }) => [
   {
     id: 'ice_rebound_prev_ice',
     title: `路径A·经典冰点：前一交易日科技情绪 ≤ ${PREV_EMO_ICE_MAX} 且近两日均 < ${RECENT_EMO_OVER_MAX}`,
@@ -220,6 +231,13 @@ const buildBuyChecks = ({ prevTechEmotion, recentOver, iceSeq, hitPct, event, po
     reason: `候选池 = 置顶板块（${PINNED_BLOCKS.join('、')}）成分股 ∩ 当日自选股回放，不再使用「全量自选科技股」口径；已剔除黑名单个股`,
   },
   {
+    id: 'ice_rebound_buy_time',
+    title: `买点时段：${fmtMinute(buyMin)}–${fmtMinute(buyMax)}`,
+    passed: true,
+    value: `触发分钟 ${fmtMinute(event.minute)} 在允许买入时段内`,
+    reason: `买点仅在 ${fmtMinute(buyMin)}–${fmtMinute(buyMax)} 内生效；其余逻辑与「冰点反弹-率先冲击${hitPct}%」一致`,
+  },
+  {
     id: 'ice_rebound_first_hit',
     title: `选股：率先盘中涨幅达到 +${hitPct}%（1 分钟回溯买点）`,
     passed: true,
@@ -227,7 +245,7 @@ const buildBuyChecks = ({ prevTechEmotion, recentOver, iceSeq, hitPct, event, po
       + (skippedOverCap.length > 0 ? `；超浮动顺延 ${skippedOverCap.map((x) => `${x.name}(${gainText(x.pct)})`).join('、')}` : '')
       + (skippedLimitUp.length > 0 ? `；涨停买不进顺延 ${skippedLimitUp.map((x) => `${x.name}(${gainText(x.pct)})`).join('、')}` : '')
       + (skippedStockCap.length > 0 ? `；总市值不足顺延 ${skippedStockCap.map((x) => `${x.name}(${x.reason})`).join('、')}` : ''),
-    reason: `逐 1 分钟回溯分时，取个股当日第一个涨幅达到 +${hitPct}% 的分钟（不严格按 5 分钟桶成交）；跨个股取「首次触及最早」者（同分钟取涨幅更大者），被过滤的候选按触发先后向后顺延`,
+    reason: `逐 1 分钟回溯分时，取个股当日${fmtMinute(buyMin)}–${fmtMinute(buyMax)}内第一个涨幅达到 +${hitPct}% 的分钟（不严格按 5 分钟桶成交）；跨个股取「首次触及最早」者（同分钟取涨幅更大者），被过滤的候选按触发先后向后顺延`,
   },
   {
     id: 'ice_rebound_float_cap',
@@ -277,6 +295,7 @@ const runIceReboundFirstHitBacktest = async (startDate, endDate, strategyId, onP
     return { success: false, message: `「冰点反弹-率先冲击」策略配置错误（firstHitPct=${strategy.firstHitPct}）` };
   }
   const floatCapPct = hitPct + MAX_FLOAT_OVER_HIT;
+  const { min: buyMin, max: buyMax } = resolveBuyWindow(strategy);
 
   const allDates = getTrainingCampDates();
   const rangeDates = allDates.filter((d) => d >= startDate && d <= endDate).sort();
@@ -392,7 +411,7 @@ const runIceReboundFirstHitBacktest = async (startDate, endDate, strategyId, onP
         }, 8);
         const events = [];
         for (const c of potential) {
-          const ev = firstHitEventOf(c.pts, hitPct);
+          const ev = firstHitEventOf(c.pts, hitPct, buyMin, buyMax);
           if (ev) events.push({ code: c.code, name: c.name, event: ev });
         }
         // 触发先后排序（同分钟取涨幅更大者）
@@ -450,7 +469,7 @@ const runIceReboundFirstHitBacktest = async (startDate, endDate, strategyId, onP
       //      （2026-11-28 用户改：当日卖出后仍可继续买入——同桶卖出后即可顺延消费事件序列中的下一只，
       //      全仓单持仓口径不变：同一时刻最多持 1 只；2026-12-08 修复：事件序列改为空仓时懒构建）----
       if (positions.length > 0) continue;
-      if (!Number.isFinite(minute) || minute < BUY_TIME_MIN_MINUTE || minute > BUY_TIME_MAX_MINUTE) continue;
+      if (!Number.isFinite(minute) || minute < buyMin || minute > buyMax) continue;
       if (!eventsBuilt) await buildDayEvents();
       if (passingEvents.length === 0) continue;
       // 顺延掉「卖出分钟之前（含）已触发」的事件：隔夜持仓当日卖出后，不得用更早的分钟价补买
@@ -493,6 +512,7 @@ const runIceReboundFirstHitBacktest = async (startDate, endDate, strategyId, onP
         ? `情绪门禁路径A（经典冰点）：前一交易日科技情绪 ${prevTechEmotion != null ? prevTechEmotion.toFixed(2) : '--'} ≤ ${PREV_EMO_ICE_MAX}，近两日无过热（${recentText} 均 < ${RECENT_EMO_OVER_MAX}）`
         : `情绪门禁路径B（递减冰点，2026-12-02 新增）：近三日科技情绪依次递减（${seqText}），昨日科技情绪 ${prevTechEmotion != null ? prevTechEmotion.toFixed(2) : '--'} < ${PREV_EMO_ICE_MAX}`)
         + `，今日回暖出手`
+        + `，买点时段 ${fmtMinute(buyMin)}–${fmtMinute(buyMax)}`
         + `，置顶板块候选 ${name} 于 ${fmtMinute(event.minute)} 率先盘中涨幅达到 +${hitPct}%（${gainText(pos.buyChange)} ≤ +${floatCapPct}%）`
         + `${triggerEmo != null ? `，触发时盘中科技情绪 ${Number(triggerEmo).toFixed(1)} < ${TRIGGER_EMO_MAX}` : ''}`
         + `${stockCapYi != null ? `，个股总市值 ${stockCapYi} 亿 ≥ ${STOCK_MIN_TOTAL_MV_YI} 亿（只买中盘/权重股）` : ''}`
@@ -502,7 +522,7 @@ const runIceReboundFirstHitBacktest = async (startDate, endDate, strategyId, onP
         + `${skippedTriggerEmo.length > 0 ? `；触发时情绪过热顺延 ${skippedTriggerEmo.map((x) => `${x.name}(${x.emo})`).join('、')}` : ''}`
         + `${skippedStockCap.length > 0 ? `；总市值不足顺延 ${skippedStockCap.map((x) => `${x.name}(${x.reason})`).join('、')}` : ''}`
         + `；卖点与「3日涨幅最大&三日情绪-30快进快出」通用卖点基本一致（差异：跌破成本价即卖，costLinePct=0）`;
-      pos.buyChecks = buildBuyChecks({ prevTechEmotion, recentOver, iceSeq, hitPct, event, poolSize, skippedOverCap, skippedLimitUp, skippedStockCap, skippedTriggerEmo, stockCapYi, triggerEmo });
+      pos.buyChecks = buildBuyChecks({ prevTechEmotion, recentOver, iceSeq, hitPct, event, poolSize, skippedOverCap, skippedLimitUp, skippedStockCap, skippedTriggerEmo, stockCapYi, triggerEmo, buyMin, buyMax });
       positions.push(pos);
     }
   }
@@ -609,6 +629,7 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
     return { success: false, message: `「冰点反弹-率先冲击」策略配置错误（firstHitPct=${strategy.firstHitPct}）` };
   }
   const floatCapPct = hitPct + MAX_FLOAT_OVER_HIT;
+  const { min: buyMin, max: buyMax } = resolveBuyWindow(strategy);
   const excludeSet = new Set((Array.isArray(excludeCodes) ? excludeCodes : []).map((c) => String(c)));
 
   const dateNum = parseInt(String(dateStr), 10);
@@ -693,7 +714,7 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
       }, 8);
       const events = [];
       for (const c of potential) {
-        const ev = firstHitEventOf(c.pts, hitPct);
+        const ev = firstHitEventOf(c.pts, hitPct, buyMin, buyMax);
         if (ev) events.push({ code: c.code, name: c.name, event: ev });
       }
       // 触发先后排序（同分钟取涨幅更大者），逐个过滤顺延
@@ -805,6 +826,8 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
         skippedTriggerEmo,
         stockCapYi: dayEvent.stockCapYi,
         triggerEmo: dayEvent.triggerEmo,
+        buyMin,
+        buyMax,
       })
       : [],
   };

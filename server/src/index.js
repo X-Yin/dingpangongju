@@ -92,7 +92,7 @@ const monitorSnapshot = require('./service/monitorSnapshot');
 const { addMonitorStock, deleteMonitorStock, toggleStockImportant, batchSetImportant, updateMonitorStockName, updateMonitorStockInfo, getMonitorStocks, toggleStockTop, syncTotalShares, isTechWatchlistStock } = require('./service/monitorStock');
 const { diagnoseResilience, diagnoseResilienceMultiDay, calculateRealtimeResilienceBatch, diagnoseSingleStockResilience, diagnoseIntradayResilience, checkPositionSellAlerts } = require('./service/stockDiagnose');
 const { diagnosePremium } = require('./service/premiumDiagnosis');
-const { backtestBuySell, diagnoseRealtimeBuyPoints, getBuyPointChecks, getBuyPointStocks, getTopGainersByMarket, getSingleStockBuyPointDiagnosis, getBuySellSelectableStocks, checkSingleStockSellPoint } = require('./service/buySellDiagnose');
+const { backtestBuySell, diagnoseRealtimeBuyPoints, getBuyPointChecks, getBuyPointStocks, getTopGainersByMarket, getSingleStockBuyPointDiagnosis, getBuySellSelectableStocks, checkSingleStockSellPoint, checkGuerrillaSellPointDetailed } = require('./service/buySellDiagnose');
 const { MODE_EXTREME_WIN, MODE_ATTACK_DEFENSE, ATTACK_DEFENSE_BUY_CUTOFF_MINUTE, getHotMoneyLeaderList, getExtremeWinBuyPointChecks, checkExtremeWinSellPointDetailed, clearTodayTlineCache, clearLiveTlineCache } = require('./service/hotMoneyExtremeWin');
 const { diagnoseTrendStocks } = require('./service/trendDiagnose');
 const { getTechnicalDiagnosis } = require('./service/technicalDiagnosis');
@@ -123,6 +123,8 @@ const { getTrainingCampDates, loadTrainingCampData, getTrainingCampGroups, saveT
 const { getTrainingCampBuySignals, getTrainingCampBuyDiagnosis, diagnoseTrainingCampSell } = require('./service/trainingCampDiagnose');
 // AI 战略（战略进攻 / 相持 / 防御）：数据聚合 + 阶段/战术分析结果持久化
 const { getAiStrategyContext, getAiStrategyState, saveAiStrategyState } = require('./service/aiStrategy');
+// AI 战略 - 历史探查：100 天指数 K 线/分时 + 全部科技情绪/成交量/资金历史 + 相似日与走势预测
+const { getAiStrategyHistoryContext, getHistoryDayTline, getAiStrategyHistoryState, saveAiStrategyHistoryState } = require('./service/aiStrategyHistory');
 const beijingToday = () => new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10).replace(/-/g, ''); // 北京今天 YYYYMMDD
 const { runRangeBacktest, STRATEGIES, readCachedBacktest, writeCachedBacktest, attachHoldingDays, attachBuyDayReturn, getStockRecentReports, queryLiveIndexGate, BUY_TIME_MAX_MINUTE } = require('./service/buySellBacktest');
 const { startRandomSim, getRandomSimStatus, getRandomSimDetail } = require('./service/randomSim');
@@ -2195,6 +2197,7 @@ app.get('/premium_diagnosis', async (req, res) => {
 //   - 优先按持仓显式设置的统一卖点策略 sellStrategy（2026-11-01 用户要求）：
 //       tech_attack 科技进攻 | extreme_win_pro 极致胜率顺周期 | extreme_win_reverse 极致胜率逆周期
 //       first_board_wash 首板起爆 | second_board_wash 二板起爆 | highest_3d_gain 3日涨幅最大（2026-12-16）
+//       guerrilla 游击战（2026-12-22，独立卖点集合：跌破成本线 / 竞价低开 / 竞价高开+盘中翻绿 / 科技情绪 < -20）
 //   - 未设置时沿用原逻辑（mode + cycle）：
 //       mode='hot_money_extreme_win' 走「情绪游资-极致胜率」11 条龙头战法卖点；
 //       mode='attack_defense' 按持仓股是否属于自选股科技股范围分流：科技股走科技卖点诊断，其余走龙头卖点诊断
@@ -2225,6 +2228,9 @@ app.post('/check_single_stock_sell_point', async (req, res) => {
       // 3日涨幅最大（2026-12-16 用户要求）：通用 7 条件卖点 + 盘中大跌强卖（全部隔夜持仓无条件生效），
       // 不含快进快出强卖（次日 10:00 强卖不适用）——与回测 highest_3d_gain 卖点体系完全一致
       result = await checkSingleStockSellPoint(code, costPrice, { disableQuickOut: true, alwaysCrashSell: true });
+    } else if (sellStrategy === 'guerrilla') {
+      // 游击战（2026-12-22 用户要求）：独立卖点集合——跌破成本线 / 竞价低开 / 竞价高开+盘中翻绿 / 科技情绪 < -20
+      result = await checkGuerrillaSellPointDetailed(code, costPrice);
     } else if (mode === strategyModeState.MODE_WASH_FUSION) {
       // 情绪游资-极致赔率：未显式指定卖点策略的持仓按首板起爆（五条）兜底
       result = await checkFirstBoardWashSellPointDetailed(code, costPrice, buyDate || null);
@@ -4560,6 +4566,53 @@ app.post('/ai_strategy/state', (req, res) => {
   } catch (error) {
     console.error('保存AI战略分析状态失败:', error);
     res.status(500).json({ success: false, message: error.message || '保存AI战略分析状态失败' });
+  }
+});
+
+// ==================== AI 战略 - 历史探查 ====================
+// 聚合历史探查提示词所需的全部数据：三大指数 100 天 K 线/分时、全部历史科技情绪/成交量/资金、今日实时数据
+app.get('/ai_strategy/history_context', async (req, res) => {
+  try {
+    const data = await getAiStrategyHistoryContext();
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('获取AI战略历史探查数据失败:', error);
+    res.status(500).json({ success: false, message: error.message || '获取AI战略历史探查数据失败' });
+  }
+});
+
+// 读取已解析的历史探查分析结果
+app.get('/ai_strategy/history_state', (req, res) => {
+  try {
+    res.json({ success: true, data: getAiStrategyHistoryState() });
+  } catch (error) {
+    console.error('获取AI战略历史探查状态失败:', error);
+    res.status(500).json({ success: false, message: error.message || '获取AI战略历史探查状态失败' });
+  }
+});
+
+// 保存历史探查分析结果（result 传 null 表示清空）
+app.post('/ai_strategy/history_state', (req, res) => {
+  try {
+    const body = req.body || {};
+    const payload = {};
+    if (Object.prototype.hasOwnProperty.call(body, 'result')) payload.result = body.result;
+    const saved = saveAiStrategyHistoryState(payload);
+    res.json({ success: true, data: saved });
+  } catch (error) {
+    console.error('保存AI战略历史探查状态失败:', error);
+    res.status(500).json({ success: false, message: error.message || '保存AI战略历史探查状态失败' });
+  }
+});
+
+// 指定历史日期的三大指数完整分时（用于渲染相似日分时图）
+app.get('/ai_strategy/history_tline', async (req, res) => {
+  try {
+    const data = await getHistoryDayTline(req.query.date);
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('获取历史日期指数分时失败:', error);
+    res.status(500).json({ success: false, message: error.message || '获取历史日期指数分时失败' });
   }
 });
 

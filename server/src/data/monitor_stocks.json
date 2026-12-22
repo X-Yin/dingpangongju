@@ -1505,5 +1505,38 @@
     "watchMarketCap": true,
     "watchPE": true,
     "addedAt": "2026-12-17 19:52:57"
+  },
+  {
+    "code": "sh688489",
+    "name": "三未信安",
+    "isImportant": false,
+    "blockName": "AI安全",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-20 20:47:48"
+  },
+  {
+    "code": "sh603296",
+    "name": "华勤技术",
+    "isImportant": false,
+    "blockName": "国产超节点",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-20 21:59:32"
+  },
+  {
+    "code": "sh688386",
+    "name": "泛亚微透",
+    "isImportant": false,
+    "blockName": "机器人",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-22 09:19:12"
   }
 ]

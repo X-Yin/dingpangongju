@@ -4009,6 +4009,188 @@ const getBuySellSelectableStocks = () => {
   return result;
 };
 
+// 游击战卖点专用：当日科技情绪指数（优先当日分时最新值，其次当日日线值；均无数据返回 null）
+const getTodayTechEmotionForGuerrilla = () => {
+  const today = dayjs().format('YYYYMMDD');
+  try {
+    const { data } = getTechEmotionIntraday();
+    const recs = Array.isArray(data?.[today]) ? data[today] : [];
+    const valid = recs.filter((r) => r && r.value != null && Number.isFinite(Number(r.value)));
+    if (valid.length > 0) {
+      const sorted = [...valid].sort((a, b) => String(a.time).localeCompare(String(b.time)));
+      const latest = sorted[sorted.length - 1];
+      return { value: parseFloat(Number(latest.value).toFixed(2)), time: latest.time || null, source: '分时' };
+    }
+  } catch (e) { /* 忽略，回退日线 */ }
+  try {
+    const list = getAllTechIndexData();
+    const rec = (list || []).find((d) => d && parseInt(d.date, 10) === parseInt(today, 10));
+    if (rec && rec.changeSumResult != null && Number.isFinite(Number(rec.changeSumResult))) {
+      return { value: parseFloat(Number(rec.changeSumResult).toFixed(2)), time: null, source: '日线' };
+    }
+  } catch (e) { /* 忽略 */ }
+  return null;
+};
+
+// ========== 游击战卖点集合（2026-12-22 用户要求） ==========
+// 独立的卖点集合（不使用通用卖点条件），仅包含以下 4 条：
+//   ① 跌破成本线就卖：现价 < 成本价（即时卖，无竞价低开自救窗口）
+//   ② 竞价低开直接卖：竞价开盘价 < 昨收（开盘涨幅 < 0）→ 9:30 直接卖出
+//   ③ 竞价高开 + 盘中翻绿直接卖：竞价开盘价 > 昨收，且盘中任一分钟价 < 昨收（翻绿）→ 直接卖出
+//   ④ 大盘退潮直接走人：当日科技情绪指数 < -20 → 直接卖出
+const checkGuerrillaSellPointDetailed = async (code, costPrice = null) => {
+  const dateNum = parseInt(dayjs().format('YYYYMMDD'), 10);
+  const round2v = (v) => (v == null || !Number.isFinite(Number(v)) ? null : parseFloat(Number(v).toFixed(2)));
+  const fmtMinute = (m) => (m != null
+    ? `${String(Math.floor(Number(m) / 100)).padStart(2, '0')}:${String(Number(m) % 100).padStart(2, '0')}`
+    : '--');
+  try {
+    // 当日分时（现价 / 昨收 / 分钟序列）
+    let tline = null;
+    try { tline = await getSingleStockTlineDataByDate(code, dateNum); } catch (e) { tline = null; }
+    const points = (tline?.line || [])
+      .filter((p) => p && p.minute != null && p.last_px != null && Number(p.last_px) > 0)
+      .map((p) => ({ minute: Number(p.minute), lastPx: Number(p.last_px) }))
+      .sort((a, b) => a.minute - b.minute);
+    const precloseRaw = Number(tline?.preclose_px);
+    const preclose = Number.isFinite(precloseRaw) && precloseRaw > 0 ? precloseRaw : null;
+    const lastPx = points.length > 0 ? points[points.length - 1].lastPx : null;
+    const openPx = points.length > 0 ? points[0].lastPx : null;
+    const openChg = preclose != null && openPx != null
+      ? round2v(((openPx - preclose) / preclose) * 100)
+      : null;
+    const chgOf = (px) => (preclose != null && px != null
+      ? round2v(((px - preclose) / preclose) * 100)
+      : null);
+
+    // 成本价：请求传入优先，缺省回退持仓管理中设置的成本价
+    let effCost = Number(costPrice);
+    if (!Number.isFinite(effCost) || effCost <= 0) {
+      const pos = (getStockPositions() || []).find((p) => p && String(p.code) === String(code));
+      effCost = pos?.costPrice != null && Number(pos.costPrice) > 0 ? Number(pos.costPrice) : null;
+    }
+    const hasCost = effCost != null && Number.isFinite(effCost) && effCost > 0;
+
+    const conditions = [];
+
+    // ① 跌破成本线就卖
+    const c1 = hasCost && lastPx != null && lastPx < effCost;
+    conditions.push({
+      name: '跌破成本线就卖',
+      satisfied: c1,
+      pending: false,
+      pendingMinutes: 0,
+      detail: !hasCost
+        ? '未设置持仓成本价（可在持仓管理弹窗中设置），无法判断'
+        : lastPx == null
+          ? '当日分时数据不足，无法判断'
+          : `成本价 ${effCost.toFixed(2)}，现价 ${lastPx.toFixed(2)}（较成本 ${round2v(((lastPx - effCost) / effCost) * 100)}%），${c1 ? '已跌破成本线，立即卖出' : '未跌破成本线'}`,
+      subConditions: [
+        { label: '成本价', value: hasCost ? effCost.toFixed(2) : '--' },
+        { label: '现价', value: lastPx != null ? lastPx.toFixed(2) : '--' },
+        { label: '判断规则', value: '现价 < 成本价 即卖' },
+      ],
+    });
+
+    // ② 竞价低开直接卖
+    const c2 = openChg != null && openChg < 0;
+    conditions.push({
+      name: '竞价低开直接卖',
+      satisfied: c2,
+      pending: false,
+      pendingMinutes: 0,
+      detail: openChg == null
+        ? '当日分时/昨收数据不足，无法判断竞价'
+        : `竞价开盘 ${openPx.toFixed(2)}（昨收 ${preclose.toFixed(2)}，开盘涨幅 ${openChg}%），${c2 ? '竞价低开 → 9:30 直接卖出' : '竞价未低开，不触发'}`,
+      subConditions: [
+        { label: '昨收', value: preclose != null ? preclose.toFixed(2) : '--' },
+        { label: '竞价开盘', value: openPx != null ? openPx.toFixed(2) : '--' },
+        { label: '竞价涨幅', value: openChg != null ? `${openChg}%` : '--' },
+        { label: '判断规则', value: '竞价开盘 < 昨收（低开）即卖' },
+      ],
+    });
+
+    // ③ 竞价高开 + 盘中翻绿直接卖
+    const firstGreen = preclose != null ? (points.find((p) => p.lastPx < preclose) || null) : null;
+    const minPx = points.length > 0
+      ? points.reduce((min, p) => (min == null || p.lastPx < min ? p.lastPx : min), null)
+      : null;
+    const c3 = openChg != null && openChg > 0 && firstGreen != null;
+    conditions.push({
+      name: '竞价高开 + 盘中翻绿直接卖',
+      satisfied: c3,
+      pending: false,
+      pendingMinutes: 0,
+      detail: openChg == null
+        ? '当日分时/昨收数据不足，无法判断'
+        : openChg <= 0
+          ? `竞价开盘涨幅 ${openChg}%，未高开，不触发`
+          : firstGreen != null
+            ? `竞价高开 ${openChg}%，盘中 ${fmtMinute(firstGreen.minute)} 翻绿（价 ${firstGreen.lastPx.toFixed(2)} < 昨收 ${preclose.toFixed(2)}），直接卖出`
+            : `竞价高开 ${openChg}%，盘中最低价 ${minPx != null ? minPx.toFixed(2) : '--'} 未跌破昨收 ${preclose.toFixed(2)}，未翻绿`,
+      subConditions: [
+        { label: '竞价涨幅', value: openChg != null ? `${openChg}%` : '--' },
+        { label: '昨收', value: preclose != null ? preclose.toFixed(2) : '--' },
+        { label: '盘中最低价', value: minPx != null ? minPx.toFixed(2) : '--' },
+        { label: '判断规则', value: '竞价高开 且 盘中价 < 昨收（翻绿）即卖' },
+      ],
+    });
+
+    // ④ 大盘退潮直接走人（科技情绪指数 < -20）
+    const techToday = getTodayTechEmotionForGuerrilla();
+    const c4 = techToday != null && techToday.value < -20;
+    conditions.push({
+      name: '大盘退潮直接走人（科技情绪指数 < -20）',
+      satisfied: c4,
+      pending: false,
+      pendingMinutes: 0,
+      detail: techToday == null
+        ? '当日科技情绪指数暂无数据，无法判断'
+        : `科技情绪指数 ${techToday.value}（${techToday.source}${techToday.time ? ` ${techToday.time}` : ''}），${c4 ? ' < -20，大盘退潮，直接走人' : '未低于 -20，不触发'}`,
+      subConditions: [
+        { label: '科技情绪指数', value: techToday != null ? String(techToday.value) : '--' },
+        { label: '阈值', value: '< -20' },
+        { label: '数据来源', value: techToday != null ? techToday.source : '--' },
+        { label: '判断规则', value: '当日科技情绪指数 < -20 即卖' },
+      ],
+    });
+
+    const hit = conditions.filter((c) => c.satisfied);
+    const isSell = hit.length > 0;
+    return {
+      success: true,
+      isSell,
+      reasons: isSell ? hit.map((c) => c.detail) : ['当前未达到游击战卖点条件，可以继续持有'],
+      stockName: code,
+      tradeDate: dateNum,
+      conditions,
+      conclusion: isSell
+        ? `共触发 ${hit.length} 个游击战卖出条件（${hit.map((c) => c.name).join('、')}），建议卖出`
+        : '游击战卖点条件均未触发，当前可继续持有',
+      sellStrategy: 'guerrilla',
+      detail: {
+        closePrice: lastPx != null ? round2v(lastPx) : null,
+        change: chgOf(lastPx),
+        preclose: preclose != null ? round2v(preclose) : null,
+        costPrice: hasCost ? round2v(effCost) : null,
+        techEmotion: techToday != null ? techToday.value : null,
+      },
+    };
+  } catch (error) {
+    console.error('游击战卖点诊断失败:', error);
+    return {
+      success: false,
+      isSell: false,
+      reasons: ['诊断失败'],
+      stockName: code,
+      tradeDate: dateNum,
+      conditions: [],
+      conclusion: '诊断失败',
+      sellStrategy: 'guerrilla',
+    };
+  }
+};
+
 const checkSingleStockSellPoint = async (code, costPrice = null, opts = {}) => {
   try {
     const klineData = await getSingleStockData(code, 30);
@@ -4069,5 +4251,6 @@ module.exports = {
   getSingleStockBuyPointDiagnosis,
   getBuySellSelectableStocks,
   checkSingleStockSellPoint,
+  checkGuerrillaSellPointDetailed,
   checkEmoQuickOutDay,
 };

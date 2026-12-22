@@ -3967,5 +3967,68 @@
     "marketValue": 6402480000,
     "circulatingMarketValue": 979020000,
     "updatedAt": "2026-12-18 09:05:13"
+  },
+  {
+    "code": "sz000796",
+    "name": "凯撒旅业",
+    "marketValue": 5420806536,
+    "circulatingMarketValue": 4497998638,
+    "updatedAt": "2026-12-21 09:05:11"
+  },
+  {
+    "code": "sh603320",
+    "name": "迪贝电气",
+    "marketValue": 2262547899,
+    "circulatingMarketValue": 2262547899,
+    "updatedAt": "2026-12-22 15:05:48"
+  },
+  {
+    "code": "sz000668",
+    "name": "荣丰控股",
+    "marketValue": 2386614235,
+    "circulatingMarketValue": 2331849213,
+    "updatedAt": "2026-12-22 15:05:48"
+  },
+  {
+    "code": "sh600983",
+    "name": "惠而浦  ",
+    "marketValue": 7557088540,
+    "circulatingMarketValue": 7557088540,
+    "updatedAt": "2026-12-22 15:05:48"
+  },
+  {
+    "code": "sz000799",
+    "name": "酒鬼酒",
+    "marketValue": 11145064014,
+    "circulatingMarketValue": 11143985279,
+    "updatedAt": "2026-12-22 15:05:48"
+  },
+  {
+    "code": "sh603027",
+    "name": "千禾味业",
+    "marketValue": 9634547550,
+    "circulatingMarketValue": 9634547550,
+    "updatedAt": "2026-12-22 15:05:48"
+  },
+  {
+    "code": "sh603069",
+    "name": "海汽集团",
+    "marketValue": 4224919999,
+    "circulatingMarketValue": 4224919999,
+    "updatedAt": "2026-12-22 15:05:48"
+  },
+  {
+    "code": "sz002599",
+    "name": "盛通股份",
+    "marketValue": 3135565764,
+    "circulatingMarketValue": 2397291298,
+    "updatedAt": "2026-12-22 15:05:48"
+  },
+  {
+    "code": "sh600149",
+    "name": "廊坊发展",
+    "marketValue": 1558655999,
+    "circulatingMarketValue": 1558655999,
+    "updatedAt": "2026-12-22 15:05:48"
   }
 ]

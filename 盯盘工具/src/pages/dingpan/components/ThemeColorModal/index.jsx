@@ -1,6 +1,6 @@
 import { useEffect, useState, memo } from 'react';
 import { Modal, Input, InputNumber, Radio, Switch, Space, Typography, ColorPicker, Popconfirm, Button, Drawer } from 'antd';
-import { BgColorsOutlined, SkinOutlined, DeleteOutlined, PlusOutlined, CheckCircleOutlined, EditOutlined } from '@ant-design/icons';
+import { BgColorsOutlined, SkinOutlined, DeleteOutlined, PlusOutlined, CheckCircleOutlined, EditOutlined, CopyOutlined } from '@ant-design/icons';
 import { DEFAULT_THEME_COLOR, FONT_FAMILY_OPTIONS } from '../../utils/themeColor';
 import { THEME_PACKS } from '../../utils/themePacks';
 import './index.scss';
@@ -185,6 +185,34 @@ const ThemeColorModal = ({ open, onCancel, onOk, onPreview, value, packs, onAddP
         }
     };
 
+    // 复制选中主题包的 JSON 数据到剪贴板
+    const handleCopyData = async () => {
+        const selectedPack = packList.find(p => p.id === draft.pack);
+        if (!selectedPack) {
+            toast.error('请先选择主题包');
+            return;
+        }
+        const text = JSON.stringify(selectedPack, null, 2);
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(textarea);
+                if (!ok) throw new Error('copy failed');
+            }
+            toast.success('主题包 JSON 已复制到剪贴板');
+        } catch (err) {
+            toast.error('复制失败，请检查浏览器剪贴板权限');
+        }
+    };
+
     // 打开编辑主题包颜色的侧边抽屉
     const openEditPack = (packId) => {
         if (!packId) return;
@@ -352,6 +380,14 @@ const ThemeColorModal = ({ open, onCancel, onOk, onPreview, value, packs, onAddP
             destroyOnClose
             footer={[
                 <Button key="cancel" onClick={onCancel}>取消</Button>,
+                <Button
+                    key="copy"
+                    icon={<CopyOutlined />}
+                    disabled={!packActive}
+                    onClick={handleCopyData}
+                >
+                    复制数据
+                </Button>,
                 <Button
                     key="edit"
                     icon={<EditOutlined />}

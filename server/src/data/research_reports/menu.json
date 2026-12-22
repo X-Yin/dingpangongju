@@ -27024,5 +27024,977 @@
         "updatedAt": "2026-12-19T15:00:35.763Z"
       }
     ]
+  },
+  {
+    "id": "mxvub0p5fppk5qn7y3b",
+    "name": "20261220",
+    "type": "folder",
+    "isImportant": false,
+    "isHidden": false,
+    "createdAt": "2026-12-20T12:46:21.257Z",
+    "updatedAt": "2026-12-20T12:46:21.257Z",
+    "children": [
+      {
+        "id": "mxvub0p5yo4h5o39q",
+        "name": "【方正通信】OpenAI全栈式布局多模态产品，有望打开物理AI成长曲线",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T12:46:21.257Z",
+        "updatedAt": "2026-12-20T12:46:21.257Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxvub8pktd3i1or0o8",
+        "name": "具身会议交流要点",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T12:46:31.640Z",
+        "updatedAt": "2026-12-20T12:46:31.640Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxvubjy1che0s8c9ogc",
+        "name": "在基准假设下，英伟达出租其 AI 芯片 5 年，赚到的钱可能是直接出售的近两倍。",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T12:46:46.201Z",
+        "updatedAt": "2026-12-20T12:46:46.201Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxvubqsde1c01lj72o7",
+        "name": "物理AI更新15：OpenAI端侧产品专家交流要点（lx） - 20261219，周更新part1",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T12:46:55.069Z",
+        "updatedAt": "2026-12-20T12:46:55.069Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxvubvdlzfiz0w37pqn",
+        "name": "【申万计算机周报】Skydive实现Agent提速26倍！通用模型加速接管机器人！20261219",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T12:47:01.017Z",
+        "updatedAt": "2026-12-20T12:47:01.017Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxvuc1te6ukpcvdwg6n",
+        "name": "我再来重申三未信安投资机会（已经出异动池了）：",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T12:47:09.362Z",
+        "updatedAt": "2026-12-20T12:47:09.362Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxvudb2yg01zdqt7in",
+        "name": "【开源证券】AI威胁加剧驱动网络安全预算重塑",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T12:48:08.026Z",
+        "updatedAt": "2026-12-20T12:48:08.026Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxvudg9741f7uaxpiif",
+        "name": "T链更新：",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T12:48:14.731Z",
+        "updatedAt": "2026-12-20T12:48:14.731Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxvudkiwgdg7mw5ibzt",
+        "name": "机器人板块周度复盘：交易量环比回落，个股走势开始分化",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T12:48:20.264Z",
+        "updatedAt": "2026-12-20T12:48:20.264Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxvudvjf2lk2uo0x13x",
+        "name": "【申万通信】周观点更新（20261220）",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T12:48:34.539Z",
+        "updatedAt": "2026-12-20T12:48:34.539Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxvuek6pbg694nnzvys",
+        "name": "PTFE专家交流要点（20261220）",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T12:49:06.481Z",
+        "updatedAt": "2026-12-20T12:49:06.481Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxvueujctfru7qo8vos",
+        "name": "【中信电子：最新观点&市场情绪反馈】本周关注",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T12:49:19.896Z",
+        "updatedAt": "2026-12-20T12:49:19.896Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxvuf7e8rozkza4qw0i",
+        "name": "各位领导好，本周我们中信电子组的活动及观点更新如下：",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T12:49:36.560Z",
+        "updatedAt": "2026-12-20T12:49:36.560Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxvw4op3jm3guf86ndi",
+        "name": "华为昇腾",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T13:37:24.999Z",
+        "updatedAt": "2026-12-20T13:37:28.564Z",
+        "content": "两个产业边际变化\n昇腾进入放量验证期：华为供应商伙伴大会披露，2026 年昇腾发货量预计突破 100 万颗，明显超出年初预期，同时给出未来五年十倍增长规划，并明确 “一年一迭代、算力翻倍”。作者强调，过去国产算力的逻辑是海外限制下的替代必要性，现在有了百万颗出货作为实质验证；且早期基数小，前一两年增速有机会远超五年复合增速，产品结构也在往更高规格迭代。\n国模配国产芯补齐预训练：昇腾已与头部国产大模型持续适配，如 Kimi K3.1 Pro 完成超节点训推协同优化，DeepSeek V5 也被提及为后续看点。作者认为，一旦预训练环节补齐、头部模型跑出可复制案例，国产生态才算真正打通，会同时催化昇腾需求规模和其他客户的配套意愿。\n落到算力赛道的两条线\n国产化率偏低的供给端：HBM 的设备材料、先进封装环节。\n超节点带来的增量环节：单卡性能与海外最先进产品仍有差距，靠 scale up 扩大互联规模、提升多卡协同的有效算力，超节点成为国产芯片的重要落地载体。具体涉及交换芯片（需求弹性大）、光模块的 NPO 导入、铜连接（提到华丰进入放量）、供电的 DRMOS（杰华特）、载板（兴森科技）、整机（慧博云通、超聚变）。\n📌 需要留意：以上是卖方团队基于产业调研的观点与推演，涉及的供应商名称属于其判断，不代表公司官方确认；录音中部分公司名和型号存在同音转写误差，具体以原始披露为准。这类内容属于行业研究讨论，不构成投资建议。\n"
+      },
+      {
+        "id": "mxvw6ajhvlnsad19oun",
+        "name": "机器人",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T13:38:39.965Z",
+        "updatedAt": "2026-12-20T13:38:39.965Z"
+      },
+      {
+        "id": "mxvw6qmuoboika6mb3h",
+        "name": "美银唱空光模块",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T13:39:00.822Z",
+        "updatedAt": "2026-12-20T13:39:00.822Z"
+      },
+      {
+        "id": "mxvw6yo19w05zmy9t27",
+        "name": "昇腾",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T13:39:11.233Z",
+        "updatedAt": "2026-12-20T13:39:48.084Z",
+        "content": "经要求部分客户自行保障HIBM供应\n昇腾:华为计划2027年把AI芯片出货量翻倍至200万颗以上\n"
+      },
+      {
+        "id": "mxvw7ahkpj71hlcmj6g",
+        "name": "网安",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T13:39:26.552Z",
+        "updatedAt": "2026-12-20T13:39:26.552Z"
+      },
+      {
+        "id": "mxvxjivzelq8dz72nq6",
+        "name": "【中信传媒】周观点：Seedance 2.6及Seed-world 1.0 Preview发布，AI内容生态有望加速发展",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T14:16:56.927Z",
+        "updatedAt": "2026-12-20T14:16:56.927Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxvxjndo06wn9e11udlt",
+        "name": "【东吴计算机王紫敬】AI安全：定价基础不同轨，订单验证进行时",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T14:17:02.748Z",
+        "updatedAt": "2026-12-20T14:17:02.748Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxvxjuysjhlrxuj772l",
+        "name": "【东吴电新】人形机器人：英伟达发布SuperSONIC，单一模型实现全身移动与操作统一，持续看好！",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-20T14:17:12.580Z",
+        "updatedAt": "2026-12-20T14:17:12.580Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      }
+    ]
+  },
+  {
+    "id": "mxwk6bno83a9fffmleu",
+    "name": "20261221",
+    "type": "folder",
+    "isImportant": false,
+    "isHidden": false,
+    "createdAt": "2026-12-21T00:50:32.196Z",
+    "updatedAt": "2026-12-21T00:50:32.196Z",
+    "children": [
+      {
+        "id": "mxwk6bnol7nz0xccwn",
+        "name": "推动国产卡超节点落地并被大模型厂商采纳的核心驱动事件是什么？",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T00:50:32.196Z",
+        "updatedAt": "2026-12-21T00:50:32.196Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwk6f3l9ddfj7q6t38",
+        "name": "快克智能交流要点更新：光通信与功率设备持续兑现，TCB送样阶段，建议关注！",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T00:50:36.657Z",
+        "updatedAt": "2026-12-21T00:50:36.657Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwk6iukllvybk9db07",
+        "name": "【国联民生电子】帝奥微：OCS&机器人弹性双抓手",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T00:50:41.516Z",
+        "updatedAt": "2026-12-21T00:50:41.516Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwk6o659c72jpsgqn8",
+        "name": "科技纪要1220",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T00:50:48.413Z",
+        "updatedAt": "2026-12-21T00:50:48.413Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwk76hmokm0r4xz2s",
+        "name": "【中泰汽车何俊艺团队】Skydive与π1模型进展重点提示20261220",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T00:51:12.154Z",
+        "updatedAt": "2026-12-21T00:51:12.154Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwk7b59xiwbyjbmwk",
+        "name": "【力鼎光电】专家纪要要点梳理东北计算机llq按计算器的。",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T00:51:18.189Z",
+        "updatedAt": "2026-12-21T00:51:18.189Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwk7nr49emo6pp0ebu",
+        "name": "【AI安全与密码】产业链",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T00:51:34.528Z",
+        "updatedAt": "2026-12-21T00:51:34.528Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwk7tl7qlebvb2qnce",
+        "name": "MATCH拟单独表决，重视零部件国产替代大趋势【华西机械】",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T00:51:42.091Z",
+        "updatedAt": "2026-12-21T00:51:42.091Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwke6on9dqyg0ktii",
+        "name": "国金机器人",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T00:56:38.999Z",
+        "updatedAt": "2026-12-21T00:56:41.127Z"
+      },
+      {
+        "id": "mxwkeqrwpfz5rn80js7",
+        "name": "方正机器人",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T00:57:05.036Z",
+        "updatedAt": "2026-12-21T00:57:16.495Z",
+        "content": "### 方正证券：《机器人周观点更新》（12月20日）\n\n* **两大模型更新及其意义**\n  * **OpenAI Skydive**：基于 GPT-6 的实时交互方式，操作响应速度提升十几倍到 26 倍，允许用户随时打断/接管。**但操作频率约每秒 5 次（间隔约 200 毫秒），远难满足工业底层 PLC（每秒 100 次以上、扫描周期 1-10 毫秒）的要求**。因此在具身智能中通用大模型处 S2 层，物理接触仍需专攻精细操作的 S0 层接管，本体厂算法仍有壁垒。\n  * **Physical Intelligence（PI）发布 \\$\\\\pi\\_1\\$**：长任务执行时间跨度从几十秒延长至接近 7 分钟（提升约 10 倍），核心变化是让机器人动作与视频/图像/语言共同进入预训练。\n* **特斯拉 Optimus 进展与预期差**\n  * **数据采集**：特斯拉正在加州服务中心雇佣大量员工做扫地、搬箱子等基础工作为 Optimus 采数据；加州工厂早期产出全部投放“Optimus 学院”（计划至少部署 1-2 万台）。\n  * **量产与爬产**：12 月核心供应链周配套量在 **1500-2500 台** 之间；预计 2026 年 Q4 生产 **1-2 万台**（全用于内部数据采集与训练）。2027 年上半年兼顾良率爬坡，下半年周产加速。\n  * **预期差**：特斯拉给出的 2027 年产能规划指引对应 **30-50 万台**，而供应链自身规划更保守，仅约 **10-20 万台**。\n* **盈利能力与供应商**\n  * **利润率**：按保守 10 万台测算，量产上量阶段各家净利率目标均在 **15% 左右或以上**，远期稳定在 **10%-15%**（明显好于传统汽零）。\n  * **核心供应商**：**拓普集团、三花智控、恒立液压、浙江荣泰、五洲新春、北特科技、斯菱、科达利**等。\n* **弹性更大的三个方向**：①用量提升环节（**PEEK、电子皮肤、散热**）；②尚未国产替代环节（**身体/手指关节力传感器**）；③量产难度最大、最影响良率环节（**灵巧手**）。\n* **风险提示**：30-50 万台指引与供应链 10-20 万台规划存在明显预期差，依赖实际产量与报表验证；良率（尤其灵巧手）是硬件主要瓶颈。\n"
+      },
+      {
+        "id": "mxwkff4c5xw482j5d5v",
+        "name": "中信周观点",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T00:57:36.588Z",
+        "updatedAt": "2026-12-21T00:57:44.501Z",
+        "content": "### 中信建投：《TMT「科技周观点」第 220 期》（12月20日）\n\n* **OpenAI 桌面智能体 Skydive**：12 月 14 日发布，定位于“新的输入范式”，将人机控制闭环从分钟级压缩至秒级。以 GPT-6.1 Terra 对比旧版 Fast 档，默认档提速 **17 倍**、最快档 **26 倍**（每分钟超 300 次点击）；OSWorld 2.1 单任务耗时由约 11 分钟缩至约 2 分钟。后续迭代到 GPT-6.3 速度还能提升。\n* **Token 量价数据与结构变化**\n  * 11 月 12 日至 12 月 6 日，闭源模型 Token 用量增约 **6%**，每百万 Token 加权均价由 **1.92 美元升至 2.59 美元（涨约 35%）**；截至 12 月 12 日进一步升至 **2.67 美元**（较 11 月低点反弹约 39%）。\n  * 涨价约八成来自结构变化：3 美元/百万 Token 及以上的高价值模型用量占比由 **28% 升至 47%**。\n* **网安行业动态**：AI 扩大攻击面拉动传统安全需求，智能体进入企业系统衍生新安全市场。模型厂商与安全厂商绑定加深（如国内**智谱与绿盟、安恒**合作训练网安专有模型）。\n* **国内先进制程扩产（核心看好未来 3-5 年）**\n  * **触发因素**：11 月以来海外科技封锁加剧，台、韩高端芯片流片许可难度大增，国内先进制程扩产必须加速。\n  * **扩产上修**：此前预期每年扩 4-5 万片（12 英寸月产能），近期设备龙头已将 2027 年预期由 7-8 万片**上修至 10 万片附近**（部分反馈展望 10-13 万片）。单万片设备投资额约 **200 亿元人民币**（接近存储两倍）。\n  * **供需支撑**：全球先进制程（2/3nm 及 EUV 的 5/6/7nm）产能约 80-90 万片，若全等效 7nm 需求可能超 100 万片（国内粗算占全球 **30%+**），每年扩 8-10 万片连扩四五年仍不够。\n  * **关注方向**：扩产主体（**中芯国际、华虹**及深圳等）；设备（**北方华创、中科飞测、拓荆科技**等）；零部件（**正帆科技、恒运昌、江丰电子、富创精密**等）。\n* **AI 能力端、商业化与国产模型**\n  * 桌面智能体将交互效率提升 **20 倍以上**，直接放大 Token 消耗（过去 20 美元档够用，现在可能需要 100 美元档且每月仅够用 5 小时）。\n  * Anthropic 即将纳入纳指，按年底约 **1000 亿美元 ARR** 算，摊薄前后估值约 **20-27 倍**，商业化支撑清晰；反观国产模型显著低估。\n  * **国产模型进展**：DeepSeek V4.1 Flash 12 月版基于昇腾 950DT 做后训练，12 月 18 日发论文以 SSD 辅助 HBM 完成 KV cache 读写；后续催化包括 Kimi Flash、GLM 5.5 及明年 1 月底 DeepSeek 新模型。继续看好具备确定性产能与业绩的国产算力公司。<sup></sup>\n"
+      },
+      {
+        "id": "mxwkmkav9jqvu56433e",
+        "name": "周末大脑又有进化，一周三次了，再次提醒大家看几个点：",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T01:03:09.895Z",
+        "updatedAt": "2026-12-21T01:03:09.895Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwkmteeqmretca4mzj",
+        "name": "【科技策略】放弃幻想，拥抱国产！美国《芯片安全法案》叠加深圳7nm量产突破，重视国产算力全产业链跨年行情！",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T01:03:21.686Z",
+        "updatedAt": "2026-12-21T01:03:21.686Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwkn1nx0mjlcl3szxy",
+        "name": "【华鑫电子】[#1220周观点：](https://wx.zsxq.com/tags/1220周观点：/88488284",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T01:03:32.397Z",
+        "updatedAt": "2026-12-21T01:03:32.397Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwkn6kwvejemcqvncp",
+        "name": "【天风电新】机器人观点更新：从V3到V4，关注感知、散热、轻量化三大增量方向———————————",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T01:03:38.768Z",
+        "updatedAt": "2026-12-21T01:03:38.768Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwknhrvk4qk8h9a03",
+        "name": "汇报1【天风汽车】机器人模型更新（10）：π1为垂类场景的机器人部署态打好基础-1219",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T01:03:53.275Z",
+        "updatedAt": "2026-12-21T01:03:53.275Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwkntk6kgdixk0uu",
+        "name": "【华泰计算机】美股AI链周度观点：短期反弹有望延续，但预计震荡分化20261221",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T01:04:08.550Z",
+        "updatedAt": "2026-12-21T01:04:08.550Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwkoc8lgaqljdymt55",
+        "name": "周观点更新20261220——模型突破加速涌现，不畏浮云遮望眼！",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T01:04:32.757Z",
+        "updatedAt": "2026-12-21T01:04:32.757Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwkohnmk9f6pf3jtvh",
+        "name": "香山股份-dsz交流",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T01:04:39.778Z",
+        "updatedAt": "2026-12-21T01:04:39.778Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwqpj8jt43qno5t3tj",
+        "name": "【中信电子】美参议院通过一致同意方式通过MATCH等法案，对华半导体及AI管制趋严，加速国产替代",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T03:53:26.179Z",
+        "updatedAt": "2026-12-21T03:53:26.179Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwqptfqsq07mkjwezr",
+        "name": "【东吴电子陈海进】强call先进封装最紧缺材料—IC载板的戴维斯双击时刻！",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T03:53:39.398Z",
+        "updatedAt": "2026-12-21T03:53:39.398Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwqpzops02bgwmav8l",
+        "name": "【申万宏源化工】新材料板块推荐更新",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T03:53:47.497Z",
+        "updatedAt": "2026-12-21T03:53:47.497Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwqq4vknt4x87ixle",
+        "name": "semianalysis报告强调AI+网安的大空间。semianalysis近期发布研究报告称#AI Lab 2027年网络安全相关营收将超过500e美元，预计网安将为前沿AI Lab的ARR增长提供动力，用AI防AI正在行业内持续演绎。",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T03:53:54.224Z",
+        "updatedAt": "2026-12-21T03:53:54.224Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwqqe5tbrur0afiidt",
+        "name": "AI 网络安全调研",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T03:54:06.257Z",
+        "updatedAt": "2026-12-21T03:54:06.257Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwqqx25z1n66ljomj",
+        "name": "【广发机械】半导体设备跟踪：MATCH法案拆分获参议院通过，重视昇腾链设备 1221",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T03:54:30.749Z",
+        "updatedAt": "2026-12-21T03:54:30.749Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwqr70bn1ldnc1tezs",
+        "name": "【华泰计算机】全球密码安全及网络安全产业正进入超级大周期",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T03:54:43.643Z",
+        "updatedAt": "2026-12-21T03:54:43.643Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwqroor92tly2gf1sv",
+        "name": "【XB机械】慈星股份：电脑横机龙头切入织物基电子皮肤，数采手套进展提速",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T03:55:06.555Z",
+        "updatedAt": "2026-12-21T03:55:06.555Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwqrqm7g1lrm4j3cdi",
+        "name": "【华安机械】机器人观点更新",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T03:55:09.055Z",
+        "updatedAt": "2026-12-21T03:55:09.055Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwqrw27u2fjegnrv2n",
+        "name": "锋龙股份调研要点",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T03:55:16.111Z",
+        "updatedAt": "2026-12-21T03:55:16.111Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxwqs7glpfg1y4ybpap",
+        "name": "【国盛计算机臻选】网络攻防升级与PQC迁移共振，安全产业链有望扩容",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T03:55:30.885Z",
+        "updatedAt": "2026-12-21T03:55:30.885Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxxapj7q63etg3rfkjj",
+        "name": "【ZX制造】重点推荐谐波减速器板块，重视全球供需错配下的产业链投资机会",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T13:13:18.470Z",
+        "updatedAt": "2026-12-21T13:13:18.470Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxxaqgi1rv3ksscty4",
+        "name": "【cb",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T13:14:01.609Z",
+        "updatedAt": "2026-12-21T13:14:02.646Z"
+      },
+      {
+        "id": "mxxaqo3216k6shjkz4d",
+        "name": "【申万机器人】英伟达开源人形机器人“FSD”框架，模型端催化继续",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T13:14:11.438Z",
+        "updatedAt": "2026-12-21T13:14:11.438Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxxash8me4fdpr8t5ou",
+        "name": "光通信和国产算力",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T13:15:35.878Z",
+        "updatedAt": "2026-12-21T13:15:37.027Z"
+      },
+      {
+        "id": "mxxau576smrxjorqszh",
+        "name": "超节点",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T13:16:53.586Z",
+        "updatedAt": "2026-12-21T13:16:54.776Z"
+      },
+      {
+        "id": "mxxauriygvbdoa4khuw",
+        "name": "AI 安全",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T13:17:22.522Z",
+        "updatedAt": "2026-12-21T13:17:23.636Z"
+      },
+      {
+        "id": "mxxbav0pu0q04db82g",
+        "name": "交换芯片",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T13:29:53.545Z",
+        "updatedAt": "2026-12-21T13:29:55.537Z"
+      }
+    ]
+  },
+  {
+    "id": "mxxiie2l70qcndru76r",
+    "name": "20261222",
+    "type": "folder",
+    "isImportant": false,
+    "isHidden": false,
+    "createdAt": "2026-12-21T16:51:42.141Z",
+    "updatedAt": "2026-12-21T16:51:42.141Z",
+    "children": [
+      {
+        "id": "mxxiie2l925pbv7rbr4",
+        "name": "【国金具身】从数据到设备，持续看好机器人产业两大核心卡点",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T16:51:42.141Z",
+        "updatedAt": "2026-12-21T16:51:42.141Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxxiil1hj5rq92g5zl",
+        "name": "【国联民生电子 | 艾为电子】深耕数模混合，内生外延拓宽成长空间，首次覆盖给予\"推荐\"评级",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T16:51:51.173Z",
+        "updatedAt": "2026-12-21T16:51:51.173Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxxiis1ohi6jp1ioqr",
+        "name": "中信主题策略刘易团队-“主题双周聚”重磅发声：资金趋势渐明，上期主题续力聚焦",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T16:52:00.252Z",
+        "updatedAt": "2026-12-21T16:52:00.252Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxxijk3qusrfjnc6syb",
+        "name": "AI模型及应用，3个变化：",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T16:52:36.614Z",
+        "updatedAt": "2026-12-21T16:52:36.614Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxxijoyprdob2hdm3wp",
+        "name": "计算方面，BIS针对上游硬件的管制新规正式落地；planqc获英国ProQure计划近1400万英镑合同；D-Wave首台17量子比特门型计算机建成运行并签署1500万美元采购协议。",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T16:52:42.913Z",
+        "updatedAt": "2026-12-21T16:52:42.913Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxxilzlfqqucquw7dvh",
+        "name": "安全",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T16:54:30.003Z",
+        "updatedAt": "2026-12-21T16:54:30.648Z"
+      },
+      {
+        "id": "mxxim6dm5nxryv9t5gi",
+        "name": "【东财军工】军工大涨点评：日本防卫预算高增，全球军工板块共振上涨",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-21T16:54:38.794Z",
+        "updatedAt": "2026-12-21T16:54:38.794Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxy09fw2n5at88l72mj",
+        "name": "[#重磅拐点｜GPT‑Ada](https://wx.zsxq.com/tags/重磅拐点｜GPT‑Ada/884884",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T01:08:37.682Z",
+        "updatedAt": "2026-12-22T01:08:37.682Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxy09ku7uujp93tam18",
+        "name": "【东吴电新】人形机器人：OpenAI推出GPT-Ada，具身泛化及自主学习能力再突破，持续看好！",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T01:08:44.095Z",
+        "updatedAt": "2026-12-22T01:08:44.095Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxy09qyja7z24czoytr",
+        "name": "【hcdx】Anthropic 机器人布局梳理",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T01:08:52.027Z",
+        "updatedAt": "2026-12-22T01:08:52.027Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxy09y7u9ycss9fg2x4",
+        "name": "【国金计算机&科技】#GPT-Ada：一个更强的S2召唤Physical-RSI降临",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T01:09:01.434Z",
+        "updatedAt": "2026-12-22T01:09:01.434Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxy0a3ll7yzz5oov90n",
+        "name": "OpenAI等AI巨头加码机器人真机采购，灵巧手sharpa、舞肌几乎无可替代。",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T01:09:08.409Z",
+        "updatedAt": "2026-12-22T01:09:08.409Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxy0aic83rjv0nyv82y",
+        "name": "量子与安全要闻：香港多家券商通报网安事故，摩根大通将抗量子升级目标锁定2027年7月",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T01:09:27.512Z",
+        "updatedAt": "2026-12-22T01:09:27.512Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxy0awgvkmc71ae5tpf",
+        "name": "最前沿模型Ada具备复杂工程能力",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T01:09:45.823Z",
+        "updatedAt": "2026-12-22T01:09:45.823Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxyaqfipexwk1k2m82t",
+        "name": "【国金具身】GPT-Ada点评：模型永不眠",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T06:01:46.512Z",
+        "updatedAt": "2026-12-22T06:01:46.512Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxyaqpq0wdlirgbtsr",
+        "name": "【华西计算机刘泽晶团队】GPT-Ada催化“AI for Chip”与工程推理范式跃迁",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T06:01:59.736Z",
+        "updatedAt": "2026-12-22T06:01:59.736Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxyar70i4vf55jid8os",
+        "name": "半导体设备及材料行业处于需求、技术、政策三重因素叠加的历史性窗口",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T06:02:22.146Z",
+        "updatedAt": "2026-12-22T06:02:22.146Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxyar9oeyt9fyvv6e8i",
+        "name": "网宿科技深度：安全业务的四重预期差",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T06:02:25.598Z",
+        "updatedAt": "2026-12-22T06:02:25.598Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxyarnsc3v1xmbion2",
+        "name": "【申万汽车】双环传动：新能源出海同轴加速，机器人27年剑指4-5e收入，继续看好",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T06:02:43.884Z",
+        "updatedAt": "2026-12-22T06:02:43.884Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxyarxom2xzsj12i4ki",
+        "name": "【】[#灵巧手：整机里唯一越降本越贵的环节](https://wx.zsxq.com/tags/灵巧手：整机里唯一越降本",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T06:02:56.710Z",
+        "updatedAt": "2026-12-22T06:02:56.710Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxyas8bz678nqt8crn",
+        "name": "【EDA&半导体材料板块点评】国金电子",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T06:03:10.511Z",
+        "updatedAt": "2026-12-22T06:03:10.511Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxyasg82022wvw8n0397",
+        "name": "物理AI（19）：OpenAI推出Voyager，通用大模型有望加速机器人产业落地【东北计算机】",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T06:03:20.738Z",
+        "updatedAt": "2026-12-22T06:03:20.738Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxyno1qrelc91xef8s5",
+        "name": "【EDA板块点评】GPT‑Ada＋MiniMax双重催化，关注AI加速国产半导体研发新机遇！",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T12:03:50.355Z",
+        "updatedAt": "2026-12-22T12:03:50.355Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxynoc5otpbczr9vlks",
+        "name": "【中信传媒】AI短剧出海持续提速，多端矩阵分发打开增长空间，头部厂商商业化加速验证",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T12:04:03.852Z",
+        "updatedAt": "2026-12-22T12:04:03.852Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxynoemw6w080qz8o22",
+        "name": "网宿科技：AI网安新龙头，业绩持续增长  国海计算机·重点推荐",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T12:04:07.064Z",
+        "updatedAt": "2026-12-22T12:04:07.064Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxynolzez1hs6kmmog8",
+        "name": "【开源电子】MATCH尘埃落定，如何评估对国产半导体的影响",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T12:04:16.586Z",
+        "updatedAt": "2026-12-22T12:04:16.586Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxynoowzqxfkjfii1b",
+        "name": "【TFJX】芯碁微装底部再推荐：先进封装即将起量，国产链核心标的；先进封装+海外市场打开想象空间，H订单有望持续望超预期",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T12:04:20.387Z",
+        "updatedAt": "2026-12-22T12:04:20.387Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxynp80eokr9uup5hee",
+        "name": "天风通信 | 关于今天光模块砍单传闻的验证更新：",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T12:04:45.134Z",
+        "updatedAt": "2026-12-22T12:04:45.134Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxynpspjg2m21wa4gpl",
+        "name": "艾芬达：O链新晋机器人标的，T+M已量产",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T12:05:11.959Z",
+        "updatedAt": "2026-12-22T12:05:11.959Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxynqb7exa2f342322",
+        "name": "【杰普特】官宣SENKO战略合作，深度布局CPO",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T12:05:35.930Z",
+        "updatedAt": "2026-12-22T12:05:35.930Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxynqectrasbftpgz1d",
+        "name": "【长盈通】底部蓄势调整，关注反弹机会",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T12:05:40.013Z",
+        "updatedAt": "2026-12-22T12:05:40.013Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxynr1gwsjd940o860q",
+        "name": "机器人",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T12:06:09.968Z",
+        "updatedAt": "2026-12-22T12:06:10.111Z"
+      },
+      {
+        "id": "mxynr9ip1f96x8z179w",
+        "name": "模型密集发布，模型能力突破打开算力需求与商业化空间",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T12:06:20.401Z",
+        "updatedAt": "2026-12-22T12:06:20.401Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxynrhll994k8pc0wf8",
+        "name": "MATCH获两院通过，短期观察落地节奏，长期坚守自主可控",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T12:06:30.873Z",
+        "updatedAt": "2026-12-22T12:06:30.873Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxys3ilhngls17omr5c",
+        "name": "【源杰科技：签订约24.6亿元大功率激光器芯片订单】",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T14:07:50.501Z",
+        "updatedAt": "2026-12-22T14:07:50.501Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxys3oae26ulfzwmrnr",
+        "name": "昇腾再进阶，国产算力生态聚合",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T14:07:57.878Z",
+        "updatedAt": "2026-12-22T14:07:57.878Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mxys40rmvzr1t0r4ema",
+        "name": "【申万TMT】网宿科技深度：安全与边缘AI驱动CDN领军再成长（20261222）",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-22T14:08:14.050Z",
+        "updatedAt": "2026-12-22T14:08:14.050Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      }
+    ]
   }
 ]

@@ -1161,6 +1161,11 @@
     &.is-ice_rebound .ant-select-selection-item {
       color: #0284c7;
     }
+
+    /* 游击战：橙红 */
+    &.is-guerrilla .ant-select-selection-item {
+      color: #c2410c;
+    }
   }
 
   /* 买入时间（日期 + 时分） */

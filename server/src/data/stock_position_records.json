@@ -1,5 +1,137 @@
 [
   {
+    "id": "1797931353738_1q4vfb",
+    "type": "buy",
+    "code": "sh688820",
+    "name": "盛合晶微",
+    "date": "2026-12-22",
+    "time": "17:22:33",
+    "detail": "新增持仓：盛合晶微（sh688820）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-22T09:22:33.738Z"
+  },
+  {
+    "id": "1797931346836_un6wkv",
+    "type": "buy",
+    "code": "sh688629",
+    "name": "华丰科技",
+    "date": "2026-12-22",
+    "time": "17:22:26",
+    "detail": "新增持仓：华丰科技（sh688629）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-22T09:22:26.836Z"
+  },
+  {
+    "id": "1797931340469_0uqnx5",
+    "type": "buy",
+    "code": "sh688489",
+    "name": "三未信安",
+    "date": "2026-12-22",
+    "time": "17:22:20",
+    "detail": "新增持仓：三未信安（sh688489）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-22T09:22:20.469Z"
+  },
+  {
+    "id": "1797904482197_f85e2b",
+    "type": "delete",
+    "code": "sh688322",
+    "name": "奥比中光-W",
+    "date": "2026-12-22",
+    "time": "09:54:42",
+    "detail": "删除持仓：奥比中光-W（sh688322）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-22T01:54:42.197Z"
+  },
+  {
+    "id": "1797903292729_uwbc2c",
+    "type": "delete",
+    "code": "sh688629",
+    "name": "华丰科技",
+    "date": "2026-12-22",
+    "time": "09:34:52",
+    "detail": "删除持仓：华丰科技（sh688629）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-22T01:34:52.729Z"
+  },
+  {
+    "id": "1797903194778_mn23y2",
+    "type": "buy",
+    "code": "sh688386",
+    "name": "泛亚微透",
+    "date": "2026-12-22",
+    "time": "09:33:14",
+    "detail": "新增持仓：泛亚微透（sh688386）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-22T01:33:14.778Z"
+  },
+  {
+    "id": "1797901829491_sco1zo",
+    "type": "delete",
+    "code": "sh688489",
+    "name": "三未信安",
+    "date": "2026-12-22",
+    "time": "09:10:29",
+    "detail": "删除持仓：三未信安（sh688489）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-22T01:10:29.491Z"
+  },
+  {
+    "id": "1797859259979_17rl1o",
+    "type": "buy",
+    "code": "sh688489",
+    "name": "三未信安",
+    "date": "2026-12-21",
+    "time": "21:20:59",
+    "detail": "新增持仓：三未信安（sh688489）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-21T13:20:59.979Z"
+  },
+  {
+    "id": "1797858956708_1jxfgg",
+    "type": "buy",
+    "code": "sh688629",
+    "name": "华丰科技",
+    "date": "2026-12-21",
+    "time": "21:15:56",
+    "detail": "新增持仓：华丰科技（sh688629）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-21T13:15:56.708Z"
+  },
+  {
+    "id": "1797834125361_eyx8is",
+    "type": "buy",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "date": "2026-12-21",
+    "time": "14:22:05",
+    "detail": "新增持仓：中科飞测（sh688361）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-21T06:22:05.361Z"
+  },
+  {
+    "id": "1797831001051_mhb66v",
+    "type": "delete",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "date": "2026-12-21",
+    "time": "13:30:01",
+    "detail": "删除持仓：中科飞测（sh688361）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-21T05:30:01.051Z"
+  },
+  {
+    "id": "1797820343703_yt5h10",
+    "type": "buy",
+    "code": "sh688322",
+    "name": "奥比中光-W",
+    "date": "2026-12-21",
+    "time": "10:32:23",
+    "detail": "新增持仓：奥比中光-W（sh688322）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-21T02:32:23.703Z"
+  },
+  {
     "id": "1797559148274_cqrdzj",
     "type": "buy",
     "code": "sh688361",
