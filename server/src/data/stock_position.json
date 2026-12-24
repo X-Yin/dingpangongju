@@ -28,5 +28,21 @@
     "weight": 25,
     "costPrice": 217,
     "sellStrategy": "ice_rebound"
+  },
+  {
+    "id": "sh688820_1798100797944_qsy6",
+    "code": "sh688820",
+    "name": "盛合晶微",
+    "buyDate": "2026-12-24",
+    "buyTime": "16:26",
+    "weight": 50
+  },
+  {
+    "id": "sh688629_1798100803011_ddxj",
+    "code": "sh688629",
+    "name": "华丰科技",
+    "buyDate": "2026-12-24",
+    "buyTime": "16:26",
+    "weight": 50
   }
 ]

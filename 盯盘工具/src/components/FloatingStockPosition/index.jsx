@@ -712,6 +712,18 @@ const FloatingStockPosition = () => {
 
   const hasPositions = positions.length > 0;
 
+  // 收缩态列表按 code 去重后的持仓股票个数：达到 5 个及以上时悬浮窗整体上移 35px，
+  // 避免窗口变高后遮挡其下方的情绪指数悬浮窗（2026-12-24 用户要求）
+  const collapsedStockCount = new Set(positions.map((s) => s.code)).size;
+  const prevOverThresholdRef = useRef(false);
+  useEffect(() => {
+    const isOver = collapsedStockCount >= 5;
+    if (prevOverThresholdRef.current !== isOver) {
+      setPos((p) => ({ ...p, y: Math.max(0, p.y + (isOver ? -35 : 35)) }));
+      prevOverThresholdRef.current = isOver;
+    }
+  }, [collapsedStockCount]);
+
   const stopProp = (e) => e.stopPropagation();
 
   return (

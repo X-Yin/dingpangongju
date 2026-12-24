@@ -33,6 +33,22 @@
         "stockCode": "sh688702",
         "position": "",
         "time": "09:56"
+      },
+      {
+        "id": "1798100797960_b5g9",
+        "action": "buy",
+        "stockName": "盛合晶微",
+        "stockCode": "sh688820",
+        "position": "",
+        "time": "16:26"
+      },
+      {
+        "id": "1798100803023_ymaj",
+        "action": "buy",
+        "stockName": "华丰科技",
+        "stockCode": "sh688629",
+        "position": "",
+        "time": "16:26"
       }
     ],
     "totalReturn": null,
@@ -40,7 +56,7 @@
     "score": null,
     "review": "",
     "createdAt": "2026-12-24T01:31:43.994Z",
-    "updatedAt": "2026-12-24T01:56:43.552Z"
+    "updatedAt": "2026-12-24T08:26:43.236Z"
   },
   {
     "date": "2026-12-23",
