@@ -988,11 +988,6 @@ exports.default = [
         "name": "襄阳轴承"
     },
     {
-        "blockName": "物理AI",
-        "code": "sz002242",
-        "name": "九阳股份"
-    },
-    {
         "blockName": "AI 医药",
         "code": "sz301047",
         "name": "义翘神州",

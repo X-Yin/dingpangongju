@@ -1,5 +1,741 @@
 [
   {
+    "date": "20261224",
+    "data": [
+      {
+        "money": 9100999424,
+        "block": "人形机器人",
+        "blockCode": "90.BK1184",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1184"
+      },
+      {
+        "money": 5439888896,
+        "block": "机器人概念",
+        "blockCode": "90.BK1090",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1090"
+      },
+      {
+        "money": 3486560768,
+        "block": "减速器",
+        "blockCode": "90.BK1100",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1100"
+      },
+      {
+        "money": 2358979840,
+        "block": "智能驾驶",
+        "blockCode": "90.BK0802",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0802"
+      },
+      {
+        "money": 1425384960,
+        "block": "半导体概念",
+        "blockCode": "90.BK0917",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0917"
+      },
+      {
+        "money": 970996736,
+        "block": "液冷服务器",
+        "blockCode": "90.BK1138",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1138"
+      },
+      {
+        "money": 915851344,
+        "block": "CRO",
+        "blockCode": "90.BK0899",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0899"
+      },
+      {
+        "money": 801779440,
+        "block": "创新医疗服务",
+        "blockCode": "90.BK1658",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1658"
+      },
+      {
+        "money": 789968912,
+        "block": "玻璃基板",
+        "blockCode": "90.BK1175",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1175"
+      },
+      {
+        "money": 644507136,
+        "block": "先进封装",
+        "blockCode": "90.BK1101",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1101"
+      },
+      {
+        "money": 612677584,
+        "block": "卫星互联网",
+        "blockCode": "90.BK0921",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0921"
+      },
+      {
+        "money": 561141248,
+        "block": "跨境支付",
+        "blockCode": "90.BK1071",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1071"
+      },
+      {
+        "money": 442429232,
+        "block": "黄金概念",
+        "blockCode": "90.BK0547",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0547"
+      },
+      {
+        "money": 434707424,
+        "block": "创新药",
+        "blockCode": "90.BK1106",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1106"
+      },
+      {
+        "money": 368553728,
+        "block": "飞行汽车(eVTOL)",
+        "blockCode": "90.BK1157",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1157"
+      },
+      {
+        "money": 292567280,
+        "block": "短剧互动游戏",
+        "blockCode": "90.BK1151",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1151"
+      },
+      {
+        "money": 213252096,
+        "block": "商业航天",
+        "blockCode": "90.BK0963",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0963"
+      },
+      {
+        "money": 202196592,
+        "block": "华为欧拉",
+        "blockCode": "90.BK1013",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1013"
+      },
+      {
+        "money": 156433632,
+        "block": "铜缆高速连接",
+        "blockCode": "90.BK1168",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1168"
+      },
+      {
+        "money": 57874576,
+        "block": "航天航空",
+        "blockCode": "90.BK0480",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0480"
+      },
+      {
+        "money": 15934464,
+        "block": "抖音概念(字节概念)",
+        "blockCode": "90.BK0923",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0923"
+      },
+      {
+        "money": -7169760,
+        "block": "碳化硅",
+        "blockCode": "90.BK0977",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0977"
+      },
+      {
+        "money": -24466384,
+        "block": "虚拟电厂",
+        "blockCode": "90.BK0958",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0958"
+      },
+      {
+        "money": -57864704,
+        "block": "PCB",
+        "blockCode": "90.BK0877",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0877"
+      },
+      {
+        "money": -79772928,
+        "block": "存储芯片",
+        "blockCode": "90.BK1137",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1137"
+      },
+      {
+        "money": -88968269,
+        "block": "第四代半导体",
+        "blockCode": "90.BK1121",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1121"
+      },
+      {
+        "money": -102010928,
+        "block": "MLCC",
+        "blockCode": "90.BK0890",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0890"
+      },
+      {
+        "money": -102638992,
+        "block": "汽车整车",
+        "blockCode": "90.BK1029",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1029"
+      },
+      {
+        "money": -109599622,
+        "block": "培育钻石",
+        "blockCode": "90.BK1023",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1023"
+      },
+      {
+        "money": -140670112,
+        "block": "超级电容",
+        "blockCode": "90.BK0703",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0703"
+      },
+      {
+        "money": -162974144,
+        "block": "绿色电力",
+        "blockCode": "90.BK1024",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1024"
+      },
+      {
+        "money": -208381632,
+        "block": "氟化工概念",
+        "blockCode": "90.BK0690",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0690"
+      },
+      {
+        "money": -256042784,
+        "block": "农业种植",
+        "blockCode": "90.BK0888",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0888"
+      },
+      {
+        "money": -261743168,
+        "block": "大飞机",
+        "blockCode": "90.BK0814",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0814"
+      },
+      {
+        "money": -261860608,
+        "block": "光纤概念",
+        "blockCode": "90.BK1660",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1660"
+      },
+      {
+        "money": -268542480,
+        "block": "冰雪经济",
+        "blockCode": "90.BK1185",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1185"
+      },
+      {
+        "money": -310260496,
+        "block": "旅游概念",
+        "blockCode": "90.BK0692",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0692"
+      },
+      {
+        "money": -345085568,
+        "block": "光刻机",
+        "blockCode": "90.BK0884",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0884"
+      },
+      {
+        "money": -380708096,
+        "block": "光通信模块",
+        "blockCode": "90.BK1136",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1136"
+      },
+      {
+        "money": -426667440,
+        "block": "特高压",
+        "blockCode": "90.BK0918",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0918"
+      },
+      {
+        "money": -473764560,
+        "block": "第三代半导体",
+        "blockCode": "90.BK0952",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0952"
+      },
+      {
+        "money": -484213920,
+        "block": "小红书概念",
+        "blockCode": "90.BK1187",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1187"
+      },
+      {
+        "money": -530066080,
+        "block": "海工装备",
+        "blockCode": "90.BK0601",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0601"
+      },
+      {
+        "money": -537710592,
+        "block": "华为昇腾",
+        "blockCode": "90.BK0995",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0995"
+      },
+      {
+        "money": -603549200,
+        "block": "华为海思",
+        "blockCode": "90.BK1180",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1180"
+      },
+      {
+        "money": -614602240,
+        "block": "可控核聚变",
+        "blockCode": "90.BK1163",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1163"
+      },
+      {
+        "money": -683223680,
+        "block": "白酒",
+        "blockCode": "90.BK0896",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0896"
+      },
+      {
+        "money": -707676672,
+        "block": "中证500",
+        "blockCode": "90.BK0701",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0701"
+      },
+      {
+        "money": -722783872,
+        "block": "煤化工概念",
+        "blockCode": "90.BK0492",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0492"
+      },
+      {
+        "money": -802169072,
+        "block": "油气资源",
+        "blockCode": "90.BK1649",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1649"
+      },
+      {
+        "money": -892710144,
+        "block": "CPO概念",
+        "blockCode": "90.BK1128",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1128"
+      },
+      {
+        "money": -940570928,
+        "block": "稀土永磁",
+        "blockCode": "90.BK0578",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0578"
+      },
+      {
+        "money": -1019634528,
+        "block": "新零售",
+        "blockCode": "90.BK0825",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0825"
+      },
+      {
+        "money": -1116155904,
+        "block": "军工",
+        "blockCode": "90.BK0490",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0490"
+      },
+      {
+        "money": -1364421376,
+        "block": "光伏概念",
+        "blockCode": "90.BK0588",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0588"
+      },
+      {
+        "money": -1457173600,
+        "block": "海洋经济",
+        "blockCode": "90.BK0623",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0623"
+      },
+      {
+        "money": -2066161152,
+        "block": "锂电池概念",
+        "blockCode": "90.BK0574",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0574"
+      },
+      {
+        "money": -125995952,
+        "block": "保险Ⅱ",
+        "blockCode": "90.BK0474",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0474"
+      },
+      {
+        "money": -226824112,
+        "block": "证券Ⅱ",
+        "blockCode": "90.BK0473",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0473"
+      },
+      {
+        "money": -989593856,
+        "block": "银行Ⅱ",
+        "blockCode": "90.BK0475",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0475"
+      }
+    ],
+    "techRatio": 1.85,
+    "totalMoney": 422520181512,
+    "techBlockMoney": 7811296973
+  },
+  {
+    "date": "20261223",
+    "data": [
+      {
+        "money": 542600144,
+        "block": "白酒",
+        "blockCode": "90.BK0896",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0896"
+      },
+      {
+        "money": 219579904,
+        "block": "海洋经济",
+        "blockCode": "90.BK0623",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0623"
+      },
+      {
+        "money": 150996380,
+        "block": "第四代半导体",
+        "blockCode": "90.BK1121",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1121"
+      },
+      {
+        "money": 67613312,
+        "block": "黄金概念",
+        "blockCode": "90.BK0547",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0547"
+      },
+      {
+        "money": -40430880,
+        "block": "油气资源",
+        "blockCode": "90.BK1649",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1649"
+      },
+      {
+        "money": -74402736,
+        "block": "光刻机",
+        "blockCode": "90.BK0884",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0884"
+      },
+      {
+        "money": -213904224,
+        "block": "农业种植",
+        "blockCode": "90.BK0888",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0888"
+      },
+      {
+        "money": -233894352,
+        "block": "氟化工概念",
+        "blockCode": "90.BK0690",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0690"
+      },
+      {
+        "money": -256101637,
+        "block": "培育钻石",
+        "blockCode": "90.BK1023",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1023"
+      },
+      {
+        "money": -340611920,
+        "block": "创新医疗服务",
+        "blockCode": "90.BK1658",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1658"
+      },
+      {
+        "money": -341308288,
+        "block": "华为欧拉",
+        "blockCode": "90.BK1013",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1013"
+      },
+      {
+        "money": -356136368,
+        "block": "短剧互动游戏",
+        "blockCode": "90.BK1151",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1151"
+      },
+      {
+        "money": -411029728,
+        "block": "汽车整车",
+        "blockCode": "90.BK1029",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1029"
+      },
+      {
+        "money": -452771648,
+        "block": "CRO",
+        "blockCode": "90.BK0899",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0899"
+      },
+      {
+        "money": -454731888,
+        "block": "虚拟电厂",
+        "blockCode": "90.BK0958",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0958"
+      },
+      {
+        "money": -465720576,
+        "block": "稀土永磁",
+        "blockCode": "90.BK0578",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0578"
+      },
+      {
+        "money": -541355392,
+        "block": "超级电容",
+        "blockCode": "90.BK0703",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0703"
+      },
+      {
+        "money": -596431472,
+        "block": "冰雪经济",
+        "blockCode": "90.BK1185",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1185"
+      },
+      {
+        "money": -597232896,
+        "block": "新零售",
+        "blockCode": "90.BK0825",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0825"
+      },
+      {
+        "money": -652225840,
+        "block": "航天航空",
+        "blockCode": "90.BK0480",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0480"
+      },
+      {
+        "money": -658650288,
+        "block": "旅游概念",
+        "blockCode": "90.BK0692",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0692"
+      },
+      {
+        "money": -717635216,
+        "block": "煤化工概念",
+        "blockCode": "90.BK0492",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0492"
+      },
+      {
+        "money": -791828000,
+        "block": "大飞机",
+        "blockCode": "90.BK0814",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0814"
+      },
+      {
+        "money": -806484848,
+        "block": "小红书概念",
+        "blockCode": "90.BK1187",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1187"
+      },
+      {
+        "money": -829260576,
+        "block": "碳化硅",
+        "blockCode": "90.BK0977",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0977"
+      },
+      {
+        "money": -840978144,
+        "block": "飞行汽车(eVTOL)",
+        "blockCode": "90.BK1157",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1157"
+      },
+      {
+        "money": -1063136752,
+        "block": "创新药",
+        "blockCode": "90.BK1106",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1106"
+      },
+      {
+        "money": -1101634304,
+        "block": "跨境支付",
+        "blockCode": "90.BK1071",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1071"
+      },
+      {
+        "money": -1378143952,
+        "block": "特高压",
+        "blockCode": "90.BK0918",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0918"
+      },
+      {
+        "money": -1464372976,
+        "block": "MLCC",
+        "blockCode": "90.BK0890",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0890"
+      },
+      {
+        "money": -1547927696,
+        "block": "玻璃基板",
+        "blockCode": "90.BK1175",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1175"
+      },
+      {
+        "money": -1557850576,
+        "block": "绿色电力",
+        "blockCode": "90.BK1024",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1024"
+      },
+      {
+        "money": -1596407552,
+        "block": "抖音概念(字节概念)",
+        "blockCode": "90.BK0923",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0923"
+      },
+      {
+        "money": -1690875120,
+        "block": "华为海思",
+        "blockCode": "90.BK1180",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1180"
+      },
+      {
+        "money": -1829339824,
+        "block": "海工装备",
+        "blockCode": "90.BK0601",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0601"
+      },
+      {
+        "money": -1865868688,
+        "block": "减速器",
+        "blockCode": "90.BK1100",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1100"
+      },
+      {
+        "money": -2089947760,
+        "block": "可控核聚变",
+        "blockCode": "90.BK1163",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1163"
+      },
+      {
+        "money": -2334030512,
+        "block": "铜缆高速连接",
+        "blockCode": "90.BK1168",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1168"
+      },
+      {
+        "money": -2516668688,
+        "block": "卫星互联网",
+        "blockCode": "90.BK0921",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0921"
+      },
+      {
+        "money": -2584155536,
+        "block": "第三代半导体",
+        "blockCode": "90.BK0952",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0952"
+      },
+      {
+        "money": -2957456384,
+        "block": "华为昇腾",
+        "blockCode": "90.BK0995",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0995"
+      },
+      {
+        "money": -3762210304,
+        "block": "锂电池概念",
+        "blockCode": "90.BK0574",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0574"
+      },
+      {
+        "money": -4208617472,
+        "block": "先进封装",
+        "blockCode": "90.BK1101",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1101"
+      },
+      {
+        "money": -4539444224,
+        "block": "光伏概念",
+        "blockCode": "90.BK0588",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0588"
+      },
+      {
+        "money": -4982942208,
+        "block": "军工",
+        "blockCode": "90.BK0490",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0490"
+      },
+      {
+        "money": -5877995776,
+        "block": "商业航天",
+        "blockCode": "90.BK0963",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0963"
+      },
+      {
+        "money": -6101604096,
+        "block": "液冷服务器",
+        "blockCode": "90.BK1138",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1138"
+      },
+      {
+        "money": -7032486656,
+        "block": "存储芯片",
+        "blockCode": "90.BK1137",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1137"
+      },
+      {
+        "money": -7039576064,
+        "block": "人形机器人",
+        "blockCode": "90.BK1184",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1184"
+      },
+      {
+        "money": -7186615552,
+        "block": "智能驾驶",
+        "blockCode": "90.BK0802",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0802"
+      },
+      {
+        "money": -7276788992,
+        "block": "PCB",
+        "blockCode": "90.BK0877",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0877"
+      },
+      {
+        "money": -8224163072,
+        "block": "光纤概念",
+        "blockCode": "90.BK1660",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1660"
+      },
+      {
+        "money": -10534093568,
+        "block": "中证500",
+        "blockCode": "90.BK0701",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0701"
+      },
+      {
+        "money": -11514626816,
+        "block": "半导体概念",
+        "blockCode": "90.BK0917",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0917"
+      },
+      {
+        "money": -11564129280,
+        "block": "机器人概念",
+        "blockCode": "90.BK1090",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1090"
+      },
+      {
+        "money": -13573410816,
+        "block": "光通信模块",
+        "blockCode": "90.BK1136",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1136"
+      },
+      {
+        "money": -13628261632,
+        "block": "CPO概念",
+        "blockCode": "90.BK1128",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1128"
+      },
+      {
+        "money": 219373136,
+        "block": "保险Ⅱ",
+        "blockCode": "90.BK0474",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0474"
+      },
+      {
+        "money": -783654656,
+        "block": "银行Ⅱ",
+        "blockCode": "90.BK0475",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0475"
+      },
+      {
+        "money": -1149800224,
+        "block": "证券Ⅱ",
+        "blockCode": "90.BK0473",
+        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0473"
+      }
+    ],
+    "techRatio": 5.66,
+    "totalMoney": 1490052001001,
+    "techBlockMoney": 84364176892
+  },
+  {
     "date": "20261222",
     "data": [
       {
@@ -32190,723 +32926,5 @@
     "techRatio": 5.87,
     "totalMoney": 1053374474349,
     "techBlockMoney": 61837906592
-  },
-  {
-    "date": "20260812",
-    "data": [
-      {
-        "money": 13696404992,
-        "block": "光通信模块",
-        "blockCode": "90.BK1136",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1136"
-      },
-      {
-        "money": 12456714752,
-        "block": "CPO概念",
-        "blockCode": "90.BK1128",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1128"
-      },
-      {
-        "money": 9568129024,
-        "block": "半导体概念",
-        "blockCode": "90.BK0917",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0917"
-      },
-      {
-        "money": 8412699904,
-        "block": "光纤概念",
-        "blockCode": "90.BK1660",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1660"
-      },
-      {
-        "money": 7251051008,
-        "block": "存储芯片",
-        "blockCode": "90.BK1137",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1137"
-      },
-      {
-        "money": 5294500608,
-        "block": "PCB",
-        "blockCode": "90.BK0877",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0877"
-      },
-      {
-        "money": 5172103936,
-        "block": "无人驾驶",
-        "blockCode": "90.BK0802",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0802"
-      },
-      {
-        "money": 4563016960,
-        "block": "抖音概念(字节概念)",
-        "blockCode": "90.BK0923",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0923"
-      },
-      {
-        "money": 3243300864,
-        "block": "光伏概念",
-        "blockCode": "90.BK0588",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0588"
-      },
-      {
-        "money": 2907603200,
-        "block": "卫星互联网",
-        "blockCode": "90.BK0921",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0921"
-      },
-      {
-        "money": 2360555264,
-        "block": "铜缆高速连接",
-        "blockCode": "90.BK1168",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1168"
-      },
-      {
-        "money": 1938041600,
-        "block": "可控核聚变",
-        "blockCode": "90.BK1163",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1163"
-      },
-      {
-        "money": 1838308096,
-        "block": "商业航天",
-        "blockCode": "90.BK0963",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0963"
-      },
-      {
-        "money": 1765129472,
-        "block": "第三代半导体",
-        "blockCode": "90.BK0952",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0952"
-      },
-      {
-        "money": 1661188864,
-        "block": "特高压",
-        "blockCode": "90.BK0918",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0918"
-      },
-      {
-        "money": 1250751232,
-        "block": "中证500",
-        "blockCode": "90.BK0701",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0701"
-      },
-      {
-        "money": 1172356864,
-        "block": "液冷服务器",
-        "blockCode": "90.BK1138",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1138"
-      },
-      {
-        "money": 1147174544,
-        "block": "小红书概念",
-        "blockCode": "90.BK1187",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1187"
-      },
-      {
-        "money": 870436608,
-        "block": "玻璃基板",
-        "blockCode": "90.BK1175",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1175"
-      },
-      {
-        "money": 746976048,
-        "block": "白酒",
-        "blockCode": "90.BK0896",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0896"
-      },
-      {
-        "money": 713278320,
-        "block": "汽车整车",
-        "blockCode": "90.BK1029",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1029"
-      },
-      {
-        "money": 670045184,
-        "block": "华为海思",
-        "blockCode": "90.BK1180",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1180"
-      },
-      {
-        "money": 659392000,
-        "block": "海工装备",
-        "blockCode": "90.BK0601",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0601"
-      },
-      {
-        "money": 647414272,
-        "block": "人形机器人",
-        "blockCode": "90.BK1184",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1184"
-      },
-      {
-        "money": 639219632,
-        "block": "旅游概念",
-        "blockCode": "90.BK0692",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0692"
-      },
-      {
-        "money": 638688000,
-        "block": "海洋经济",
-        "blockCode": "90.BK0623",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0623"
-      },
-      {
-        "money": 540225008,
-        "block": "新零售",
-        "blockCode": "90.BK0825",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0825"
-      },
-      {
-        "money": 515151680,
-        "block": "碳化硅",
-        "blockCode": "90.BK0977",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0977"
-      },
-      {
-        "money": 472605536,
-        "block": "减速器",
-        "blockCode": "90.BK1100",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1100"
-      },
-      {
-        "money": 411198720,
-        "block": "虚拟电厂",
-        "blockCode": "90.BK0958",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0958"
-      },
-      {
-        "money": 386898192,
-        "block": "华为昇腾",
-        "blockCode": "90.BK0995",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0995"
-      },
-      {
-        "money": 320175104,
-        "block": "AI眼镜",
-        "blockCode": "90.BK1178",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1178"
-      },
-      {
-        "money": 208349440,
-        "block": "军工",
-        "blockCode": "90.BK0490",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0490"
-      },
-      {
-        "money": 182962672,
-        "block": "冰雪经济",
-        "blockCode": "90.BK1185",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1185"
-      },
-      {
-        "money": 158777024,
-        "block": "农业种植",
-        "blockCode": "90.BK0888",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0888"
-      },
-      {
-        "money": 95749968,
-        "block": "飞行汽车(eVTOL)",
-        "blockCode": "90.BK1157",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1157"
-      },
-      {
-        "money": 75155008,
-        "block": "培育钻石",
-        "blockCode": "90.BK1023",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1023"
-      },
-      {
-        "money": -136934288,
-        "block": "第四代半导体",
-        "blockCode": "90.BK1121",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1121"
-      },
-      {
-        "money": -143808642,
-        "block": "华为欧拉",
-        "blockCode": "90.BK1013",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1013"
-      },
-      {
-        "money": -145543664,
-        "block": "大飞机",
-        "blockCode": "90.BK0814",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0814"
-      },
-      {
-        "money": -172351968,
-        "block": "航天航空",
-        "blockCode": "90.BK0480",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0480"
-      },
-      {
-        "money": -189416704,
-        "block": "机器人概念",
-        "blockCode": "90.BK1090",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1090"
-      },
-      {
-        "money": -288761936,
-        "block": "短剧互动游戏",
-        "blockCode": "90.BK1151",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1151"
-      },
-      {
-        "money": -320642048,
-        "block": "跨境支付",
-        "blockCode": "90.BK1071",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1071"
-      },
-      {
-        "money": -430730240,
-        "block": "超级电容",
-        "blockCode": "90.BK0703",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0703"
-      },
-      {
-        "money": -474521968,
-        "block": "煤化工概念",
-        "blockCode": "90.BK0492",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0492"
-      },
-      {
-        "money": -752053648,
-        "block": "稀土永磁",
-        "blockCode": "90.BK0578",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0578"
-      },
-      {
-        "money": -814088544,
-        "block": "油气资源",
-        "blockCode": "90.BK1649",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1649"
-      },
-      {
-        "money": -888073984,
-        "block": "锂电池概念",
-        "blockCode": "90.BK0574",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0574"
-      },
-      {
-        "money": -1237837312,
-        "block": "绿色电力",
-        "blockCode": "90.BK1024",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1024"
-      },
-      {
-        "money": -1373668608,
-        "block": "黄金概念",
-        "blockCode": "90.BK0547",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0547"
-      },
-      {
-        "money": -1727888128,
-        "block": "先进封装",
-        "blockCode": "90.BK1101",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1101"
-      },
-      {
-        "money": -2082816000,
-        "block": "MLCC",
-        "blockCode": "90.BK0890",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0890"
-      },
-      {
-        "money": -2376481280,
-        "block": "创新医疗服务",
-        "blockCode": "90.BK1658",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1658"
-      },
-      {
-        "money": -2450365952,
-        "block": "CRO",
-        "blockCode": "90.BK0899",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0899"
-      },
-      {
-        "money": 622181872,
-        "block": "银行Ⅱ",
-        "blockCode": "90.BK0475",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0475"
-      },
-      {
-        "money": 60281392,
-        "block": "保险Ⅱ",
-        "blockCode": "90.BK0474",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0474"
-      },
-      {
-        "money": -164378032,
-        "block": "证券Ⅱ",
-        "blockCode": "90.BK0473",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0473"
-      }
-    ],
-    "techRatio": 8.79,
-    "totalMoney": 772169524515,
-    "techBlockMoney": 67852560288
-  },
-  {
-    "date": "20260811",
-    "data": [
-      {
-        "money": 1808237568,
-        "block": "MLCC",
-        "blockCode": "90.BK0890",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0890"
-      },
-      {
-        "money": 1208291328,
-        "block": "减速器",
-        "blockCode": "90.BK1100",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1100"
-      },
-      {
-        "money": 504698112,
-        "block": "绿色电力",
-        "blockCode": "90.BK1024",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1024"
-      },
-      {
-        "money": 387545600,
-        "block": "光通信模块",
-        "blockCode": "90.BK1136",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1136"
-      },
-      {
-        "money": 69779856,
-        "block": "虚拟电厂",
-        "blockCode": "90.BK0958",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0958"
-      },
-      {
-        "money": 50184704,
-        "block": "创新药",
-        "blockCode": "90.BK1106",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1106"
-      },
-      {
-        "money": 4863734,
-        "block": "华为欧拉",
-        "blockCode": "90.BK1013",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1013"
-      },
-      {
-        "money": -7921200,
-        "block": "飞行汽车(eVTOL)",
-        "blockCode": "90.BK1157",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1157"
-      },
-      {
-        "money": -41153824,
-        "block": "华为昇腾",
-        "blockCode": "90.BK0995",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0995"
-      },
-      {
-        "money": -75746768,
-        "block": "油气资源",
-        "blockCode": "90.BK1649",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1649"
-      },
-      {
-        "money": -87566592,
-        "block": "光伏概念",
-        "blockCode": "90.BK0588",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0588"
-      },
-      {
-        "money": -96760032,
-        "block": "跨境支付",
-        "blockCode": "90.BK1071",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1071"
-      },
-      {
-        "money": -125271296,
-        "block": "超级电容",
-        "blockCode": "90.BK0703",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0703"
-      },
-      {
-        "money": -150803120,
-        "block": "旅游概念",
-        "blockCode": "90.BK0692",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0692"
-      },
-      {
-        "money": -214665984,
-        "block": "CRO",
-        "blockCode": "90.BK0899",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0899"
-      },
-      {
-        "money": -218027008,
-        "block": "冰雪经济",
-        "blockCode": "90.BK1185",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1185"
-      },
-      {
-        "money": -242065472,
-        "block": "第四代半导体",
-        "blockCode": "90.BK1121",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1121"
-      },
-      {
-        "money": -283233152,
-        "block": "培育钻石",
-        "blockCode": "90.BK1023",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1023"
-      },
-      {
-        "money": -300239232,
-        "block": "煤化工概念",
-        "blockCode": "90.BK0492",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0492"
-      },
-      {
-        "money": -413433408,
-        "block": "汽车整车",
-        "blockCode": "90.BK1029",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1029"
-      },
-      {
-        "money": -482517264,
-        "block": "农业种植",
-        "blockCode": "90.BK0888",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0888"
-      },
-      {
-        "money": -567422208,
-        "block": "AI眼镜",
-        "blockCode": "90.BK1178",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1178"
-      },
-      {
-        "money": -617963520,
-        "block": "无人驾驶",
-        "blockCode": "90.BK0802",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0802"
-      },
-      {
-        "money": -625369248,
-        "block": "白酒",
-        "blockCode": "90.BK0896",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0896"
-      },
-      {
-        "money": -740884736,
-        "block": "新零售",
-        "blockCode": "90.BK0825",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0825"
-      },
-      {
-        "money": -886617856,
-        "block": "先进封装",
-        "blockCode": "90.BK1101",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1101"
-      },
-      {
-        "money": -955376640,
-        "block": "创新医疗服务",
-        "blockCode": "90.BK1658",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1658"
-      },
-      {
-        "money": -1013103872,
-        "block": "CPO概念",
-        "blockCode": "90.BK1128",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1128"
-      },
-      {
-        "money": -1076551392,
-        "block": "小红书概念",
-        "blockCode": "90.BK1187",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1187"
-      },
-      {
-        "money": -1100114656,
-        "block": "铜缆高速连接",
-        "blockCode": "90.BK1168",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1168"
-      },
-      {
-        "money": -1300950928,
-        "block": "航天航空",
-        "blockCode": "90.BK0480",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0480"
-      },
-      {
-        "money": -1327932192,
-        "block": "短剧互动游戏",
-        "blockCode": "90.BK1151",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1151"
-      },
-      {
-        "money": -1603135744,
-        "block": "华为海思",
-        "blockCode": "90.BK1180",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1180"
-      },
-      {
-        "money": -1614359552,
-        "block": "人形机器人",
-        "blockCode": "90.BK1184",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1184"
-      },
-      {
-        "money": -1678630400,
-        "block": "抖音概念(字节概念)",
-        "blockCode": "90.BK0923",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0923"
-      },
-      {
-        "money": -1847058736,
-        "block": "大飞机",
-        "blockCode": "90.BK0814",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0814"
-      },
-      {
-        "money": -1911883776,
-        "block": "玻璃基板",
-        "blockCode": "90.BK1175",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1175"
-      },
-      {
-        "money": -2026481152,
-        "block": "卫星互联网",
-        "blockCode": "90.BK0921",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0921"
-      },
-      {
-        "money": -2048856416,
-        "block": "碳化硅",
-        "blockCode": "90.BK0977",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0977"
-      },
-      {
-        "money": -2715701248,
-        "block": "特高压",
-        "blockCode": "90.BK0918",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0918"
-      },
-      {
-        "money": -2759533056,
-        "block": "可控核聚变",
-        "blockCode": "90.BK1163",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1163"
-      },
-      {
-        "money": -3068259840,
-        "block": "海洋经济",
-        "blockCode": "90.BK0623",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0623"
-      },
-      {
-        "money": -3107304448,
-        "block": "液冷服务器",
-        "blockCode": "90.BK1138",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1138"
-      },
-      {
-        "money": -3144602112,
-        "block": "海工装备",
-        "blockCode": "90.BK0601",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0601"
-      },
-      {
-        "money": -3363276032,
-        "block": "第三代半导体",
-        "blockCode": "90.BK0952",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0952"
-      },
-      {
-        "money": -3394313984,
-        "block": "机器人概念",
-        "blockCode": "90.BK1090",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1090"
-      },
-      {
-        "money": -3553626368,
-        "block": "稀土永磁",
-        "blockCode": "90.BK0578",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0578"
-      },
-      {
-        "money": -3639543296,
-        "block": "PCB",
-        "blockCode": "90.BK0877",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0877"
-      },
-      {
-        "money": -3815503104,
-        "block": "光纤概念",
-        "blockCode": "90.BK1660",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1660"
-      },
-      {
-        "money": -6306302464,
-        "block": "存储芯片",
-        "blockCode": "90.BK1137",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK1137"
-      },
-      {
-        "money": -6324643072,
-        "block": "黄金概念",
-        "blockCode": "90.BK0547",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0547"
-      },
-      {
-        "money": -7015396096,
-        "block": "军工",
-        "blockCode": "90.BK0490",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0490"
-      },
-      {
-        "money": -7852563456,
-        "block": "商业航天",
-        "blockCode": "90.BK0963",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0963"
-      },
-      {
-        "money": -7958086912,
-        "block": "锂电池概念",
-        "blockCode": "90.BK0574",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0574"
-      },
-      {
-        "money": -8806588416,
-        "block": "半导体概念",
-        "blockCode": "90.BK0917",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0917"
-      },
-      {
-        "money": -11884928000,
-        "block": "中证500",
-        "blockCode": "90.BK0701",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0701"
-      },
-      {
-        "money": 26195600,
-        "block": "银行Ⅱ",
-        "blockCode": "90.BK0475",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0475"
-      },
-      {
-        "money": -701039120,
-        "block": "保险Ⅱ",
-        "blockCode": "90.BK0474",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0474"
-      },
-      {
-        "money": -1439394960,
-        "block": "证券Ⅱ",
-        "blockCode": "90.BK0473",
-        "jumpUrl": "https://quote.eastmoney.com/center/gridlist.html#boards2-90.BK0473"
-      }
-    ],
-    "techRatio": 4.12,
-    "totalMoney": 922375250774,
-    "techBlockMoney": 38032376128
   }
 ]

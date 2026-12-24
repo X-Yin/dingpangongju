@@ -23,6 +23,7 @@ import ClosePipeline from './components/ClosePipeline';
 import GlobalDiagnosisAlert from './components/GlobalDiagnosisAlert';
 import BlockStrengthAlert from './components/BlockStrengthAlert';
 import MarketSurgeAlert from './components/MarketSurgeAlert';
+import BlockClimaxAlert from './components/BlockClimaxAlert';
 import MarketDiveAlert from './components/MarketDiveAlert';
 import PeriodThinkingReminder from './components/PeriodThinkingReminder';
 import TradingReflectionModal, { TRADING_REFLECTION_OPEN } from './components/TradingReflectionModal';
@@ -460,15 +461,6 @@ const applyThemeColor = (theme) => {
   root.style.setProperty('--theme-gradient-mid', theme.gradientMid);
   root.style.setProperty('--theme-gradient-end', theme.gradientEnd);
 };
-
-// 内存监控 watchdog：
-//   优先后端 /browser_memory 接口（top 命令拿 Chrome 真实进程内存），
-//   后端不可用时 fallback 到 JS 堆 × 7 估算
-//   目标：真实进程内存 ≥ 2GB 时刷新
-const PROCESS_MEM_WATCHDOG_THRESHOLD_MB = 2048; // 真实进程内存 2GB
-const MEMORY_WATCHDOG_INTERVAL_MS = 30 * 1000; // 每 30 秒检查一次
-// JS fallback：JS 堆 × 7 ≈ 进程内存
-const PROCESS_MEM_ESTIMATE_RATIO = 7;
 
 // 盯盘页默认页面背景色（与 dingpan/index.scss 中 var(--dp-page-bg, #f6f9ff) 的回退值一致）
 const DEFAULT_DINGPAN_PAGE_BG = '#f6f9ff';
@@ -1089,93 +1081,6 @@ function App() {
     personalFeelingVisibleRef.current = personalFeelingVisible;
   }, [personalFeelingVisible]);
 
-  // 内存监控 watchdog：每 30s 检查浏览器进程内存 ≥ 2GB（优先后端 top 命令，fallback JS 估算）
-  useEffect(() => {
-    let timer = null;
-    let consecutiveExceedCount = 0;
-    const EXCEED_TRIGGER_COUNT = 2; // 连续 2 次超过阈值才刷新
-
-    const checkMemory = async () => {
-      try {
-        let totalMB = null;
-        let source = '';
-
-        // 1) 优先后端 /browser_memory（macOS top 命令拿 Chrome Heap 真实 RSS）
-        try {
-          const res = await axios.get(`/browser_memory`, { timeout: 2000 });
-          if (res.data?.success && res.data.largestMB != null) {
-            totalMB = res.data.largestMB;
-            source = 'top';
-          }
-        } catch (_) { /* 后端不可用，fallback */ }
-
-        // 2) Fallback：JS 堆 × 7 估算进程内存
-        if (totalMB == null && performance && typeof performance.memory !== 'undefined') {
-          totalMB = Math.round(performance.memory.usedJSHeapSize / 1024 / 1024 * PROCESS_MEM_ESTIMATE_RATIO);
-          source = 'heap×7';
-        }
-
-        if (totalMB == null) return; // 完全拿不到，跳过本次
-
-        const thresholdMB = PROCESS_MEM_WATCHDOG_THRESHOLD_MB;
-
-        if (totalMB >= thresholdMB) {
-          consecutiveExceedCount += 1;
-          console.warn(
-            `[MemoryWatchdog][${source}] 浏览器进程内存 ${totalMB}MB ≥ 阈值 ${thresholdMB}MB, ` +
-            `连续超标第 ${consecutiveExceedCount}/${EXCEED_TRIGGER_COUNT} 次`
-          );
-          if (consecutiveExceedCount >= EXCEED_TRIGGER_COUNT) {
-            const reason =
-              `浏览器进程内存 ${totalMB}MB（${source}口径）超过阈值 ${thresholdMB}MB，自动刷新释放`;
-            console.error(`[MemoryWatchdog] ${reason}`);
-            setTimeout(() => {
-              try { sessionStorage.setItem('memory_watchdog_reload', reason); } catch (_) { /* ignore */ }
-              window.location.reload();
-            }, 1000);
-          }
-        } else {
-          if (consecutiveExceedCount > 0) {
-            console.info(
-              `[MemoryWatchdog][${source}] 内存回落至 ${totalMB}MB，重置连续超标计数`
-            );
-            consecutiveExceedCount = 0;
-          }
-        }
-      } catch (err) {
-        console.error('[MemoryWatchdog] 检查内存失败:', err);
-      }
-    };
-
-    checkMemory();
-    timer = setInterval(checkMemory, MEMORY_WATCHDOG_INTERVAL_MS);
-
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        if (timer) { clearInterval(timer); timer = null; }
-      } else {
-        if (!timer) {
-          checkMemory();
-          timer = setInterval(checkMemory, MEMORY_WATCHDOG_INTERVAL_MS);
-        }
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    try {
-      const prevReason = sessionStorage.getItem('memory_watchdog_reload');
-      if (prevReason) {
-        console.warn(`[MemoryWatchdog] 上次刷新原因: ${prevReason}`);
-        sessionStorage.removeItem('memory_watchdog_reload');
-      }
-    } catch (_) { /* ignore */ }
-
-    return () => {
-      if (timer) clearInterval(timer);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
-  }, []);
-
   // 个人感受记录轮询：9:40 起每隔 20 分钟弹出，午休和收盘后不执行
   useEffect(() => {
     let timer = null;
@@ -1646,6 +1551,8 @@ function App() {
       <BlockStrengthAlert />
       {/* 大盘放量 + 创业板/科创板 1 分钟急拉 全局弹窗：实时并行重算 20 个重点板块涨幅 */}
       <MarketSurgeAlert />
+      {/* 板块高潮全局弹窗：后端每 5 分钟判定，新达到高潮时经 WS 推送板块及全部成分股 */}
+      <BlockClimaxAlert />
       {/* 大盘跳水风险预警：交易日 10:00 后每 30s 监测 5min 内主力资金净流出超 20 亿或量能降低超 100 亿 */}
       <MarketDiveAlert />
       {/* 周期思考提醒：每个交易日 14:30（Debug 可改）弹出，思考当下周期与是否提前拿先手 */}

@@ -1,5 +1,123 @@
 [
   {
+    "date": "2026-12-24",
+    "operations": [
+      {
+        "id": "1798075897327_ixnk",
+        "action": "sell",
+        "stockName": "盛科通信",
+        "stockCode": "sh688702",
+        "position": "",
+        "time": "09:31"
+      },
+      {
+        "id": "1798075973677_1p6e",
+        "action": "sell",
+        "stockName": "盛合晶微",
+        "stockCode": "sh688820",
+        "position": "",
+        "time": "09:32"
+      },
+      {
+        "id": "1798076705970_qby9",
+        "action": "buy",
+        "stockName": "奥比中光-W",
+        "stockCode": "sh688322",
+        "position": "",
+        "time": "09:45"
+      },
+      {
+        "id": "1798077396421_5m5h",
+        "action": "buy",
+        "stockName": "盛科通信",
+        "stockCode": "sh688702",
+        "position": "",
+        "time": "09:56"
+      }
+    ],
+    "totalReturn": null,
+    "principleViolated": false,
+    "score": null,
+    "review": "",
+    "createdAt": "2026-12-24T01:31:43.994Z",
+    "updatedAt": "2026-12-24T01:56:43.552Z"
+  },
+  {
+    "date": "2026-12-23",
+    "operations": [
+      {
+        "id": "1797987126335_1wfa",
+        "action": "sell",
+        "stockName": "三未信安",
+        "stockCode": "sh688489",
+        "position": "",
+        "time": "08:52"
+      },
+      {
+        "id": "1797989465623_jduz",
+        "action": "sell",
+        "stockName": "泛亚微透",
+        "stockCode": "sh688386",
+        "position": "",
+        "time": "09:31"
+      },
+      {
+        "id": "1797992213914_jnz0",
+        "action": "buy",
+        "stockName": "盛科通信",
+        "stockCode": "sh688702",
+        "position": "",
+        "time": "10:16"
+      },
+      {
+        "id": "1797992272171_3nl6",
+        "action": "sell",
+        "stockName": "华丰科技",
+        "stockCode": "sh688629",
+        "position": "",
+        "time": "10:17"
+      },
+      {
+        "id": "1798003456906_05ry",
+        "action": "sell",
+        "stockName": "中科飞测",
+        "stockCode": "sh688361",
+        "position": "",
+        "time": "13:24"
+      },
+      {
+        "id": "1798009055797_ceyv",
+        "action": "buy",
+        "stockName": "中科飞测",
+        "stockCode": "sh688361",
+        "position": "",
+        "time": "14:57"
+      },
+      {
+        "id": "1798013537236_x689",
+        "action": "buy",
+        "stockName": "华丰科技",
+        "stockCode": "sh688629",
+        "position": "",
+        "time": "16:12"
+      },
+      {
+        "id": "1798013586706_mojs",
+        "action": "sell",
+        "stockName": "华丰科技",
+        "stockCode": "sh688629",
+        "position": "",
+        "time": "16:13"
+      }
+    ],
+    "totalReturn": null,
+    "principleViolated": false,
+    "score": null,
+    "review": "",
+    "createdAt": "2026-12-23T00:52:13.067Z",
+    "updatedAt": "2026-12-23T08:13:12.710Z"
+  },
+  {
     "date": "2026-12-22",
     "operations": [
       {

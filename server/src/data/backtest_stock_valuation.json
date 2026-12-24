@@ -4030,5 +4030,40 @@
     "marketValue": 1558655999,
     "circulatingMarketValue": 1558655999,
     "updatedAt": "2026-12-22 15:05:48"
+  },
+  {
+    "code": "sh600475",
+    "name": "华光环能",
+    "marketValue": 10260776449,
+    "circulatingMarketValue": 10173737015,
+    "updatedAt": "2026-12-23 09:05:15"
+  },
+  {
+    "code": "sz002010",
+    "name": "传化智联",
+    "marketValue": 12797463104,
+    "circulatingMarketValue": 12768453482,
+    "updatedAt": "2026-12-23 09:05:15"
+  },
+  {
+    "code": "sh603196",
+    "name": "璞源材料",
+    "marketValue": 6862287141,
+    "circulatingMarketValue": 3884237941,
+    "updatedAt": "2026-12-23 09:05:15"
+  },
+  {
+    "code": "sz002576",
+    "name": "通达动力",
+    "marketValue": 2301494000,
+    "circulatingMarketValue": 2258664339,
+    "updatedAt": "2026-12-24 09:05:01"
+  },
+  {
+    "code": "sh605555",
+    "name": "德昌股份",
+    "marketValue": 5668448458,
+    "circulatingMarketValue": 5668448458,
+    "updatedAt": "2026-12-24 09:05:01"
   }
 ]

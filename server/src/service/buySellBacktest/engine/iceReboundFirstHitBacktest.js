@@ -613,7 +613,7 @@ const getDayTlineStrict = async (cache, code, dateNum) => {
 //   且昨日 < -20 并行，满足其一即可）→ 置顶板块候选池 ∩ 自选股门禁
 //   → 日K最高涨幅 ≥ 5% 预筛（缺失保守保留）→ 1 分钟分时首个达标（strict=true 实时拉取）
 //   → 事件按触发分钟升序逐个过滤顺延（涨幅窗口/涨停/触发时盘中情绪/个股总市值；excludeCodes 中的
-//   持仓股直接跳过顺延），第一个通过者即当日买点事件 dayEvent。
+//   候选直接跳过顺延），第一个通过者即当日买点事件 dayEvent。
 // 候选列表（2026-11-29 用户要求）：与门禁/买点事件解耦，情绪门禁、时间门禁等前置检查未通过时
 //   也照常返回 candidates——「当日首次达到 n% 时涨幅在 [n%, n+3%]」或「最新涨幅在 [n%, n+3%]」，
 //   且个股总市值 ≥ 300 亿的全部个股。
@@ -720,7 +720,7 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
       // 触发先后排序（同分钟取涨幅更大者），逐个过滤顺延
       events.sort((a, b) => (a.event.minute - b.event.minute) || (b.event.pct - a.event.pct));
       for (const cand of events) {
-        // ⓪ 已持仓排除（用户要求：正持仓不再作为买点候选，直接顺延下一只）
+        // ⓪ 已排除候选（excludeCodes：线上为当日已推送过的候选，直接顺延下一只；2026-12-23 用户改：持仓股不再排除）
         if (excludeSet.has(String(cand.code))) continue;
         // ① 涨幅窗口：触发那一刻涨幅 > n+3（含开盘即超过）→ 整日不买，顺延下一只
         if (cand.event.pct > floatCapPct) {
@@ -788,7 +788,7 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
         event,
         stockCapYi,
         isBuy,
-        ...(excludeSet.has(String(c.code)) ? { skipReason: '已持仓，跳过顺延' } : {}),
+        ...(excludeSet.has(String(c.code)) ? { skipReason: '当日已推送过，跳过顺延' } : {}),
       });
     }
     // 按「率先达到 +n% 的分钟」升序（同分钟按最新涨幅降序），无触发记录的排在最后

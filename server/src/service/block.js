@@ -11,6 +11,41 @@ const dayjs = require('dayjs');
 const blockPath = path.resolve(__dirname, '../data/block_data.json');
 const previousRankPath = path.resolve(__dirname, '../data/previous_block_rank.json');
 
+// ==================== 板块高潮判定 ====================
+// 规则（四项同时满足）：
+//   1. 板块内有效个股数 >= 5
+//   2. 涨幅 > 8% 的个股数 >= 2
+//   3. 涨幅 > 5% 的个股数 >= 4
+//   4. 板块平均涨幅 >= 3%
+const CLIMAX_RULES = {
+  minStockCount: 5,
+  over8MinCount: 2,
+  over5MinCount: 4,
+  avgChangeMin: 3,
+};
+
+const evaluateBlockClimax = (stocks = [], avgChange = 0) => {
+  const valid = (Array.isArray(stocks) ? stocks : []).filter((s) => (
+    s && s.code !== '__block_placeholder__' && !s.noMarketData && Number.isFinite(Number(s.change))
+  ));
+  const stockCount = valid.length;
+  const over8Count = valid.filter((s) => Number(s.change) > 8).length;
+  const over5Count = valid.filter((s) => Number(s.change) > 5).length;
+  const avg = Number(avgChange);
+  const hit = stockCount >= CLIMAX_RULES.minStockCount
+    && over8Count >= CLIMAX_RULES.over8MinCount
+    && over5Count >= CLIMAX_RULES.over5MinCount
+    && Number.isFinite(avg)
+    && avg >= CLIMAX_RULES.avgChangeMin;
+  return {
+    hit,
+    stockCount,
+    over8Count,
+    over5Count,
+    avgChange: Number.isFinite(avg) ? Number(avg.toFixed(2)) : null,
+  };
+};
+
 // 保存上一次的排名数据
 const savePreviousRank = (blockList) => {
   const rankMap = {};
@@ -280,11 +315,13 @@ const getBlockData = () => {
     const avgChange = stocksWithData.length > 0
       ? Number((stocksWithData.reduce((acc, cur) => acc + cur.change, 0) / stocksWithData.length).toFixed(2))
       : 0;
+    const climax = evaluateBlockClimax(mergedData, avgChange).hit;
     
     blockList.push({
       blockName,
       tag: blockCodeList.find(item => item.blockName === blockName)?.tag || null, // 板块 tag（进攻/中性/防御）
       avgChange,
+      climax,
       data: mergedData.sort((a, b) => {
         // 有行情数据的排在前面
         if (a.noMarketData && !b.noMarketData) return 1;
@@ -755,6 +792,8 @@ const getBlocksRealtimeData = async (blockNames = []) => {
 };
 
 exports.getBlockData = getBlockData;
+exports.evaluateBlockClimax = evaluateBlockClimax;
+exports.CLIMAX_RULES = CLIMAX_RULES;
 exports.getBlocksRealtimeData = getBlocksRealtimeData;
 exports.refreshBlockData = refreshBlockData;
 exports.pollBlockData = pollBlockData;

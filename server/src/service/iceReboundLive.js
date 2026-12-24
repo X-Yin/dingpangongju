@@ -15,13 +15,12 @@
 //   （WS 广播 + 飞书卡片）；每次诊断后（不只命中时）都广播候选池快照。
 //   2026-12-07 修复：服务中途启动/重启不再重放过期回溯买点——触发分钟超出新鲜度容忍窗口的事件仅标记已消费、不推送。
 //   本服务不挂策略模式门禁（2026-11-28 用户要求：启动即常驻扫描，快照无论是否触发都更新）；
-//   持仓已持有的股票在买点顺延链中直接跳过（excludeCodes）。
+//   2026-12-23 用户改：持仓已持有的股票同样参与买点判定并推送，不再因持仓跳过（excludeCodes 仅含当日已推送过的候选）。
 //   2026-11-29 用户要求：非交易日 / 非盘中（早于 09:20、晚于 15:05、周末节假日）也用最近交易日
 //   生成「仅展示」候选快照（fallback=true，dayEvent 置空、不推送买点），保证候选列表一直有数据。
 // ============================================================
 const dayjs = require('dayjs');
 const { isTradingDay } = require('../utils/tradingDay');
-const { getStockPositions } = require('./stockPosition');
 const { getIceReboundBuySignal } = require('./buySellBacktest/engine/iceReboundFirstHitBacktest');
 const { getTrainingCampDates } = require('./trainingCamp');
 const wsServer = require('../wsServer');
@@ -112,9 +111,9 @@ const buildStockOf = (dayEvent) => ({
 // 单次诊断（供 tick 调用；验证脚本也可直接调用，不做时间窗 / 交易日 / 分钟粒度门控）
 // ============================================================
 const runDiagnosis = async (dateStr, minuteKey, { notify = true, fallback = false } = {}) => {
-  const heldCodes = (getStockPositions() || []).map((p) => p && p.code).filter(Boolean);
-  // 买点候选排除：正持仓 + 当日已推送过的候选（已推送的剔除避免旧事件占用 dayEvent）；展示快照只排除持仓以标注状态
-  const excludeCodes = fallback ? heldCodes : [...new Set([...heldCodes, ...firedCodes])];
+  // 买点候选排除（2026-12-23 用户改）：不再排除正持仓，持仓股同样参与判定并推送；
+  // 仅排除当日已推送过的候选（已推送的剔除避免旧事件占用 dayEvent）
+  const excludeCodes = fallback ? [] : [...firedCodes];
   const signal = await getIceReboundBuySignal({ dateStr, excludeCodes, strict: !fallback });
 
   if (!signal || signal.success === false) {

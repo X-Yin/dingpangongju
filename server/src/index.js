@@ -171,6 +171,8 @@ const debugMock = require('./service/debugMock');
 const emotionResonance = require('./service/emotionResonance');
 const wsServer = require('./wsServer');
 const marketSurgeAlert = require('./service/marketSurgeAlert');
+// 板块高潮监测：每 5 分钟判定一次，新达到高潮时经 WS 推送前端弹窗
+const blockClimax = require('./service/blockClimax');
 const { getThsHotRank } = require('./service/thsHotRank');
 
 
@@ -844,45 +846,6 @@ app.get('/ma_slope_diagnosis', async (req, res) => {
   }
 });
 
-// 查询浏览器进程内存（macOS 专用：用 top 拿 Chrome Heap 进程真实内存）
-// 返回 largestMB：所有 Chrome Heap 进程中最大的那个（大概率就是盯盘页所在的 renderer）
-// 同时返回 processes 数组供调试
-app.get('/browser_memory', async (req, res) => {
-  try {
-    const platform = process.platform;
-    if (platform !== 'darwin') {
-      res.json({ success: true, platform, note: '仅 macOS 支持精确查询', largestMB: null, processes: [] });
-      return;
-    }
-    // top -l 1: 采样一次退出；-o mem 按内存排序；-s 0 不暂停；只抓 Chrome Heap 进程
-    // 注意：必须用异步 exec 而不是 execSync，否则 top 的 ~2s 耗时会阻塞整个事件循环，
-    // 导致所有其他接口（哪怕 304 缓存校验）都排队数秒
-    const { stdout: out } = await execAsync(
-      'top -l 1 -o mem -stats pid,command,mem -n 50 -s 0 2>/dev/null | ' +
-      'grep -i "Google Chrome He\\|Safari\\|Firefox\\|WebKitWebContent" | head -20',
-      { encoding: 'utf8', timeout: 4000 }
-    );
-    const processes = [];
-    let largestMB = 0;
-    out.split('\n').forEach((line) => {
-      const parts = line.trim().split(/\s+/);
-      if (parts.length >= 3) {
-        const pid = parseInt(parts[0], 10);
-        const name = parts.slice(1, -1).join(' ');
-        const memStr = parts[parts.length - 1];
-        const memMB = parseFloat(memStr);
-        if (!isNaN(pid) && !isNaN(memMB)) {
-          processes.push({ pid, name, memMB });
-          if (memMB > largestMB) largestMB = memMB;
-        }
-      }
-    });
-    res.json({ success: true, platform, largestMB: Math.round(largestMB), processes });
-  } catch (err) {
-    res.json({ success: false, error: err.message, largestMB: null, processes: [] });
-  }
-});
-
 app.get('/dapan_data', async (req, res) => {
   const dapanData = await getAllDaPanData();
   res.json(dapanData);
@@ -1081,6 +1044,19 @@ app.get('/latest_tech_emotion', (req, res) => {
     res.json({ value });
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+});
+
+// 获取科技情绪指数历史日序列（按日期升序，供悬浮窗周期判定与近 60 日折线图使用）
+app.get('/tech_emotion_daily_history', (req, res) => {
+  try {
+    const list = getAllTechIndexData()
+      .filter(item => item && item.date != null && item.changeSumResult != null && !Number.isNaN(Number(item.changeSumResult)))
+      .map(item => ({ date: String(item.date), changeSumResult: Number(item.changeSumResult) }))
+      .sort((a, b) => a.date.localeCompare(b.date));
+    res.json({ data: list });
+  } catch (error) {
+    res.status(500).json({ message: error.message || '获取科技情绪历史失败' });
   }
 });
 
@@ -2643,6 +2619,16 @@ app.post('/debug/mock_emotion_resonance', (req, res) => {
   } catch (error) {
     console.error('MOCK 情绪共振失败:', error);
     res.json({ success: false, error: error.message || 'MOCK 情绪共振失败' });
+  }
+});
+
+// 板块高潮 MOCK：广播一条与实盘结构一致的板块高潮提示（type:'block_climax'），不改动判定状态
+app.post('/debug/mock_block_climax', (req, res) => {
+  try {
+    res.json(blockClimax.mockClimax());
+  } catch (error) {
+    console.error('MOCK 板块高潮失败:', error);
+    res.json({ success: false, error: error.message || 'MOCK 板块高潮失败' });
   }
 });
 
@@ -7050,6 +7036,8 @@ const server = app.listen(port, () => {
   monitorSnapshot.start();
   // 大盘放量急拉监控：后端判定条件并实时拉取重点板块数据，全部就绪后经 WS 推送前端直接弹窗
   marketSurgeAlert.start();
+  // 板块高潮监测：每 5 分钟判定一次，新达到高潮时经 WS 推送前端弹窗
+  blockClimax.start();
   // 策略中心轮询：新命中经 WS（type:'strategy_signal'）推送前端全局卡片 + 登记 pending_alerts 对账。
   // 必须在本进程启动——WS 服务（wsServer.attach）只挂载在 index.js；之前在 poll.js 进程里
   // broadcast 因 wss 为 null 静默空转，导致记录写入但全局卡片/对账补弹均收不到（2026-11-10 修复）
@@ -7083,6 +7071,7 @@ const shutdown = (signal) => {
   try { iceReboundLive.stop(); } catch (e) { /* 忽略 */ }
   try { monitorSnapshot.stop(); } catch (e) { /* 忽略 */ }
   try { marketSurgeAlert.stop(); } catch (e) { /* 忽略 */ }
+  try { blockClimax.stop(); } catch (e) { /* 忽略 */ }
   try { wsServer.close(); } catch (e) { /* 忽略 */ }
   server.close(() => process.exit(0));
   // 兜底：3s 内未能正常关闭则强制退出

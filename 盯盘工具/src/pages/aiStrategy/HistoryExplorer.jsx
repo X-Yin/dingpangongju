@@ -548,7 +548,7 @@ const HistoryExplorer = forwardRef((_, ref) => {
               <div className="as-module-index">01</div>
               <div className="as-module-titles">
                 <div className="as-module-title">当下走势与历史最相似的一天</div>
-                <div className="as-module-sub">综合 K 线走势、科技情绪变化规律、大盘成交量变化规律、资金流入流出变化规律匹配</div>
+                <div className="as-module-sub">综合 K 线走势、竞价与盘中分时走势、科技情绪变化规律、大盘成交量变化规律、资金流入流出变化规律匹配</div>
               </div>
               {parsed?.similarDay?.date && (
                 <div className="as-module-phase-tag stalemate">{formatDateLabel(parsed.similarDay.date)}</div>

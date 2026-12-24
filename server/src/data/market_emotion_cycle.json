@@ -1,1523 +1,45 @@
 [
   {
-    "tradeDate": 20260731,
-    "statusCode": "EARLY_DOWNTREND",
-    "phase": "【下跌前期】弱势掉队 / 龙头高位死扛",
-    "stats": {
-      "avgMarketSlope": "-1.31%",
-      "avgLeaderSlope": "5.22%",
-      "upRatio": "28.5%",
-      "flatRatio": "5.6%",
-      "downRatio": "66.0%"
-    },
-    "trueLeaders": [
-      {
-        "stockName": "上纬新材",
-        "stockCode": "sh688585",
-        "return15d": "26.41%",
-        "slope": "8.46%"
-      },
-      {
-        "stockName": "利欧股份",
-        "stockCode": "sz002131",
-        "return15d": "15.35%",
-        "slope": "5.01%"
-      },
-      {
-        "stockName": "长鑫科技",
-        "stockCode": "sh688825",
-        "return15d": "14.83%",
-        "slope": "4.56%"
-      },
-      {
-        "stockName": "风华高科",
-        "stockCode": "sz000636",
-        "return15d": "14.26%",
-        "slope": "4.36%"
-      },
-      {
-        "stockName": "山石网科",
-        "stockCode": "sh688030",
-        "return15d": "11.20%",
-        "slope": "3.70%"
-      }
-    ],
-    "strongStocks": [
-      {
-        "stockName": "上纬新材",
-        "stockCode": "sh688585",
-        "slope": "8.46"
-      },
-      {
-        "stockName": "利欧股份",
-        "stockCode": "sz002131",
-        "slope": "5.01"
-      },
-      {
-        "stockName": "长鑫科技",
-        "stockCode": "sh688825",
-        "slope": "4.56"
-      },
-      {
-        "stockName": "风华高科",
-        "stockCode": "sz000636",
-        "slope": "4.36"
-      },
-      {
-        "stockName": "山石网科",
-        "stockCode": "sh688030",
-        "slope": "3.70"
-      },
-      {
-        "stockName": "三环集团",
-        "stockCode": "sz300408",
-        "slope": "3.44"
-      },
-      {
-        "stockName": "彩讯股份",
-        "stockCode": "sz300634",
-        "slope": "3.40"
-      },
-      {
-        "stockName": "国际复材",
-        "stockCode": "sz301526",
-        "slope": "3.39"
-      },
-      {
-        "stockName": "国瓷材料",
-        "stockCode": "sz300285",
-        "slope": "3.18"
-      },
-      {
-        "stockName": "网宿科技",
-        "stockCode": "sz300017",
-        "slope": "3.04"
-      },
-      {
-        "stockName": "海天瑞声",
-        "stockCode": "sh688787",
-        "slope": "2.40"
-      },
-      {
-        "stockName": "芒果超媒",
-        "stockCode": "sz300413",
-        "slope": "2.35"
-      },
-      {
-        "stockName": "奥比中光-W",
-        "stockCode": "sh688322",
-        "slope": "2.34"
-      },
-      {
-        "stockName": "德明利",
-        "stockCode": "sz001309",
-        "slope": "2.23"
-      },
-      {
-        "stockName": "芯联集成-U",
-        "stockCode": "sh688469",
-        "slope": "2.02"
-      },
-      {
-        "stockName": "风语筑",
-        "stockCode": "sh603466",
-        "slope": "2.00"
-      },
-      {
-        "stockName": "三未信安",
-        "stockCode": "sh688489",
-        "slope": "1.89"
-      },
-      {
-        "stockName": "三花智控",
-        "stockCode": "sz002050",
-        "slope": "1.83"
-      },
-      {
-        "stockName": "福莱新材",
-        "stockCode": "sh605488",
-        "slope": "1.63"
-      },
-      {
-        "stockName": "常山北明",
-        "stockCode": "sz000158",
-        "slope": "1.61"
-      },
-      {
-        "stockName": "兆威机电",
-        "stockCode": "sz003021",
-        "slope": "1.41"
-      },
-      {
-        "stockName": "四川长虹",
-        "stockCode": "sh600839",
-        "slope": "1.40"
-      },
-      {
-        "stockName": "电科网安",
-        "stockCode": "sz002268",
-        "slope": "1.23"
-      },
-      {
-        "stockName": "卡莱特",
-        "stockCode": "sz301391",
-        "slope": "1.18"
-      },
-      {
-        "stockName": "中航光电",
-        "stockCode": "sz002179",
-        "slope": "1.13"
-      },
-      {
-        "stockName": "国盾量子",
-        "stockCode": "sh688027",
-        "slope": "1.07"
-      },
-      {
-        "stockName": "罗博特科",
-        "stockCode": "sz300757",
-        "slope": "0.99"
-      },
-      {
-        "stockName": "锐捷网络",
-        "stockCode": "sz301165",
-        "slope": "0.81"
-      },
-      {
-        "stockName": "慧博云通",
-        "stockCode": "sz301316",
-        "slope": "0.80"
-      },
-      {
-        "stockName": "五洲新春",
-        "stockCode": "sh603667",
-        "slope": "0.67"
-      },
-      {
-        "stockName": "南亚新材",
-        "stockCode": "sh688519",
-        "slope": "0.61"
-      },
-      {
-        "stockName": "深圳华强",
-        "stockCode": "sz000062",
-        "slope": "0.59"
-      },
-      {
-        "stockName": "华胜天成",
-        "stockCode": "sh600410",
-        "slope": "0.55"
-      },
-      {
-        "stockName": "金洲管道",
-        "stockCode": "sz002443",
-        "slope": "0.51"
-      },
-      {
-        "stockName": "浙江荣泰",
-        "stockCode": "sh603119",
-        "slope": "0.48"
-      },
-      {
-        "stockName": "永鼎股份",
-        "stockCode": "sh600105",
-        "slope": "0.39"
-      },
-      {
-        "stockName": "同星科技",
-        "stockCode": "sz301252",
-        "slope": "0.37"
-      },
-      {
-        "stockName": "中国巨石",
-        "stockCode": "sh600176",
-        "slope": "0.22"
-      },
-      {
-        "stockName": "凡拓数创",
-        "stockCode": "sz301313",
-        "slope": "0.22"
-      },
-      {
-        "stockName": "梦网科技",
-        "stockCode": "sz002123",
-        "slope": "0.21"
-      },
-      {
-        "stockName": "华峰测控",
-        "stockCode": "sh688200",
-        "slope": "0.17"
-      }
-    ],
-    "weakStocks": [
-      {
-        "stockName": "飞龙股份",
-        "stockCode": "sz002536",
-        "slope": "-8.45"
-      },
-      {
-        "stockName": "微导纳米",
-        "stockCode": "sh688147",
-        "slope": "-7.45"
-      },
-      {
-        "stockName": "雅克科技",
-        "stockCode": "sz002409",
-        "slope": "-7.18"
-      },
-      {
-        "stockName": "通富微电",
-        "stockCode": "sz002156",
-        "slope": "-6.56"
-      },
-      {
-        "stockName": "剑桥科技",
-        "stockCode": "sh603083",
-        "slope": "-6.07"
-      },
-      {
-        "stockName": "彤程新材",
-        "stockCode": "sh603650",
-        "slope": "-5.93"
-      },
-      {
-        "stockName": "甬矽电子",
-        "stockCode": "sh688362",
-        "slope": "-5.53"
-      },
-      {
-        "stockName": "华虹",
-        "stockCode": "sh688347",
-        "slope": "-5.52"
-      },
-      {
-        "stockName": "长电科技",
-        "stockCode": "sh600584",
-        "slope": "-5.22"
-      },
-      {
-        "stockName": "万通发展",
-        "stockCode": "sh600246",
-        "slope": "-5.22"
-      },
-      {
-        "stockName": "芯基微装",
-        "stockCode": "sh688630",
-        "slope": "-5.13"
-      },
-      {
-        "stockName": "兴森科技",
-        "stockCode": "sz002436",
-        "slope": "-5.10"
-      },
-      {
-        "stockName": "英诺激光",
-        "stockCode": "sz301021",
-        "slope": "-5.04"
-      },
-      {
-        "stockName": "长光华芯",
-        "stockCode": "sh688048",
-        "slope": "-5.01"
-      },
-      {
-        "stockName": "宏和科技",
-        "stockCode": "sh603256",
-        "slope": "-4.97"
-      },
-      {
-        "stockName": "英维克",
-        "stockCode": "sz002837",
-        "slope": "-4.97"
-      },
-      {
-        "stockName": "胜蓝股份",
-        "stockCode": "sz300843",
-        "slope": "-4.44"
-      },
-      {
-        "stockName": "东材科技",
-        "stockCode": "sh601208",
-        "slope": "-4.25"
-      },
-      {
-        "stockName": "东田微",
-        "stockCode": "sz301183",
-        "slope": "-4.12"
-      },
-      {
-        "stockName": "华正新材",
-        "stockCode": "sh603186",
-        "slope": "-4.08"
-      },
-      {
-        "stockName": "联讯仪器",
-        "stockCode": "sh688808",
-        "slope": "-4.06"
-      },
-      {
-        "stockName": "金安国纪",
-        "stockCode": "sz002636",
-        "slope": "-4.05"
-      },
-      {
-        "stockName": "源杰科技",
-        "stockCode": "sh688498",
-        "slope": "-3.86"
-      },
-      {
-        "stockName": "长飞光纤",
-        "stockCode": "sh601869",
-        "slope": "-3.66"
-      },
-      {
-        "stockName": "仕佳光子",
-        "stockCode": "sh688313",
-        "slope": "-3.63"
-      },
-      {
-        "stockName": "申菱环境",
-        "stockCode": "sz301018",
-        "slope": "-3.63"
-      },
-      {
-        "stockName": "大族激光",
-        "stockCode": "sz002008",
-        "slope": "-3.62"
-      },
-      {
-        "stockName": "东山精密",
-        "stockCode": "sz002384",
-        "slope": "-3.61"
-      },
-      {
-        "stockName": "浪潮信息",
-        "stockCode": "sz000977",
-        "slope": "-3.59"
-      },
-      {
-        "stockName": "中微公司",
-        "stockCode": "sh688012",
-        "slope": "-3.58"
-      },
-      {
-        "stockName": "华海诚科",
-        "stockCode": "sh688535",
-        "slope": "-3.56"
-      },
-      {
-        "stockName": "燕东微",
-        "stockCode": "sh688172",
-        "slope": "-3.54"
-      },
-      {
-        "stockName": "屹唐股份",
-        "stockCode": "sh688729",
-        "slope": "-3.54"
-      },
-      {
-        "stockName": "麦格米特",
-        "stockCode": "sz002851",
-        "slope": "-3.45"
-      },
-      {
-        "stockName": "先导基电",
-        "stockCode": "sh600641",
-        "slope": "-3.35"
-      },
-      {
-        "stockName": "胜宏科技",
-        "stockCode": "sz300476",
-        "slope": "-3.34"
-      },
-      {
-        "stockName": "中芯国际",
-        "stockCode": "sh688981",
-        "slope": "-3.25"
-      },
-      {
-        "stockName": "太辰光",
-        "stockCode": "sz300570",
-        "slope": "-3.13"
-      },
-      {
-        "stockName": "精测电子",
-        "stockCode": "sz300567",
-        "slope": "-3.13"
-      },
-      {
-        "stockName": "德福科技",
-        "stockCode": "sz301511",
-        "slope": "-2.98"
-      },
-      {
-        "stockName": "致尚科技",
-        "stockCode": "sz301486",
-        "slope": "-2.95"
-      },
-      {
-        "stockName": "中钨高新",
-        "stockCode": "sz000657",
-        "slope": "-2.89"
-      },
-      {
-        "stockName": "意华股份",
-        "stockCode": "sz002897",
-        "slope": "-2.83"
-      },
-      {
-        "stockName": "中材科技",
-        "stockCode": "sz002080",
-        "slope": "-2.72"
-      },
-      {
-        "stockName": "伟测科技",
-        "stockCode": "sh688372",
-        "slope": "-2.64"
-      },
-      {
-        "stockName": "利通电子",
-        "stockCode": "sh603629",
-        "slope": "-2.62"
-      },
-      {
-        "stockName": "飞荣达",
-        "stockCode": "sz300602",
-        "slope": "-2.54"
-      },
-      {
-        "stockName": "海光信息",
-        "stockCode": "sh688041",
-        "slope": "-2.49"
-      },
-      {
-        "stockName": "生益科技",
-        "stockCode": "sh600183",
-        "slope": "-2.41"
-      },
-      {
-        "stockName": "奥士康",
-        "stockCode": "sz002913",
-        "slope": "-2.28"
-      },
-      {
-        "stockName": "矽电股份",
-        "stockCode": "sz301629",
-        "slope": "-2.27"
-      },
-      {
-        "stockName": "方正科技",
-        "stockCode": "sh600601",
-        "slope": "-2.21"
-      },
-      {
-        "stockName": "拓荆科技",
-        "stockCode": "sh688072",
-        "slope": "-2.19"
-      },
-      {
-        "stockName": "合锻智能",
-        "stockCode": "sh603011",
-        "slope": "-2.14"
-      },
-      {
-        "stockName": "鼎泰高科",
-        "stockCode": "sz301377",
-        "slope": "-2.13"
-      },
-      {
-        "stockName": "中科飞测",
-        "stockCode": "sh688361",
-        "slope": "-2.13"
-      },
-      {
-        "stockName": "长川科技",
-        "stockCode": "sz300604",
-        "slope": "-2.11"
-      },
-      {
-        "stockName": "云南锗业",
-        "stockCode": "sz002428",
-        "slope": "-2.10"
-      },
-      {
-        "stockName": "天孚通信",
-        "stockCode": "sz300394",
-        "slope": "-2.02"
-      },
-      {
-        "stockName": "铜冠铜箔",
-        "stockCode": "sz301217",
-        "slope": "-1.98"
-      },
-      {
-        "stockName": "瑞芯微",
-        "stockCode": "sh603893",
-        "slope": "-1.98"
-      },
-      {
-        "stockName": "盛科通信",
-        "stockCode": "sh688702",
-        "slope": "-1.84"
-      },
-      {
-        "stockName": "盛美上海",
-        "stockCode": "sh688082",
-        "slope": "-1.76"
-      },
-      {
-        "stockName": "长芯博创",
-        "stockCode": "sz300548",
-        "slope": "-1.71"
-      },
-      {
-        "stockName": "杰普特",
-        "stockCode": "sh688025",
-        "slope": "-1.66"
-      },
-      {
-        "stockName": "光智科技",
-        "stockCode": "sz300489",
-        "slope": "-1.65"
-      },
-      {
-        "stockName": "亨通光电",
-        "stockCode": "sh600487",
-        "slope": "-1.63"
-      },
-      {
-        "stockName": "中国长城",
-        "stockCode": "sz000066",
-        "slope": "-1.52"
-      },
-      {
-        "stockName": "菲利华",
-        "stockCode": "sz300395",
-        "slope": "-1.49"
-      },
-      {
-        "stockName": "盛合晶微",
-        "stockCode": "sh688820",
-        "slope": "-1.49"
-      },
-      {
-        "stockName": "立讯精密",
-        "stockCode": "sz002475",
-        "slope": "-1.45"
-      },
-      {
-        "stockName": "北方华创",
-        "stockCode": "sz002371",
-        "slope": "-1.34"
-      },
-      {
-        "stockName": "钧达股份",
-        "stockCode": "sz002865",
-        "slope": "-1.29"
-      },
-      {
-        "stockName": "泛亚微透",
-        "stockCode": "sh688386",
-        "slope": "-1.27"
-      },
-      {
-        "stockName": "华勤技术",
-        "stockCode": "sh603296",
-        "slope": "-1.17"
-      },
-      {
-        "stockName": "利扬芯片",
-        "stockCode": "sh688135",
-        "slope": "-1.14"
-      },
-      {
-        "stockName": "深南电路",
-        "stockCode": "sz002916",
-        "slope": "-1.10"
-      },
-      {
-        "stockName": "兆易创新",
-        "stockCode": "sh603986",
-        "slope": "-1.07"
-      },
-      {
-        "stockName": "顺灏股份",
-        "stockCode": "sz002565",
-        "slope": "-1.03"
-      },
-      {
-        "stockName": "鹏鼎控股",
-        "stockCode": "sz002938",
-        "slope": "-1.01"
-      },
-      {
-        "stockName": "峰岹科技",
-        "stockCode": "sh688279",
-        "slope": "-0.94"
-      },
-      {
-        "stockName": "新易盛",
-        "stockCode": "sz300502",
-        "slope": "-0.91"
-      },
-      {
-        "stockName": "拓维信息",
-        "stockCode": "sz002261",
-        "slope": "-0.88"
-      },
-      {
-        "stockName": "工业富联",
-        "stockCode": "sh601138",
-        "slope": "-0.82"
-      },
-      {
-        "stockName": "超声电子",
-        "stockCode": "sz000823",
-        "slope": "-0.78"
-      },
-      {
-        "stockName": "华大九天",
-        "stockCode": "sz301269",
-        "slope": "-0.76"
-      },
-      {
-        "stockName": "寒武纪",
-        "stockCode": "sh688256",
-        "slope": "-0.66"
-      },
-      {
-        "stockName": "沪电股份",
-        "stockCode": "sz002463",
-        "slope": "-0.65"
-      },
-      {
-        "stockName": "景旺电子",
-        "stockCode": "sh603228",
-        "slope": "-0.53"
-      },
-      {
-        "stockName": "京东方",
-        "stockCode": "sz000725",
-        "slope": "-0.42"
-      },
-      {
-        "stockName": "强一股份",
-        "stockCode": "sh688809",
-        "slope": "-0.41"
-      },
-      {
-        "stockName": "西部材料",
-        "stockCode": "sz002149",
-        "slope": "-0.37"
-      },
-      {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
-        "slope": "-0.34"
-      },
-      {
-        "stockName": "中国卫星",
-        "stockCode": "sh600118",
-        "slope": "-0.29"
-      },
-      {
-        "stockName": "中际旭创",
-        "stockCode": "sz300308",
-        "slope": "-0.22"
-      }
-    ],
-    "reasoning": "大部分股票（66%）已转负走弱，但近15日龙头（如：上纬新材、利欧股份、长鑫科技、风华高科、山石网科）仍在强行死扛（平均斜率 5.22%）。进入下跌中段，死扛的高位龙头随时面临补跌风险。"
-  },
-  {
-    "tradeDate": 20260803,
-    "statusCode": "EARLY_DOWNTREND",
-    "phase": "【下跌前期】弱势掉队 / 龙头高位死扛",
-    "stats": {
-      "avgMarketSlope": "-1.52%",
-      "avgLeaderSlope": "4.68%",
-      "upRatio": "31.9%",
-      "flatRatio": "2.8%",
-      "downRatio": "65.3%"
-    },
-    "trueLeaders": [
-      {
-        "stockName": "利欧股份",
-        "stockCode": "sz002131",
-        "return15d": "26.98%",
-        "slope": "8.01%"
-      },
-      {
-        "stockName": "上纬新材",
-        "stockCode": "sh688585",
-        "return15d": "22.40%",
-        "slope": "5.99%"
-      },
-      {
-        "stockName": "风华高科",
-        "stockCode": "sz000636",
-        "return15d": "20.31%",
-        "slope": "3.02%"
-      },
-      {
-        "stockName": "长鑫科技",
-        "stockCode": "sh688825",
-        "return15d": "17.00%",
-        "slope": "1.28%"
-      },
-      {
-        "stockName": "福莱新材",
-        "stockCode": "sh605488",
-        "return15d": "15.30%",
-        "slope": "5.09%"
-      }
-    ],
-    "strongStocks": [
-      {
-        "stockName": "利欧股份",
-        "stockCode": "sz002131",
-        "slope": "8.01"
-      },
-      {
-        "stockName": "上纬新材",
-        "stockCode": "sh688585",
-        "slope": "5.99"
-      },
-      {
-        "stockName": "奥比中光-W",
-        "stockCode": "sh688322",
-        "slope": "5.32"
-      },
-      {
-        "stockName": "福莱新材",
-        "stockCode": "sh605488",
-        "slope": "5.09"
-      },
-      {
-        "stockName": "网宿科技",
-        "stockCode": "sz300017",
-        "slope": "3.34"
-      },
-      {
-        "stockName": "浙江荣泰",
-        "stockCode": "sh603119",
-        "slope": "3.33"
-      },
-      {
-        "stockName": "风华高科",
-        "stockCode": "sz000636",
-        "slope": "3.02"
-      },
-      {
-        "stockName": "西部材料",
-        "stockCode": "sz002149",
-        "slope": "2.83"
-      },
-      {
-        "stockName": "凡拓数创",
-        "stockCode": "sz301313",
-        "slope": "2.61"
-      },
-      {
-        "stockName": "山石网科",
-        "stockCode": "sh688030",
-        "slope": "2.58"
-      },
-      {
-        "stockName": "彩讯股份",
-        "stockCode": "sz300634",
-        "slope": "2.48"
-      },
-      {
-        "stockName": "五洲新春",
-        "stockCode": "sh603667",
-        "slope": "2.27"
-      },
-      {
-        "stockName": "华胜天成",
-        "stockCode": "sh600410",
-        "slope": "2.18"
-      },
-      {
-        "stockName": "常山北明",
-        "stockCode": "sz000158",
-        "slope": "2.13"
-      },
-      {
-        "stockName": "三花智控",
-        "stockCode": "sz002050",
-        "slope": "2.10"
-      },
-      {
-        "stockName": "海天瑞声",
-        "stockCode": "sh688787",
-        "slope": "2.08"
-      },
-      {
-        "stockName": "兆威机电",
-        "stockCode": "sz003021",
-        "slope": "2.06"
-      },
-      {
-        "stockName": "顺灏股份",
-        "stockCode": "sz002565",
-        "slope": "2.00"
-      },
-      {
-        "stockName": "卡莱特",
-        "stockCode": "sz301391",
-        "slope": "1.95"
-      },
-      {
-        "stockName": "风语筑",
-        "stockCode": "sh603466",
-        "slope": "1.93"
-      },
-      {
-        "stockName": "合锻智能",
-        "stockCode": "sh603011",
-        "slope": "1.74"
-      },
-      {
-        "stockName": "同星科技",
-        "stockCode": "sz301252",
-        "slope": "1.71"
-      },
-      {
-        "stockName": "国盾量子",
-        "stockCode": "sh688027",
-        "slope": "1.61"
-      },
-      {
-        "stockName": "三环集团",
-        "stockCode": "sz300408",
-        "slope": "1.57"
-      },
-      {
-        "stockName": "芒果超媒",
-        "stockCode": "sz300413",
-        "slope": "1.33"
-      },
-      {
-        "stockName": "长鑫科技",
-        "stockCode": "sh688825",
-        "slope": "1.28"
-      },
-      {
-        "stockName": "润泽科技",
-        "stockCode": "sz300442",
-        "slope": "1.25"
-      },
-      {
-        "stockName": "中国卫星",
-        "stockCode": "sh600118",
-        "slope": "1.22"
-      },
-      {
-        "stockName": "电科网安",
-        "stockCode": "sz002268",
-        "slope": "1.17"
-      },
-      {
-        "stockName": "慧博云通",
-        "stockCode": "sz301316",
-        "slope": "1.10"
-      },
-      {
-        "stockName": "金洲管道",
-        "stockCode": "sz002443",
-        "slope": "1.01"
-      },
-      {
-        "stockName": "田中精机",
-        "stockCode": "sz300461",
-        "slope": "1.01"
-      },
-      {
-        "stockName": "四川长虹",
-        "stockCode": "sh600839",
-        "slope": "0.89"
-      },
-      {
-        "stockName": "三未信安",
-        "stockCode": "sh688489",
-        "slope": "0.82"
-      },
-      {
-        "stockName": "深圳华强",
-        "stockCode": "sz000062",
-        "slope": "0.78"
-      },
-      {
-        "stockName": "梦网科技",
-        "stockCode": "sz002123",
-        "slope": "0.74"
-      },
-      {
-        "stockName": "云南锗业",
-        "stockCode": "sz002428",
-        "slope": "0.70"
-      },
-      {
-        "stockName": "锐捷网络",
-        "stockCode": "sz301165",
-        "slope": "0.62"
-      },
-      {
-        "stockName": "永鼎股份",
-        "stockCode": "sh600105",
-        "slope": "0.48"
-      },
-      {
-        "stockName": "中航光电",
-        "stockCode": "sz002179",
-        "slope": "0.40"
-      },
-      {
-        "stockName": "峰岹科技",
-        "stockCode": "sh688279",
-        "slope": "0.38"
-      },
-      {
-        "stockName": "科森科技",
-        "stockCode": "sh603626",
-        "slope": "0.29"
-      },
-      {
-        "stockName": "仕佳光子",
-        "stockCode": "sh688313",
-        "slope": "0.29"
-      },
-      {
-        "stockName": "钧达股份",
-        "stockCode": "sz002865",
-        "slope": "0.27"
-      },
-      {
-        "stockName": "九阳股份",
-        "stockCode": "sz002242",
-        "slope": "0.26"
-      },
-      {
-        "stockName": "芯联集成-U",
-        "stockCode": "sh688469",
-        "slope": "0.17"
-      }
-    ],
-    "weakStocks": [
-      {
-        "stockName": "飞龙股份",
-        "stockCode": "sz002536",
-        "slope": "-8.34"
-      },
-      {
-        "stockName": "雅克科技",
-        "stockCode": "sz002409",
-        "slope": "-7.41"
-      },
-      {
-        "stockName": "甬矽电子",
-        "stockCode": "sh688362",
-        "slope": "-7.10"
-      },
-      {
-        "stockName": "华虹",
-        "stockCode": "sh688347",
-        "slope": "-6.87"
-      },
-      {
-        "stockName": "通富微电",
-        "stockCode": "sz002156",
-        "slope": "-6.16"
-      },
-      {
-        "stockName": "微导纳米",
-        "stockCode": "sh688147",
-        "slope": "-6.11"
-      },
-      {
-        "stockName": "宏和科技",
-        "stockCode": "sh603256",
-        "slope": "-6.05"
-      },
-      {
-        "stockName": "长川科技",
-        "stockCode": "sz300604",
-        "slope": "-5.62"
-      },
-      {
-        "stockName": "精测电子",
-        "stockCode": "sz300567",
-        "slope": "-5.61"
-      },
-      {
-        "stockName": "中科飞测",
-        "stockCode": "sh688361",
-        "slope": "-5.60"
-      },
-      {
-        "stockName": "拓荆科技",
-        "stockCode": "sh688072",
-        "slope": "-5.43"
-      },
-      {
-        "stockName": "长电科技",
-        "stockCode": "sh600584",
-        "slope": "-5.29"
-      },
-      {
-        "stockName": "先导基电",
-        "stockCode": "sh600641",
-        "slope": "-5.28"
-      },
-      {
-        "stockName": "华海清科",
-        "stockCode": "sh688120",
-        "slope": "-5.25"
-      },
-      {
-        "stockName": "兴森科技",
-        "stockCode": "sz002436",
-        "slope": "-5.20"
-      },
-      {
-        "stockName": "彤程新材",
-        "stockCode": "sh603650",
-        "slope": "-4.98"
-      },
-      {
-        "stockName": "立讯精密",
-        "stockCode": "sz002475",
-        "slope": "-4.86"
-      },
-      {
-        "stockName": "华海诚科",
-        "stockCode": "sh688535",
-        "slope": "-4.83"
-      },
-      {
-        "stockName": "中微公司",
-        "stockCode": "sh688012",
-        "slope": "-4.77"
-      },
-      {
-        "stockName": "芯基微装",
-        "stockCode": "sh688630",
-        "slope": "-4.76"
-      },
-      {
-        "stockName": "金安国纪",
-        "stockCode": "sz002636",
-        "slope": "-4.70"
-      },
-      {
-        "stockName": "屹唐股份",
-        "stockCode": "sh688729",
-        "slope": "-4.67"
-      },
-      {
-        "stockName": "燕东微",
-        "stockCode": "sh688172",
-        "slope": "-4.50"
-      },
-      {
-        "stockName": "华正新材",
-        "stockCode": "sh603186",
-        "slope": "-4.29"
-      },
-      {
-        "stockName": "英诺激光",
-        "stockCode": "sz301021",
-        "slope": "-4.19"
-      },
-      {
-        "stockName": "胜蓝股份",
-        "stockCode": "sz300843",
-        "slope": "-4.16"
-      },
-      {
-        "stockName": "申菱环境",
-        "stockCode": "sz301018",
-        "slope": "-4.12"
-      },
-      {
-        "stockName": "英维克",
-        "stockCode": "sz002837",
-        "slope": "-4.04"
-      },
-      {
-        "stockName": "华勤技术",
-        "stockCode": "sh603296",
-        "slope": "-4.00"
-      },
-      {
-        "stockName": "万通发展",
-        "stockCode": "sh600246",
-        "slope": "-3.99"
-      },
-      {
-        "stockName": "东材科技",
-        "stockCode": "sh601208",
-        "slope": "-3.95"
-      },
-      {
-        "stockName": "华峰测控",
-        "stockCode": "sh688200",
-        "slope": "-3.88"
-      },
-      {
-        "stockName": "中国巨石",
-        "stockCode": "sh600176",
-        "slope": "-3.87"
-      },
-      {
-        "stockName": "中芯国际",
-        "stockCode": "sh688981",
-        "slope": "-3.81"
-      },
-      {
-        "stockName": "大族激光",
-        "stockCode": "sz002008",
-        "slope": "-3.80"
-      },
-      {
-        "stockName": "铜冠铜箔",
-        "stockCode": "sz301217",
-        "slope": "-3.74"
-      },
-      {
-        "stockName": "杰普特",
-        "stockCode": "sh688025",
-        "slope": "-3.73"
-      },
-      {
-        "stockName": "盛美上海",
-        "stockCode": "sh688082",
-        "slope": "-3.69"
-      },
-      {
-        "stockName": "寒武纪",
-        "stockCode": "sh688256",
-        "slope": "-3.61"
-      },
-      {
-        "stockName": "德福科技",
-        "stockCode": "sz301511",
-        "slope": "-3.49"
-      },
-      {
-        "stockName": "伟测科技",
-        "stockCode": "sh688372",
-        "slope": "-3.47"
-      },
-      {
-        "stockName": "瑞芯微",
-        "stockCode": "sh603893",
-        "slope": "-3.33"
-      },
-      {
-        "stockName": "意华股份",
-        "stockCode": "sz002897",
-        "slope": "-3.33"
-      },
-      {
-        "stockName": "盛合晶微",
-        "stockCode": "sh688820",
-        "slope": "-3.32"
-      },
-      {
-        "stockName": "东山精密",
-        "stockCode": "sz002384",
-        "slope": "-3.31"
-      },
-      {
-        "stockName": "联讯仪器",
-        "stockCode": "sh688808",
-        "slope": "-3.31"
-      },
-      {
-        "stockName": "北方华创",
-        "stockCode": "sz002371",
-        "slope": "-3.16"
-      },
-      {
-        "stockName": "东田微",
-        "stockCode": "sz301183",
-        "slope": "-3.04"
-      },
-      {
-        "stockName": "中钨高新",
-        "stockCode": "sz000657",
-        "slope": "-3.02"
-      },
-      {
-        "stockName": "盛科通信",
-        "stockCode": "sh688702",
-        "slope": "-2.95"
-      },
-      {
-        "stockName": "强一股份",
-        "stockCode": "sh688809",
-        "slope": "-2.93"
-      },
-      {
-        "stockName": "澜起科技",
-        "stockCode": "sh688008",
-        "slope": "-2.89"
-      },
-      {
-        "stockName": "矽电股份",
-        "stockCode": "sz301629",
-        "slope": "-2.88"
-      },
-      {
-        "stockName": "麦格米特",
-        "stockCode": "sz002851",
-        "slope": "-2.79"
-      },
-      {
-        "stockName": "飞荣达",
-        "stockCode": "sz300602",
-        "slope": "-2.77"
-      },
-      {
-        "stockName": "海光信息",
-        "stockCode": "sh688041",
-        "slope": "-2.76"
-      },
-      {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
-        "slope": "-2.65"
-      },
-      {
-        "stockName": "中材科技",
-        "stockCode": "sz002080",
-        "slope": "-2.54"
-      },
-      {
-        "stockName": "鼎泰高科",
-        "stockCode": "sz301377",
-        "slope": "-2.52"
-      },
-      {
-        "stockName": "国际复材",
-        "stockCode": "sz301526",
-        "slope": "-2.44"
-      },
-      {
-        "stockName": "源杰科技",
-        "stockCode": "sh688498",
-        "slope": "-2.43"
-      },
-      {
-        "stockName": "长飞光纤",
-        "stockCode": "sh601869",
-        "slope": "-2.39"
-      },
-      {
-        "stockName": "剑桥科技",
-        "stockCode": "sh603083",
-        "slope": "-2.33"
-      },
-      {
-        "stockName": "新易盛",
-        "stockCode": "sz300502",
-        "slope": "-2.28"
-      },
-      {
-        "stockName": "胜宏科技",
-        "stockCode": "sz300476",
-        "slope": "-2.15"
-      },
-      {
-        "stockName": "菲利华",
-        "stockCode": "sz300395",
-        "slope": "-2.15"
-      },
-      {
-        "stockName": "长光华芯",
-        "stockCode": "sh688048",
-        "slope": "-2.14"
-      },
-      {
-        "stockName": "兆易创新",
-        "stockCode": "sh603986",
-        "slope": "-2.09"
-      },
-      {
-        "stockName": "光智科技",
-        "stockCode": "sz300489",
-        "slope": "-2.09"
-      },
-      {
-        "stockName": "生益科技",
-        "stockCode": "sh600183",
-        "slope": "-1.96"
-      },
-      {
-        "stockName": "方正科技",
-        "stockCode": "sh600601",
-        "slope": "-1.93"
-      },
-      {
-        "stockName": "华丰科技",
-        "stockCode": "sh688629",
-        "slope": "-1.86"
-      },
-      {
-        "stockName": "中际旭创",
-        "stockCode": "sz300308",
-        "slope": "-1.79"
-      },
-      {
-        "stockName": "京东方",
-        "stockCode": "sz000725",
-        "slope": "-1.75"
-      },
-      {
-        "stockName": "致尚科技",
-        "stockCode": "sz301486",
-        "slope": "-1.66"
-      },
-      {
-        "stockName": "亨通光电",
-        "stockCode": "sh600487",
-        "slope": "-1.65"
-      },
-      {
-        "stockName": "浪潮信息",
-        "stockCode": "sz000977",
-        "slope": "-1.52"
-      },
-      {
-        "stockName": "深南电路",
-        "stockCode": "sz002916",
-        "slope": "-1.51"
-      },
-      {
-        "stockName": "利扬芯片",
-        "stockCode": "sh688135",
-        "slope": "-1.49"
-      },
-      {
-        "stockName": "鹏鼎控股",
-        "stockCode": "sz002938",
-        "slope": "-1.48"
-      },
-      {
-        "stockName": "利通电子",
-        "stockCode": "sh603629",
-        "slope": "-1.38"
-      },
-      {
-        "stockName": "沪电股份",
-        "stockCode": "sz002463",
-        "slope": "-1.19"
-      },
-      {
-        "stockName": "超声电子",
-        "stockCode": "sz000823",
-        "slope": "-1.19"
-      },
-      {
-        "stockName": "南亚新材",
-        "stockCode": "sh688519",
-        "slope": "-1.15"
-      },
-      {
-        "stockName": "华大九天",
-        "stockCode": "sz301269",
-        "slope": "-1.12"
-      },
-      {
-        "stockName": "长芯博创",
-        "stockCode": "sz300548",
-        "slope": "-0.96"
-      },
-      {
-        "stockName": "泛亚微透",
-        "stockCode": "sh688386",
-        "slope": "-0.90"
-      },
-      {
-        "stockName": "雷赛智能",
-        "stockCode": "sz002979",
-        "slope": "-0.80"
-      },
-      {
-        "stockName": "国瓷材料",
-        "stockCode": "sz300285",
-        "slope": "-0.72"
-      },
-      {
-        "stockName": "工业富联",
-        "stockCode": "sh601138",
-        "slope": "-0.72"
-      },
-      {
-        "stockName": "德明利",
-        "stockCode": "sz001309",
-        "slope": "-0.50"
-      },
-      {
-        "stockName": "太辰光",
-        "stockCode": "sz300570",
-        "slope": "-0.44"
-      },
-      {
-        "stockName": "天孚通信",
-        "stockCode": "sz300394",
-        "slope": "-0.31"
-      },
-      {
-        "stockName": "景旺电子",
-        "stockCode": "sh603228",
-        "slope": "-0.26"
-      }
-    ],
-    "reasoning": "大部分股票（65%）已转负走弱，但近15日龙头（如：利欧股份、上纬新材、风华高科、长鑫科技、福莱新材）仍在强行死扛（平均斜率 4.68%）。进入下跌中段，死扛的高位龙头随时面临补跌风险。"
-  },
-  {
     "tradeDate": 20260804,
     "statusCode": "UPTREND",
     "phase": "【主升期】全盘普涨 / 多头大面积共振",
     "stats": {
       "avgMarketSlope": "3.07%",
-      "avgLeaderSlope": "5.97%",
+      "avgLeaderSlope": "10.12%",
       "upRatio": "84.7%",
       "flatRatio": "2.8%",
       "downRatio": "12.5%"
     },
     "trueLeaders": [
       {
-        "stockName": "利欧股份",
-        "stockCode": "sz002131",
-        "return15d": "34.41%",
-        "slope": "8.48%"
+        "stockName": "仕佳光子",
+        "stockCode": "sh688313",
+        "return15d": "35.41%",
+        "slope": "10.98%"
       },
       {
-        "stockName": "上纬新材",
-        "stockCode": "sh688585",
-        "return15d": "26.29%",
-        "slope": "4.55%"
-      },
-      {
-        "stockName": "风华高科",
-        "stockCode": "sz000636",
-        "return15d": "25.79%",
-        "slope": "2.52%"
+        "stockName": "光智科技",
+        "stockCode": "sz300489",
+        "return15d": "34.70%",
+        "slope": "10.71%"
       },
       {
         "stockName": "奥比中光-W",
         "stockCode": "sh688322",
-        "return15d": "20.78%",
+        "return15d": "32.76%",
         "slope": "9.56%"
       },
       {
-        "stockName": "三环集团",
-        "stockCode": "sz300408",
-        "return15d": "19.98%",
-        "slope": "4.74%"
+        "stockName": "天孚通信",
+        "stockCode": "sz300394",
+        "return15d": "32.52%",
+        "slope": "10.17%"
+      },
+      {
+        "stockName": "源杰科技",
+        "stockCode": "sh688498",
+        "return15d": "29.36%",
+        "slope": "9.17%"
       }
     ],
     "strongStocks": [
@@ -2232,41 +754,41 @@
     "phase": "【主升期】全盘普涨 / 多头大面积共振",
     "stats": {
       "avgMarketSlope": "3.16%",
-      "avgLeaderSlope": "4.47%",
+      "avgLeaderSlope": "7.82%",
       "upRatio": "95.8%",
       "flatRatio": "0.7%",
       "downRatio": "3.5%"
     },
     "trueLeaders": [
       {
-        "stockName": "利欧股份",
-        "stockCode": "sz002131",
-        "return15d": "40.35%",
-        "slope": "6.64%"
+        "stockName": "光智科技",
+        "stockCode": "sz300489",
+        "return15d": "45.25%",
+        "slope": "9.31%"
       },
       {
-        "stockName": "风华高科",
-        "stockCode": "sz000636",
-        "return15d": "33.83%",
-        "slope": "5.43%"
-      },
-      {
-        "stockName": "上纬新材",
-        "stockCode": "sh688585",
-        "return15d": "28.26%",
-        "slope": "0.49%"
-      },
-      {
-        "stockName": "三环集团",
-        "stockCode": "sz300408",
-        "return15d": "27.13%",
-        "slope": "4.76%"
+        "stockName": "仕佳光子",
+        "stockCode": "sh688313",
+        "return15d": "36.49%",
+        "slope": "8.18%"
       },
       {
         "stockName": "奥比中光-W",
         "stockCode": "sh688322",
-        "return15d": "24.01%",
+        "return15d": "36.31%",
         "slope": "5.05%"
+      },
+      {
+        "stockName": "天孚通信",
+        "stockCode": "sz300394",
+        "return15d": "35.56%",
+        "slope": "8.16%"
+      },
+      {
+        "stockName": "联讯仪器",
+        "stockCode": "sh688808",
+        "return15d": "35.35%",
+        "slope": "8.42%"
       }
     ],
     "strongStocks": [
@@ -2996,7 +1518,7 @@
     "phase": "【主升期】全盘普涨 / 多头大面积共振",
     "stats": {
       "avgMarketSlope": "4.69%",
-      "avgLeaderSlope": "6.16%",
+      "avgLeaderSlope": "9.22%",
       "upRatio": "96.5%",
       "flatRatio": "1.4%",
       "downRatio": "2.1%"
@@ -3005,32 +1527,32 @@
       {
         "stockName": "光智科技",
         "stockCode": "sz300489",
-        "return15d": "36.97%",
+        "return15d": "60.82%",
         "slope": "12.38%"
-      },
-      {
-        "stockName": "利欧股份",
-        "stockCode": "sz002131",
-        "return15d": "35.64%",
-        "slope": "2.16%"
-      },
-      {
-        "stockName": "风华高科",
-        "stockCode": "sz000636",
-        "return15d": "34.94%",
-        "slope": "3.85%"
-      },
-      {
-        "stockName": "上纬新材",
-        "stockCode": "sh688585",
-        "return15d": "31.55%",
-        "slope": "2.43%"
       },
       {
         "stockName": "云南锗业",
         "stockCode": "sz002428",
-        "return15d": "27.89%",
+        "return15d": "47.22%",
         "slope": "10.00%"
+      },
+      {
+        "stockName": "仕佳光子",
+        "stockCode": "sh688313",
+        "return15d": "41.42%",
+        "slope": "6.76%"
+      },
+      {
+        "stockName": "天孚通信",
+        "stockCode": "sz300394",
+        "return15d": "40.84%",
+        "slope": "7.37%"
+      },
+      {
+        "stockName": "利通电子",
+        "stockCode": "sh603629",
+        "return15d": "40.45%",
+        "slope": "9.56%"
       }
     ],
     "strongStocks": [
@@ -3427,7 +1949,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "4.34"
+        "slope": "4.36"
       },
       {
         "stockName": "寒武纪",
@@ -3755,7 +2277,7 @@
     "phase": "【主升期】全盘普涨 / 多头大面积共振",
     "stats": {
       "avgMarketSlope": "3.77%",
-      "avgLeaderSlope": "6.87%",
+      "avgLeaderSlope": "9.42%",
       "upRatio": "92.4%",
       "flatRatio": "0.7%",
       "downRatio": "6.9%"
@@ -3764,32 +2286,32 @@
       {
         "stockName": "光智科技",
         "stockCode": "sz300489",
-        "return15d": "62.73%",
+        "return15d": "91.07%",
         "slope": "12.79%"
-      },
-      {
-        "stockName": "南亚新材",
-        "stockCode": "sh688519",
-        "return15d": "41.27%",
-        "slope": "8.89%"
       },
       {
         "stockName": "云南锗业",
         "stockCode": "sz002428",
-        "return15d": "40.68%",
+        "return15d": "61.94%",
         "slope": "10.00%"
       },
       {
-        "stockName": "上纬新材",
-        "stockCode": "sh688585",
-        "return15d": "35.98%",
-        "slope": "2.51%"
+        "stockName": "胜宏科技",
+        "stockCode": "sz300476",
+        "return15d": "55.36%",
+        "slope": "11.39%"
       },
       {
-        "stockName": "利欧股份",
-        "stockCode": "sz002131",
-        "return15d": "35.15%",
-        "slope": "0.18%"
+        "stockName": "仕佳光子",
+        "stockCode": "sh688313",
+        "return15d": "52.08%",
+        "slope": "4.03%"
+      },
+      {
+        "stockName": "南亚新材",
+        "stockCode": "sh688519",
+        "return15d": "51.81%",
+        "slope": "8.89%"
       }
     ],
     "strongStocks": [
@@ -4136,7 +2658,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "3.70"
+        "slope": "3.71"
       },
       {
         "stockName": "盛合晶微",
@@ -4406,7 +2928,7 @@
       {
         "stockName": "立讯精密",
         "stockCode": "sz002475",
-        "slope": "0.90"
+        "slope": "0.91"
       },
       {
         "stockName": "慧博云通",
@@ -4519,7 +3041,7 @@
     "phase": "【震荡整理期】虚假繁荣 / 动能不足",
     "stats": {
       "avgMarketSlope": "1.98%",
-      "avgLeaderSlope": "6.58%",
+      "avgLeaderSlope": "7.03%",
       "upRatio": "73.6%",
       "flatRatio": "6.3%",
       "downRatio": "20.1%"
@@ -4528,32 +3050,32 @@
       {
         "stockName": "光智科技",
         "stockCode": "sz300489",
-        "return15d": "60.70%",
+        "return15d": "88.68%",
         "slope": "8.74%"
       },
       {
         "stockName": "云南锗业",
         "stockCode": "sz002428",
-        "return15d": "44.19%",
+        "return15d": "65.99%",
         "slope": "7.26%"
       },
       {
-        "stockName": "风华高科",
-        "stockCode": "sz000636",
-        "return15d": "42.86%",
-        "slope": "2.24%"
+        "stockName": "仕佳光子",
+        "stockCode": "sh688313",
+        "return15d": "59.59%",
+        "slope": "5.37%"
       },
       {
-        "stockName": "南亚新材",
-        "stockCode": "sh688519",
-        "return15d": "41.49%",
-        "slope": "6.25%"
+        "stockName": "胜宏科技",
+        "stockCode": "sz300476",
+        "return15d": "58.57%",
+        "slope": "6.48%"
       },
       {
-        "stockName": "铜冠铜箔",
-        "stockCode": "sz301217",
-        "return15d": "38.05%",
-        "slope": "8.43%"
+        "stockName": "方正科技",
+        "stockCode": "sh600601",
+        "return15d": "52.30%",
+        "slope": "7.33%"
       }
     ],
     "strongStocks": [
@@ -4980,7 +3502,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "1.14"
+        "slope": "1.15"
       },
       {
         "stockName": "意华股份",
@@ -5243,41 +3765,41 @@
     "phase": "【震荡整理期】虚假繁荣 / 动能不足",
     "stats": {
       "avgMarketSlope": "1.05%",
-      "avgLeaderSlope": "4.13%",
+      "avgLeaderSlope": "3.75%",
       "upRatio": "71.5%",
       "flatRatio": "4.9%",
       "downRatio": "23.6%"
     },
     "trueLeaders": [
       {
-        "stockName": "风华高科",
-        "stockCode": "sz000636",
-        "return15d": "52.47%",
-        "slope": "4.25%"
-      },
-      {
         "stockName": "光智科技",
         "stockCode": "sz300489",
-        "return15d": "50.53%",
+        "return15d": "76.74%",
         "slope": "2.95%"
       },
       {
         "stockName": "云南锗业",
         "stockCode": "sz002428",
-        "return15d": "40.96%",
+        "return15d": "62.27%",
         "slope": "3.17%"
+      },
+      {
+        "stockName": "仕佳光子",
+        "stockCode": "sh688313",
+        "return15d": "55.41%",
+        "slope": "3.09%"
+      },
+      {
+        "stockName": "胜宏科技",
+        "stockCode": "sz300476",
+        "return15d": "52.21%",
+        "slope": "2.99%"
       },
       {
         "stockName": "铜冠铜箔",
         "stockCode": "sz301217",
-        "return15d": "38.05%",
+        "return15d": "52.21%",
         "slope": "6.55%"
-      },
-      {
-        "stockName": "国际复材",
-        "stockCode": "sz301526",
-        "return15d": "36.44%",
-        "slope": "3.75%"
       }
     ],
     "strongStocks": [
@@ -5977,7 +4499,7 @@
     "phase": "【震荡整理期】强弱方向不明显",
     "stats": {
       "avgMarketSlope": "0.57%",
-      "avgLeaderSlope": "2.01%",
+      "avgLeaderSlope": "1.79%",
       "upRatio": "58.3%",
       "flatRatio": "16.7%",
       "downRatio": "25.0%"
@@ -5986,32 +4508,32 @@
       {
         "stockName": "光智科技",
         "stockCode": "sz300489",
-        "return15d": "68.16%",
+        "return15d": "97.44%",
         "slope": "1.14%"
-      },
-      {
-        "stockName": "风华高科",
-        "stockCode": "sz000636",
-        "return15d": "53.99%",
-        "slope": "4.42%"
       },
       {
         "stockName": "云南锗业",
         "stockCode": "sz002428",
-        "return15d": "48.97%",
+        "return15d": "71.49%",
         "slope": "1.95%"
       },
       {
         "stockName": "仕佳光子",
         "stockCode": "sh688313",
-        "return15d": "39.61%",
+        "return15d": "66.60%",
         "slope": "3.11%"
       },
       {
-        "stockName": "南亚新材",
-        "stockCode": "sh688519",
-        "return15d": "38.81%",
-        "slope": "-0.59%"
+        "stockName": "胜宏科技",
+        "stockCode": "sz300476",
+        "return15d": "54.91%",
+        "slope": "-0.10%"
+      },
+      {
+        "stockName": "华正新材",
+        "stockCode": "sh603186",
+        "return15d": "52.74%",
+        "slope": "2.82%"
       }
     ],
     "strongStocks": [
@@ -6231,13 +4753,13 @@
         "slope": "1.14"
       },
       {
-        "stockName": "剑桥科技",
-        "stockCode": "sh603083",
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
         "slope": "1.08"
       },
       {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
+        "stockName": "剑桥科技",
+        "stockCode": "sh603083",
         "slope": "1.08"
       },
       {
@@ -6626,7 +5148,7 @@
     "phase": "【震荡整理期】强弱方向不明显",
     "stats": {
       "avgMarketSlope": "0.30%",
-      "avgLeaderSlope": "2.43%",
+      "avgLeaderSlope": "0.88%",
       "upRatio": "47.2%",
       "flatRatio": "9.0%",
       "downRatio": "43.8%"
@@ -6635,32 +5157,32 @@
       {
         "stockName": "光智科技",
         "stockCode": "sz300489",
-        "return15d": "64.52%",
+        "return15d": "93.16%",
         "slope": "0.80%"
       },
       {
-        "stockName": "风华高科",
-        "stockCode": "sz000636",
-        "return15d": "43.60%",
-        "slope": "0.16%"
-      },
-      {
-        "stockName": "风语筑",
-        "stockCode": "sh603466",
-        "return15d": "42.32%",
-        "slope": "6.95%"
-      },
-      {
-        "stockName": "天孚通信",
-        "stockCode": "sz300394",
-        "return15d": "41.75%",
-        "slope": "4.99%"
+        "stockName": "仕佳光子",
+        "stockCode": "sh688313",
+        "return15d": "65.07%",
+        "slope": "1.14%"
       },
       {
         "stockName": "云南锗业",
         "stockCode": "sz002428",
-        "return15d": "40.86%",
+        "return15d": "62.15%",
         "slope": "-0.77%"
+      },
+      {
+        "stockName": "天孚通信",
+        "stockCode": "sz300394",
+        "return15d": "60.81%",
+        "slope": "4.99%"
+      },
+      {
+        "stockName": "胜宏科技",
+        "stockCode": "sz300476",
+        "return15d": "50.42%",
+        "slope": "-1.75%"
       }
     ],
     "strongStocks": [
@@ -7326,11 +5848,11 @@
   },
   {
     "tradeDate": 20260814,
-    "statusCode": "CONSOLIDATION",
-    "phase": "【震荡整理期】强弱方向不明显",
+    "statusCode": "TOPPING",
+    "phase": "【分化赶顶期】后排减缓 / 龙头加速诱多",
     "stats": {
       "avgMarketSlope": "0.99%",
-      "avgLeaderSlope": "2.42%",
+      "avgLeaderSlope": "3.55%",
       "upRatio": "61.1%",
       "flatRatio": "13.9%",
       "downRatio": "25.0%"
@@ -7339,31 +5861,31 @@
       {
         "stockName": "光智科技",
         "stockCode": "sz300489",
-        "return15d": "70.87%",
+        "return15d": "100.62%",
         "slope": "4.21%"
+      },
+      {
+        "stockName": "仕佳光子",
+        "stockCode": "sh688313",
+        "return15d": "67.63%",
+        "slope": "2.51%"
       },
       {
         "stockName": "天孚通信",
         "stockCode": "sz300394",
-        "return15d": "47.58%",
+        "return15d": "67.42%",
         "slope": "6.30%"
       },
       {
-        "stockName": "风华高科",
-        "stockCode": "sz000636",
-        "return15d": "45.24%",
-        "slope": "-1.61%"
-      },
-      {
-        "stockName": "南亚新材",
-        "stockCode": "sh688519",
-        "return15d": "44.28%",
-        "slope": "2.77%"
+        "stockName": "华正新材",
+        "stockCode": "sh603186",
+        "return15d": "64.57%",
+        "slope": "4.29%"
       },
       {
         "stockName": "云南锗业",
         "stockCode": "sz002428",
-        "return15d": "42.80%",
+        "return15d": "64.39%",
         "slope": "0.43%"
       }
     ],
@@ -7686,7 +6208,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "0.63"
+        "slope": "0.64"
       },
       {
         "stockName": "强一股份",
@@ -7991,7 +6513,7 @@
         "slope": "-0.21"
       }
     ],
-    "reasoning": "多空双方均无明显加速度，处于多空平衡的震荡期。"
+    "reasoning": "后排股票斜率大幅减缓，但近15日核心龙头（如：光智科技、仕佳光子、天孚通信、华正新材、云南锗业）仍在极端加速飙车（平均斜率高达 3.55%）。资金极端抱团，随时可能见顶变盘。"
   },
   {
     "tradeDate": 20260817,
@@ -7999,7 +6521,7 @@
     "phase": "【震荡整理期】虚假繁荣 / 动能不足",
     "stats": {
       "avgMarketSlope": "1.63%",
-      "avgLeaderSlope": "4.61%",
+      "avgLeaderSlope": "5.58%",
       "upRatio": "81.3%",
       "flatRatio": "7.6%",
       "downRatio": "11.1%"
@@ -8008,32 +6530,32 @@
       {
         "stockName": "光智科技",
         "stockCode": "sz300489",
-        "return15d": "75.24%",
+        "return15d": "105.76%",
         "slope": "1.41%"
       },
       {
         "stockName": "仕佳光子",
         "stockCode": "sh688313",
-        "return15d": "59.68%",
+        "return15d": "90.54%",
         "slope": "4.80%"
-      },
-      {
-        "stockName": "天孚通信",
-        "stockCode": "sz300394",
-        "return15d": "57.99%",
-        "slope": "6.09%"
       },
       {
         "stockName": "太辰光",
         "stockCode": "sz300570",
-        "return15d": "55.04%",
+        "return15d": "82.97%",
         "slope": "9.55%"
       },
       {
-        "stockName": "云南锗业",
-        "stockCode": "sz002428",
-        "return15d": "54.13%",
-        "slope": "1.19%"
+        "stockName": "华正新材",
+        "stockCode": "sh603186",
+        "return15d": "81.03%",
+        "slope": "6.06%"
+      },
+      {
+        "stockName": "天孚通信",
+        "stockCode": "sz300394",
+        "return15d": "79.24%",
+        "slope": "6.09%"
       }
     ],
     "strongStocks": [
@@ -8330,7 +6852,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "1.70"
+        "slope": "1.71"
       },
       {
         "stockName": "中国卫星",
@@ -8713,41 +7235,41 @@
     "phase": "【震荡整理期】虚假繁荣 / 动能不足",
     "stats": {
       "avgMarketSlope": "1.81%",
-      "avgLeaderSlope": "5.00%",
+      "avgLeaderSlope": "5.33%",
       "upRatio": "86.1%",
       "flatRatio": "1.4%",
       "downRatio": "12.5%"
     },
     "trueLeaders": [
       {
-        "stockName": "仕佳光子",
-        "stockCode": "sh688313",
-        "return15d": "69.06%",
-        "slope": "5.39%"
-      },
-      {
         "stockName": "光智科技",
         "stockCode": "sz300489",
-        "return15d": "66.59%",
+        "return15d": "98.50%",
         "slope": "0.89%"
+      },
+      {
+        "stockName": "仕佳光子",
+        "stockCode": "sh688313",
+        "return15d": "93.28%",
+        "slope": "5.39%"
       },
       {
         "stockName": "太辰光",
         "stockCode": "sz300570",
-        "return15d": "66.06%",
+        "return15d": "88.13%",
         "slope": "9.81%"
+      },
+      {
+        "stockName": "天孚通信",
+        "stockCode": "sz300394",
+        "return15d": "82.29%",
+        "slope": "4.23%"
       },
       {
         "stockName": "华正新材",
         "stockCode": "sh603186",
-        "return15d": "63.85%",
+        "return15d": "80.93%",
         "slope": "6.32%"
-      },
-      {
-        "stockName": "云南锗业",
-        "stockCode": "sz002428",
-        "return15d": "61.69%",
-        "slope": "2.60%"
       }
     ],
     "strongStocks": [
@@ -8892,13 +7414,13 @@
         "slope": "3.31"
       },
       {
-        "stockName": "奥士康",
-        "stockCode": "sz002913",
-        "slope": "3.29"
-      },
-      {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
+        "slope": "3.31"
+      },
+      {
+        "stockName": "奥士康",
+        "stockCode": "sz002913",
         "slope": "3.29"
       },
       {
@@ -10028,13 +8550,13 @@
         "slope": "-1.32"
       },
       {
-        "stockName": "利扬芯片",
-        "stockCode": "sh688135",
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
         "slope": "-1.31"
       },
       {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
+        "stockName": "利扬芯片",
+        "stockCode": "sh688135",
         "slope": "-1.31"
       },
       {
@@ -10622,13 +9144,13 @@
         "slope": "-2.99"
       },
       {
-        "stockName": "沪电股份",
-        "stockCode": "sz002463",
-        "slope": "-2.97"
-      },
-      {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
+        "slope": "-2.98"
+      },
+      {
+        "stockName": "沪电股份",
+        "stockCode": "sz002463",
         "slope": "-2.97"
       },
       {
@@ -11216,13 +9738,13 @@
         "slope": "-3.21"
       },
       {
-        "stockName": "先导基电",
-        "stockCode": "sh600641",
-        "slope": "-3.19"
-      },
-      {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
+        "slope": "-3.20"
+      },
+      {
+        "stockName": "先导基电",
+        "stockCode": "sh600641",
         "slope": "-3.19"
       },
       {
@@ -13029,13 +11551,13 @@
         "slope": "-0.78"
       },
       {
-        "stockName": "利欧股份",
-        "stockCode": "sz002131",
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
         "slope": "-0.74"
       },
       {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
+        "stockName": "利欧股份",
+        "stockCode": "sz002131",
         "slope": "-0.74"
       },
       {
@@ -13610,7 +12132,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-1.21"
+        "slope": "-1.22"
       },
       {
         "stockName": "风语筑",
@@ -14065,14 +12587,14 @@
         "slope": "2.75"
       },
       {
-        "stockName": "盛科通信",
-        "stockCode": "sh688702",
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
         "slope": "2.70"
       },
       {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
-        "slope": "2.69"
+        "stockName": "盛科通信",
+        "stockCode": "sh688702",
+        "slope": "2.70"
       },
       {
         "stockName": "寒武纪",
@@ -14654,7 +13176,7 @@
     "statusCode": "CONSOLIDATION_STRONG",
     "phase": "【震荡整理期】虚假繁荣 / 动能不足",
     "stats": {
-      "avgMarketSlope": "1.15%",
+      "avgMarketSlope": "1.16%",
       "avgLeaderSlope": "1.43%",
       "upRatio": "79.3%",
       "flatRatio": "6.2%",
@@ -14726,7 +13248,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "3.90"
+        "slope": "3.92"
       },
       {
         "stockName": "德福科技",
@@ -15049,13 +13571,13 @@
         "slope": "1.03"
       },
       {
-        "stockName": "联讯仪器",
-        "stockCode": "sh688808",
+        "stockName": "立讯精密",
+        "stockCode": "sz002475",
         "slope": "1.03"
       },
       {
-        "stockName": "立讯精密",
-        "stockCode": "sz002475",
+        "stockName": "联讯仪器",
+        "stockCode": "sh688808",
         "slope": "1.03"
       },
       {
@@ -15376,7 +13898,7 @@
         "slope": "-0.15"
       }
     ],
-    "reasoning": "虽然有 79% 股票 3 日线转正，但全市场平均斜率仅为 1.15%，属于横盘震荡而非强势主升。"
+    "reasoning": "虽然有 79% 股票 3 日线转正，但全市场平均斜率仅为 1.16%，属于横盘震荡而非强势主升。"
   },
   {
     "tradeDate": 20260831,
@@ -15443,6 +13965,11 @@
         "slope": "5.61"
       },
       {
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
+        "slope": "5.23"
+      },
+      {
         "stockName": "合锻智能",
         "stockCode": "sh603011",
         "slope": "5.22"
@@ -15451,11 +13978,6 @@
         "stockName": "东材科技",
         "stockCode": "sh601208",
         "slope": "5.22"
-      },
-      {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
-        "slope": "5.21"
       },
       {
         "stockName": "矽电股份",
@@ -18254,7 +16776,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-0.46"
+        "slope": "-0.47"
       },
       {
         "stockName": "方正科技",
@@ -19260,7 +17782,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "1.78"
+        "slope": "1.79"
       },
       {
         "stockName": "鹏鼎控股",
@@ -20009,7 +18531,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "0.78"
+        "slope": "0.79"
       },
       {
         "stockName": "鼎泰高科",
@@ -20748,7 +19270,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "1.85"
+        "slope": "1.86"
       },
       {
         "stockName": "云南锗业",
@@ -22248,7 +20770,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-2.28"
+        "slope": "-2.29"
       },
       {
         "stockName": "常山北明",
@@ -22902,7 +21424,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-2.55"
+        "slope": "-2.56"
       },
       {
         "stockName": "凡拓数创",
@@ -22965,13 +21487,13 @@
         "slope": "-1.87"
       },
       {
-        "stockName": "飞荣达",
-        "stockCode": "sz300602",
+        "stockName": "立讯精密",
+        "stockCode": "sz002475",
         "slope": "-1.86"
       },
       {
-        "stockName": "立讯精密",
-        "stockCode": "sz002475",
+        "stockName": "飞荣达",
+        "stockCode": "sz300602",
         "slope": "-1.86"
       },
       {
@@ -23731,7 +22253,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-2.29"
+        "slope": "-2.30"
       },
       {
         "stockName": "同星科技",
@@ -25816,7 +24338,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "2.57"
+        "slope": "2.58"
       },
       {
         "stockName": "澜起科技",
@@ -26410,7 +24932,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "3.40"
+        "slope": "3.41"
       },
       {
         "stockName": "华峰测控",
@@ -27119,7 +25641,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "3.29"
+        "slope": "3.31"
       },
       {
         "stockName": "梦网科技",
@@ -27262,13 +25784,13 @@
         "slope": "1.72"
       },
       {
-        "stockName": "方正科技",
-        "stockCode": "sh600601",
+        "stockName": "立讯精密",
+        "stockCode": "sz002475",
         "slope": "1.69"
       },
       {
-        "stockName": "立讯精密",
-        "stockCode": "sz002475",
+        "stockName": "方正科技",
+        "stockCode": "sh600601",
         "slope": "1.69"
       },
       {
@@ -27983,7 +26505,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "0.87"
+        "slope": "0.88"
       },
       {
         "stockName": "兆威机电",
@@ -28794,7 +27316,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-1.90"
+        "slope": "-1.91"
       },
       {
         "stockName": "精测电子",
@@ -28894,7 +27416,7 @@
       {
         "stockName": "立讯精密",
         "stockCode": "sz002475",
-        "slope": "-1.49"
+        "slope": "-1.50"
       },
       {
         "stockName": "利欧股份",
@@ -29358,7 +27880,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-4.03"
+        "slope": "-4.05"
       },
       {
         "stockName": "鼎泰高科",
@@ -30182,7 +28704,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-3.68"
+        "slope": "-3.70"
       },
       {
         "stockName": "同星科技",
@@ -30871,7 +29393,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-3.98"
+        "slope": "-4.00"
       },
       {
         "stockName": "英诺激光",
@@ -31720,7 +30242,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-3.11"
+        "slope": "-3.13"
       },
       {
         "stockName": "海光信息",
@@ -32334,7 +30856,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-5.48"
+        "slope": "-5.50"
       },
       {
         "stockName": "宏和科技",
@@ -32722,13 +31244,13 @@
         "slope": "-1.92"
       },
       {
-        "stockName": "锐捷网络",
-        "stockCode": "sz301165",
+        "stockName": "立讯精密",
+        "stockCode": "sz002475",
         "slope": "-1.90"
       },
       {
-        "stockName": "立讯精密",
-        "stockCode": "sz002475",
+        "stockName": "锐捷网络",
+        "stockCode": "sz301165",
         "slope": "-1.90"
       },
       {
@@ -33098,7 +31620,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-5.85"
+        "slope": "-5.88"
       },
       {
         "stockName": "永鼎股份",
@@ -33518,7 +32040,7 @@
       {
         "stockName": "立讯精密",
         "stockCode": "sz002475",
-        "slope": "-2.14"
+        "slope": "-2.15"
       },
       {
         "stockName": "卡莱特",
@@ -33902,7 +32424,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-4.00"
+        "slope": "-4.02"
       },
       {
         "stockName": "峰岹科技",
@@ -34644,14 +33166,14 @@
         "slope": "-3.42"
       },
       {
-        "stockName": "顺灏股份",
-        "stockCode": "sz002565",
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
         "slope": "-3.38"
       },
       {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
-        "slope": "-3.37"
+        "stockName": "顺灏股份",
+        "stockCode": "sz002565",
+        "slope": "-3.38"
       },
       {
         "stockName": "奥比中光-W",
@@ -35348,13 +33870,13 @@
         "slope": "-4.28"
       },
       {
-        "stockName": "新易盛",
-        "stockCode": "sz300502",
-        "slope": "-4.04"
-      },
-      {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
+        "slope": "-4.06"
+      },
+      {
+        "stockName": "新易盛",
+        "stockCode": "sz300502",
         "slope": "-4.04"
       },
       {
@@ -36057,6 +34579,11 @@
         "slope": "-4.79"
       },
       {
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
+        "slope": "-4.69"
+      },
+      {
         "stockName": "盛合晶微",
         "stockCode": "sh688820",
         "slope": "-4.68"
@@ -36069,11 +34596,6 @@
       {
         "stockName": "长光华芯",
         "stockCode": "sh688048",
-        "slope": "-4.67"
-      },
-      {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
         "slope": "-4.67"
       },
       {
@@ -37178,7 +35700,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-2.28"
+        "slope": "-2.30"
       },
       {
         "stockName": "芯联集成-U",
@@ -37595,7 +36117,7 @@
       {
         "stockName": "立讯精密",
         "stockCode": "sz002475",
-        "slope": "2.18"
+        "slope": "2.19"
       },
       {
         "stockName": "卡莱特",
@@ -37735,7 +36257,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "0.54"
+        "slope": "0.55"
       },
       {
         "stockName": "兆易创新",
@@ -38437,14 +36959,14 @@
         "slope": "1.56"
       },
       {
-        "stockName": "长芯博创",
-        "stockCode": "sz300548",
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
         "slope": "1.50"
       },
       {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
-        "slope": "1.49"
+        "stockName": "长芯博创",
+        "stockCode": "sz300548",
+        "slope": "1.50"
       },
       {
         "stockName": "盛合晶微",
@@ -38886,7 +37408,7 @@
     "statusCode": "EARLY_DOWNTREND",
     "phase": "【下跌前期】弱势掉队 / 龙头高位死扛",
     "stats": {
-      "avgMarketSlope": "-0.30%",
+      "avgMarketSlope": "-0.31%",
       "avgLeaderSlope": "5.73%",
       "upRatio": "29.7%",
       "flatRatio": "8.3%",
@@ -40918,7 +39440,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-2.25"
+        "slope": "-2.26"
       },
       {
         "stockName": "飞龙股份",
@@ -41617,7 +40139,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-2.19"
+        "slope": "-2.20"
       },
       {
         "stockName": "光智科技",
@@ -42326,7 +40848,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-1.61"
+        "slope": "-1.62"
       },
       {
         "stockName": "华勤技术",
@@ -43023,13 +41545,13 @@
         "slope": "-2.64"
       },
       {
-        "stockName": "麦格米特",
-        "stockCode": "sz002851",
-        "slope": "-2.62"
-      },
-      {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
+        "slope": "-2.63"
+      },
+      {
+        "stockName": "麦格米特",
+        "stockCode": "sz002851",
         "slope": "-2.62"
       },
       {
@@ -43717,14 +42239,14 @@
         "slope": "-3.38"
       },
       {
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
+        "slope": "-3.36"
+      },
+      {
         "stockName": "雅克科技",
         "stockCode": "sz002409",
         "slope": "-3.35"
-      },
-      {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
-        "slope": "-3.34"
       },
       {
         "stockName": "鼎泰高科",
@@ -43934,7 +42456,7 @@
       {
         "stockName": "立讯精密",
         "stockCode": "sz002475",
-        "slope": "-2.18"
+        "slope": "-2.19"
       },
       {
         "stockName": "德明利",
@@ -44331,14 +42853,14 @@
         "slope": "-5.10"
       },
       {
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
+        "slope": "-5.01"
+      },
+      {
         "stockName": "山石网科",
         "stockCode": "sh688030",
         "slope": "-4.99"
-      },
-      {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
-        "slope": "-4.97"
       },
       {
         "stockName": "中际旭创",
@@ -45112,7 +43634,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-4.65"
+        "slope": "-4.68"
       },
       {
         "stockName": "光智科技",
@@ -46159,7 +44681,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "0.71"
+        "slope": "0.72"
       },
       {
         "stockName": "光智科技",
@@ -47397,7 +45919,7 @@
       {
         "stockName": "立讯精密",
         "stockCode": "sz002475",
-        "slope": "3.15"
+        "slope": "3.16"
       },
       {
         "stockName": "九阳股份",
@@ -47635,6 +46157,11 @@
         "slope": "1.07"
       },
       {
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
+        "slope": "1.04"
+      },
+      {
         "stockName": "山石网科",
         "stockCode": "sh688030",
         "slope": "1.03"
@@ -47642,11 +46169,6 @@
       {
         "stockName": "深圳华强",
         "stockCode": "sz000062",
-        "slope": "1.03"
-      },
-      {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
         "slope": "1.03"
       },
       {
@@ -48064,13 +46586,13 @@
         "slope": "0.90"
       },
       {
-        "stockName": "彤程新材",
-        "stockCode": "sh603650",
-        "slope": "0.84"
-      },
-      {
         "stockName": "立讯精密",
         "stockCode": "sz002475",
+        "slope": "0.85"
+      },
+      {
+        "stockName": "彤程新材",
+        "stockCode": "sh603650",
         "slope": "0.84"
       },
       {
@@ -48323,7 +46845,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-2.10"
+        "slope": "-2.12"
       },
       {
         "stockName": "工业富联",
@@ -48952,7 +47474,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-1.36"
+        "slope": "-1.37"
       },
       {
         "stockName": "盛合晶微",
@@ -49729,7 +48251,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "2.73"
+        "slope": "2.76"
       },
       {
         "stockName": "中钨高新",
@@ -50408,7 +48930,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "2.04"
+        "slope": "2.06"
       },
       {
         "stockName": "长飞光纤",
@@ -51419,7 +49941,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-0.73"
+        "slope": "-0.74"
       },
       {
         "stockName": "永鼎股份",
@@ -51893,7 +50415,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-5.12"
+        "slope": "-5.16"
       },
       {
         "stockName": "先导基电",
@@ -52675,14 +51197,14 @@
         "slope": "-5.71"
       },
       {
-        "stockName": "风华高科",
-        "stockCode": "sz000636",
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
         "slope": "-5.55"
       },
       {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
-        "slope": "-5.50"
+        "stockName": "风华高科",
+        "stockCode": "sz000636",
+        "slope": "-5.55"
       },
       {
         "stockName": "国际复材",
@@ -53571,7 +52093,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-2.47"
+        "slope": "-2.49"
       },
       {
         "stockName": "海光信息",
@@ -55159,7 +53681,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-1.72"
+        "slope": "-1.74"
       },
       {
         "stockName": "宇树科技-W",
@@ -55858,7 +54380,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-1.74"
+        "slope": "-1.75"
       },
       {
         "stockName": "长飞光纤",
@@ -56612,7 +55134,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-1.43"
+        "slope": "-1.44"
       },
       {
         "stockName": "太辰光",
@@ -57359,14 +55881,14 @@
         "slope": "-1.21"
       },
       {
-        "stockName": "兆易创新",
-        "stockCode": "sh603986",
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
         "slope": "-1.20"
       },
       {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
-        "slope": "-1.19"
+        "stockName": "兆易创新",
+        "stockCode": "sh603986",
+        "slope": "-1.20"
       },
       {
         "stockName": "菲利华",
@@ -57923,14 +56445,14 @@
         "slope": "-2.58"
       },
       {
-        "stockName": "风华高科",
-        "stockCode": "sz000636",
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
         "slope": "-2.52"
       },
       {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
-        "slope": "-2.50"
+        "stockName": "风华高科",
+        "stockCode": "sz000636",
+        "slope": "-2.52"
       },
       {
         "stockName": "仕佳光子",
@@ -58612,7 +57134,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "3.32"
+        "slope": "3.35"
       },
       {
         "stockName": "东山精密",
@@ -58852,7 +57374,7 @@
       {
         "stockName": "立讯精密",
         "stockCode": "sz002475",
-        "slope": "1.77"
+        "slope": "1.78"
       },
       {
         "stockName": "屹唐股份",
@@ -59319,14 +57841,14 @@
         "slope": "9.09"
       },
       {
-        "stockName": "奥士康",
-        "stockCode": "sz002913",
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
         "slope": "9.08"
       },
       {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
-        "slope": "9.00"
+        "stockName": "奥士康",
+        "stockCode": "sz002913",
+        "slope": "9.08"
       },
       {
         "stockName": "上纬新材",
@@ -59841,7 +58363,7 @@
       {
         "stockName": "立讯精密",
         "stockCode": "sz002475",
-        "slope": "3.17"
+        "slope": "3.18"
       },
       {
         "stockName": "同星科技",
@@ -60054,7 +58576,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "8.55"
+        "slope": "8.62"
       },
       {
         "stockName": "长飞光纤",
@@ -60584,7 +59106,7 @@
       {
         "stockName": "立讯精密",
         "stockCode": "sz002475",
-        "slope": "2.45"
+        "slope": "2.46"
       },
       {
         "stockName": "利欧股份",
@@ -61030,6 +59552,11 @@
         "slope": "3.43"
       },
       {
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
+        "slope": "3.42"
+      },
+      {
         "stockName": "德福科技",
         "stockCode": "sz301511",
         "slope": "3.41"
@@ -61037,11 +59564,6 @@
       {
         "stockName": "中国巨石",
         "stockCode": "sh600176",
-        "slope": "3.40"
-      },
-      {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
         "slope": "3.40"
       },
       {
@@ -61701,7 +60223,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "1.03"
+        "slope": "1.04"
       },
       {
         "stockName": "强一股份",
@@ -62260,7 +60782,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "1.92"
+        "slope": "1.93"
       },
       {
         "stockName": "慧博云通",
@@ -62979,7 +61501,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "2.07"
+        "slope": "2.08"
       },
       {
         "stockName": "利欧股份",
@@ -63791,13 +62313,13 @@
         "slope": "1.27"
       },
       {
-        "stockName": "意华股份",
-        "stockCode": "sz002897",
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
         "slope": "1.21"
       },
       {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
+        "stockName": "意华股份",
+        "stockCode": "sz002897",
         "slope": "1.21"
       },
       {
@@ -64969,7 +63491,7 @@
       {
         "stockName": "立讯精密",
         "stockCode": "sz002475",
-        "slope": "-1.20"
+        "slope": "-1.21"
       },
       {
         "stockName": "长飞光纤",
@@ -65306,7 +63828,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "2.66"
+        "slope": "2.68"
       },
       {
         "stockName": "盛美上海",
@@ -65823,7 +64345,7 @@
       {
         "stockName": "立讯精密",
         "stockCode": "sz002475",
-        "slope": "-0.90"
+        "slope": "-0.91"
       },
       {
         "stockName": "华胜天成",
@@ -66217,7 +64739,7 @@
       {
         "stockName": "立讯精密",
         "stockCode": "sz002475",
-        "slope": "-1.78"
+        "slope": "-1.79"
       },
       {
         "stockName": "景旺电子",
@@ -67011,7 +65533,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-1.46"
+        "slope": "-1.47"
       },
       {
         "stockName": "大族激光",
@@ -67525,7 +66047,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-4.25"
+        "slope": "-4.28"
       },
       {
         "stockName": "锐捷网络",
@@ -68182,7 +66704,7 @@
       {
         "stockName": "立讯精密",
         "stockCode": "sz002475",
-        "slope": "1.96"
+        "slope": "1.97"
       },
       {
         "stockName": "瑞芯微",
@@ -68534,7 +67056,7 @@
       {
         "stockName": "香农芯创",
         "stockCode": "sz300475",
-        "slope": "-1.53"
+        "slope": "-1.54"
       },
       {
         "stockName": "海光信息",
@@ -68866,7 +67388,7 @@
       {
         "stockName": "立讯精密",
         "stockCode": "sz002475",
-        "slope": "2.50"
+        "slope": "2.51"
       },
       {
         "stockName": "致尚科技",
@@ -71218,6 +69740,11 @@
         "slope": "-3.44"
       },
       {
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
+        "slope": "-3.38"
+      },
+      {
         "stockName": "大族激光",
         "stockCode": "sz002008",
         "slope": "-3.36"
@@ -71231,11 +69758,6 @@
         "stockName": "宏和科技",
         "stockCode": "sh603256",
         "slope": "-3.36"
-      },
-      {
-        "stockName": "香农芯创",
-        "stockCode": "sz300475",
-        "slope": "-3.35"
       },
       {
         "stockName": "景旺电子",
@@ -71629,5 +70151,1543 @@
       }
     ],
     "reasoning": "大部分股票（81%）已转负走弱，但近15日龙头（如：电科网安、三未信安、同星科技、峰岹科技、田中精机）仍在强行死扛（平均斜率 2.05%）。进入下跌中段，死扛的高位龙头随时面临补跌风险。"
+  },
+  {
+    "tradeDate": 20261223,
+    "statusCode": "EARLY_DOWNTREND",
+    "phase": "【下跌前期】弱势掉队 / 龙头高位死扛",
+    "stats": {
+      "avgMarketSlope": "-2.55%",
+      "avgLeaderSlope": "1.07%",
+      "upRatio": "13.7%",
+      "flatRatio": "2.1%",
+      "downRatio": "84.2%"
+    },
+    "trueLeaders": [
+      {
+        "stockName": "电科网安",
+        "stockCode": "sz002268",
+        "return15d": "75.15%",
+        "slope": "-0.77%"
+      },
+      {
+        "stockName": "三未信安",
+        "stockCode": "sh688489",
+        "return15d": "36.16%",
+        "slope": "6.23%"
+      },
+      {
+        "stockName": "同星科技",
+        "stockCode": "sz301252",
+        "return15d": "36.08%",
+        "slope": "-2.28%"
+      },
+      {
+        "stockName": "田中精机",
+        "stockCode": "sz300461",
+        "return15d": "29.60%",
+        "slope": "1.90%"
+      },
+      {
+        "stockName": "峰岹科技",
+        "stockCode": "sh688279",
+        "return15d": "24.93%",
+        "slope": "0.28%"
+      }
+    ],
+    "strongStocks": [
+      {
+        "stockName": "三未信安",
+        "stockCode": "sh688489",
+        "slope": "6.23"
+      },
+      {
+        "stockName": "九阳股份",
+        "stockCode": "sz002242",
+        "slope": "3.58"
+      },
+      {
+        "stockName": "利欧股份",
+        "stockCode": "sz002131",
+        "slope": "3.49"
+      },
+      {
+        "stockName": "兆威机电",
+        "stockCode": "sz003021",
+        "slope": "2.41"
+      },
+      {
+        "stockName": "网宿科技",
+        "stockCode": "sz300017",
+        "slope": "2.29"
+      },
+      {
+        "stockName": "浙江荣泰",
+        "stockCode": "sh603119",
+        "slope": "2.16"
+      },
+      {
+        "stockName": "田中精机",
+        "stockCode": "sz300461",
+        "slope": "1.90"
+      },
+      {
+        "stockName": "彤程新材",
+        "stockCode": "sh603650",
+        "slope": "1.54"
+      },
+      {
+        "stockName": "国盾量子",
+        "stockCode": "sh688027",
+        "slope": "1.44"
+      },
+      {
+        "stockName": "常山北明",
+        "stockCode": "sz000158",
+        "slope": "1.43"
+      },
+      {
+        "stockName": "钧达股份",
+        "stockCode": "sz002865",
+        "slope": "1.38"
+      },
+      {
+        "stockName": "彩讯股份",
+        "stockCode": "sz300634",
+        "slope": "1.13"
+      },
+      {
+        "stockName": "中国长城",
+        "stockCode": "sz000066",
+        "slope": "0.95"
+      },
+      {
+        "stockName": "山石网科",
+        "stockCode": "sh688030",
+        "slope": "0.92"
+      },
+      {
+        "stockName": "福莱新材",
+        "stockCode": "sh605488",
+        "slope": "0.84"
+      },
+      {
+        "stockName": "雷赛智能",
+        "stockCode": "sz002979",
+        "slope": "0.82"
+      },
+      {
+        "stockName": "顺灏股份",
+        "stockCode": "sz002565",
+        "slope": "0.67"
+      },
+      {
+        "stockName": "芒果超媒",
+        "stockCode": "sz300413",
+        "slope": "0.54"
+      },
+      {
+        "stockName": "峰岹科技",
+        "stockCode": "sh688279",
+        "slope": "0.28"
+      },
+      {
+        "stockName": "三花智控",
+        "stockCode": "sz002050",
+        "slope": "0.15"
+      }
+    ],
+    "weakStocks": [
+      {
+        "stockName": "燕东微",
+        "stockCode": "sh688172",
+        "slope": "-6.79"
+      },
+      {
+        "stockName": "杰普特",
+        "stockCode": "sh688025",
+        "slope": "-6.70"
+      },
+      {
+        "stockName": "深南电路",
+        "stockCode": "sz002916",
+        "slope": "-6.46"
+      },
+      {
+        "stockName": "芯基微装",
+        "stockCode": "sh688630",
+        "slope": "-6.09"
+      },
+      {
+        "stockName": "新易盛",
+        "stockCode": "sz300502",
+        "slope": "-6.00"
+      },
+      {
+        "stockName": "致尚科技",
+        "stockCode": "sz301486",
+        "slope": "-5.99"
+      },
+      {
+        "stockName": "微导纳米",
+        "stockCode": "sh688147",
+        "slope": "-5.98"
+      },
+      {
+        "stockName": "联讯仪器",
+        "stockCode": "sh688808",
+        "slope": "-5.96"
+      },
+      {
+        "stockName": "长芯博创",
+        "stockCode": "sz300548",
+        "slope": "-5.88"
+      },
+      {
+        "stockName": "中际旭创",
+        "stockCode": "sz300308",
+        "slope": "-5.86"
+      },
+      {
+        "stockName": "沪电股份",
+        "stockCode": "sz002463",
+        "slope": "-5.82"
+      },
+      {
+        "stockName": "东田微",
+        "stockCode": "sz301183",
+        "slope": "-5.65"
+      },
+      {
+        "stockName": "太辰光",
+        "stockCode": "sz300570",
+        "slope": "-5.63"
+      },
+      {
+        "stockName": "罗博特科",
+        "stockCode": "sz300757",
+        "slope": "-5.59"
+      },
+      {
+        "stockName": "光智科技",
+        "stockCode": "sz300489",
+        "slope": "-5.50"
+      },
+      {
+        "stockName": "仕佳光子",
+        "stockCode": "sh688313",
+        "slope": "-5.28"
+      },
+      {
+        "stockName": "慧博云通",
+        "stockCode": "sz301316",
+        "slope": "-5.24"
+      },
+      {
+        "stockName": "剑桥科技",
+        "stockCode": "sh603083",
+        "slope": "-5.20"
+      },
+      {
+        "stockName": "景旺电子",
+        "stockCode": "sh603228",
+        "slope": "-5.20"
+      },
+      {
+        "stockName": "长光华芯",
+        "stockCode": "sh688048",
+        "slope": "-5.18"
+      },
+      {
+        "stockName": "鼎泰高科",
+        "stockCode": "sz301377",
+        "slope": "-5.10"
+      },
+      {
+        "stockName": "申菱环境",
+        "stockCode": "sz301018",
+        "slope": "-5.01"
+      },
+      {
+        "stockName": "华正新材",
+        "stockCode": "sh603186",
+        "slope": "-4.93"
+      },
+      {
+        "stockName": "东山精密",
+        "stockCode": "sz002384",
+        "slope": "-4.85"
+      },
+      {
+        "stockName": "生益科技",
+        "stockCode": "sh600183",
+        "slope": "-4.85"
+      },
+      {
+        "stockName": "德福科技",
+        "stockCode": "sz301511",
+        "slope": "-4.56"
+      },
+      {
+        "stockName": "兴森科技",
+        "stockCode": "sz002436",
+        "slope": "-4.52"
+      },
+      {
+        "stockName": "南亚新材",
+        "stockCode": "sh688519",
+        "slope": "-4.48"
+      },
+      {
+        "stockName": "源杰科技",
+        "stockCode": "sh688498",
+        "slope": "-4.42"
+      },
+      {
+        "stockName": "宏和科技",
+        "stockCode": "sh603256",
+        "slope": "-4.36"
+      },
+      {
+        "stockName": "盛合晶微",
+        "stockCode": "sh688820",
+        "slope": "-4.34"
+      },
+      {
+        "stockName": "长川科技",
+        "stockCode": "sz300604",
+        "slope": "-4.30"
+      },
+      {
+        "stockName": "华胜天成",
+        "stockCode": "sh600410",
+        "slope": "-4.30"
+      },
+      {
+        "stockName": "长飞光纤",
+        "stockCode": "sh601869",
+        "slope": "-4.22"
+      },
+      {
+        "stockName": "精测电子",
+        "stockCode": "sz300567",
+        "slope": "-4.22"
+      },
+      {
+        "stockName": "三环集团",
+        "stockCode": "sz300408",
+        "slope": "-4.20"
+      },
+      {
+        "stockName": "华虹",
+        "stockCode": "sh688347",
+        "slope": "-4.11"
+      },
+      {
+        "stockName": "强一股份",
+        "stockCode": "sh688809",
+        "slope": "-4.06"
+      },
+      {
+        "stockName": "中科飞测",
+        "stockCode": "sh688361",
+        "slope": "-4.06"
+      },
+      {
+        "stockName": "胜宏科技",
+        "stockCode": "sz300476",
+        "slope": "-4.06"
+      },
+      {
+        "stockName": "天孚通信",
+        "stockCode": "sz300394",
+        "slope": "-3.97"
+      },
+      {
+        "stockName": "卡莱特",
+        "stockCode": "sz301391",
+        "slope": "-3.93"
+      },
+      {
+        "stockName": "华丰科技",
+        "stockCode": "sh688629",
+        "slope": "-3.89"
+      },
+      {
+        "stockName": "鹏鼎控股",
+        "stockCode": "sz002938",
+        "slope": "-3.84"
+      },
+      {
+        "stockName": "华峰测控",
+        "stockCode": "sh688200",
+        "slope": "-3.69"
+      },
+      {
+        "stockName": "铜冠铜箔",
+        "stockCode": "sz301217",
+        "slope": "-3.60"
+      },
+      {
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
+        "slope": "-3.59"
+      },
+      {
+        "stockName": "奥士康",
+        "stockCode": "sz002913",
+        "slope": "-3.53"
+      },
+      {
+        "stockName": "国际复材",
+        "stockCode": "sz301526",
+        "slope": "-3.52"
+      },
+      {
+        "stockName": "伟测科技",
+        "stockCode": "sh688372",
+        "slope": "-3.48"
+      },
+      {
+        "stockName": "长鑫科技",
+        "stockCode": "sh688825",
+        "slope": "-3.46"
+      },
+      {
+        "stockName": "德明利",
+        "stockCode": "sz001309",
+        "slope": "-3.43"
+      },
+      {
+        "stockName": "飞龙股份",
+        "stockCode": "sz002536",
+        "slope": "-3.37"
+      },
+      {
+        "stockName": "澜起科技",
+        "stockCode": "sh688008",
+        "slope": "-3.33"
+      },
+      {
+        "stockName": "大族激光",
+        "stockCode": "sz002008",
+        "slope": "-3.30"
+      },
+      {
+        "stockName": "盛美上海",
+        "stockCode": "sh688082",
+        "slope": "-3.29"
+      },
+      {
+        "stockName": "万通发展",
+        "stockCode": "sh600246",
+        "slope": "-3.26"
+      },
+      {
+        "stockName": "拓荆科技",
+        "stockCode": "sh688072",
+        "slope": "-3.23"
+      },
+      {
+        "stockName": "永鼎股份",
+        "stockCode": "sh600105",
+        "slope": "-3.21"
+      },
+      {
+        "stockName": "先导基电",
+        "stockCode": "sh600641",
+        "slope": "-3.18"
+      },
+      {
+        "stockName": "锐捷网络",
+        "stockCode": "sz301165",
+        "slope": "-3.17"
+      },
+      {
+        "stockName": "亨通光电",
+        "stockCode": "sh600487",
+        "slope": "-3.15"
+      },
+      {
+        "stockName": "风华高科",
+        "stockCode": "sz000636",
+        "slope": "-3.14"
+      },
+      {
+        "stockName": "意华股份",
+        "stockCode": "sz002897",
+        "slope": "-3.14"
+      },
+      {
+        "stockName": "金安国纪",
+        "stockCode": "sz002636",
+        "slope": "-3.13"
+      },
+      {
+        "stockName": "利通电子",
+        "stockCode": "sh603629",
+        "slope": "-3.12"
+      },
+      {
+        "stockName": "英维克",
+        "stockCode": "sz002837",
+        "slope": "-3.10"
+      },
+      {
+        "stockName": "中微公司",
+        "stockCode": "sh688012",
+        "slope": "-3.06"
+      },
+      {
+        "stockName": "西部材料",
+        "stockCode": "sz002149",
+        "slope": "-3.03"
+      },
+      {
+        "stockName": "东材科技",
+        "stockCode": "sh601208",
+        "slope": "-2.95"
+      },
+      {
+        "stockName": "胜蓝股份",
+        "stockCode": "sz300843",
+        "slope": "-2.92"
+      },
+      {
+        "stockName": "菲利华",
+        "stockCode": "sz300395",
+        "slope": "-2.88"
+      },
+      {
+        "stockName": "利扬芯片",
+        "stockCode": "sh688135",
+        "slope": "-2.85"
+      },
+      {
+        "stockName": "通富微电",
+        "stockCode": "sz002156",
+        "slope": "-2.85"
+      },
+      {
+        "stockName": "英诺激光",
+        "stockCode": "sz301021",
+        "slope": "-2.85"
+      },
+      {
+        "stockName": "甬矽电子",
+        "stockCode": "sh688362",
+        "slope": "-2.84"
+      },
+      {
+        "stockName": "屹唐股份",
+        "stockCode": "sh688729",
+        "slope": "-2.84"
+      },
+      {
+        "stockName": "海光信息",
+        "stockCode": "sh688041",
+        "slope": "-2.82"
+      },
+      {
+        "stockName": "兆易创新",
+        "stockCode": "sh603986",
+        "slope": "-2.75"
+      },
+      {
+        "stockName": "飞荣达",
+        "stockCode": "sz300602",
+        "slope": "-2.74"
+      },
+      {
+        "stockName": "方正科技",
+        "stockCode": "sh600601",
+        "slope": "-2.69"
+      },
+      {
+        "stockName": "云南锗业",
+        "stockCode": "sz002428",
+        "slope": "-2.69"
+      },
+      {
+        "stockName": "超声电子",
+        "stockCode": "sz000823",
+        "slope": "-2.65"
+      },
+      {
+        "stockName": "长电科技",
+        "stockCode": "sh600584",
+        "slope": "-2.63"
+      },
+      {
+        "stockName": "雅克科技",
+        "stockCode": "sz002409",
+        "slope": "-2.63"
+      },
+      {
+        "stockName": "国瓷材料",
+        "stockCode": "sz300285",
+        "slope": "-2.55"
+      },
+      {
+        "stockName": "北方华创",
+        "stockCode": "sz002371",
+        "slope": "-2.54"
+      },
+      {
+        "stockName": "C猎奇",
+        "stockCode": "sz301661",
+        "slope": "-2.51"
+      },
+      {
+        "stockName": "中芯国际",
+        "stockCode": "sh688981",
+        "slope": "-2.42"
+      },
+      {
+        "stockName": "华海清科",
+        "stockCode": "sh688120",
+        "slope": "-2.41"
+      },
+      {
+        "stockName": "中国巨石",
+        "stockCode": "sh600176",
+        "slope": "-2.37"
+      },
+      {
+        "stockName": "中材科技",
+        "stockCode": "sz002080",
+        "slope": "-2.31"
+      },
+      {
+        "stockName": "同星科技",
+        "stockCode": "sz301252",
+        "slope": "-2.28"
+      },
+      {
+        "stockName": "麦格米特",
+        "stockCode": "sz002851",
+        "slope": "-2.10"
+      },
+      {
+        "stockName": "合锻智能",
+        "stockCode": "sh603011",
+        "slope": "-2.10"
+      },
+      {
+        "stockName": "宇树科技-W",
+        "stockCode": "sh688836",
+        "slope": "-2.06"
+      },
+      {
+        "stockName": "华海诚科",
+        "stockCode": "sh688535",
+        "slope": "-2.04"
+      },
+      {
+        "stockName": "矽电股份",
+        "stockCode": "sz301629",
+        "slope": "-1.87"
+      },
+      {
+        "stockName": "工业富联",
+        "stockCode": "sh601138",
+        "slope": "-1.69"
+      },
+      {
+        "stockName": "金洲管道",
+        "stockCode": "sz002443",
+        "slope": "-1.68"
+      },
+      {
+        "stockName": "四川长虹",
+        "stockCode": "sh600839",
+        "slope": "-1.66"
+      },
+      {
+        "stockName": "拓维信息",
+        "stockCode": "sz002261",
+        "slope": "-1.64"
+      },
+      {
+        "stockName": "寒武纪",
+        "stockCode": "sh688256",
+        "slope": "-1.63"
+      },
+      {
+        "stockName": "深圳华强",
+        "stockCode": "sz000062",
+        "slope": "-1.58"
+      },
+      {
+        "stockName": "润泽科技",
+        "stockCode": "sz300442",
+        "slope": "-1.56"
+      },
+      {
+        "stockName": "浪潮信息",
+        "stockCode": "sz000977",
+        "slope": "-1.55"
+      },
+      {
+        "stockName": "中钨高新",
+        "stockCode": "sz000657",
+        "slope": "-1.43"
+      },
+      {
+        "stockName": "芯联集成-U",
+        "stockCode": "sh688469",
+        "slope": "-1.39"
+      },
+      {
+        "stockName": "上纬新材",
+        "stockCode": "sh688585",
+        "slope": "-1.37"
+      },
+      {
+        "stockName": "科森科技",
+        "stockCode": "sh603626",
+        "slope": "-1.32"
+      },
+      {
+        "stockName": "立讯精密",
+        "stockCode": "sz002475",
+        "slope": "-1.21"
+      },
+      {
+        "stockName": "凡拓数创",
+        "stockCode": "sz301313",
+        "slope": "-1.17"
+      },
+      {
+        "stockName": "梦网科技",
+        "stockCode": "sz002123",
+        "slope": "-1.02"
+      },
+      {
+        "stockName": "风语筑",
+        "stockCode": "sh603466",
+        "slope": "-1.01"
+      },
+      {
+        "stockName": "五洲新春",
+        "stockCode": "sh603667",
+        "slope": "-0.96"
+      },
+      {
+        "stockName": "中国卫星",
+        "stockCode": "sh600118",
+        "slope": "-0.91"
+      },
+      {
+        "stockName": "瑞芯微",
+        "stockCode": "sh603893",
+        "slope": "-0.87"
+      },
+      {
+        "stockName": "华大九天",
+        "stockCode": "sz301269",
+        "slope": "-0.81"
+      },
+      {
+        "stockName": "京东方",
+        "stockCode": "sz000725",
+        "slope": "-0.77"
+      },
+      {
+        "stockName": "电科网安",
+        "stockCode": "sz002268",
+        "slope": "-0.77"
+      },
+      {
+        "stockName": "华勤技术",
+        "stockCode": "sh603296",
+        "slope": "-0.60"
+      },
+      {
+        "stockName": "奥比中光-W",
+        "stockCode": "sh688322",
+        "slope": "-0.33"
+      },
+      {
+        "stockName": "中航光电",
+        "stockCode": "sz002179",
+        "slope": "-0.30"
+      }
+    ],
+    "reasoning": "大部分股票（84%）已转负走弱，但近15日龙头（如：电科网安、三未信安、同星科技、田中精机、峰岹科技）仍在强行死扛（平均斜率 1.07%）。进入下跌中段，死扛的高位龙头随时面临补跌风险。"
+  },
+  {
+    "tradeDate": 20261224,
+    "statusCode": "EARLY_DOWNTREND",
+    "phase": "【下跌前期】弱势掉队 / 龙头高位死扛",
+    "stats": {
+      "avgMarketSlope": "-2.76%",
+      "avgLeaderSlope": "0.29%",
+      "upRatio": "11.0%",
+      "flatRatio": "0.7%",
+      "downRatio": "88.4%"
+    },
+    "trueLeaders": [
+      {
+        "stockName": "同星科技",
+        "stockCode": "sz301252",
+        "return15d": "61.67%",
+        "slope": "1.12%"
+      },
+      {
+        "stockName": "电科网安",
+        "stockCode": "sz002268",
+        "return15d": "60.56%",
+        "slope": "-2.97%"
+      },
+      {
+        "stockName": "田中精机",
+        "stockCode": "sz300461",
+        "return15d": "47.36%",
+        "slope": "1.74%"
+      },
+      {
+        "stockName": "峰岹科技",
+        "stockCode": "sh688279",
+        "return15d": "41.98%",
+        "slope": "0.89%"
+      },
+      {
+        "stockName": "浙江荣泰",
+        "stockCode": "sh603119",
+        "return15d": "36.71%",
+        "slope": "0.67%"
+      }
+    ],
+    "strongStocks": [
+      {
+        "stockName": "雷赛智能",
+        "stockCode": "sz002979",
+        "slope": "2.36"
+      },
+      {
+        "stockName": "盛科通信",
+        "stockCode": "sh688702",
+        "slope": "2.13"
+      },
+      {
+        "stockName": "田中精机",
+        "stockCode": "sz300461",
+        "slope": "1.74"
+      },
+      {
+        "stockName": "兆威机电",
+        "stockCode": "sz003021",
+        "slope": "1.59"
+      },
+      {
+        "stockName": "彤程新材",
+        "stockCode": "sh603650",
+        "slope": "1.25"
+      },
+      {
+        "stockName": "同星科技",
+        "stockCode": "sz301252",
+        "slope": "1.12"
+      },
+      {
+        "stockName": "网宿科技",
+        "stockCode": "sz300017",
+        "slope": "0.95"
+      },
+      {
+        "stockName": "利欧股份",
+        "stockCode": "sz002131",
+        "slope": "0.92"
+      },
+      {
+        "stockName": "峰岹科技",
+        "stockCode": "sh688279",
+        "slope": "0.89"
+      },
+      {
+        "stockName": "浙江荣泰",
+        "stockCode": "sh603119",
+        "slope": "0.67"
+      },
+      {
+        "stockName": "三未信安",
+        "stockCode": "sh688489",
+        "slope": "0.61"
+      },
+      {
+        "stockName": "泛亚微透",
+        "stockCode": "sh688386",
+        "slope": "0.59"
+      },
+      {
+        "stockName": "三花智控",
+        "stockCode": "sz002050",
+        "slope": "0.58"
+      },
+      {
+        "stockName": "五洲新春",
+        "stockCode": "sh603667",
+        "slope": "0.57"
+      },
+      {
+        "stockName": "宇树科技-W",
+        "stockCode": "sh688836",
+        "slope": "0.40"
+      },
+      {
+        "stockName": "芒果超媒",
+        "stockCode": "sz300413",
+        "slope": "0.26"
+      }
+    ],
+    "weakStocks": [
+      {
+        "stockName": "联讯仪器",
+        "stockCode": "sh688808",
+        "slope": "-6.52"
+      },
+      {
+        "stockName": "光智科技",
+        "stockCode": "sz300489",
+        "slope": "-6.45"
+      },
+      {
+        "stockName": "致尚科技",
+        "stockCode": "sz301486",
+        "slope": "-6.40"
+      },
+      {
+        "stockName": "杰普特",
+        "stockCode": "sh688025",
+        "slope": "-6.33"
+      },
+      {
+        "stockName": "新易盛",
+        "stockCode": "sz300502",
+        "slope": "-6.32"
+      },
+      {
+        "stockName": "长芯博创",
+        "stockCode": "sz300548",
+        "slope": "-6.11"
+      },
+      {
+        "stockName": "卡莱特",
+        "stockCode": "sz301391",
+        "slope": "-5.95"
+      },
+      {
+        "stockName": "剑桥科技",
+        "stockCode": "sh603083",
+        "slope": "-5.92"
+      },
+      {
+        "stockName": "罗博特科",
+        "stockCode": "sz300757",
+        "slope": "-5.92"
+      },
+      {
+        "stockName": "深南电路",
+        "stockCode": "sz002916",
+        "slope": "-5.92"
+      },
+      {
+        "stockName": "华胜天成",
+        "stockCode": "sh600410",
+        "slope": "-5.81"
+      },
+      {
+        "stockName": "中际旭创",
+        "stockCode": "sz300308",
+        "slope": "-5.56"
+      },
+      {
+        "stockName": "沪电股份",
+        "stockCode": "sz002463",
+        "slope": "-5.45"
+      },
+      {
+        "stockName": "微导纳米",
+        "stockCode": "sh688147",
+        "slope": "-5.42"
+      },
+      {
+        "stockName": "天孚通信",
+        "stockCode": "sz300394",
+        "slope": "-5.40"
+      },
+      {
+        "stockName": "燕东微",
+        "stockCode": "sh688172",
+        "slope": "-5.28"
+      },
+      {
+        "stockName": "慧博云通",
+        "stockCode": "sz301316",
+        "slope": "-5.28"
+      },
+      {
+        "stockName": "景旺电子",
+        "stockCode": "sh603228",
+        "slope": "-5.21"
+      },
+      {
+        "stockName": "德福科技",
+        "stockCode": "sz301511",
+        "slope": "-5.21"
+      },
+      {
+        "stockName": "东田微",
+        "stockCode": "sz301183",
+        "slope": "-5.13"
+      },
+      {
+        "stockName": "芯基微装",
+        "stockCode": "sh688630",
+        "slope": "-5.07"
+      },
+      {
+        "stockName": "东山精密",
+        "stockCode": "sz002384",
+        "slope": "-5.02"
+      },
+      {
+        "stockName": "南亚新材",
+        "stockCode": "sh688519",
+        "slope": "-4.92"
+      },
+      {
+        "stockName": "长光华芯",
+        "stockCode": "sh688048",
+        "slope": "-4.88"
+      },
+      {
+        "stockName": "鼎泰高科",
+        "stockCode": "sz301377",
+        "slope": "-4.86"
+      },
+      {
+        "stockName": "太辰光",
+        "stockCode": "sz300570",
+        "slope": "-4.81"
+      },
+      {
+        "stockName": "生益科技",
+        "stockCode": "sh600183",
+        "slope": "-4.76"
+      },
+      {
+        "stockName": "华正新材",
+        "stockCode": "sh603186",
+        "slope": "-4.62"
+      },
+      {
+        "stockName": "长飞光纤",
+        "stockCode": "sh601869",
+        "slope": "-4.62"
+      },
+      {
+        "stockName": "利通电子",
+        "stockCode": "sh603629",
+        "slope": "-4.59"
+      },
+      {
+        "stockName": "云南锗业",
+        "stockCode": "sz002428",
+        "slope": "-4.59"
+      },
+      {
+        "stockName": "申菱环境",
+        "stockCode": "sz301018",
+        "slope": "-4.54"
+      },
+      {
+        "stockName": "仕佳光子",
+        "stockCode": "sh688313",
+        "slope": "-4.50"
+      },
+      {
+        "stockName": "三环集团",
+        "stockCode": "sz300408",
+        "slope": "-4.50"
+      },
+      {
+        "stockName": "宏和科技",
+        "stockCode": "sh603256",
+        "slope": "-4.46"
+      },
+      {
+        "stockName": "盛美上海",
+        "stockCode": "sh688082",
+        "slope": "-4.36"
+      },
+      {
+        "stockName": "国际复材",
+        "stockCode": "sz301526",
+        "slope": "-4.27"
+      },
+      {
+        "stockName": "胜蓝股份",
+        "stockCode": "sz300843",
+        "slope": "-4.26"
+      },
+      {
+        "stockName": "华丰科技",
+        "stockCode": "sh688629",
+        "slope": "-4.04"
+      },
+      {
+        "stockName": "C猎奇",
+        "stockCode": "sz301661",
+        "slope": "-4.01"
+      },
+      {
+        "stockName": "兴森科技",
+        "stockCode": "sz002436",
+        "slope": "-4.00"
+      },
+      {
+        "stockName": "金安国纪",
+        "stockCode": "sz002636",
+        "slope": "-3.90"
+      },
+      {
+        "stockName": "永鼎股份",
+        "stockCode": "sh600105",
+        "slope": "-3.89"
+      },
+      {
+        "stockName": "强一股份",
+        "stockCode": "sh688809",
+        "slope": "-3.79"
+      },
+      {
+        "stockName": "铜冠铜箔",
+        "stockCode": "sz301217",
+        "slope": "-3.77"
+      },
+      {
+        "stockName": "中科飞测",
+        "stockCode": "sh688361",
+        "slope": "-3.76"
+      },
+      {
+        "stockName": "奥士康",
+        "stockCode": "sz002913",
+        "slope": "-3.76"
+      },
+      {
+        "stockName": "鹏鼎控股",
+        "stockCode": "sz002938",
+        "slope": "-3.71"
+      },
+      {
+        "stockName": "德明利",
+        "stockCode": "sz001309",
+        "slope": "-3.68"
+      },
+      {
+        "stockName": "山石网科",
+        "stockCode": "sh688030",
+        "slope": "-3.67"
+      },
+      {
+        "stockName": "风华高科",
+        "stockCode": "sz000636",
+        "slope": "-3.65"
+      },
+      {
+        "stockName": "四川长虹",
+        "stockCode": "sh600839",
+        "slope": "-3.59"
+      },
+      {
+        "stockName": "亨通光电",
+        "stockCode": "sh600487",
+        "slope": "-3.55"
+      },
+      {
+        "stockName": "香农芯创",
+        "stockCode": "sz300475",
+        "slope": "-3.54"
+      },
+      {
+        "stockName": "胜宏科技",
+        "stockCode": "sz300476",
+        "slope": "-3.53"
+      },
+      {
+        "stockName": "拓维信息",
+        "stockCode": "sz002261",
+        "slope": "-3.47"
+      },
+      {
+        "stockName": "超声电子",
+        "stockCode": "sz000823",
+        "slope": "-3.45"
+      },
+      {
+        "stockName": "精测电子",
+        "stockCode": "sz300567",
+        "slope": "-3.43"
+      },
+      {
+        "stockName": "中钨高新",
+        "stockCode": "sz000657",
+        "slope": "-3.41"
+      },
+      {
+        "stockName": "屹唐股份",
+        "stockCode": "sh688729",
+        "slope": "-3.40"
+      },
+      {
+        "stockName": "东材科技",
+        "stockCode": "sh601208",
+        "slope": "-3.35"
+      },
+      {
+        "stockName": "源杰科技",
+        "stockCode": "sh688498",
+        "slope": "-3.30"
+      },
+      {
+        "stockName": "英维克",
+        "stockCode": "sz002837",
+        "slope": "-3.18"
+      },
+      {
+        "stockName": "长川科技",
+        "stockCode": "sz300604",
+        "slope": "-3.11"
+      },
+      {
+        "stockName": "甬矽电子",
+        "stockCode": "sh688362",
+        "slope": "-3.04"
+      },
+      {
+        "stockName": "方正科技",
+        "stockCode": "sh600601",
+        "slope": "-3.04"
+      },
+      {
+        "stockName": "拓荆科技",
+        "stockCode": "sh688072",
+        "slope": "-3.02"
+      },
+      {
+        "stockName": "伟测科技",
+        "stockCode": "sh688372",
+        "slope": "-2.98"
+      },
+      {
+        "stockName": "兆易创新",
+        "stockCode": "sh603986",
+        "slope": "-2.98"
+      },
+      {
+        "stockName": "英诺激光",
+        "stockCode": "sz301021",
+        "slope": "-2.98"
+      },
+      {
+        "stockName": "电科网安",
+        "stockCode": "sz002268",
+        "slope": "-2.97"
+      },
+      {
+        "stockName": "金洲管道",
+        "stockCode": "sz002443",
+        "slope": "-2.84"
+      },
+      {
+        "stockName": "西部材料",
+        "stockCode": "sz002149",
+        "slope": "-2.82"
+      },
+      {
+        "stockName": "梦网科技",
+        "stockCode": "sz002123",
+        "slope": "-2.80"
+      },
+      {
+        "stockName": "中材科技",
+        "stockCode": "sz002080",
+        "slope": "-2.77"
+      },
+      {
+        "stockName": "大族激光",
+        "stockCode": "sz002008",
+        "slope": "-2.75"
+      },
+      {
+        "stockName": "长电科技",
+        "stockCode": "sh600584",
+        "slope": "-2.69"
+      },
+      {
+        "stockName": "中国巨石",
+        "stockCode": "sh600176",
+        "slope": "-2.68"
+      },
+      {
+        "stockName": "长鑫科技",
+        "stockCode": "sh688825",
+        "slope": "-2.67"
+      },
+      {
+        "stockName": "先导基电",
+        "stockCode": "sh600641",
+        "slope": "-2.65"
+      },
+      {
+        "stockName": "意华股份",
+        "stockCode": "sz002897",
+        "slope": "-2.64"
+      },
+      {
+        "stockName": "深圳华强",
+        "stockCode": "sz000062",
+        "slope": "-2.63"
+      },
+      {
+        "stockName": "雅克科技",
+        "stockCode": "sz002409",
+        "slope": "-2.60"
+      },
+      {
+        "stockName": "锐捷网络",
+        "stockCode": "sz301165",
+        "slope": "-2.56"
+      },
+      {
+        "stockName": "北方华创",
+        "stockCode": "sz002371",
+        "slope": "-2.51"
+      },
+      {
+        "stockName": "通富微电",
+        "stockCode": "sz002156",
+        "slope": "-2.49"
+      },
+      {
+        "stockName": "国瓷材料",
+        "stockCode": "sz300285",
+        "slope": "-2.48"
+      },
+      {
+        "stockName": "万通发展",
+        "stockCode": "sh600246",
+        "slope": "-2.47"
+      },
+      {
+        "stockName": "菲利华",
+        "stockCode": "sz300395",
+        "slope": "-2.43"
+      },
+      {
+        "stockName": "华峰测控",
+        "stockCode": "sh688200",
+        "slope": "-2.43"
+      },
+      {
+        "stockName": "飞龙股份",
+        "stockCode": "sz002536",
+        "slope": "-2.42"
+      },
+      {
+        "stockName": "利扬芯片",
+        "stockCode": "sh688135",
+        "slope": "-2.39"
+      },
+      {
+        "stockName": "风语筑",
+        "stockCode": "sh603466",
+        "slope": "-2.23"
+      },
+      {
+        "stockName": "润泽科技",
+        "stockCode": "sz300442",
+        "slope": "-2.11"
+      },
+      {
+        "stockName": "顺灏股份",
+        "stockCode": "sz002565",
+        "slope": "-2.10"
+      },
+      {
+        "stockName": "澜起科技",
+        "stockCode": "sh688008",
+        "slope": "-2.09"
+      },
+      {
+        "stockName": "工业富联",
+        "stockCode": "sh601138",
+        "slope": "-2.07"
+      },
+      {
+        "stockName": "浪潮信息",
+        "stockCode": "sz000977",
+        "slope": "-2.03"
+      },
+      {
+        "stockName": "矽电股份",
+        "stockCode": "sz301629",
+        "slope": "-2.02"
+      },
+      {
+        "stockName": "中国长城",
+        "stockCode": "sz000066",
+        "slope": "-2.00"
+      },
+      {
+        "stockName": "九阳股份",
+        "stockCode": "sz002242",
+        "slope": "-1.97"
+      },
+      {
+        "stockName": "中微公司",
+        "stockCode": "sh688012",
+        "slope": "-1.93"
+      },
+      {
+        "stockName": "华虹",
+        "stockCode": "sh688347",
+        "slope": "-1.91"
+      },
+      {
+        "stockName": "华海诚科",
+        "stockCode": "sh688535",
+        "slope": "-1.86"
+      },
+      {
+        "stockName": "飞荣达",
+        "stockCode": "sz300602",
+        "slope": "-1.79"
+      },
+      {
+        "stockName": "中国卫星",
+        "stockCode": "sh600118",
+        "slope": "-1.78"
+      },
+      {
+        "stockName": "盛合晶微",
+        "stockCode": "sh688820",
+        "slope": "-1.76"
+      },
+      {
+        "stockName": "钧达股份",
+        "stockCode": "sz002865",
+        "slope": "-1.50"
+      },
+      {
+        "stockName": "华海清科",
+        "stockCode": "sh688120",
+        "slope": "-1.49"
+      },
+      {
+        "stockName": "合锻智能",
+        "stockCode": "sh603011",
+        "slope": "-1.48"
+      },
+      {
+        "stockName": "福莱新材",
+        "stockCode": "sh605488",
+        "slope": "-1.47"
+      },
+      {
+        "stockName": "麦格米特",
+        "stockCode": "sz002851",
+        "slope": "-1.39"
+      },
+      {
+        "stockName": "华大九天",
+        "stockCode": "sz301269",
+        "slope": "-1.25"
+      },
+      {
+        "stockName": "海光信息",
+        "stockCode": "sh688041",
+        "slope": "-1.16"
+      },
+      {
+        "stockName": "中芯国际",
+        "stockCode": "sh688981",
+        "slope": "-1.09"
+      },
+      {
+        "stockName": "寒武纪",
+        "stockCode": "sh688256",
+        "slope": "-1.02"
+      },
+      {
+        "stockName": "京东方",
+        "stockCode": "sz000725",
+        "slope": "-1.01"
+      },
+      {
+        "stockName": "芯联集成-U",
+        "stockCode": "sh688469",
+        "slope": "-0.96"
+      },
+      {
+        "stockName": "彩讯股份",
+        "stockCode": "sz300634",
+        "slope": "-0.91"
+      },
+      {
+        "stockName": "中航光电",
+        "stockCode": "sz002179",
+        "slope": "-0.86"
+      },
+      {
+        "stockName": "立讯精密",
+        "stockCode": "sz002475",
+        "slope": "-0.82"
+      },
+      {
+        "stockName": "海天瑞声",
+        "stockCode": "sh688787",
+        "slope": "-0.80"
+      },
+      {
+        "stockName": "上纬新材",
+        "stockCode": "sh688585",
+        "slope": "-0.78"
+      },
+      {
+        "stockName": "凡拓数创",
+        "stockCode": "sz301313",
+        "slope": "-0.70"
+      },
+      {
+        "stockName": "华勤技术",
+        "stockCode": "sh603296",
+        "slope": "-0.69"
+      },
+      {
+        "stockName": "瑞芯微",
+        "stockCode": "sh603893",
+        "slope": "-0.66"
+      },
+      {
+        "stockName": "常山北明",
+        "stockCode": "sz000158",
+        "slope": "-0.63"
+      },
+      {
+        "stockName": "奥比中光-W",
+        "stockCode": "sh688322",
+        "slope": "-0.54"
+      },
+      {
+        "stockName": "国盾量子",
+        "stockCode": "sh688027",
+        "slope": "-0.42"
+      }
+    ],
+    "reasoning": "大部分股票（88%）已转负走弱，但近15日龙头（如：同星科技、电科网安、田中精机、峰岹科技、浙江荣泰）仍在强行死扛（平均斜率 0.29%）。进入下跌中段，死扛的高位龙头随时面临补跌风险。"
   }
 ]

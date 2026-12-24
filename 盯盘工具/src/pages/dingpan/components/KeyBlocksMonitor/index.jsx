@@ -64,11 +64,13 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
                 dataMap.set(b.blockName, {
                     avgChange: Number(b.avgChange) || 0,
                     stocks: sorted,
+                    climax: !!b.climax,
                 });
                 return {
                     blockName: b.blockName,
                     avgChange: Number(b.avgChange) || 0,
                     stockCount: stocks.length,
+                    climax: !!b.climax,
                 };
             });
 
@@ -79,6 +81,7 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
                     avgChange: hit?.avgChange || 0,
                     stockCount: hit ? hit.stocks.length : 0,
                     allStocks: hit ? hit.stocks : [],
+                    climax: !!hit?.climax,
                 };
             });
 
@@ -137,6 +140,7 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
                 avgChange: info?.avgChange || 0,
                 stockCount: info?.stockCount || 0,
                 allStocks: [],
+                climax: !!info?.climax,
             });
         }
         setOrderedBlocks(nextOrdered);
@@ -436,9 +440,9 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
                                     mouseLeaveDelay={0.1}
                                 >
                                     <div
-                                        className="unified-list-item kb-item-with-delete"
+                                        className={`unified-list-item kb-item-with-delete${b.climax ? ' is-climax' : ''}`}
                                         onClick={() => onBlockClick && onBlockClick(b.blockName)}
-                                        style={borderStyle(themeColor)}
+                                        style={b.climax ? undefined : borderStyle(themeColor)}
                                     >
                                         {/* 悬浮删除按钮（右侧垂直居中滑入 + 红色图标 + Popconfirm 防误触） */}
                                         <Popconfirm
@@ -461,11 +465,11 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
                                         </Popconfirm>
                                         <div className="item-name">
                                             {/* 默认 11px，超过 4 个字的名称用 10px */}
-                                            <span style={{ userSelect: 'none', fontSize: b.blockName.length > 4 ? '10px' : '11px', ...titleStyle(themeColor) }}>{b.blockName}</span>
+                                            <span style={b.climax ? { userSelect: 'none', fontSize: b.blockName.length > 4 ? '10px' : '11px' } : { userSelect: 'none', fontSize: b.blockName.length > 4 ? '10px' : '11px', ...titleStyle(themeColor) }}>{b.blockName}</span>
                                         </div>
                                         <span
                                             className={`item-value ${Number(b.avgChange) >= 0 ? 'up' : 'down'}`}
-                                            style={{ userSelect: 'none', ...numberStyle(themeColor) }}
+                                            style={b.climax ? { userSelect: 'none' } : { userSelect: 'none', ...numberStyle(themeColor) }}
                                         >
                                             {pct(b.avgChange)}
                                         </span>

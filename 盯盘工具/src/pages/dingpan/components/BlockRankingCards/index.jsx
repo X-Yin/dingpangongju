@@ -40,19 +40,19 @@ const BlockRankingCards = ({ topAndBottomBlockData, onBlockClick, renderBlockSto
             mouseLeaveDelay={0.1}
         >
             <div
-                className="unified-list-item"
+                className={`unified-list-item${item.climax ? ' is-climax' : ''}`}
                 onClick={() => onBlockClick(item.blockName)}
-                style={borderStyle(themeColor)}
+                style={item.climax ? undefined : borderStyle(themeColor)}
             >
                 <div className="item-name">
-                    <span style={{ userSelect: 'none', fontSize: '12px', ...titleStyle(themeColor) }}>{item.blockName}</span>
+                    <span style={item.climax ? { userSelect: 'none', fontSize: '12px' } : { userSelect: 'none', fontSize: '12px', ...titleStyle(themeColor) }}>{item.blockName}</span>
                     {item.rankChange !== 0 && (
                         <span className={`item-rank-change ${item.rankChange > 0 ? 'up' : 'down'}`}>
                             {item.rankChange > 0 ? '↑' : '↓'}{Math.abs(item.rankChange)}
                         </span>
                     )}
                 </div>
-                <span className={`item-value ${item.avgChange > 0 ? 'up' : 'down'}`} style={{ userSelect: 'none', ...numberStyle(themeColor) }}>
+                <span className={`item-value ${item.avgChange > 0 ? 'up' : 'down'}`} style={item.climax ? { userSelect: 'none' } : { userSelect: 'none', ...numberStyle(themeColor) }}>
                     {item.avgChange > 0 ? '+' : ''}{item.avgChange}%
                 </span>
             </div>
@@ -151,19 +151,19 @@ const BlockRankingCards = ({ topAndBottomBlockData, onBlockClick, renderBlockSto
                                     mouseLeaveDelay={0.1}
                                 >
                                     <div
-                                        className="unified-list-item"
+                                        className={`unified-list-item${item.climax ? ' is-climax' : ''}`}
                                         onClick={() => onBlockClick(item.blockName)}
-                                        style={borderStyle(themeColor)}
+                                        style={item.climax ? undefined : borderStyle(themeColor)}
                                     >
                                         <div className="item-name">
-                                            <span style={{ fontSize: '12px', ...titleStyle(themeColor) }}>{item.blockName}</span>
+                                            <span style={item.climax ? { fontSize: '12px' } : { fontSize: '12px', ...titleStyle(themeColor) }}>{item.blockName}</span>
                                             {item.rankChange !== 0 && (
                                                 <span className={`item-rank-change ${item.rankChange > 0 ? 'up' : 'down'}`}>
                                                     {item.rankChange > 0 ? '↑' : '↓'}{Math.abs(item.rankChange)}
                                                 </span>
                                             )}
                                         </div>
-                                        <span className={`item-value ${item.avgChange > 0 ? 'up' : 'down'}`} style={numberStyle(themeColor)}>
+                                        <span className={`item-value ${item.avgChange > 0 ? 'up' : 'down'}`} style={item.climax ? undefined : numberStyle(themeColor)}>
                                             {item.avgChange > 0 ? '+' : ''}{item.avgChange}%
                                         </span>
                                     </div>
@@ -218,19 +218,19 @@ const BlockRankingCards = ({ topAndBottomBlockData, onBlockClick, renderBlockSto
                                     mouseLeaveDelay={0.1}
                                 >
                                     <div
-                                        className="unified-list-item"
+                                        className={`unified-list-item${item.climax ? ' is-climax' : ''}`}
                                         onClick={() => onBlockClick(item.blockName)}
-                                        style={borderStyle(themeColor)}
+                                        style={item.climax ? undefined : borderStyle(themeColor)}
                                     >
                                         <div className="item-name">
-                                            <span style={{ userSelect: 'none', fontSize: '12px', ...titleStyle(themeColor) }}>{item.blockName}</span>
+                                            <span style={item.climax ? { userSelect: 'none', fontSize: '12px' } : { userSelect: 'none', fontSize: '12px', ...titleStyle(themeColor) }}>{item.blockName}</span>
                                             {item.rankChange !== 0 && (
                                                 <span className={`item-rank-change ${item.rankChange > 0 ? 'up' : 'down'}`}>
                                                     {item.rankChange > 0 ? '↑' : '↓'}{Math.abs(item.rankChange)}
                                                 </span>
                                             )}
                                         </div>
-                                        <span className={`item-value ${item.avgChange > 0 ? 'up' : 'down'}`} style={{ userSelect: 'none', ...numberStyle(themeColor) }}>
+                                        <span className={`item-value ${item.avgChange > 0 ? 'up' : 'down'}`} style={item.climax ? { userSelect: 'none' } : { userSelect: 'none', ...numberStyle(themeColor) }}>
                                             {item.avgChange > 0 ? '+' : ''}{item.avgChange}%
                                         </span>
                                     </div>

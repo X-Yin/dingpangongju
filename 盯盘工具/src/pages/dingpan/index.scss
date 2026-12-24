@@ -116,6 +116,8 @@
     }
   }
 
+
+
   .alert-items-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -1655,6 +1657,60 @@
   }
 }
 
+
+/* ==================== 板块高潮：独立定制的固定高亮样式 ====================
+   不跟随主题色 / 主题包变量。简约高级风：暖白微渐变底 + 红橙左侧标线，
+   深红加粗文字做重点提示，整体克制但有辨识度。
+   放在文件末尾并叠加 .pack-active 选择器，确保覆盖主题包对 .unified-list-item / .up 的覆盖。 */
+.dingpan-container .unified-list-item.is-climax,
+.dingpan-container.pack-active .unified-list-item.is-climax {
+  position: relative;
+  background: linear-gradient(135deg, #fffafa 0%, #fff3ec 100%) !important;
+  border: 1px solid rgba(225, 49, 72, 0.26) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 10px rgba(225, 49, 72, 0.1) !important;
+
+  /* 左侧红橙标线：板块高潮的核心视觉记号 */
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 58%;
+    border-radius: 0 3px 3px 0;
+    background: linear-gradient(180deg, #ff2d55 0%, #ff8a00 100%);
+  }
+
+  .item-name,
+  .item-name > span {
+    color: #b91c1c !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+  }
+
+  .item-value,
+  .item-value.up,
+  .item-value.down {
+    color: #dc2626 !important;
+    font-weight: 800 !important;
+    font-family: 'SF Mono', 'JetBrains Mono', Monaco, Consolas, monospace !important;
+    text-shadow: none !important;
+  }
+
+  .item-rank-change,
+  .item-rank-change.up,
+  .item-rank-change.down {
+    color: #dc2626 !important;
+  }
+
+  &:hover {
+    background: linear-gradient(135deg, #fff3f3 0%, #ffe9df 100%) !important;
+    border-color: rgba(225, 49, 72, 0.45) !important;
+    box-shadow: 0 4px 16px rgba(225, 49, 72, 0.18) !important;
+  }
+}
 
 /* ==================== 竞价抢筹弹窗（2026-11-28 用户要求） ====================
    原盯盘页内嵌「竞价抢筹监控」卡片改为弹窗展示：9:25-9:30 每次进入盯盘页自动打开；

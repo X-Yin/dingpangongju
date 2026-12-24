@@ -89,7 +89,7 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 8px;
+    gap: 6px;
   }
 
   .fte-value {
@@ -108,27 +108,35 @@
     }
   }
 
-  .fte-memory-label {
-    font-size: 11px;
-    font-weight: 500;
+  .fte-cycle-label {
+    font-size: 10px;
+    font-weight: 600;
     color: #8a94a6;
     background: rgba(138, 148, 166, 0.12);
-    padding: 2px 6px;
+    padding: 2px 5px;
     border-radius: 6px;
-    font-variant-numeric: tabular-nums;
     line-height: 1;
-    margin-left: 2px;
+    white-space: nowrap;
     transition: color 0.3s ease, background 0.3s ease;
 
-    &.warn {
-      color: #d48806;
-      background: rgba(250, 173, 20, 0.14);
+    &.fte-cycle-b {
+      color: #cf1322;
+      background: rgba(245, 34, 45, 0.12);
     }
 
-    &.danger {
-      color: #cf1322;
-      background: rgba(245, 34, 45, 0.14);
-      animation: fte-memory-pulse 1.2s ease-in-out infinite;
+    &.fte-cycle-c {
+      color: #d46b08;
+      background: rgba(250, 140, 22, 0.14);
+    }
+
+    &.fte-cycle-a {
+      color: #1677ff;
+      background: rgba(22, 119, 255, 0.12);
+    }
+
+    &.fte-cycle-d {
+      color: #389e0d;
+      background: rgba(82, 196, 26, 0.14);
     }
   }
 
@@ -208,12 +216,94 @@
   }
 }
 
-@keyframes fte-memory-pulse {
-  0%,
-  100% {
-    opacity: 1;
+.fte-chart-modal-body {
+  position: relative;
+}
+
+.fte-chart-container {
+  position: relative;
+  width: 100%;
+  height: 360px;
+}
+
+.fte-chart-empty {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8a94a6;
+  font-size: 13px;
+}
+
+.fte-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #6b7280;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
   }
-  50% {
-    opacity: 0.55;
+
+  i {
+    display: inline-block;
+    width: 16px;
+    height: 0;
+    border-top: 2px solid #722ed1;
+  }
+
+  .fte-legend-dash {
+    border-top-style: dashed;
+    border-top-width: 1px;
+  }
+
+  .fte-legend-dash--zero {
+    border-top-color: #ff4d4f;
+  }
+
+  .fte-legend-dash--high {
+    border-top-color: #fa8c16;
+  }
+
+  .fte-legend-dash--low {
+    border-top-color: #52c41a;
+  }
+}
+
+.fte-chart-tooltip {
+  position: absolute;
+  display: none;
+  z-index: 10;
+  pointer-events: none;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  font-size: 12px;
+  color: #333;
+  white-space: nowrap;
+
+  .fte-chart-tooltip-date {
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #12213a;
+  }
+
+  .fte-chart-tooltip-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #6b7280;
+
+    strong {
+      font-variant-numeric: tabular-nums;
+    }
   }
 }
