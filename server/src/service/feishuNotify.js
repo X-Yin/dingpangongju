@@ -506,11 +506,67 @@ function buildIceReboundBuyCard({ buyStocks, timestamp, triggerTime, prevTechEmo
   };
 }
 
-// HHMM 数字 → HH:MM 文案（buildIceReboundBuyCard 用；缺失返回 '--'）
+// 板块集体高潮5% 买点卡片（2026-12-25 用户新增）：模仿 buildIceReboundBuyCard，红色高潮主题
+//   文案包含：触发分钟、买入涨幅、买价、所属高潮板块、高潮板块判定明细、买点时段 10:30–14:30、
+//   卖点为通用卖点 + 低于成本价即卖 + 被套次日竞价低开 09:50 卖出
+function buildBlockClimaxBuyCard({ buyStocks, timestamp, triggerTime, climaxBlocks, mock }) {
+  const list = Array.isArray(buyStocks) ? buyStocks : [];
+  const fmtPct = (v) => (v == null || isNaN(Number(v)) ? '--' : `${Number(v) > 0 ? '+' : ''}${Number(v).toFixed(2)}%`);
+  const fmtNum = (v) => (v == null || isNaN(Number(v)) ? '--' : Number(v).toFixed(2));
+  const mockTag = mock === true ? '（MOCK 测试）' : '';
+  const climaxText = (Array.isArray(climaxBlocks) ? climaxBlocks : [])
+    .map((b) => `${b.blockName}(均涨 ${fmtPct(b.avgChange)}，>8% ${b.over8Count}只，>5% ${b.over5Count}只，>11% ${b.over11Count}只)`)
+    .join('、') || '--';
+  const elements = [
+    {
+      tag: "markdown",
+      content: `**🎯【板块集体高潮5%】买点触发${mockTag}**\n${formatBuyPointTimeLines(triggerTime, timestamp)}`,
+    },
+    { tag: "hr" },
+  ];
+  if (list.length === 0) {
+    elements.push({ tag: "markdown", content: "当前无触发买点的板块集体高潮候选股。" });
+  } else {
+    list.forEach((s, i) => {
+      elements.push({
+        tag: "markdown",
+        content: `**${i + 1}. ${s.stockName || s.name || '--'}（${s.code || '--'}）**\n买点：${fmtMinuteSafe(s.minute)} 重点板块处于板块高潮（${climaxText}），买入其中当下涨幅 ${fmtPct(s.change)}（5%–8% 区间涨幅最大者）`,
+      });
+      elements.push({
+        tag: "div",
+        fields: [
+          { is_short: true, text: { tag: "lark_md", content: `触发分钟：${fmtMinuteSafe(s.minute)}` } },
+          { is_short: true, text: { tag: "lark_md", content: `买入涨幅：${fmtPct(s.change)}` } },
+          { is_short: true, text: { tag: "lark_md", content: `买价（5分钟桶分时价）：${fmtNum(s.price)}` } },
+          { is_short: true, text: { tag: "lark_md", content: `所属高潮板块：${s.blockName || '--'}` } },
+          { is_short: true, text: { tag: "lark_md", content: `高潮板块：${climaxText}` } },
+          { is_short: true, text: { tag: "lark_md", content: `买点时段：10:30-14:30（10:30 之后才看高潮）` } },
+        ],
+      });
+    });
+  }
+
+  elements.push({
+    tag: "markdown",
+    content: "**卖点：通用卖点 + 盘中大跌 -7% 强卖 + 低于成本价即卖（不等 -2%，禁用竞价低开自救）；买入当日被套且次日竞价低开 → 次日 09:50 卖出。分仓管理是最后一道防火墙，谨防尾盘大盘跳水。**",
+  });
+
+  return {
+    schema: "2.0",
+    config: { wide_screen_mode: true },
+    header: {
+      template: "red",
+      title: { tag: "plain_text", content: `🔔 板块集体高潮5% 买点触发提醒${mockTag}` },
+    },
+    body: { elements },
+  };
+}
+
+// HHMM 数字 → HH:MM 文案（buildIceReboundBuyCard 用；缺失返回 '--')
 function fmtMinuteSafe(m) {
   const n = Number(m);
   if (!Number.isFinite(n)) return '--';
   return `${String(Math.floor(n / 100)).padStart(2, '0')}:${String(n % 100).padStart(2, '0')}`;
 }
 
-module.exports = { sendFeishuCard, sendFeishuText, buildBuyPointCard, buildHotMoneyLeaderCard, buildHotMoneyReverseLeaderCard, buildSellPointCard, buildMarketSnapshotText, buildFirstBoardWashBuyCard, buildWashFusionBuyCard, buildIceReboundBuyCard };
+module.exports = { sendFeishuCard, sendFeishuText, buildBuyPointCard, buildHotMoneyLeaderCard, buildHotMoneyReverseLeaderCard, buildSellPointCard, buildMarketSnapshotText, buildFirstBoardWashBuyCard, buildWashFusionBuyCard, buildIceReboundBuyCard, buildBlockClimaxBuyCard };

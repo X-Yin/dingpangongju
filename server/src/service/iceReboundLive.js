@@ -6,7 +6,9 @@
 //     路径B：近三个交易日科技情绪依次递减（T-3 > T-2 > T-1）且昨日 < -20（情绪冰点）；
 //     候选池：盯盘页「板块涨跌幅」置顶板块成分股 ∩ 当日自选股回放，剔除黑名单个股；
 //     买点：9:30–11:30 内逐 1 分钟回溯分时，取「率先盘中涨幅达到 +5%」的分钟买入（触发涨幅 ≤ +8%、
-//           未涨停、触发时盘中科技情绪 < 30、个股总市值 ≥ 300 亿；不满足者按触发先后顺延）。
+//           未涨停、触发时盘中科技情绪 < 30、个股总市值 ≥ 300 亿；不满足者按触发先后顺延）；
+//           板块门禁（2026-12-25 用户新增）：触发时「半导体/光通信」涨幅同时 < -1% 暂不买，
+//           等条件打破（任一板块 ≥ -1%）再按打破时点分时价买入，买点时段内始终未打破则当日不买。
 //   买点诊断粒度 = 1 分钟（同一 minute 只诊断一次）；15s tick + running 标志防重入；
 //   仅交易日（isTradingDay）9:20–15:05 运行扫描。
 //   卖点：通用卖点 + 低于成本价即卖（costLinePct=0）+ 禁用竞价低开自救（9:30 低于成本线直接卖），
@@ -199,7 +201,7 @@ const runDiagnosis = async (dateStr, minuteKey, { notify = true, fallback = fals
         rules: RULES,
       },
     });
-    console.log(`[冰点反弹] ${dateStr} ${signal.dayEvent.name}（${signal.dayEvent.code}）于 ${fmtMinute(signal.dayEvent.event.minute)} 率先盘中涨幅达到 +${HIT_PCT}%（触发涨幅 ${signal.dayEvent.event.pct.toFixed(2)}%），按 1 分钟回溯价 ${signal.dayEvent.event.px} 买入`);
+    console.log(`[冰点反弹] ${dateStr} ${signal.dayEvent.name}（${signal.dayEvent.code}）于 ${fmtMinute(signal.dayEvent.event.minute)} 率先盘中涨幅达到 +${HIT_PCT}%（触发涨幅 ${signal.dayEvent.event.pct.toFixed(2)}%），按 1 分钟回溯价 ${signal.dayEvent.event.px} 买入${signal.dayEvent.sectorGate ? `；板块门禁延后：触发时 ${signal.dayEvent.sectorGate.triggerVals.map((v) => `${v.name} ${v.pct != null ? v.pct.toFixed(2) + '%' : '--'}`).join('、')} 同时 < -1%，${fmtMinute(signal.dayEvent.sectorGate.openMinute)} 条件打破（${signal.dayEvent.sectorGate.openVals.map((v) => `${v.name} ${v.pct != null ? v.pct.toFixed(2) + '%' : '--'}`).join('、')}）后买入` : ''}`);
     // 落盘：买点卡片推送记录（WS 广播 + 飞书卡片），带触发明细与门禁快照
     logIceRebound({
       date: dateStr,

@@ -1718,10 +1718,10 @@
   },
   {
     "date": 20261225,
-    "changeSumResult": 0,
-    "baseEmotion": 0,
-    "pullbackPenalty": 0,
-    "avgChange": 0,
+    "changeSumResult": -37.06,
+    "baseEmotion": -20,
+    "pullbackPenalty": -85.31,
+    "avgChange": -2.78,
     "stockCount": 129,
     "algorithm": 2,
     "hasIce": true

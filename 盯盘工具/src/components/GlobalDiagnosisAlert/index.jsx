@@ -24,9 +24,9 @@ import {
   PlusOutlined,
 } from '@ant-design/icons';
 import { local_ip } from '../../constant';
-import { getStrategyMode, MODE_TECH_ATTACK, MODE_HIGHEST_3D_GAIN, MODE_EXTREME_WIN, MODE_ATTACK_DEFENSE, MODE_WASH_FUSION, MODE_ICE_REBOUND } from '../../utils/strategyMode';
+import { getStrategyMode, MODE_TECH_ATTACK, MODE_HIGHEST_3D_GAIN, MODE_EXTREME_WIN, MODE_ATTACK_DEFENSE, MODE_WASH_FUSION, MODE_ICE_REBOUND, MODE_BLOCK_CLIMAX } from '../../utils/strategyMode';
 import { createChart, ColorType, LineStyle, CrosshairMode } from 'lightweight-charts';
-import { subscribeBuyPointPush, subscribeSellPointPush, subscribeIceDelayWaitPush, subscribeWashFusionBuyPush, subscribeIceReboundBuyPush, subscribeStrategySignalPush, subscribeEmotionResonancePush, subscribeBuyPointPreheatPush } from '../../utils/buyPointWs';
+import { subscribeBuyPointPush, subscribeSellPointPush, subscribeIceDelayWaitPush, subscribeWashFusionBuyPush, subscribeIceReboundBuyPush, subscribeBlockClimaxBuyPush, subscribeStrategySignalPush, subscribeEmotionResonancePush, subscribeBuyPointPreheatPush } from '../../utils/buyPointWs';
 import { isTradingDay } from '../../utils/tradingDay';
 import { subscribeReplayDiagnosis, getReplaySimPositionHandler } from './replayBridge';
 import './index.scss';
@@ -41,6 +41,7 @@ const MODE_LABELS = {
   [MODE_ATTACK_DEFENSE]: '攻防兼备',
   [MODE_WASH_FUSION]: '情绪游资-极致赔率',
   [MODE_ICE_REBOUND]: '冰点反弹',
+  [MODE_BLOCK_CLIMAX]: '板块集体高潮',
 };
 
 const fmtPct = (v) => {
@@ -224,6 +225,8 @@ const GlobalDiagnosisAlert = () => {
   const [wfAlert, setWfAlert] = useState(null);
   // 冰点反弹买点卡片：{ mode:'ice_rebound', data, stocks, loading:false, ts }
   const [irAlert, setIrAlert] = useState(null);
+  // 板块集体高潮买点卡片：{ mode:'block_climax', data, stocks, loading:false, ts }
+  const [bcAlert, setBcAlert] = useState(null);
   // 每交易日 9:05 候选池全局弹窗：{ firstBoard, secondBoard, rules, ... }
   const [wfCandidates, setWfCandidates] = useState(null);
   // 策略中心命中提醒卡片（2026-11-06 用户新增）：{ signals:[{ id, time, title, description, isBullish }], ts, mock }
@@ -493,6 +496,33 @@ const GlobalDiagnosisAlert = () => {
         setIrAlert((prev) => (prev && prev.ts === (msg.ts ?? null) ? { ...prev, stocks: decorated } : prev));
       });
     });
+    // 板块集体高潮5% 买点触发：与冰点反弹共用同一张买点卡片
+    //   data.stocks 带 event:{minute,px,pct} 与所属高潮板块 blockName；data.checks 为板块集体高潮专属检查项
+    const unsubBc = subscribeBlockClimaxBuyPush((msg) => {
+      if (msg?.open !== true) return;
+      const raw = Array.isArray(msg.data?.stocks) ? msg.data.stocks : [];
+      const stocks = raw.map((s) => ({
+        ...s,
+        stockName: s.stockName || s.name,
+        buyPrice: s.event?.px != null ? Number(s.event.px) : (s.buyPrice ?? null),
+      }));
+      if (stocks.length === 0) return;
+      setBcAlert({
+        mode: MODE_BLOCK_CLIMAX,
+        data: msg.data,
+        stocks,
+        loading: false,
+        remind: false,
+        bucket: null,
+        ts: msg.ts ?? null,
+      });
+      Promise.all(stocks.map(async (s) => {
+        const { price, change } = await fetchStockPrice(s.code);
+        return { ...s, nowPrice: price != null ? price : (s.nowPrice ?? null), priceChange: change != null ? change : s.change };
+      })).then((decorated) => {
+        setBcAlert((prev) => (prev && prev.ts === (msg.ts ?? null) ? { ...prev, stocks: decorated } : prev));
+      });
+    });
     // 策略中心命中：新命中信号广播时弹出全局提醒卡片（与悬浮策略球/抽屉互不影响）
     const unsubStrategy = subscribeStrategySignalPush((msg) => {
       if (msg?.open !== true || !msg?.data) return;
@@ -512,7 +542,7 @@ const GlobalDiagnosisAlert = () => {
       if (msg?.open !== true || !msg?.data) return;
       setPreheatAlert({ data: msg.data, ts: msg.ts ?? null });
     });
-    return () => { unsubBuy(); unsubSell(); unsubIce(); unsubWf(); unsubIr(); unsubStrategy(); unsubResonance(); unsubPreheat(); };
+    return () => { unsubBuy(); unsubSell(); unsubIce(); unsubWf(); unsubIr(); unsubBc(); unsubStrategy(); unsubResonance(); unsubPreheat(); };
   }, [fetchBuyStocks, collectEmbeddedStocks, decorateStocks]);
 
   // 训练营回放注入（2026-12-06 用户要求）：回放命中买点/卖点时也走这张全局卡片，
@@ -536,6 +566,7 @@ const GlobalDiagnosisAlert = () => {
     // 注入买点卡片时收起其它来源的同类卡片，避免叠卡
     setWfAlert(null);
     setIrAlert(null);
+    setBcAlert(null);
     setIceAlert(null);
     setPreheatAlert(null);
     setBuyAlert({
@@ -556,12 +587,13 @@ const GlobalDiagnosisAlert = () => {
     });
   }), []);
 
-  const buyCardAlert = buyAlert || wfAlert || irAlert;
+  const buyCardAlert = buyAlert || wfAlert || irAlert || bcAlert;
   const closeBuyCard = () => {
     const replayClose = buyAlert?.replay ? buyAlert.replayClose : null;
     if (buyAlert) setBuyAlert(null);
     if (wfAlert) setWfAlert(null);
     if (irAlert) setIrAlert(null);
+    if (bcAlert) setBcAlert(null);
     if (typeof replayClose === 'function') {
       try { replayClose(); } catch (e) { /* 回放恢复失败不影响关闭卡片 */ }
     }
@@ -756,6 +788,7 @@ const BuyAlertCard = ({ alert, onClose }) => {
   const isDefense = mode === MODE_ATTACK_DEFENSE;
   const isWf = mode === MODE_WASH_FUSION;
   const isIr = mode === MODE_ICE_REBOUND;
+  const isBc = mode === MODE_BLOCK_CLIMAX;
   // 命中但无个股时的原因（后端随诊断结果返回，便于排查是「命中但无候选」还是「未命中」）
   const stockEmptyReason = isDefense
     ? (data?.tech?.allPassed === true ? (data?.tech?.stockEmptyReason || null) : (data?.stockEmptyReason || null))
@@ -773,7 +806,9 @@ const BuyAlertCard = ({ alert, onClose }) => {
       .filter((t, i, arr) => arr.indexOf(t) === i)
     : isIr
       ? ['盘中率先冲击 +5%'].filter(Boolean) // 2026-11-28：短文案（模式徽标已展示「冰点反弹」，sourceLabel 与标题重复且过长）
-      : isDefense
+      : isBc
+        ? ['重点板块集体高潮 · 5%-8% 区间选股'].filter(Boolean) // 短文案（模式徽标已展示「板块集体高潮」）
+        : isDefense
       ? [
         data?.tech?.allPassed === true && '科技进攻·快进快出',
         data?.allPassed === true && '情绪游资·顺周期',
@@ -798,6 +833,8 @@ const BuyAlertCard = ({ alert, onClose }) => {
     groups.push({ title: '极致赔率 · 买入条件', checks: data?.checks });
   } else if (isIr) {
     groups.push({ title: '冰点反弹 · 买入条件', checks: data?.checks });
+  } else if (isBc) {
+    groups.push({ title: '板块集体高潮 · 买入条件', checks: data?.checks });
   } else {
     groups.push({ title: '买入前置条件', checks: data?.checks });
     if (Array.isArray(data?.reverseChecks) && data.reverseChecks.length > 0) {
@@ -807,9 +844,9 @@ const BuyAlertCard = ({ alert, onClose }) => {
   const hasChecks = groups.some((g) => Array.isArray(g.checks) && g.checks.length > 0);
   const reverseReasons = collectBuyReasons(data?.reverseChecks);
 
-  // 建议仓位（精简展示；冰点反弹仓位规则由后端卡片文案携带，此处不拼科技进攻默认仓位）
+  // 建议仓位（精简展示；冰点反弹/板块集体高潮仓位规则由后端卡片文案携带，此处不拼科技进攻默认仓位）
   const isPureGain = mode === MODE_HIGHEST_3D_GAIN;
-  const techPos = !isExtreme && !isWf && !isIr
+  const techPos = !isExtreme && !isWf && !isIr && !isBc
     ? (isPureGain
       ? buildPureGainPositionExplain(data)
       : buildTechPositionExplain(isDefense ? data?.tech : data))
@@ -827,6 +864,7 @@ const BuyAlertCard = ({ alert, onClose }) => {
   // 个股所属策略命中标签
   const stockTag = (s) => {
     if (isIr) return data?.sourceLabel || '冰点反弹';
+    if (isBc) return s.blockName ? `高潮板块 ${s.blockName}` : (data?.sourceLabel || '板块集体高潮');
     if (isWf) return s.sourceLabel || (s.source === 'second_board_wash' ? '二板起爆' : '首板起爆');
     if (s.isReverse) return '情绪游资·逆周期';
     if (s.isTechPick) return isPureGain ? '3日涨幅最大' : '科技进攻';
@@ -843,6 +881,11 @@ const BuyAlertCard = ({ alert, onClose }) => {
       push('触发', fmtMinute(s.event?.minute));
       if (s.event?.px != null) push('触发价', Number(s.event.px).toFixed(2));
       if (s.event?.pct != null) push('触发涨幅', fmtPct(s.event.pct), true);
+    } else if (isBc) {
+      push('触发', fmtMinute(s.event?.minute));
+      if (s.event?.px != null) push('买价', Number(s.event.px).toFixed(2));
+      if (s.event?.pct != null) push('买入涨幅', fmtPct(s.event.pct), true);
+      if (s.blockName) push('所属板块', s.blockName);
     } else if (isWf) {
       push('触发', s.minute);
       if (s.auctionGap != null) push('竞价', fmtPct(s.auctionGap));
@@ -910,7 +953,7 @@ const BuyAlertCard = ({ alert, onClose }) => {
           : <ThunderboltOutlined className="gda-header-icon buy" />}
         {/* 2026-11-28 用户要求：标题与「命中：…」两行展示（标题行 + 副标题行），避免标题过长把命中文案挤到竖排 */}
         <div className="gda-title-wrap">
-          <span className="gda-title">{provisional ? '买点已命中 · 候选计算中' : isIr ? '冰点反弹-率先冲击5% · 买点触发' : '买点诊断命中'}</span>
+          <span className="gda-title">{provisional ? '买点已命中 · 候选计算中' : isIr ? '冰点反弹-率先冲击5% · 买点触发' : isBc ? '板块集体高潮5% · 买点触发' : '买点诊断命中'}</span>
           {!provisional && hitTypes.length > 0 && <span className="gda-hit-types">命中：{hitTypes.join('、')}</span>}
         </div>
         <span className="gda-mode-badge">{MODE_LABELS[mode] || mode}</span>

@@ -19,6 +19,7 @@ const { getStockPositions, getPositionSellStrategy } = require('./stockPosition'
 const { checkSingleStockSellPoint, checkGuerrillaSellPointDetailed } = require('./buySellDiagnose');
 const { checkExtremeWinSellPointDetailed, MODE_EXTREME_WIN, MODE_ATTACK_DEFENSE } = require('./hotMoneyExtremeWin');
 const { checkFirstBoardWashSellPointDetailed, checkSecondBoardWashSellPointDetailed } = require('./firstBoardWashSell');
+const { checkBlockClimaxSellPointDetailed } = require('./buySellDiagnose');
 const { isTechWatchlistStock } = require('./monitorStock');
 const { logSell } = require('./diagnosisLog');
 
@@ -123,6 +124,8 @@ const resolveSellStrategy = (stock, mode) => {
   if (mode === strategyModeState.MODE_ICE_REBOUND) return 'ice_rebound';
   // 3日涨幅最大（2026-12-16 用户新增）：通用 7 条件卖点 + 盘中大跌强卖，不含快进快出强卖（5min 时间桶）
   if (mode === strategyModeState.MODE_HIGHEST_3D_GAIN) return 'highest_3d_gain';
+  // 板块集体高潮5%（2026-12-25 用户新增）：通用卖点 + 盘中大跌强卖 + 低于成本价即卖 + 被套次日竞价低开 09:50 卖出（5min 时间桶）
+  if (mode === strategyModeState.MODE_BLOCK_CLIMAX) return 'block_climax';
   return 'tech_attack';
 };
 
@@ -145,8 +148,9 @@ const diagnosePosition = async (stock, todayStr, mode, minuteEvalNow = true) => 
     const strategy = resolveSellStrategy(stock, mode);
     // 科技进攻 / 3日涨幅最大 / 游击战的卖点按 10s 逐轮诊断；情绪游资-极致胜率、首板起爆、二板起爆均按 **1 分钟整数分钟** 诊断（2026-11-01 用户要求），
     //   非整数分钟直接复用本分钟首次诊断结果；
-    //   2026-11-28 用户要求：冰点反弹买点 1min 诊断、卖点按 **5 分钟时间桶** 诊断（与 tech_attack 相同的桶节流推送逻辑）
-    const minuteBased = strategy !== 'tech_attack' && strategy !== 'ice_rebound' && strategy !== 'highest_3d_gain' && strategy !== 'guerrilla';
+    //   2026-11-28 用户要求：冰点反弹买点 1min 诊断、卖点按 **5 分钟时间桶** 诊断（与 tech_attack 相同的桶节流推送逻辑）；
+    //   2026-12-25 用户要求：板块集体高潮卖点同样按 5 分钟时间桶诊断
+    const minuteBased = strategy !== 'tech_attack' && strategy !== 'ice_rebound' && strategy !== 'highest_3d_gain' && strategy !== 'block_climax' && strategy !== 'guerrilla';
     const cacheKey = String(base.positionId);
     if (minuteBased && !minuteEvalNow && ewSellCache.has(cacheKey)) return ewSellCache.get(cacheKey);
     let res;
@@ -161,6 +165,10 @@ const diagnosePosition = async (stock, todayStr, mode, minuteEvalNow = true) => 
       // 3日涨幅最大（2026-12-16 用户要求）：通用 7 条件卖点 + 盘中大跌强卖（对该策略全部隔夜持仓无条件生效），
       // 不含快进快出强卖（次日 10:00 强卖不适用）——与回测 highest_3d_gain 卖点体系完全一致
       res = await checkSingleStockSellPoint(stock.code, stock.costPrice, { disableQuickOut: true, alwaysCrashSell: true });
+    } else if (strategy === 'block_climax') {
+      // 板块集体高潮（2026-12-25 用户要求）：通用卖点 + 盘中大跌强卖 + 低于成本价即卖（costLinePct=0）
+      // + 禁用竞价低开自救 + 被套次日竞价低开 09:50 卖出（09:30-09:50 持有不参与其它卖点）
+      res = await checkBlockClimaxSellPointDetailed(stock.code, stock.costPrice, stock.buyDate || null);
     } else if (strategy === 'guerrilla') {
       // 游击战（2026-12-22 用户要求）：独立卖点集合——跌破成本线 / 竞价低开 / 竞价高开+盘中翻绿 / 科技情绪 < -20
       res = await checkGuerrillaSellPointDetailed(stock.code, stock.costPrice);

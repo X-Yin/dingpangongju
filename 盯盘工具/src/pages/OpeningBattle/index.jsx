@@ -15,8 +15,8 @@ import { createChart, ColorType, LineStyle } from 'lightweight-charts';
 import StockKLineModal from '../../components/StockKLineModal';
 import StrategyRuleModal from '../../components/StrategyRuleModal';
 import { createPortal } from 'react-dom';
-import { useStrategyMode, useStrategyModes, setStrategyMode, getStrategyMode, STRATEGY_MODE_OPTIONS, MULTI_CHECKABLE_OPTIONS, MODE_EXTREME_WIN, MODE_ATTACK_DEFENSE, MODE_WASH_FUSION, MODE_ICE_REBOUND, MODE_HIGHEST_3D_GAIN, MODE_MULTI, getStrategyModes, cacheStrategyModes, setStrategyModes, refreshModesFromBackend } from '../../utils/strategyMode';
-import { subscribeBuyPointPush, subscribeSellPointPush, subscribeWashFusionCandidatesPush, subscribeWashFusionBuyPush, subscribeIceReboundCandidatesPush, subscribeIceReboundBuyPush, fetchStrategyModes } from '../../utils/buyPointWs';
+import { useStrategyMode, useStrategyModes, setStrategyMode, getStrategyMode, STRATEGY_MODE_OPTIONS, MULTI_CHECKABLE_OPTIONS, MODE_EXTREME_WIN, MODE_ATTACK_DEFENSE, MODE_WASH_FUSION, MODE_ICE_REBOUND, MODE_BLOCK_CLIMAX, MODE_HIGHEST_3D_GAIN, MODE_MULTI, getStrategyModes, cacheStrategyModes, setStrategyModes, refreshModesFromBackend } from '../../utils/strategyMode';
+import { subscribeBuyPointPush, subscribeSellPointPush, subscribeWashFusionCandidatesPush, subscribeWashFusionBuyPush, subscribeIceReboundCandidatesPush, subscribeIceReboundBuyPush, subscribeBlockClimaxCandidatesPush, fetchStrategyModes } from '../../utils/buyPointWs';
 import ThemeColorModal from './components/ThemeColorModal';
 import { DEFAULT_THEME_COLOR, buildDiyVars, hasDiyFields } from './utils/themeColor';
 import { buildPackVars, getPackTone, getThemePacks, setRemoteThemePacks } from './utils/themePacks';
@@ -741,6 +741,7 @@ const HELP_STRATEGY_MAP = {
   hot_money_extreme_win: 'hot_money_extreme_win',
   wash_fusion_extreme_odds: 'wash_fusion_extreme_odds',
   ice_rebound: 'ice_rebound_first_hit_5',
+  [MODE_BLOCK_CLIMAX]: 'block_climax_5',
 };
 
 // 两组候选列表的展示顺序（2026-11-04 用户要求）：
@@ -768,6 +769,8 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
   const isDefense = mode === MODE_ATTACK_DEFENSE;
   const isWashFusion = mode === MODE_WASH_FUSION;
   const isIceRebound = mode === MODE_ICE_REBOUND;
+  // 板块集体高潮5%（2026-12-25 用户新增）：候选列表来自 block_climax 快照接口与 WS，不拉涨幅榜/龙头列表
+  const isBlockClimax = mode === MODE_BLOCK_CLIMAX;
   // 3日涨幅最大（2026-12-16）：候选列表与科技进攻同源（3 日涨幅榜），但唯一买点候选
   // 不含「涨幅接近按抗分歧优先」（由 mode 参数通知后端关闭），选股口径对齐回测 highest_3d_gain
   const isPureGain = mode === MODE_HIGHEST_3D_GAIN;
@@ -823,6 +826,9 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
   // 冰点反弹-率先冲击5%：快照（门禁/候选池/当日信号），5s 轮询 + WS 推送刷新（不读本地缓存）
   const [irData, setIrData] = useState(null);
   const [irRefreshing, setIrRefreshing] = useState(false);
+  // 板块集体高潮5%：快照（高潮板块/区间候选/当日信号），5s 轮询 + WS 推送刷新（不读本地缓存）
+  const [bcData, setBcData] = useState(null);
+  const [bcRefreshing, setBcRefreshing] = useState(false);
   // 多选模式弹窗（2026-11-04 新增）：下拉选择「多选模式」时打开，勾选的模式列表缓存到后端
   const [multiModalOpen, setMultiModalOpen] = useState(false);
   // 模式下拉统一入口：选「多选模式」打开勾选弹窗（不动当前单模式）；其余照常切换单模式
@@ -845,6 +851,8 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
     if (isWashFusion) return;
     // 冰点反弹：候选池来自 ice_rebound 快照接口与 WS，不拉涨幅榜/龙头列表
     if (isIceRebound) return;
+    // 板块集体高潮：候选池来自 block_climax 快照接口与 WS，不拉涨幅榜/龙头列表
+    if (isBlockClimax) return;
     // 2026-11-14 用户要求：所有请求都让后端强制重算、绕过缓存直接拿最新数据
     const refreshFlag = 1;
     // 攻防兼备需要同时拉两份数据，改为并行请求（原先串行等待两个接口，首屏耗时翻倍）
@@ -887,7 +895,7 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
       // 无论成功失败都结束首屏 loading，避免接口全部失败时卡片一直转圈
       setLoading(false);
     }
-  }, [mode, isExtreme, isDefense, isWashFusion, isIceRebound]);
+  }, [mode, isExtreme, isDefense, isWashFusion, isIceRebound, isBlockClimax]);
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -975,6 +983,44 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
       unsub();
     };
   }, [isIceRebound, fetchIceRebound]);
+
+  // 板块集体高潮5%：5s 轮询快照（高潮板块/区间候选/当日信号）+ WS 推送刷新，不读本地缓存
+  const fetchBlockClimax = useCallback(async () => {
+    try {
+      const res = await axios.get(`/block_climax_snapshot`);
+      const d = res.data?.data;
+      if (d) setBcData(d);
+    } catch (err) {
+      console.error('获取板块集体高潮快照失败:', err);
+    } finally {
+      // 无论成功失败都结束首屏 loading，避免接口异常时卡片一直转圈
+      setLoading(false);
+    }
+  }, []);
+
+  const handleBcRefresh = useCallback(async () => {
+    setBcRefreshing(true);
+    const startedAt = Date.now();
+    try { await fetchBlockClimax(); } finally {
+      // 保证刷新有可感知的 loading（后端缓存命中时可能几十毫秒返回）
+      await sleep(Math.max(0, 500 - (Date.now() - startedAt)));
+      setBcRefreshing(false);
+    }
+  }, [fetchBlockClimax]);
+
+  useEffect(() => {
+    if (!isBlockClimax) return undefined;
+    fetchBlockClimax();
+    const timer = setInterval(fetchBlockClimax, 5000);
+    const unsub = subscribeBlockClimaxCandidatesPush((msg) => {
+      if (!msg?.data) return;
+      setBcData(msg.data);
+    });
+    return () => {
+      clearInterval(timer);
+      unsub();
+    };
+  }, [isBlockClimax, fetchBlockClimax]);
 
   // 后端实时推送按「全局策略模式」运行：进入页面时与后端对账一次（2026-11-16 用户反馈）。
   // 本地显示极致赔率而后端仍停留在其他模式时，后端不轮询也不推送（列表看着实时，实际不会更新），
@@ -1333,6 +1379,149 @@ const ModeStockModule = ({ mode: modeProp, buyPointHit = false, showModeSwitch =
           onClose={() => setHelpStrategy(null)}
           strategy={helpStrategy}
           label={STRATEGY_MODE_OPTIONS.find((o) => o.value === (helpStrategy === 'ice_rebound_first_hit_5' ? MODE_ICE_REBOUND : helpStrategy))?.label || ''}
+        />
+      </div>
+    );
+  }
+
+  // ==================== 板块集体高潮 · 5%：高潮板块横幅 + 5%-8% 区间候选单列 ====================
+  if (isBlockClimax) {
+    const bcFmtMinute = (m) => {
+      const n = Number(m);
+      if (m == null || !Number.isFinite(n) || n <= 0) return '--';
+      return `${String(Math.floor(n / 100)).padStart(2, '0')}:${String(Math.round(n % 100)).padStart(2, '0')}`;
+    };
+    const bcPct = (v) => (v === null || v === undefined || !Number.isFinite(Number(v))
+      ? '--'
+      : `${Number(v) > 0 ? '+' : ''}${Number(v).toFixed(2)}%`);
+    const bcDateText = (d) => {
+      const s = String(d || '');
+      return /^\d{8}$/.test(s) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : '--';
+    };
+    const climaxBlocks = bcData?.climaxBlocks || [];
+    const dayEvent = bcData?.dayEvent || null;
+    const inBuyWindow = bcData?.inBuyWindow === true;
+    const isFallback = bcData?.fallback === true;
+    // 候选列表与高潮解耦：后端返回重点板块成分股中当下涨幅 5%-8% 的全部个股（标 inClimax），
+    // 命中高潮时的买入标的标 isBuy；前端不再截断条数
+    const candidates = bcData?.candidates || [];
+    return (
+      <div className="ob-module ob-rank3-module">
+        {bcRefreshing && (
+          <div className="ob-refresh-mask">
+            <Spin size="large" />
+          </div>
+        )}
+        <div className="ob-module-header">
+          <div className="ob-module-title" title="板块集体高潮5% · 重点板块高潮判定与 5%-8% 区间候选">
+            <CrownOutlined className="ob-module-icon" />
+            <span>板块集体高潮 · 5%</span>
+            <Tooltip title="策略说明">
+              <QuestionCircleOutlined
+                className="ob-help-icon"
+                onClick={() => setHelpStrategy(HELP_STRATEGY_MAP[MODE_BLOCK_CLIMAX])}
+              />
+            </Tooltip>
+          </div>
+          <div className="ob-module-actions">
+            {bcData?.pushing === false && (
+              <Tooltip title="后端当前未在板块集体高潮模式运行：候选列表不会实时刷新，也不会推送买点卡片">
+                <span className="ob-total-tag ob-wf-no-push">实时推送未开启</span>
+              </Tooltip>
+            )}
+            {showModeSwitch && (
+              <Select
+                size="small"
+                className="ob-mode-switch"
+                // 多选模式下每个卡片按各自模式取数，但下拉需回填「多选模式」而不是首个勾选模式
+                value={multiLabel ? MODE_MULTI : mode}
+                options={STRATEGY_MODE_OPTIONS}
+                onSelect={handleModeSelect}
+                popupMatchSelectWidth={false}
+                style={{ fontSize: 12 }}
+                title="切换策略模式"
+                classNames={{ popup: { root: 'ob-mode-dropdown' } }}
+              />
+            )}
+            <button className="ob-refresh-btn" onClick={handleBcRefresh} disabled={bcRefreshing} title="刷新候选池">
+              <ReloadOutlined spin={bcRefreshing} />
+            </button>
+          </div>
+        </div>
+        {/* 高潮板块横幅：判定方法与盯盘页重点板块完全一致；买点只看 10:30 之后（10:30-14:30） */}
+        <div className={`ob-gainer-gate-note ${climaxBlocks.length > 0 && inBuyWindow ? 'both' : 'none'}`}>
+          {isFallback ? `非实时快照 · 最近交易日 ${bcDateText(bcData?.dataDate)} · ` : ''}
+          {climaxBlocks.length > 0
+            ? `${inBuyWindow ? '' : '当前不在买点时段（10:30-14:30）· '}高潮板块：${climaxBlocks.map((b) => `${b.blockName}（均涨 ${bcPct(b.avgChange)}，>8% ${b.over8Count} 只，>5% ${b.over5Count} 只，>11% ${b.over11Count} 只）`).join('、')}`
+            : `暂无重点板块处于板块高潮（判定与盯盘页重点板块一致：有效个股 ≥5、涨幅>8% ≥2、涨幅>5% ≥4、涨幅>11% ≥1、板块均涨 ≥3%）· 买点时段 10:30-14:30，只买高潮板块中当下涨幅 5%-8% 的个股`}
+        </div>
+        {dayEvent && (
+          <div className="ob-ice-signal" title="今日已触发的买点信号">
+            今日信号：{dayEvent.name}（{dayEvent.code}） {bcFmtMinute(dayEvent.event?.minute)} {bcPct(dayEvent.event?.pct)} · {dayEvent.blockName || '--'}
+          </div>
+        )}
+        <div className="ob-gainer-body single">
+          <div className="ob-gainer-col">
+            <div className="ob-gainer-col-head ob-gainer-col-head-between">
+              <span className="ob-gainer-section-label">区间候选 · {candidates.length}{bcData?.poolSize != null ? ` / 池 ${bcData.poolSize}` : ''}</span>
+              <span className="ob-total-tag">重点板块 5%-8% 涨幅区间 · 10:30-14:30</span>
+            </div>
+            <div className="ob-gainer-head ob-gainer-head-ice">
+              <span>#</span>
+              <span>股票</span>
+              <span>当日</span>
+              <span>所属板块</span>
+              <span>状态</span>
+            </div>
+            {loading ? (
+              <div className="ob-empty-mini ob-gainer-empty"><Spin size="small" /></div>
+            ) : candidates.length === 0 ? (
+              <div className="ob-empty-mini ob-gainer-empty">暂无涨幅 5%-8% 的重点板块成分候选</div>
+            ) : candidates.map((s, idx) => {
+              // 当日买点信号股：状态列高亮「买点触发」；非高潮板块的区间内个股标「板块非高潮」；已推送过的标顺延原因
+              const isDayEvent = dayEvent != null && s.code === dayEvent.code;
+              return (
+                <div className="ob-gainer-row ob-gainer-row-ice" key={`${s.code}-${idx}`}>
+                  <span className={`ob-rank ${idx < 3 ? 'ob-rank-' + (idx + 1) : ''}`}>{idx + 1}</span>
+                  <span className="ob-gainer-name-cell">
+                    <span
+                      className="ob-stock-name ob-stock-name-clickable"
+                      title="点击查看K线"
+                      onClick={() => { setSelectedStock({ code: s.code, stockName: s.name, change: s.pct }); setKlineVisible(true); }}
+                    >{s.name}</span>
+                  </span>
+                  <span className={`ob-change-cell ${Number(s.pct) >= 0 ? 'ob-up' : 'ob-down'}`}>
+                    {bcPct(s.pct)}
+                  </span>
+                  <span className="ob-ice-minute" title={s.blockName || ''}>{s.blockName || '--'}</span>
+                  <span className="ob-ice-status-cell">
+                    {isDayEvent ? (
+                      <span className="ob-ice-status-tag hit">买点触发</span>
+                    ) : s.skipReason ? (
+                      <span className="ob-ice-status-tag skip" title={s.skipReason}>{s.skipReason}</span>
+                    ) : s.inClimax ? (
+                      <span className="ob-ice-status-tag">板块高潮</span>
+                    ) : (
+                      <span className="ob-ice-status-tag skip">板块非高潮</span>
+                    )}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <StockKLineModal
+          visible={klineVisible}
+          onCancel={() => setKlineVisible(false)}
+          code={selectedStock?.code}
+          stockInfo={{ name: selectedStock?.stockName, change: selectedStock?.change }}
+        />
+        {showModeSwitch && <MultiModeModal open={multiModalOpen} onClose={() => setMultiModalOpen(false)} />}
+        <StrategyRuleModal
+          open={!!helpStrategy}
+          onClose={() => setHelpStrategy(null)}
+          strategy={helpStrategy}
+          label={STRATEGY_MODE_OPTIONS.find((o) => o.value === (helpStrategy === 'block_climax_5' ? MODE_BLOCK_CLIMAX : helpStrategy))?.label || ''}
         />
       </div>
     );
@@ -1829,6 +2018,8 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
   const isDefense = mode === MODE_ATTACK_DEFENSE;
   const isWashFusion = mode === MODE_WASH_FUSION;
   const isIceRebound = mode === MODE_ICE_REBOUND;
+  // 板块集体高潮5%：不走科技进攻集中诊断，改由 block_climax 快照 + WS 推送
+  const isBlockClimax = mode === MODE_BLOCK_CLIMAX;
   const isMulti = mode === MODE_MULTI;
   const buyCacheKey = `ob_buy_point_cache_${mode}`;
   const cachedBuyDiagnosis = useMemo(() => readTodayLocalCache(buyCacheKey), [buyCacheKey]);
@@ -1852,6 +2043,8 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
   const [wfCandidates, setWfCandidates] = useState(null);
   // 冰点反弹-率先冲击5%：候选池快照（ice_rebound_snapshot 5s 轮询 + ice_rebound_candidates 推送）
   const [irCandidates, setIrCandidates] = useState(null);
+  // 板块集体高潮5%：候选快照（block_climax_snapshot 5s 轮询 + block_climax_candidates 推送）
+  const [bcSnapshot, setBcSnapshot] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   // 标题旁实时时钟：每秒跳动，便于对照 3 分钟整点（9:30 / 9:33 / 9:36 …）判断下一次自动诊断时机
   const [now, setNow] = useState(() => dayjs());
@@ -1875,6 +2068,14 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
       } catch (err) { console.error('获取冰点反弹快照失败:', err); }
       return;
     }
+    // 板块集体高潮5%：不走科技进攻集中诊断，改由 block_climax 快照 + WS 推送
+    if (isBlockClimax) {
+      try {
+        const res = await axios.get(`/block_climax_snapshot`);
+        if (res.data?.data) setBcSnapshot(res.data.data);
+      } catch (err) { console.error('获取板块集体高潮快照失败:', err); }
+      return;
+    }
     // 多选模式（2026-11-04）：对勾选的每个模式分别拉取最新诊断（wash_fusion / ice_rebound 各走候选池快照）
     if (isMulti) {
       const list = getStrategyModes();
@@ -1891,6 +2092,13 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
             const res = await axios.get(`/ice_rebound_snapshot`);
             if (res.data?.data) setIrCandidates(res.data.data);
           } catch (err) { console.error('获取冰点反弹快照失败:', err); }
+          return;
+        }
+        if (m === MODE_BLOCK_CLIMAX) {
+          try {
+            const res = await axios.get(`/block_climax_snapshot`);
+            if (res.data?.data) setBcSnapshot(res.data.data);
+          } catch (err) { console.error('获取板块集体高潮快照失败:', err); }
           return;
         }
         try {
@@ -1923,7 +2131,7 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
     } catch (err) {
       console.error('买点诊断刷新失败:', err);
     }
-  }, [onResultChange, mode, isExtreme, isDefense, isWashFusion, isIceRebound, isMulti]);
+  }, [onResultChange, mode, isExtreme, isDefense, isWashFusion, isIceRebound, isBlockClimax, isMulti]);
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -1938,11 +2146,11 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
         await run(true);
       }
     } finally {
-      // 快照类模式（极致赔率 / 冰点反弹）后端可能几十毫秒返回，加最短展示时长避免「点了没反应」的错觉
-      if (isWashFusion || isIceRebound) await sleep(Math.max(0, 500 - (Date.now() - startedAt)));
+      // 快照类模式（极致赔率 / 冰点反弹 / 板块集体高潮）后端可能几十毫秒返回，加最短展示时长避免「点了没反应」的错觉
+      if (isWashFusion || isIceRebound || isBlockClimax) await sleep(Math.max(0, 500 - (Date.now() - startedAt)));
       setRefreshing(false);
     }
-  }, [run, isWashFusion, isIceRebound, isMulti]);
+  }, [run, isWashFusion, isIceRebound, isBlockClimax, isMulti]);
 
   // 最近一次诊断结果按「数据所属模式」落 localStorage，供下次进入页面秒开
   useEffect(() => {
@@ -1984,6 +2192,20 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
       });
       return () => { clearInterval(timer); unsubCandidates(); };
     }
+    // 板块集体高潮5%：快照 5s 轮询 + 候选推送（买点命中弹卡由 GlobalDiagnosisAlert 全局处理）
+    if (isBlockClimax) {
+      const fetchBc = () => {
+        axios.get(`/block_climax_snapshot`)
+          .then((res) => { if (res.data?.data) setBcSnapshot(res.data.data); })
+          .catch((err) => console.error('获取板块集体高潮快照失败:', err));
+      };
+      fetchBc();
+      const timer = setInterval(fetchBc, 5000);
+      const unsubCandidates = subscribeBlockClimaxCandidatesPush((msg) => {
+        if (msg?.data) setBcSnapshot(msg.data);
+      });
+      return () => { clearInterval(timer); unsubCandidates(); };
+    }
     // 多选模式（2026-11-04）：后端逐模式广播 buy_point（消息自带 mode），按模式分桶落到对应模式；
     // 勾选了极致赔率 / 冰点反弹时另订阅其候选池推送（极致赔率另含买点命中推送）
     if (isMulti) {
@@ -1991,12 +2213,12 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
       const handleBuyPointMsg = (msg) => {
         const result = msg?.data;
         const m = msg?.mode;
-        if (!result || !m || m === MODE_WASH_FUSION || m === MODE_ICE_REBOUND) return;
+        if (!result || !m || m === MODE_WASH_FUSION || m === MODE_ICE_REBOUND || m === MODE_BLOCK_CLIMAX) return;
         setMultiData((prev) => ({ ...prev, [m]: result }));
         writeLocalCache(`ob_buy_point_cache_${m}`, result);
         onResultChange?.(modeResultHit(m, result));
       };
-      if (multiModes.includes(MODE_WASH_FUSION) || multiModes.includes(MODE_ICE_REBOUND)) {
+      if (multiModes.includes(MODE_WASH_FUSION) || multiModes.includes(MODE_ICE_REBOUND) || multiModes.includes(MODE_BLOCK_CLIMAX)) {
         const unsubs = [];
         if (multiModes.includes(MODE_WASH_FUSION)) {
           axios.get(`/wash_fusion_extreme_odds_snapshot`)
@@ -2019,6 +2241,14 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
             if (msg?.data) setIrCandidates(msg.data);
           }));
         }
+        if (multiModes.includes(MODE_BLOCK_CLIMAX)) {
+          axios.get(`/block_climax_snapshot`)
+            .then((res) => { if (res.data?.data) setBcSnapshot(res.data.data); })
+            .catch((err) => console.error('获取板块集体高潮快照失败:', err));
+          unsubs.push(subscribeBlockClimaxCandidatesPush((msg) => {
+            if (msg?.data) setBcSnapshot(msg.data);
+          }));
+        }
         const unsubscribe = subscribeBuyPointPush(handleBuyPointMsg);
         return () => { unsubs.forEach((u) => u()); unsubscribe(); };
       }
@@ -2036,7 +2266,7 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
       onResultChange?.(techHit || forwardHit || reverseHit);
     });
     return unsubscribe;
-  }, [run, onResultChange, isExtreme, isDefense, isWashFusion, isIceRebound, isMulti, multiModes, mode]);
+  }, [run, onResultChange, isExtreme, isDefense, isWashFusion, isIceRebound, isBlockClimax, isMulti, multiModes, mode]);
 
   // 情绪游资-极致赔率候选池统计（极致赔率视图的结论与头部徽标使用）
   const wfFirstCount = (wfCandidates?.firstBoard || []).length;
@@ -2088,6 +2318,26 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
         posHints: [],
       });
     };
+    // 板块集体高潮5%：检查项来自 block_climax_snapshot 的 checks（触发桶命中时给出逐条判定）
+    const pushBcView = () => {
+      const dayEvt = bcSnapshot?.dayEvent || null;
+      const climaxBlocks = bcSnapshot?.climaxBlocks || [];
+      const inBuyWindow = bcSnapshot?.inBuyWindow === true;
+      list.push({
+        mode: MODE_BLOCK_CLIMAX,
+        label: STRATEGY_MODE_OPTIONS.find((o) => o.value === MODE_BLOCK_CLIMAX)?.label,
+        checkGroups: [
+          { label: '', items: sortChecks(bcSnapshot?.checks || []) },
+        ],
+        hit: dayEvt != null,
+        conclusionText: dayEvt
+          ? `今日买点已触发：${dayEvt.name}（${dayEvt.code}） ${formatEventMinute(dayEvt.event?.minute)} ${formatSignedPercent(dayEvt.event?.pct)} · 所属高潮板块 ${dayEvt.blockName || '--'}`
+          : climaxBlocks.length > 0
+            ? `${inBuyWindow ? '' : '当前不在买点时段（10:30-14:30）· '}高潮板块：${climaxBlocks.map((b) => `${b.blockName}（均涨 ${formatSignedPercent(b.avgChange)}）`).join('、')}；区间（5%-8%）内暂无可买候选或均已推送过`
+            : `等待重点板块进入集体高潮（判定与盯盘页重点板块一致，板块均涨 ≥3% 等五项同时满足）；买点时段 10:30-14:30，命中高潮后买入板块内涨幅 5%-8% 最大个股（5 分钟桶粒度诊断）`,
+        posHints: [],
+      });
+    };
     if (isMulti) {
       getStrategyModes().forEach((m) => {
         if (m === MODE_WASH_FUSION) {
@@ -2098,12 +2348,18 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
           pushIceView();
           return;
         }
+        if (m === MODE_BLOCK_CLIMAX) {
+          pushBcView();
+          return;
+        }
         list.push(buildBuyModeView(m, multiData[m]));
       });
     } else if (isWashFusion) {
       pushWfView();
     } else if (isIceRebound) {
       pushIceView();
+    } else if (isBlockClimax) {
+      pushBcView();
     } else {
       list.push(buildBuyModeView(mode, data));
     }
@@ -2183,7 +2439,9 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
               ? `${wfFirstCount + wfSecondCount} 候选 · ${hit ? '🎯 已命中' : '未触发'}`
               : isIceRebound
                 ? `${irCandidates?.poolSize ?? 0} 候选 · ${hit ? '🎯 已触发' : '未触发'}`
-                : (isMulti && totalCheckCount === 0) ? '诊断中...' : (!data && !isWashFusion && !isIceRebound && !isMulti) ? '诊断中...' : hit ? '🎯 已命中' : `未满足 ${totalPassedCount}/${totalCheckCount}`}
+                : isBlockClimax
+                  ? `${bcSnapshot?.candidates?.length ?? 0} 候选 · ${hit ? '🎯 已触发' : '未触发'}`
+                  : (isMulti && totalCheckCount === 0) ? '诊断中...' : (!data && !isWashFusion && !isIceRebound && !isBlockClimax && !isMulti) ? '诊断中...' : hit ? '🎯 已命中' : `未满足 ${totalPassedCount}/${totalCheckCount}`}
           </span>
           <button className="ob-refresh-btn" onClick={handleRefresh} disabled={refreshing} title="手动刷新">
             <ReloadOutlined />
@@ -2192,7 +2450,7 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
       </div>
       {/* 汇总信息：当前时间 + 各模式是否满足（详细条件点击弹窗查看） */}
       <div className="ob-diagnosis-body ob-summary-body">
-        {(!data && !isWashFusion && !isIceRebound && !isMulti) ? (
+        {(!data && !isWashFusion && !isIceRebound && !isBlockClimax && !isMulti) ? (
           <div className="ob-diagnosis-loading"><Spin size="small" /></div>
         ) : (
           <>
@@ -2285,6 +2543,7 @@ const SellPointDiagnosisCard = ({ themeVars, themeClass, themeTone }) => {
   const mode = useStrategyMode();
   const isExtreme = mode === MODE_EXTREME_WIN;
   const isWashFusion = mode === MODE_WASH_FUSION;
+  const isBlockClimax = mode === MODE_BLOCK_CLIMAX;
   const [results, setResults] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
   // 卖点提醒开关：默认打开；状态持久化在后端 sell_point_reminder.json
@@ -2453,7 +2712,9 @@ const SellPointDiagnosisCard = ({ themeVars, themeClass, themeTone }) => {
             ? '卖点条件：首板起爆 5 条 / 二板起爆 7 条（按持仓「卖点类型」区分，1min 时间桶集中诊断；未设置时按首板起爆兜底）'
             : isExtreme
               ? '卖点条件：完整龙头战法 9 条 + 竞价大幅低开后「冲高回落 / 开盘自救」（共 11 条，情绪游资-极致胜率）'
-              : '卖点条件：N 日涨幅最大策略'
+              : isBlockClimax
+                ? '卖点条件：通用 7 条件 + 盘中大跌 -7% 强卖 + 跌破成本线-0%（低于成本价即卖，禁用竞价低开自救）+ 被套次日竞价低开 09:50 卖出（板块集体高潮5%，5min 时间桶；未设置时按板块集体高潮兜底）'
+                : '卖点条件：N 日涨幅最大策略'
         }>
           <WarningOutlined className="ob-module-icon" />
           <span>卖点诊断</span>

@@ -93,7 +93,7 @@ const monitorSnapshot = require('./service/monitorSnapshot');
 const { addMonitorStock, deleteMonitorStock, toggleStockImportant, batchSetImportant, updateMonitorStockName, updateMonitorStockInfo, getMonitorStocks, toggleStockTop, syncTotalShares, isTechWatchlistStock } = require('./service/monitorStock');
 const { diagnoseResilience, diagnoseResilienceMultiDay, calculateRealtimeResilienceBatch, diagnoseSingleStockResilience, diagnoseIntradayResilience, checkPositionSellAlerts } = require('./service/stockDiagnose');
 const { diagnosePremium } = require('./service/premiumDiagnosis');
-const { backtestBuySell, diagnoseRealtimeBuyPoints, getBuyPointChecks, getBuyPointStocks, getTopGainersByMarket, getSingleStockBuyPointDiagnosis, getBuySellSelectableStocks, checkSingleStockSellPoint, checkGuerrillaSellPointDetailed } = require('./service/buySellDiagnose');
+const { backtestBuySell, diagnoseRealtimeBuyPoints, getBuyPointChecks, getBuyPointStocks, getTopGainersByMarket, getSingleStockBuyPointDiagnosis, getBuySellSelectableStocks, checkSingleStockSellPoint, checkGuerrillaSellPointDetailed, checkBlockClimaxSellPointDetailed } = require('./service/buySellDiagnose');
 const { MODE_EXTREME_WIN, MODE_ATTACK_DEFENSE, ATTACK_DEFENSE_BUY_CUTOFF_MINUTE, getHotMoneyLeaderList, getExtremeWinBuyPointChecks, checkExtremeWinSellPointDetailed, clearTodayTlineCache, clearLiveTlineCache } = require('./service/hotMoneyExtremeWin');
 const { diagnoseTrendStocks } = require('./service/trendDiagnose');
 const { getTechnicalDiagnosis } = require('./service/technicalDiagnosis');
@@ -165,6 +165,9 @@ const washFusionLive = require('./service/washFusionLive');
 // 冰点反弹-率先冲击5%线上服务（2026-11-28 用户要求）：买点 1 分钟诊断（9:20-15:05 常驻扫描），
 // 卖点为通用卖点 + 低于成本价即卖，按 5 分钟时间桶诊断（sellPointPushService ice_rebound 分支）
 const iceReboundLive = require('./service/iceReboundLive');
+// 板块集体高潮5%线上服务（2026-12-25 用户要求）：买点 5 分钟桶诊断（9:30-15:05 常驻扫描，10:30 后判高潮），
+// 卖点为通用卖点 + 盘中大跌强卖 + 低于成本价即卖 + 被套次日竞价低开 09:50 卖出（sellPointPushService block_climax 分支）
+const blockClimaxLive = require('./service/blockClimaxLive');
 const { checkFirstBoardWashSellPointDetailed, checkSecondBoardWashSellPointDetailed } = require('./service/firstBoardWashSell');
 // 调试面板 MOCK：手动触发买点/卖点命中，走同一推送 + 飞书链路
 const debugMock = require('./service/debugMock');
@@ -2218,6 +2221,10 @@ app.post('/check_single_stock_sell_point', async (req, res) => {
       // 3日涨幅最大（2026-12-16 用户要求）：通用 7 条件卖点 + 盘中大跌强卖（全部隔夜持仓无条件生效），
       // 不含快进快出强卖（次日 10:00 强卖不适用）——与回测 highest_3d_gain 卖点体系完全一致
       result = await checkSingleStockSellPoint(code, costPrice, { disableQuickOut: true, alwaysCrashSell: true });
+    } else if (sellStrategy === 'block_climax' || mode === strategyModeState.MODE_BLOCK_CLIMAX) {
+      // 板块集体高潮5%（2026-12-25 用户要求）：通用卖点 + 盘中大跌强卖 + 低于成本价即卖（costLinePct=0）
+      // + 禁用竞价低开自救 + 被套次日竞价低开 09:50 卖出（09:30-09:50 持有不参与其它卖点）
+      result = await checkBlockClimaxSellPointDetailed(code, costPrice, buyDate || null);
     } else if (sellStrategy === 'guerrilla') {
       // 游击战（2026-12-22 用户要求）：独立卖点集合——跌破成本线 / 竞价低开 / 竞价高开+盘中翻绿 / 科技情绪 < -20
       result = await checkGuerrillaSellPointDetailed(code, costPrice);
@@ -2518,6 +2525,17 @@ app.get('/ice_rebound_snapshot', (req, res) => {
     res.json({ success: true, data: iceReboundLive.getDisplayData() });
   } catch (error) {
     console.error('获取冰点反弹快照失败:', error);
+    res.status(500).json({ success: false, message: error.message || '获取失败' });
+  }
+});
+
+// 板块集体高潮5% 实时快照（2026-12-25 用户要求）：返回最近一次诊断的内存快照
+// （每 30s tick、同一 5 分钟桶只诊断一次；refresh 参数忽略，接受但不额外重算）
+app.get('/block_climax_snapshot', (req, res) => {
+  try {
+    res.json({ success: true, data: blockClimaxLive.getDisplayData() });
+  } catch (error) {
+    console.error('获取板块集体高潮快照失败:', error);
     res.status(500).json({ success: false, message: error.message || '获取失败' });
   }
 });
@@ -7070,6 +7088,8 @@ const server = app.listen(port, () => {
   washFusionLive.start();
   // 冰点反弹-率先冲击5%：交易日 9:20-15:05 每 15s 轮询，买点 1 分钟诊断一次（2026-11-28 用户要求）
   iceReboundLive.start();
+  // 板块集体高潮5%：交易日 9:30-15:05 每 30s 轮询，买点按 5 分钟桶诊断一次（2026-12-25 用户要求）
+  blockClimaxLive.start();
   // 回测持仓镜像同步：每天首次启动后台跑一次快进快出策略回测，期末未卖持仓自动写入持仓管理
   backtestPositionMirror.start();
   // 快进快出「资金净流入阈值动态调节」：监听持仓管理增删股票——每次操作后台重跑回测并重算
@@ -7093,6 +7113,7 @@ const shutdown = (signal) => {
   try { sellPointPushService.stop(); } catch (e) { /* 忽略 */ }
   try { washFusionLive.stop(); } catch (e) { /* 忽略 */ }
   try { iceReboundLive.stop(); } catch (e) { /* 忽略 */ }
+  try { blockClimaxLive.stop(); } catch (e) { /* 忽略 */ }
   try { monitorSnapshot.stop(); } catch (e) { /* 忽略 */ }
   try { marketSurgeAlert.stop(); } catch (e) { /* 忽略 */ }
   try { blockClimax.stop(); } catch (e) { /* 忽略 */ }

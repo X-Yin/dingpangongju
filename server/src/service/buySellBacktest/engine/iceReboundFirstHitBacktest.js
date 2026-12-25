@@ -29,6 +29,12 @@
 //       （实例：20261208 隔夜持仓 锐捷网络 09:30 跌破成本线卖出后，当日 盛合晶微 09:58 率先冲 +5% 被漏掉）。
 //       现改为「当日空仓时懒构建」：开盘即空仓的在首个可买桶构建，盘中卖出后构建；且只消费「卖出分钟之后」
 //       触发的达标事件，不用更早的分钟价补买。线上服务每轮独立判定（持仓股直接排除），无需改动。
+// 2026-12-25 用户新增（回测与线上 getIceReboundBuySignal 同步生效）：
+//       ⑤ 板块门禁——触发买点那一刻若「半导体」「光通信」两个板块涨幅同时 < -1%（取触发分钟所在
+//         5 分钟桶 blockRanking.all 的 avgChange），暂不买入；等条件打破（任一板块涨幅 ≥ -1%）的
+//         桶时点再按该时点个股 1 分钟分时价买入（成交时点/价格顺延，涨幅窗口、涨停等过滤仍按
+//         原触发时点判定）；买点时段内条件始终未打破则当日不买。板块涨幅数据缺失时不拦截
+//         （与其它过滤器口径一致）。
 // ============================================================
 const { STRATEGIES } = require('../strategies/registry');
 const { getTrainingCampDates, loadTrainingCampData, batchParallel, getStockCloseOnOrBefore, stockHighChangeAt, ensureBarsForCodes } = require('../deps');
@@ -52,6 +58,8 @@ const BUY_TIME_MIN_MINUTE = 930;
 const MAX_FLOAT_OVER_HIT = 3;        // 触发时涨幅最多向上浮动 3 个点：涨幅 > n+3 不能买（2026-11-28 用户追加）
 const STOCK_MIN_TOTAL_MV_YI = 300;   // 买入个股总市值下限（亿元，2026-11-28 用户追加；口径为个股总市值而非板块整体市值）
 const TRIGGER_EMO_MAX = 30;          // 触发买点那一刻盘中科技情绪 ≥ 30 → 该候选不买、顺延（2026-11-28 用户追加）
+const SECTOR_GATE_BLOCKS = ['半导体', '光通信']; // 板块门禁板块（2026-12-25 用户新增，仅回测）：触发买点时两板块涨幅同时低于阈值 → 暂不买
+const SECTOR_GATE_MIN_PCT = -1;      // 板块门禁阈值：两板块涨幅同时 < -1% 暂不买入，条件打破（任一 ≥ -1%）再买
 
 // 置顶板块（与盯盘页 BlockRankingCards / 训练营 BlockChangeBoard 保持一致；匹配时统一小写并去掉空格）。
 // 回测候选池专用（2026-11-28 用户要求）：剔除「物理AI」「AI剧」两个板块——仅影响策略回测候选池，
@@ -131,6 +139,53 @@ const getTechEmotionAt = (bucketEmoList, minute) => {
   return emo;
 };
 
+// 板块门禁（2026-12-25 用户新增，仅回测）：逐桶提取「半导体 / 光通信」板块涨幅（blockRanking.all 的 avgChange）
+const buildSectorGateSeries = (timeBuckets) => timeBuckets
+  .map((b) => {
+    const all = (b.blockRanking && Array.isArray(b.blockRanking.all)) ? b.blockRanking.all : [];
+    const vals = SECTOR_GATE_BLOCKS.map((name) => {
+      const hit = all.find((x) => x && normBlockName(x.blockName) === normBlockName(name));
+      return { name, pct: hit && Number.isFinite(Number(hit.avgChange)) ? Number(hit.avgChange) : null };
+    });
+    return { minute: Number(b.minute), vals };
+  })
+  .filter((x) => Number.isFinite(x.minute))
+  .sort((a, b) => a.minute - b.minute);
+
+// 某分钟时点的板块门禁状态：两个板块涨幅均有数据且同时 < 阈值 → 拦截（数据缺失不拦截，与其它过滤器口径一致）
+const getSectorGateAt = (series, minute) => {
+  let cur = null;
+  for (const x of series) {
+    if (x.minute > minute) break;
+    cur = x;
+  }
+  if (!cur) return { blocked: false, vals: SECTOR_GATE_BLOCKS.map((n) => ({ name: n, pct: null })) };
+  const known = cur.vals.filter((v) => v.pct != null);
+  const blocked = known.length === SECTOR_GATE_BLOCKS.length && known.every((v) => v.pct < SECTOR_GATE_MIN_PCT);
+  return { blocked, vals: cur.vals };
+};
+
+// 条件打破时点：从 fromMinute 起（含）第一个「非同时 < 阈值」的桶分钟；买点时段内始终未打破返回 null
+const findSectorGateOpenMinute = (series, fromMinute, buyMax) => {
+  for (const x of series) {
+    if (x.minute < fromMinute) continue;
+    if (!getSectorGateAt(series, x.minute).blocked) return x.minute;
+    if (x.minute >= buyMax) return null;
+  }
+  return null;
+};
+
+// 个股在目标分钟时点的分时点（取 ≤ 目标分钟的最近一个 1 分钟分时；缺失返回 null）
+const pointAtMinuteOf = (pts, minute) => {
+  if (!pts || !Array.isArray(pts.points)) return null;
+  let hit = null;
+  for (const p of pts.points) {
+    if (p.minute > minute) break;
+    hit = p;
+  }
+  return hit;
+};
+
 // 个股「当下」总市值（元）：优先回测通用估值缓存 marketValue（财联社 mc，缺总市值的旧记录由
 // ensureBacktestValuation 自动补拉），回退自选股估值快照 marketValue。均缺失返回 null
 const totalMvNowOf = (code) => {
@@ -206,7 +261,7 @@ const firstHitEventOf = (pts, hitPct, buyMin = BUY_TIME_MIN_MINUTE, buyMax = BUY
   return null;
 };
 
-const buildBuyChecks = ({ prevTechEmotion, recentOver, iceSeq, hitPct, event, poolSize, skippedOverCap, skippedLimitUp, skippedStockCap, skippedTriggerEmo, stockCapYi, triggerEmo, buyMin = BUY_TIME_MIN_MINUTE, buyMax = BUY_TIME_MAX_MINUTE }) => [
+const buildBuyChecks = ({ prevTechEmotion, recentOver, iceSeq, hitPct, event, poolSize, skippedOverCap, skippedLimitUp, skippedStockCap, skippedTriggerEmo, stockCapYi, triggerEmo, buyMin = BUY_TIME_MIN_MINUTE, buyMax = BUY_TIME_MAX_MINUTE, sectorGate }) => [
   {
     id: 'ice_rebound_prev_ice',
     title: `路径A·经典冰点：前一交易日科技情绪 ≤ ${PREV_EMO_ICE_MAX} 且近两日均 < ${RECENT_EMO_OVER_MAX}`,
@@ -262,6 +317,17 @@ const buildBuyChecks = ({ prevTechEmotion, recentOver, iceSeq, hitPct, event, po
     value: `触发时盘中科技情绪 ${triggerEmo != null ? Number(triggerEmo).toFixed(1) : '--'}（< ${TRIGGER_EMO_MAX}）`,
     reason: `触发买点那一刻的盘中科技情绪（取触发分钟所在 5 分钟桶 techEmotion）≥ ${TRIGGER_EMO_MAX} 即视为情绪过热，该候选不买、向后顺延（2026-11-28 用户追加；情绪数据缺失时不拦截）`,
   },
+  // 板块门禁检查项（2026-12-25 用户新增）：仅调用方传入 sectorGate 时展示（回测与线上买点诊断均传入，
+  // 候选列表等其它路径不受影响）
+  ...(sectorGate !== undefined ? [{
+    id: 'ice_rebound_sector_gate',
+    title: `板块门禁：触发时${SECTOR_GATE_BLOCKS.join('、')}涨幅不同时 < ${SECTOR_GATE_MIN_PCT}%`,
+    passed: true,
+    value: sectorGate
+      ? `触发时 ${sectorGate.triggerVals.map((v) => `${v.name} ${v.pct != null ? gainText(v.pct) : '--'}`).join('、')}（同时 < ${SECTOR_GATE_MIN_PCT}%）→ 延后至 ${fmtMinute(sectorGate.openMinute)} 条件打破（${sectorGate.openVals.map((v) => `${v.name} ${v.pct != null ? gainText(v.pct) : '--'}`).join('、')}）买入`
+      : `触发时 ${SECTOR_GATE_BLOCKS.join('、')} 未同时低于 ${SECTOR_GATE_MIN_PCT}%，即时买入`,
+    reason: `触发买点那一刻「半导体」「光通信」两板块涨幅（5 分钟桶 blockRanking.all avgChange 口径）同时 < ${SECTOR_GATE_MIN_PCT}% 时暂不买入，等条件打破（任一板块 ≥ ${SECTOR_GATE_MIN_PCT}%）的桶时点再按该时点个股 1 分钟分时价买入（涨幅窗口/涨停等过滤仍按原触发时点判定）；买点时段内始终未打破则当日不买；板块涨幅数据缺失时不拦截（2026-12-25 用户新增，仅回测生效）`,
+  }] : []),
   {
     id: 'ice_rebound_stock_cap',
     title: `个股总市值 ≥ ${STOCK_MIN_TOTAL_MV_YI} 亿（只买中盘/权重股）`,
@@ -383,6 +449,7 @@ const runIceReboundFirstHitBacktest = async (startDate, endDate, strategyId, onP
     const skippedStockCap = [];
     const skippedTriggerEmo = [];
     const bucketEmoList = buildBucketEmoList(timeBuckets);
+    const sectorGateSeries = buildSectorGateSeries(timeBuckets); // 板块门禁（2026-12-25 用户新增，仅回测）
     // 2026-12-08 修复：事件序列改为「当日空仓时懒构建」——开盘即空仓的在第一个可买桶构建；
     //   隔夜持仓、当日盘中才卖出的，卖出后同样构建（此前事件序列被「开盘必须空仓」条件拦住，
     //   隔夜持仓当日卖出后整天不再买入。实例：20261208 隔夜持仓 锐捷网络 09:30 跌破成本线卖出后，
@@ -412,7 +479,8 @@ const runIceReboundFirstHitBacktest = async (startDate, endDate, strategyId, onP
         const events = [];
         for (const c of potential) {
           const ev = firstHitEventOf(c.pts, hitPct, buyMin, buyMax);
-          if (ev) events.push({ code: c.code, name: c.name, event: ev });
+          // pts 一并携带：板块门禁延后买入时需按「条件打破时点」回查个股 1 分钟分时价
+          if (ev) events.push({ code: c.code, name: c.name, event: ev, pts: c.pts });
         }
         // 触发先后排序（同分钟取涨幅更大者）
         events.sort((a, b) => (a.event.minute - b.event.minute) || (b.event.pct - a.event.pct));
@@ -478,9 +546,27 @@ const runIceReboundFirstHitBacktest = async (startDate, endDate, strategyId, onP
       }
       const dayEvent = passingEvents[dayEventIdx];
       if (!dayEvent || minute < dayEvent.event.minute) continue;
+      // ⑤ 板块门禁（2026-12-25 用户新增，仅回测）：触发买点那一刻「半导体/光通信」涨幅同时 < -1%
+      //    → 暂不买，等条件打破（任一板块 ≥ -1%）的桶时点再按该时点个股 1 分钟分时价买入；
+      //    买点时段内条件始终未打破则该事件当日不成交（保持未消费，后续桶继续等待）
+      let event = dayEvent.event;
+      let sectorGate = null;
+      const gateAtTrigger = getSectorGateAt(sectorGateSeries, dayEvent.event.minute);
+      if (gateAtTrigger.blocked) {
+        const openMinute = findSectorGateOpenMinute(sectorGateSeries, dayEvent.event.minute, buyMax);
+        if (openMinute == null || minute < openMinute) continue;
+        const hitPoint = pointAtMinuteOf(dayEvent.pts, openMinute);
+        if (!hitPoint) continue; // 打破时点个股分时缺失 → 放弃成交（保持未消费）
+        event = { minute: openMinute, px: hitPoint.lastPx, pct: hitPoint.pct };
+        sectorGate = {
+          triggerVals: gateAtTrigger.vals,
+          openMinute,
+          openVals: getSectorGateAt(sectorGateSeries, openMinute).vals,
+        };
+      }
       dayEventIdx += 1; // 消费该事件（后续卖出后顺延到下一只）
 
-      const { code, name, event, stockCapYi, triggerEmo } = dayEvent;
+      const { code, name, stockCapYi, triggerEmo } = dayEvent;
       const pos = {
         code,
         stockName: name,
@@ -504,6 +590,7 @@ const runIceReboundFirstHitBacktest = async (startDate, endDate, strategyId, onP
           skippedTriggerEmo,
           stockCapYi,
           triggerEmo,
+          sectorGate,
         },
       };
       const seqText = (iceSeq.seq || []).map((x) => `${x.date}:${x.value != null ? x.value.toFixed(1) : '--'}`).join(' → ');
@@ -513,7 +600,7 @@ const runIceReboundFirstHitBacktest = async (startDate, endDate, strategyId, onP
         : `情绪门禁路径B（递减冰点，2026-12-02 新增）：近三日科技情绪依次递减（${seqText}），昨日科技情绪 ${prevTechEmotion != null ? prevTechEmotion.toFixed(2) : '--'} < ${PREV_EMO_ICE_MAX}`)
         + `，今日回暖出手`
         + `，买点时段 ${fmtMinute(buyMin)}–${fmtMinute(buyMax)}`
-        + `，置顶板块候选 ${name} 于 ${fmtMinute(event.minute)} 率先盘中涨幅达到 +${hitPct}%（${gainText(pos.buyChange)} ≤ +${floatCapPct}%）`
+        + `，置顶板块候选 ${name} 于 ${fmtMinute(dayEvent.event.minute)} 率先盘中涨幅达到 +${hitPct}%（${gainText(dayEvent.event.pct)} ≤ +${floatCapPct}%）`
         + `${triggerEmo != null ? `，触发时盘中科技情绪 ${Number(triggerEmo).toFixed(1)} < ${TRIGGER_EMO_MAX}` : ''}`
         + `${stockCapYi != null ? `，个股总市值 ${stockCapYi} 亿 ≥ ${STOCK_MIN_TOTAL_MV_YI} 亿（只买中盘/权重股）` : ''}`
         + `，按 1 分钟回溯价 ${pos.buyPrice.toFixed(2)} 全仓买入`
@@ -521,8 +608,9 @@ const runIceReboundFirstHitBacktest = async (startDate, endDate, strategyId, onP
         + `${skippedLimitUp.length > 0 ? `；涨停顺延 ${skippedLimitUp.map((x) => x.name).join('、')}` : ''}`
         + `${skippedTriggerEmo.length > 0 ? `；触发时情绪过热顺延 ${skippedTriggerEmo.map((x) => `${x.name}(${x.emo})`).join('、')}` : ''}`
         + `${skippedStockCap.length > 0 ? `；总市值不足顺延 ${skippedStockCap.map((x) => `${x.name}(${x.reason})`).join('、')}` : ''}`
+        + `${sectorGate ? `；触发时${sectorGate.triggerVals.map((v) => `${v.name}${v.pct != null ? gainText(v.pct) : '--'}`).join('、')}同时 < ${SECTOR_GATE_MIN_PCT}%，延后至 ${fmtMinute(sectorGate.openMinute)} 条件打破（${sectorGate.openVals.map((v) => `${v.name}${v.pct != null ? gainText(v.pct) : '--'}`).join('、')}）再买入` : ''}`
         + `；卖点与「3日涨幅最大&三日情绪-30快进快出」通用卖点基本一致（差异：跌破成本价即卖，costLinePct=0）`;
-      pos.buyChecks = buildBuyChecks({ prevTechEmotion, recentOver, iceSeq, hitPct, event, poolSize, skippedOverCap, skippedLimitUp, skippedStockCap, skippedTriggerEmo, stockCapYi, triggerEmo, buyMin, buyMax });
+      pos.buyChecks = buildBuyChecks({ prevTechEmotion, recentOver, iceSeq, hitPct, event, poolSize, skippedOverCap, skippedLimitUp, skippedStockCap, skippedTriggerEmo, stockCapYi, triggerEmo, buyMin, buyMax, sectorGate });
       positions.push(pos);
     }
   }
@@ -614,6 +702,9 @@ const getDayTlineStrict = async (cache, code, dateNum) => {
 //   → 日K最高涨幅 ≥ 5% 预筛（缺失保守保留）→ 1 分钟分时首个达标（strict=true 实时拉取）
 //   → 事件按触发分钟升序逐个过滤顺延（涨幅窗口/涨停/触发时盘中情绪/个股总市值；excludeCodes 中的
 //   候选直接跳过顺延），第一个通过者即当日买点事件 dayEvent。
+//   ⑤ 板块门禁（2026-12-25 用户新增，与回测同口径）：触发买点那一刻「半导体/光通信」涨幅同时 < -1%
+//   → 暂不买，等条件打破（任一板块 ≥ -1%）的桶时点再按该时点个股 1 分钟分时价买入；条件尚未打破
+//   （或买点时段内不会再打破）→ 本轮不出信号，下一轮诊断重判。
 // 候选列表（2026-11-29 用户要求）：与门禁/买点事件解耦，情绪门禁、时间门禁等前置检查未通过时
 //   也照常返回 candidates——「当日首次达到 n% 时涨幅在 [n%, n+3%]」或「最新涨幅在 [n%, n+3%]」，
 //   且个股总市值 ≥ 300 亿的全部个股。
@@ -692,6 +783,7 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
   const skippedStockCap = [];
   const skippedTriggerEmo = [];
   const bucketEmoList = buildBucketEmoList(timeBuckets);
+  const sectorGateSeries = buildSectorGateSeries(timeBuckets); // 板块门禁（2026-12-25 用户新增，与回测同口径）
   if (gateOpen && dayPool.size > 0) {
     // 预筛：日K最高涨幅曾 ≥ n%（缺失时保守保留）
     const potential = [];
@@ -715,7 +807,8 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
       const events = [];
       for (const c of potential) {
         const ev = firstHitEventOf(c.pts, hitPct, buyMin, buyMax);
-        if (ev) events.push({ code: c.code, name: c.name, event: ev });
+        // pts 一并携带：板块门禁延后买入时需按「条件打破时点」回查个股 1 分钟分时价（与回测同口径）
+        if (ev) events.push({ code: c.code, name: c.name, event: ev, pts: c.pts });
       }
       // 触发先后排序（同分钟取涨幅更大者），逐个过滤顺延
       events.sort((a, b) => (a.event.minute - b.event.minute) || (b.event.pct - a.event.pct));
@@ -747,6 +840,29 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
             reason: stockCapYi != null ? `总市值${stockCapYi}亿` : '市值数据不足',
           });
           continue;
+        }
+        // ⑤ 板块门禁（2026-12-25 用户新增，2026-12-25 同步线上，与回测同口径）：触发买点那一刻
+        //    「半导体/光通信」涨幅同时 < -1% → 暂不买，等条件打破（任一板块 ≥ -1%）的桶时点再按
+        //    该时点个股 1 分钟分时价买入；条件尚未打破（或买点时段内不会再打破）→ 本轮不出信号，
+        //    下一轮诊断重判（线上每轮独立判定，条件打破后自动按触发先后补发最早的延后事件）
+        const gateAtTrigger = getSectorGateAt(sectorGateSeries, cand.event.minute);
+        if (gateAtTrigger.blocked) {
+          const openMinute = findSectorGateOpenMinute(sectorGateSeries, cand.event.minute, buyMax);
+          if (openMinute == null) continue; // 条件仍未打破 → 本轮不买，下一轮重判
+          const hitPoint = pointAtMinuteOf(cand.pts, openMinute);
+          if (!hitPoint) continue; // 打破时点分时缺失 → 顺延下一只
+          dayEvent = {
+            ...cand,
+            event: { minute: openMinute, px: hitPoint.lastPx, pct: hitPoint.pct },
+            stockCapYi,
+            triggerEmo,
+            sectorGate: {
+              triggerVals: gateAtTrigger.vals,
+              openMinute,
+              openVals: getSectorGateAt(sectorGateSeries, openMinute).vals,
+            },
+          };
+          break;
         }
         dayEvent = { ...cand, stockCapYi, triggerEmo };
         break;
@@ -828,6 +944,7 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
         triggerEmo: dayEvent.triggerEmo,
         buyMin,
         buyMax,
+        sectorGate: dayEvent.sectorGate || null,
       })
       : [],
   };

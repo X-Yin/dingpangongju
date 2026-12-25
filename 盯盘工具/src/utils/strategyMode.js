@@ -15,6 +15,9 @@ export const MODE_EXTREME_WIN = 'hot_money_extreme_win';
 export const MODE_ATTACK_DEFENSE = 'attack_defense';
 export const MODE_WASH_FUSION = 'wash_fusion_extreme_odds';
 export const MODE_ICE_REBOUND = 'ice_rebound';
+// 板块集体高潮5%（2026-12-25 用户新增）：买点由 blockClimaxLive 常驻扫描（5 分钟桶诊断，10:30 后判高潮），
+//   卖点 = 通用卖点 + 盘中大跌强卖 + 低于成本价即卖 + 被套次日竞价低开 09:50 卖出
+export const MODE_BLOCK_CLIMAX = 'block_climax';
 export const MODE_MULTI = 'multi_mode';
 
 export const STRATEGY_MODE_OPTIONS = [
@@ -27,6 +30,7 @@ export const STRATEGY_MODE_OPTIONS = [
   // attack_defense（攻防兼备）已从下拉移除（2026-11-04 用户要求）；常量与诊断逻辑保留，兼容历史缓存值
   { value: MODE_WASH_FUSION, label: '情绪游资-极致赔率' },
   { value: MODE_ICE_REBOUND, label: '冰点反弹' },
+  { value: MODE_BLOCK_CLIMAX, label: '板块集体高潮' },
   { value: MODE_MULTI, label: '多选模式' },
 ];
 
@@ -45,6 +49,7 @@ const normalize = (value) => {
   if (value === MODE_ATTACK_DEFENSE) return MODE_ATTACK_DEFENSE;
   if (value === MODE_WASH_FUSION) return MODE_WASH_FUSION;
   if (value === MODE_ICE_REBOUND) return MODE_ICE_REBOUND;
+  if (value === MODE_BLOCK_CLIMAX) return MODE_BLOCK_CLIMAX;
   return MODE_TECH_ATTACK;
 };
 

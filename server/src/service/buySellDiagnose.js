@@ -4237,6 +4237,131 @@ const checkSingleStockSellPoint = async (code, costPrice = null, opts = {}) => {
   }
 };
 
+// 板块集体高潮5% 卖点诊断（2026-12-25 用户新增）：
+//   ① 通用卖点（与冰点反弹同口径）：通用 7 条件 + 盘中大跌 -7% 强卖（无条件生效）+ 成本线止损
+//      costLinePct=0（低于成本价即卖，不等 -2%）+ 禁用竞价低开自救（9:30 开盘低于成本线直接卖）；
+//   ②【本策略新增】买入当日被套住（买入日收盘价 < 买入价）且次日竞价低开（次日开盘价 < 买入日收盘价）
+//      → 次日 09:30 – 09:50 一律持有（该时段不参与其它卖点，其余条件标注「已豁免」），到 09:50 卖出。
+//   buyDate 为买入日期（YYYY-MM-DD）；买入当日不适用 9:50 规则（买入当日卖点诊断本就不生效）。
+const checkBlockClimaxSellPointDetailed = async (code, costPrice = null, buyDate = null) => {
+  const round2v = (v) => (v == null || !Number.isFinite(Number(v)) ? null : parseFloat(Number(v).toFixed(2)));
+  try {
+    // 基础卖点：通用 7 条件 + 盘中大跌 -7% 强卖（无条件生效）+ costLinePct=0 + 禁用竞价低开自救
+    const base = await checkSingleStockSellPoint(code, costPrice, {
+      costLinePct: 0,
+      disableCostLineSelfRescue: true,
+      alwaysCrashSell: true,
+    });
+
+    // 9:50 被套低开卖出判定（需要买入日期、买入日收盘价、当日竞价开盘价）
+    const todayStr = dayjs().format('YYYY-MM-DD');
+    const todayNum = dayjs().format('YYYYMMDD');
+    const buyDateNum = buyDate ? parseInt(String(buyDate).replace(/-/g, ''), 10) : null;
+    const hasValidBuyDate = buyDateNum != null && Number.isFinite(buyDateNum) && buyDateNum < Number(todayNum);
+    const nowMinute = dayjs().hour() * 100 + dayjs().minute();
+
+    let buyDayClose = null;
+    if (hasValidBuyDate) {
+      try {
+        const klineData = await getSingleStockData(code, 60);
+        const row = (klineData || []).find((k) => Number(k.trade_date) === buyDateNum);
+        const closePx = row ? parseFloat(row.close_px) : null;
+        if (closePx > 0) buyDayClose = round2v(closePx);
+      } catch (e) { /* K线缺失按无法判定处理 */ }
+    }
+    let todayOpen = null;
+    try {
+      const dateNum = parseInt(todayNum, 10);
+      const tline = await getSingleStockTlineDataByDate(code, dateNum);
+      const points = (tline?.line || [])
+        .filter((p) => p && p.minute != null && p.last_px != null && Number(p.last_px) > 0)
+        .map((p) => ({ minute: Number(p.minute), lastPx: Number(p.last_px) }))
+        .sort((a, b) => a.minute - b.minute);
+      if (points.length > 0) todayOpen = round2v(points[0].lastPx);
+    } catch (e) { /* 分时缺失按无法判定处理 */ }
+
+    const trapped = buyDayClose != null && Number(costPrice) > 0 && buyDayClose < Number(costPrice);
+    const gapDown = trapped && todayOpen != null && buyDayClose != null && todayOpen < buyDayClose;
+    const sell950Active = hasValidBuyDate && gapDown;
+    // 09:50（含）之后触发卖出；09:30 – 09:50 之间为持有观察期
+    const sell950Triggered = sell950Active && nowMinute >= 950;
+
+    const cond950 = {
+      name: '买入当日被套 + 次日竞价低开 → 09:50 卖出',
+      satisfied: sell950Triggered,
+      pending: sell950Active && !sell950Triggered,
+      pendingMinutes: 0,
+      detail: !hasValidBuyDate
+        ? '买入当日 / 买入日期缺失，9:50 规则不适用（买入当日卖点诊断不生效）'
+        : buyDayClose == null
+          ? '买入日收盘价数据缺失，无法判定被套'
+          : todayOpen == null
+            ? '当日竞价开盘价数据缺失，无法判定低开'
+            : !trapped
+              ? `买入日 ${buyDate} 收盘价 ${buyDayClose.toFixed(2)} ≥ 买入价 ${Number(costPrice).toFixed(2)}（未被套），9:50 规则不触发`
+              : !gapDown
+                ? `买入日收盘价 ${buyDayClose.toFixed(2)}，当日竞价开盘 ${todayOpen.toFixed(2)}（未低开），9:50 规则不触发`
+                : sell950Triggered
+                  ? `买入日收盘价 ${buyDayClose.toFixed(2)} < 买入价 ${Number(costPrice).toFixed(2)}（被套）且当日竞价低开（开盘 ${todayOpen.toFixed(2)} < 买入日收盘价），已到 09:50，卖出`
+                  : `买入日被套且当日竞价低开（开盘 ${todayOpen.toFixed(2)} < 买入日收盘价 ${buyDayClose.toFixed(2)}），09:30 – 09:50 持有（不参与其它卖点），到 09:50 卖出`,
+      subConditions: [
+        { label: '买入日收盘价', value: buyDayClose != null ? buyDayClose.toFixed(2) : '--' },
+        { label: '买入价', value: Number(costPrice) > 0 ? Number(costPrice).toFixed(2) : '--' },
+        { label: '当日竞价开盘', value: todayOpen != null ? todayOpen.toFixed(2) : '--' },
+        { label: '判断规则', value: '买入日被套 且 次日竞价低开 → 09:50 卖出（09:30-09:50 持有）' },
+      ],
+    };
+
+    let conditions = Array.isArray(base.conditions) ? [...base.conditions] : [];
+    if (sell950Active) {
+      // 09:30 – 09:50 持有期：其余卖点条件全部豁免（该时段不参与其它卖点）；09:50 起恢复正常判定
+      if (!sell950Triggered) {
+        conditions = conditions.map((c) => ({
+          ...c,
+          satisfied: false,
+          exempted: true,
+          detail: `${c.detail}（被套 + 竞价低开 → 09:30 – 09:50 持有观察，本时段不参与其它卖点）`,
+        }));
+      }
+      conditions.push(cond950);
+    } else {
+      // 未命中被套低开情形：9:50 规则作为「未触发」条件展示（口径可见）
+      conditions.push({
+        ...cond950,
+        satisfied: false,
+        pending: false,
+        exempted: !hasValidBuyDate,
+      });
+    }
+
+    const hit = conditions.filter((c) => c.satisfied);
+    const isSell = hit.length > 0;
+    return {
+      ...base,
+      isSell,
+      reasons: isSell ? hit.map((c) => c.detail) : ['当前未达到板块集体高潮卖点，可以继续持有'],
+      conditions,
+      conclusion: isSell
+        ? `共触发 ${hit.length} 个卖出条件（${hit.map((c) => c.name).join('、')}），建议卖出`
+        : sell950Active
+          ? '买入当日被套且次日竞价低开：09:30 – 09:50 持有观察，到 09:50 卖出'
+          : '板块集体高潮卖点条件均未触发，当前可继续持有',
+      sellStrategy: 'block_climax',
+    };
+  } catch (error) {
+    console.error('板块集体高潮卖点诊断失败:', error);
+    return {
+      success: false,
+      isSell: false,
+      reasons: ['诊断失败'],
+      stockName: code,
+      conditions: [],
+      conclusion: '诊断失败',
+      sellStrategy: 'block_climax',
+    };
+  }
+};
+
 module.exports = {
   isEmotionFreezing,
   checkBuyPoint,
@@ -4252,5 +4377,6 @@ module.exports = {
   getBuySellSelectableStocks,
   checkSingleStockSellPoint,
   checkGuerrillaSellPointDetailed,
+  checkBlockClimaxSellPointDetailed,
   checkEmoQuickOutDay,
 };

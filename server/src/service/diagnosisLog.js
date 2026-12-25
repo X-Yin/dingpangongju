@@ -210,9 +210,37 @@ const logIceRebound = (payload = {}) => {
   });
 };
 
+// 板块集体高潮5% 卡片推送日志（2026-12-25 用户新增：买点卡片推送统一落盘，便于排查推送时间线）
+//   payload: { date, source, stocks, checks, climaxBlocks, poolSize, mock, error, note }
+//   stocks 元素携带触发明细（minute/price/change/blockName），与卡片展示字段同口径
+const logBlockClimax = (payload = {}) => {
+  const stocks = Array.isArray(payload.stocks) ? payload.stocks : [];
+  writeLine('block_climax_live', {
+    date: payload.date || null,
+    mode: 'block_climax',
+    source: payload.source || 'block_climax_live',
+    hit: stocks.length > 0,
+    stockCount: stocks.length,
+    stocks: stocks.map((s) => ({
+      code: s && s.code,
+      name: s && (s.stockName || s.name),
+      blockName: s && s.blockName != null ? s.blockName : null,
+      triggerMinute: s && (s.minute != null ? s.minute : (s.event && s.event.minute != null ? fmtMinuteNum(s.event.minute) : null)),
+      triggerPrice: s && (s.price != null ? s.price : (s.event && s.event.px != null ? s.event.px : null)),
+      triggerChange: s && (s.change != null ? s.change : (s.event && s.event.pct != null ? s.event.pct : null)),
+    })),
+    checks: summarizeChecks(payload.checks),
+    climaxBlocks: Array.isArray(payload.climaxBlocks) ? payload.climaxBlocks : null,
+    poolSize: payload.poolSize != null ? payload.poolSize : null,
+    mock: payload.mock === true,
+    error: clip(payload.error, 500),
+    note: clip(payload.note, 500),
+  });
+};
+
 // HHMM 数字 → 'HH:MM' 文案（日志里触发分钟统一用文案，便于直接阅读）
 const fmtMinuteNum = (m) => (m != null && Number.isFinite(Number(m))
   ? `${String(Math.floor(Number(m) / 100)).padStart(2, '0')}:${String(Number(m) % 100).padStart(2, '0')}`
   : null);
 
-module.exports = { logBuy, logSell, logWashFusion, logIceRebound, LOG_DIR, KEEP_DAYS };
+module.exports = { logBuy, logSell, logWashFusion, logIceRebound, logBlockClimax, LOG_DIR, KEEP_DAYS };

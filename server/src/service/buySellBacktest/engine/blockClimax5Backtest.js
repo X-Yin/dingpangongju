@@ -23,7 +23,7 @@ const { generalSellPositions } = require('./sellHooks/generalSell');
 const { passWatchlistGate } = require('./pickHelpers');
 const { EXCLUDED_CODES } = require('../constants');
 const { attachBuyDayReturn, calcDrawdownStats, sortTradesByBuyTime } = require('../utils/tradeStats');
-const { round2 } = require('./extremeWinScores');
+const { round2, loadTlinePoints } = require('./extremeWinScores');
 const { evaluateBlockClimax } = require('../../block');
 const blockCodeList = require('../../../constant/block_code').default || [];
 
@@ -48,6 +48,21 @@ const readKeyBlockNames = () => {
   } catch (e) {
     return [];
   }
+};
+
+// 重点板块索引（回测 / 线上信号共用）：defs + 成分股全集 + 个股 → 所属板块名映射
+const buildKeyBlockIndex = () => {
+  const defs = buildKeyBlockDefs();
+  const keyBlockCodes = [];
+  const codeBlockNames = new Map(); // code -> [板块名]
+  for (const def of defs) {
+    for (const code of def.codes) {
+      if (EXCLUDED_CODES.has(code)) continue;
+      if (!codeBlockNames.has(code)) { codeBlockNames.set(code, []); keyBlockCodes.push(code); }
+      codeBlockNames.get(code).push(def.name);
+    }
+  }
+  return { defs, keyBlockCodes, codeBlockNames };
 };
 
 // 重点板块 → 成分股（constant/block_code.js，与 /block 板块数据同源；保持 key_blocks.json 的板块顺序）
@@ -176,18 +191,9 @@ const runBlockClimax5Backtest = async (startDate, endDate, strategyId, onProgres
   if (!strategy || strategy.blockClimax5Mode !== true) {
     return { success: false, message: `未知「板块集体高潮5%」策略: ${strategyId}` };
   }
-  const defs = buildKeyBlockDefs();
+  const { defs, keyBlockCodes, codeBlockNames } = buildKeyBlockIndex();
   if (defs.length === 0) {
     return { success: false, message: '重点板块清单为空（data/key_blocks.json）或板块成分股缺失，无法回测' };
-  }
-  const keyBlockCodes = [];
-  const codeBlockNames = new Map(); // code -> [板块名]
-  for (const def of defs) {
-    for (const code of def.codes) {
-      if (EXCLUDED_CODES.has(code)) continue;
-      if (!codeBlockNames.has(code)) { codeBlockNames.set(code, []); keyBlockCodes.push(code); }
-      codeBlockNames.get(code).push(def.name);
-    }
   }
 
   const allDates = getTrainingCampDates();
@@ -464,4 +470,175 @@ const runBlockClimax5Backtest = async (startDate, endDate, strategyId, onProgres
   };
 };
 
-module.exports = { runBlockClimax5Backtest };
+// 线上实时分时加载（2026-12-25 用户要求）：与回测 loadDaySeries 的 pts 转换口径一致，差异仅在
+// strict=true 时走 loadTlinePoints { strict: true } —— 线上无缓存实时拉，保证高潮判定/选股用最新 1 分钟分时
+const loadDaySeriesStrict = async (codes, dateNum) => {
+  const map = new Map(); // code -> [{ minute, px, pct }]
+  await batchParallel(codes, async (code) => {
+    try {
+      const t = await loadTlinePoints(code, dateNum, { strict: true });
+      const preclose = t?.preclose;
+      if (!(preclose > 0) || !Array.isArray(t?.points) || t.points.length === 0) return;
+      const points = t.points
+        .filter((p) => p && p.minute != null && p.lastPx > 0)
+        .map((p) => {
+          const px = parseFloat(p.lastPx);
+          const minute = parseInt(p.minute, 10);
+          return { minute, px, pct: ((px - preclose) / preclose) * 100 };
+        })
+        .filter((p) => Number.isFinite(p.minute) && p.px > 0)
+        .sort((a, b) => a.minute - b.minute);
+      if (points.length > 0) map.set(code, points);
+    } catch (e) { /* 分时缺失按无行情处理 */ }
+  }, 10);
+  return map;
+};
+
+// ============================================================
+// 线上实时买点信号（2026-12-25 用户要求：把回测当日买点事件判定搬到线上实时诊断）
+// 逻辑与 runBlockClimax5Backtest 当日买入部分完全同口径：
+//   重点板块（data/key_blocks.json，与盯盘页「重点板块」同一份清单）→ 当前分钟按 1 分钟分时
+//   现算成分股涨幅与板块平均涨幅 → evaluateBlockClimax 判定高潮（与盯盘页完全一致）
+//   → 命中高潮的重点板块成分 ∩ 当日回放桶（自选股口径 + 自选股时点门禁）中当下涨幅 [5%, 8%]
+//   的涨幅最大个股（涨停买不进顺延下一档涨幅；excludeCodes 中的候选顺延）→ dayEvent。
+// 返回 climaxBlocks（当前高潮板块明细）与 candidates（5%–8% 区间候选，高潮与否均展示、标 inClimax），
+// 与冰点反弹「候选列表与门禁解耦」同思路。minute（HHMM）缺省时取最后一个回放桶。
+// 无并发保护（调用方负责）；不做任何通知/推送，仅返回判定结果。
+// ============================================================
+const getBlockClimax5BuySignal = async ({ dateStr, minute = null, excludeCodes = [], strict = true } = {}) => {
+  const strategy = STRATEGIES['block_climax_5'];
+  if (!strategy || strategy.blockClimax5Mode !== true) {
+    return { success: false, message: '未知「板块集体高潮5%」策略' };
+  }
+  const { defs, keyBlockCodes, codeBlockNames } = buildKeyBlockIndex();
+  if (defs.length === 0) {
+    return { success: false, message: '重点板块清单为空（data/key_blocks.json）或板块成分股缺失' };
+  }
+  const excludeSet = new Set((Array.isArray(excludeCodes) ? excludeCodes : []).map((c) => String(c)));
+  const dateNum = parseInt(String(dateStr), 10);
+
+  let campData;
+  try {
+    campData = await loadTrainingCampData(String(dateStr), { allowMissingFund: true });
+  } catch (e) {
+    return { success: false, message: e.message || '加载当日回放数据失败' };
+  }
+  if (!campData || campData.success === false) {
+    return { success: false, message: (campData && campData.message) || '无当日回放数据' };
+  }
+  const timeBuckets = campData.timeBuckets || [];
+  if (timeBuckets.length === 0) return { success: false, message: '无时间桶数据' };
+
+  // 当日可交易的重点板块成分股（须在当日回放桶内：均线/抗分歧等通用卖点依赖回放数据；
+  // 且通过自选股时点门禁，避免后加自选股污染判定）——与回测 dayPool 完全同口径
+  const dayPool = new Map(); // code -> { name, lastPct }
+  for (const bucket of timeBuckets) {
+    const bMinute = Number(bucket.minute);
+    for (const sc of bucket.stockChanges || []) {
+      if (!sc || !sc.code || EXCLUDED_CODES.has(sc.code)) continue;
+      if (!codeBlockNames.has(sc.code)) continue;
+      if (!passWatchlistGate(sc.code, dateStr, bMinute)) continue;
+      if (!dayPool.has(sc.code)) dayPool.set(sc.code, { name: sc.name || sc.code, lastPct: null });
+      if (sc.changePct != null) dayPool.get(sc.code).lastPct = Number(sc.changePct);
+    }
+  }
+
+  // 判定桶：传入 minute（HHMM）时取「最后一个 ≤ minute 的回放桶」（已收盘桶，与 5 分钟桶诊断口径一致）；
+  // 否则取最后一个桶
+  const closedBuckets = timeBuckets
+    .filter((b) => Number.isFinite(Number(b.minute)) && (minute == null || Number(b.minute) <= Number(minute)))
+    .sort((a, b) => Number(a.minute) - Number(b.minute));
+  const evalBucket = closedBuckets[closedBuckets.length - 1] || null;
+  const evalMinute = evalBucket ? Number(evalBucket.minute) : null;
+  const inBuyWindow = evalMinute != null && evalMinute >= BUY_TIME_MIN_MINUTE && evalMinute <= BUY_TIME_MAX_MINUTE;
+
+  // 当前时点各重点板块高潮判定（strict=true 实时拉 1 分钟分时，板块平均涨幅按分时现算）
+  let climaxBlocks = [];
+  try {
+    const series = strict === false
+      ? await loadDaySeries(keyBlockCodes, dateNum)
+      : await loadDaySeriesStrict(keyBlockCodes, dateNum);
+    if (evalMinute != null) climaxBlocks = evaluateDayClimaxAt(defs, series, evalMinute);
+  } catch (e) {
+    return { success: false, message: `重点板块分时加载失败：${e.message}` };
+  }
+
+  const bucketStockMap = new Map();
+  if (evalBucket) {
+    for (const sc of evalBucket.stockChanges || []) {
+      if (sc && sc.code) bucketStockMap.set(sc.code, sc);
+    }
+  }
+
+  // 展示候选（与高潮解耦）：重点板块成分股中当下涨幅落在 [5%, 8%] 的全部个股，
+  // 标记所属板块是否处于高潮（inClimax）；高潮命中与否均展示，前端可一直看到区间候选
+  const climaxNames = new Set(climaxBlocks.map((b) => b.blockName));
+  const bandCandidates = [];
+  for (const [code, info] of dayPool) {
+    const names = codeBlockNames.get(code) || [];
+    const sc = bucketStockMap.get(code);
+    if (!sc || sc.changePct == null || sc.lastPx == null) continue;
+    const pct = Number(sc.changePct);
+    if (!Number.isFinite(pct) || pct < PICK_BAND_MIN_PCT || pct > PICK_BAND_MAX_PCT) continue;
+    bandCandidates.push({
+      code,
+      name: info.name,
+      pct,
+      px: Number(sc.lastPx),
+      blockName: names.find((n) => climaxNames.has(n)) || names[0] || '',
+      inClimax: names.some((n) => climaxNames.has(n)),
+    });
+  }
+  bandCandidates.sort((a, b) => b.pct - a.pct);
+
+  // 买点事件：高潮重点板块成分股中当下涨幅 [5%, 8%] 涨幅最大且未涨停者（excludeCodes 顺延）
+  let dayEvent = null;
+  const skippedLimitUp = [];
+  if (inBuyWindow && climaxBlocks.length > 0) {
+    const buyCandidates = bandCandidates.filter((c) => c.inClimax && !excludeSet.has(String(c.code)));
+    for (const cand of buyCandidates) {
+      if (isLimitUpAtBuy(cand.code, cand.pct)) { skippedLimitUp.push(cand); continue; }
+      dayEvent = { ...cand, event: { minute: evalMinute, px: cand.px, pct: cand.pct } };
+      break;
+    }
+  }
+
+  const candidates = bandCandidates.map((c) => ({
+    code: c.code,
+    name: c.name,
+    pct: round2(c.pct),
+    blockName: c.blockName,
+    inClimax: c.inClimax,
+    isBuy: dayEvent != null && dayEvent.code === c.code,
+    ...(excludeSet.has(String(c.code)) ? { skipReason: '当日已推送过，跳过顺延' } : {}),
+  }));
+
+  return {
+    success: true,
+    dateStr: String(dateStr),
+    minute: evalMinute,
+    inBuyWindow,
+    climaxBlocks,
+    poolSize: dayPool.size,
+    dayEvent: dayEvent
+      ? {
+        code: dayEvent.code,
+        name: dayEvent.name,
+        blockName: dayEvent.blockName,
+        event: dayEvent.event,
+      }
+      : null,
+    candidates,
+    skippedLimitUp,
+    checks: dayEvent
+      ? buildBuyChecks({
+        climaxBlocks,
+        pick: { ...dayEvent, buyMinuteText: fmtMinute(evalMinute) },
+        bandCandidates,
+        skippedLimitUp,
+      })
+      : [],
+  };
+};
+
+module.exports = { runBlockClimax5Backtest, getBlockClimax5BuySignal };

@@ -12,7 +12,7 @@ import axios from 'axios';
 const WS_URL = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws`;
 const RECONNECT_BASE_MS = 2000;
 const RECONNECT_MAX_MS = 30000;
-const PUSH_TYPES = ['buy_point', 'sell_point', 'buy_point_blocked', 'fund_gate', 'ice_delay_wait', 'wash_fusion_candidates', 'wash_fusion_buy', 'ice_rebound_candidates', 'ice_rebound_buy', 'strategy_signal', 'emotion_resonance', 'buy_point_preheat', 'monitor_snapshot', 'market_surge_alert', 'block_climax', 'block_pre_climax', 'zhusheng_ai_result', 'zhusheng_ai_error'];
+const PUSH_TYPES = ['buy_point', 'sell_point', 'buy_point_blocked', 'fund_gate', 'ice_delay_wait', 'wash_fusion_candidates', 'wash_fusion_buy', 'ice_rebound_candidates', 'ice_rebound_buy', 'block_climax_candidates', 'block_climax_buy', 'strategy_signal', 'emotion_resonance', 'buy_point_preheat', 'monitor_snapshot', 'market_surge_alert', 'block_climax', 'block_pre_climax', 'zhusheng_ai_result', 'zhusheng_ai_error'];
 
 let socket = null;
 let reconnectTimer = null;
@@ -268,6 +268,17 @@ export const subscribeWashFusionBuyPush = (handler) => subscribePush('wash_fusio
 //     前端由 GlobalDiagnosisAlert 用统一买点诊断卡片展示，飞书由后端发送
 export const subscribeIceReboundCandidatesPush = (handler) => subscribePush('ice_rebound_candidates', handler);
 export const subscribeIceReboundBuyPush = (handler) => subscribePush('ice_rebound_buy', handler);
+
+// 板块集体高潮5%（2026-12-25 用户新增）：
+//   候选快照 { type:'block_climax_candidates', open, ts, data:{ date, updatedAt, minute, inBuyWindow, pushing,
+//     climaxBlocks:[{ blockName, avgChange, stockCount, over8Count, over5Count, over11Count }],
+//     poolSize, dayEvent, candidates:[{ code, name, pct, blockName, inClimax, isBuy, skipReason? }], checks, notified, fallback } }
+//     前端 5s 轮询 /block_climax_snapshot + 本推送刷新（开盘实战页候选卡片 + 买点诊断卡共用）
+//   买点触发 { type:'block_climax_buy', open:true, ts, data:{ date, source, sourceLabel,
+//     stocks:[{ code, name, blockName, event:{minute,px,pct}, ... }], climaxBlocks, checks, rules } }
+//     前端由 GlobalDiagnosisAlert 用统一买点诊断卡片展示，飞书由后端发送
+export const subscribeBlockClimaxCandidatesPush = (handler) => subscribePush('block_climax_candidates', handler);
+export const subscribeBlockClimaxBuyPush = (handler) => subscribePush('block_climax_buy', handler);
 
 // 策略中心命中推送（2026-11-06 用户新增）：后端策略轮询新命中时广播
 //   { type:'strategy_signal', ts, open:true, data:{ signals:[{ id, time, read, strategyId, title, description, severity, isBullish }] } }

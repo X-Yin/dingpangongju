@@ -21,6 +21,9 @@ const MODE_ICE_REBOUND = 'ice_rebound';
 //   通用买点诊断（下午截止 13:30，非快进快出类）+ 3 日涨幅榜唯一候选选股（不含快进快出「涨幅接近按抗分歧优先」），
 //   卖点 = 通用 7 条件 + 盘中大跌强卖，不含快进快出次日 10:00 强卖
 const MODE_HIGHEST_3D_GAIN = 'highest_3d_gain';
+// 板块集体高潮5%（2026-12-25 用户新增）：买点由 blockClimaxLive 常驻扫描（5 分钟桶诊断），
+//   卖点 = 通用卖点 + 盘中大跌强卖 + 低于成本价即卖 + 被套次日竞价低开 09:50 卖出（5 分钟时间桶）
+const MODE_BLOCK_CLIMAX = 'block_climax';
 const statePath = path.resolve(__dirname, '../data/strategy_mode.json');
 
 const MODE_MULTI = 'multi_mode'; // 前端「多选模式」下拉显示标记（非真实模式，仅本地展示用）
@@ -31,6 +34,7 @@ const normalize = (value) => {
   if (value === MODE_WASH_FUSION) return MODE_WASH_FUSION;
   if (value === MODE_ICE_REBOUND) return MODE_ICE_REBOUND;
   if (value === MODE_HIGHEST_3D_GAIN) return MODE_HIGHEST_3D_GAIN;
+  if (value === MODE_BLOCK_CLIMAX) return MODE_BLOCK_CLIMAX;
   return MODE_TECH_ATTACK;
 };
 
@@ -111,6 +115,7 @@ module.exports = {
   MODE_WASH_FUSION,
   MODE_ICE_REBOUND,
   MODE_HIGHEST_3D_GAIN,
+  MODE_BLOCK_CLIMAX,
   MODE_MULTI,
   getMode,
   getModes,

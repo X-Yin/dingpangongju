@@ -95,7 +95,7 @@ const POSITION_CYCLE_OPTIONS = ['pro', 'reverse'];
 //   first_board_wash     首板起爆（首板洗盘-起爆拉升五条卖点，1min 时间桶）
 //   second_board_wash    二板起爆（放量洗盘-二板起爆七条卖点，1min 时间桶）
 //   未设置时按当前全局策略模式回退（保持旧行为）
-const POSITION_SELL_STRATEGY_OPTIONS = ['tech_attack', 'extreme_win_pro', 'extreme_win_reverse', 'first_board_wash', 'second_board_wash', 'ice_rebound', 'highest_3d_gain', 'guerrilla'];
+const POSITION_SELL_STRATEGY_OPTIONS = ['tech_attack', 'extreme_win_pro', 'extreme_win_reverse', 'first_board_wash', 'second_board_wash', 'ice_rebound', 'highest_3d_gain', 'guerrilla', 'block_climax'];
 
 // 读取资金流向全部数据
 const readFundFlowData = () => readJsonFile(stock_position_fund_flow_path, {});
