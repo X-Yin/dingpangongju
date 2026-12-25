@@ -30,6 +30,7 @@ const { getKaiPanXiaCuoData } = require('./service/kaipanxiacuo');
 const { getAmountHistory, getAmountDayHistory, updateAmountDayHistory, fetchMarketTotalAmountYi } = require('./service/amount');
 const { getAllEmotionData, getAllIndexKlineData, updateCurrentEmotionData, updateCurrentTechIndexData, getAllTechIndexData, getTechEmotionIntraday, getLatestTechEmotion, forceRecordTechEmotionIntraday, markTechIndexIce, getTechEmotionIntraday5Day } = require('./service/emotion');
 const { getMainProblem, writeMainProblem, updateMainProblemSeq, delMainProblem, updatePersonalSugg } = require('./service/mainProblem');
+const { getMoneyEffectData, refreshMoneyEffect } = require('./service/moneyEffect');
 const { getOpRecord, updateOpRecord } = require('./service/opRecord');
 const { updateMainLine, getMainLine } = require('./service/marketMainLine');
 const { getTimelineData, updateTimelineEvent, deleteTimelineEvent } = require('./service/timeline');
@@ -1023,6 +1024,19 @@ app.get('/emotion_data', async (req, res) => {
     indexKlineData,
     techIndexData
   });
+});
+
+// 赚钱效应：每日重点板块涨幅前三（成分股 >= 3）板块成分股次日上涨占比（%）
+// 存量结果落盘 data/money_effect.json 永不重算，此处只增量补齐缺失日期后返回
+app.get('/money_effect', async (req, res) => {
+  try {
+    const summary = await refreshMoneyEffect();
+    const data = getMoneyEffectData();
+    res.json({ data, summary });
+  } catch (error) {
+    console.error('获取赚钱效应数据失败:', error);
+    res.status(500).json({ message: error.message || '获取赚钱效应数据失败' });
+  }
 });
 
 // 更新当日最新的情绪数据
@@ -2629,6 +2643,16 @@ app.post('/debug/mock_block_climax', (req, res) => {
   } catch (error) {
     console.error('MOCK 板块高潮失败:', error);
     res.json({ success: false, error: error.message || 'MOCK 板块高潮失败' });
+  }
+});
+
+// 板块预高潮 MOCK：广播一条预高潮提示（type:'block_pre_climax'），不改动判定状态
+app.post('/debug/mock_block_pre_climax', (req, res) => {
+  try {
+    res.json(blockClimax.mockPreClimax());
+  } catch (error) {
+    console.error('MOCK 板块预高潮失败:', error);
+    res.json({ success: false, error: error.message || 'MOCK 板块预高潮失败' });
   }
 });
 

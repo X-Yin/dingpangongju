@@ -1,5 +1,38 @@
 [
   {
+    "id": "1798164640893_b4xu1k",
+    "type": "delete",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "date": "2026-12-25",
+    "time": "10:10:40",
+    "detail": "删除持仓：中科飞测（sh688361）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-25T02:10:40.893Z"
+  },
+  {
+    "id": "1798162454860_0f0oua",
+    "type": "delete",
+    "code": "sh688322",
+    "name": "奥比中光-W",
+    "date": "2026-12-25",
+    "time": "09:34:14",
+    "detail": "删除持仓：奥比中光-W（sh688322）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-25T01:34:14.860Z"
+  },
+  {
+    "id": "1798162444941_nwe3wq",
+    "type": "delete",
+    "code": "sh688702",
+    "name": "盛科通信",
+    "date": "2026-12-25",
+    "time": "09:34:04",
+    "detail": "删除持仓：盛科通信（sh688702）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-25T01:34:04.941Z"
+  },
+  {
     "id": "1798100803012_98bu4h",
     "type": "buy",
     "code": "sh688629",

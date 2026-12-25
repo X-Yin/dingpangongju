@@ -1,23 +1,16 @@
 {
   "strategyId": "highest_3d_gain_emoquick",
   "strategyName": "3日涨幅最大&三日情绪-30快进快出",
-  "computedAt": "2026-12-24 16:27:36",
+  "computedAt": "2026-12-25 10:14:41",
   "reason": "持仓变动重跑（持仓管理增删股票）",
   "range": {
-    "startDate": "20260924",
-    "endDate": "20261224"
+    "startDate": "20260928",
+    "endDate": "20261225"
   },
-  "tradeCount": 16,
-  "threshold": 20,
-  "consecutiveBelow": 1,
+  "tradeCount": 17,
+  "threshold": 30,
+  "consecutiveBelow": 2,
   "lastReturns": [
-    {
-      "code": "sh688120",
-      "name": "华海清科",
-      "sellDate": "20261106",
-      "sellTime": "09:30",
-      "returnRate": -0.28
-    },
     {
       "code": "sz300570",
       "name": "太辰光",
@@ -80,6 +73,13 @@
       "sellDate": "20261217",
       "sellTime": "11:10",
       "returnRate": -2.05
+    },
+    {
+      "code": "sh688702",
+      "name": "盛科通信",
+      "sellDate": "20261225",
+      "sellTime": "10:00",
+      "returnRate": -0.1
     }
   ]
 }

@@ -11,6 +11,10 @@ const PINNED_INDEX = new Map(PINNED_BLOCKS.map((n, i) => [normalizeBlockName(n),
 
 const isPinnedBlock = (name) => PINNED_INDEX.has(normalizeBlockName(name));
 
+// 板块特殊标记：全面高潮优先，其次预高潮（两者都走独立定制样式，不跟随主题色）
+const isHighlightedBlock = (item) => !!(item?.climax || item?.preClimax);
+const highlightClass = (item) => (item?.climax ? ' is-climax' : (item?.preClimax ? ' is-pre-climax' : ''));
+
 const BlockRankingCards = ({ topAndBottomBlockData, onBlockClick, renderBlockStockList, themeColor, vertical = false, fillContainer = false, onRefresh, refreshing = false, onEmotionCycle, emotionLoading = false, emotionLoadingSeconds = 0, expandable = false }) => {
     // 展开/折叠（仅 expandable 时可用）：默认折叠，保持原涨幅/跌幅前十两卡片布局
     const [expanded, setExpanded] = useState(false);
@@ -40,19 +44,19 @@ const BlockRankingCards = ({ topAndBottomBlockData, onBlockClick, renderBlockSto
             mouseLeaveDelay={0.1}
         >
             <div
-                className={`unified-list-item${item.climax ? ' is-climax' : ''}`}
+                className={`unified-list-item${highlightClass(item)}`}
                 onClick={() => onBlockClick(item.blockName)}
-                style={item.climax ? undefined : borderStyle(themeColor)}
+                style={isHighlightedBlock(item) ? undefined : borderStyle(themeColor)}
             >
                 <div className="item-name">
-                    <span style={item.climax ? { userSelect: 'none', fontSize: '12px' } : { userSelect: 'none', fontSize: '12px', ...titleStyle(themeColor) }}>{item.blockName}</span>
+                    <span style={isHighlightedBlock(item) ? { userSelect: 'none', fontSize: '12px' } : { userSelect: 'none', fontSize: '12px', ...titleStyle(themeColor) }}>{item.blockName}</span>
                     {item.rankChange !== 0 && (
                         <span className={`item-rank-change ${item.rankChange > 0 ? 'up' : 'down'}`}>
                             {item.rankChange > 0 ? '↑' : '↓'}{Math.abs(item.rankChange)}
                         </span>
                     )}
                 </div>
-                <span className={`item-value ${item.avgChange > 0 ? 'up' : 'down'}`} style={item.climax ? { userSelect: 'none' } : { userSelect: 'none', ...numberStyle(themeColor) }}>
+                <span className={`item-value ${item.avgChange > 0 ? 'up' : 'down'}`} style={isHighlightedBlock(item) ? { userSelect: 'none' } : { userSelect: 'none', ...numberStyle(themeColor) }}>
                     {item.avgChange > 0 ? '+' : ''}{item.avgChange}%
                 </span>
             </div>
@@ -151,19 +155,19 @@ const BlockRankingCards = ({ topAndBottomBlockData, onBlockClick, renderBlockSto
                                     mouseLeaveDelay={0.1}
                                 >
                                     <div
-                                        className={`unified-list-item${item.climax ? ' is-climax' : ''}`}
+                                        className={`unified-list-item${highlightClass(item)}`}
                                         onClick={() => onBlockClick(item.blockName)}
-                                        style={item.climax ? undefined : borderStyle(themeColor)}
+                                        style={isHighlightedBlock(item) ? undefined : borderStyle(themeColor)}
                                     >
                                         <div className="item-name">
-                                            <span style={item.climax ? { fontSize: '12px' } : { fontSize: '12px', ...titleStyle(themeColor) }}>{item.blockName}</span>
+                                            <span style={isHighlightedBlock(item) ? { fontSize: '12px' } : { fontSize: '12px', ...titleStyle(themeColor) }}>{item.blockName}</span>
                                             {item.rankChange !== 0 && (
                                                 <span className={`item-rank-change ${item.rankChange > 0 ? 'up' : 'down'}`}>
                                                     {item.rankChange > 0 ? '↑' : '↓'}{Math.abs(item.rankChange)}
                                                 </span>
                                             )}
                                         </div>
-                                        <span className={`item-value ${item.avgChange > 0 ? 'up' : 'down'}`} style={item.climax ? undefined : numberStyle(themeColor)}>
+                                        <span className={`item-value ${item.avgChange > 0 ? 'up' : 'down'}`} style={isHighlightedBlock(item) ? undefined : numberStyle(themeColor)}>
                                             {item.avgChange > 0 ? '+' : ''}{item.avgChange}%
                                         </span>
                                     </div>
@@ -218,19 +222,19 @@ const BlockRankingCards = ({ topAndBottomBlockData, onBlockClick, renderBlockSto
                                     mouseLeaveDelay={0.1}
                                 >
                                     <div
-                                        className={`unified-list-item${item.climax ? ' is-climax' : ''}`}
+                                        className={`unified-list-item${highlightClass(item)}`}
                                         onClick={() => onBlockClick(item.blockName)}
-                                        style={item.climax ? undefined : borderStyle(themeColor)}
+                                        style={isHighlightedBlock(item) ? undefined : borderStyle(themeColor)}
                                     >
                                         <div className="item-name">
-                                            <span style={item.climax ? { userSelect: 'none', fontSize: '12px' } : { userSelect: 'none', fontSize: '12px', ...titleStyle(themeColor) }}>{item.blockName}</span>
+                                            <span style={isHighlightedBlock(item) ? { userSelect: 'none', fontSize: '12px' } : { userSelect: 'none', fontSize: '12px', ...titleStyle(themeColor) }}>{item.blockName}</span>
                                             {item.rankChange !== 0 && (
                                                 <span className={`item-rank-change ${item.rankChange > 0 ? 'up' : 'down'}`}>
                                                     {item.rankChange > 0 ? '↑' : '↓'}{Math.abs(item.rankChange)}
                                                 </span>
                                             )}
                                         </div>
-                                        <span className={`item-value ${item.avgChange > 0 ? 'up' : 'down'}`} style={item.climax ? { userSelect: 'none' } : { userSelect: 'none', ...numberStyle(themeColor) }}>
+                                        <span className={`item-value ${item.avgChange > 0 ? 'up' : 'down'}`} style={isHighlightedBlock(item) ? { userSelect: 'none' } : { userSelect: 'none', ...numberStyle(themeColor) }}>
                                             {item.avgChange > 0 ? '+' : ''}{item.avgChange}%
                                         </span>
                                     </div>

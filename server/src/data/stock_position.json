@@ -1,48 +1,22 @@
 [
   {
-    "id": "sh688361_1798009055783_ss93",
-    "code": "sh688361",
-    "name": "中科飞测",
-    "buyDate": "2026-12-24",
-    "buyTime": "09:35",
-    "weight": 25,
-    "costPrice": 276.45,
-    "sellStrategy": "tech_attack"
-  },
-  {
-    "id": "sh688322_1798076705963_gpzm",
-    "code": "sh688322",
-    "name": "奥比中光-W",
-    "buyDate": "2026-12-24",
-    "buyTime": "09:45",
-    "weight": 25,
-    "costPrice": 108.23,
-    "sellStrategy": "ice_rebound"
-  },
-  {
-    "id": "sh688702_1798077396406_pkiq",
-    "code": "sh688702",
-    "name": "盛科通信",
-    "buyDate": "2026-12-24",
-    "buyTime": "09:56",
-    "weight": 25,
-    "costPrice": 217,
-    "sellStrategy": "ice_rebound"
-  },
-  {
     "id": "sh688820_1798100797944_qsy6",
     "code": "sh688820",
     "name": "盛合晶微",
-    "buyDate": "2026-12-24",
-    "buyTime": "16:26",
-    "weight": 50
+    "buyDate": "2026-12-25",
+    "buyTime": "09:56",
+    "weight": 50,
+    "sellStrategy": "tech_attack",
+    "costPrice": 137.78
   },
   {
     "id": "sh688629_1798100803011_ddxj",
     "code": "sh688629",
     "name": "华丰科技",
-    "buyDate": "2026-12-24",
-    "buyTime": "16:26",
-    "weight": 50
+    "buyDate": "2026-12-25",
+    "buyTime": "09:57",
+    "weight": 25,
+    "costPrice": 112.69,
+    "sellStrategy": "tech_attack"
   }
 ]

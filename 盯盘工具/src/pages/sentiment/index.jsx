@@ -238,6 +238,10 @@ const Sentiment = () => {
   const [amountDayData, setAmountDayData] = useState([]);
   const amountContainerRef = useRef(null);
   const amountChartRef = useRef(null);
+  // 赚钱效应：每日重点板块涨幅前三（成分股>=3）板块成分股次日上涨占比（%）
+  const [moneyEffectData, setMoneyEffectData] = useState([]);
+  const moneyEffectContainerRef = useRef(null);
+  const moneyEffectChartRef = useRef(null);
   const [intradayMode, setIntradayMode] = useState('today');
   const [sumDateRange, setSumDateRange] = useState(null);
   const [emotionCycleData, setEmotionCycleData] = useState([]);
@@ -318,6 +322,10 @@ const Sentiment = () => {
     axios.get(`/amount_day_history`)
       .then(res => setAmountDayData(Array.isArray(res.data) ? res.data : []))
       .catch(err => console.error('Fetch amount day history failed:', err));
+    // 赚钱效应（后端落盘数据，仅增量补新天，非阻塞加载）
+    axios.get(`/money_effect`)
+      .then(res => setMoneyEffectData(Array.isArray(res.data?.data) ? res.data.data : []))
+      .catch(err => console.error('Fetch money effect failed:', err));
     // 首屏数据就绪后，再加载板块分类分析（页面底部，非首屏）
     // setClassifyLoading(true);
     // try {
@@ -1236,6 +1244,129 @@ const Sentiment = () => {
     chart.timeScale().fitContent();
   };
 
+  // 渲染赚钱效应折线图：逐点着色，占比 > 50% 红色、< 50% 绿色（等于 50% 蓝色），并绘制 50% 基准虚线
+  const renderMoneyEffectChart = (effectData) => {
+    if (moneyEffectChartRef.current) {
+      moneyEffectChartRef.current.remove();
+    }
+    const chart = createBaseChart(moneyEffectContainerRef.current, 320);
+    moneyEffectChartRef.current = chart;
+
+    const tooltip = document.createElement('div');
+    tooltip.className = 'chart-tooltip';
+    moneyEffectContainerRef.current.appendChild(tooltip);
+
+    const chartData = (effectData || [])
+      .filter(item => item && item.pct != null && Number.isFinite(Number(item.pct)))
+      .map(item => {
+        const pct = Number(item.pct);
+        return {
+          time: formatChartDate(item.date),
+          value: pct,
+          color: pct > 50 ? '#ef232a' : pct < 50 ? '#089981' : '#1677ff',
+          upCount: item.upCount,
+          validCount: item.validCount,
+          blockDate: item.blockDate,
+          topBlocks: Array.isArray(item.topBlocks) ? item.topBlocks : [],
+        };
+      })
+      .sort((a, b) => a.time.localeCompare(b.time));
+
+    const lineSeries = chart.addLineSeries({
+      color: '#1677ff',
+      lineWidth: 2,
+      priceFormat: {
+        type: 'price',
+        precision: 1,
+        minMove: 0.1,
+      },
+    });
+    lineSeries.setData(chartData);
+
+    // 50% 基准虚线
+    const baselineSeries = chart.addLineSeries({
+      color: '#8c8c8c',
+      lineWidth: 1,
+      lineStyle: 2,
+      priceLineVisible: false,
+      lastValueVisible: false,
+    });
+    baselineSeries.setData(chartData.map(d => ({ time: d.time, value: 50 })));
+
+    chart.timeScale().applyOptions({
+      tickMarkFormatter: (time) => dayjs(time).format('MM-DD'),
+    });
+
+    chart.subscribeCrosshairMove((param) => {
+      if (
+        param.point === undefined ||
+        !param.time ||
+        param.point.x < 0 ||
+        param.point.x > moneyEffectContainerRef.current.clientWidth ||
+        param.point.y < 0 ||
+        param.point.y > 320
+      ) {
+        tooltip.style.display = 'none';
+      } else {
+        const dateStr = param.time;
+        const dataPoint = chartData.find(d => d.time === dateStr);
+        if (dataPoint) {
+          tooltip.style.display = 'block';
+          const { value, upCount, validCount, blockDate, topBlocks } = dataPoint;
+          const blockDateStr = blockDate ? `${String(blockDate).substring(0, 4)}-${String(blockDate).substring(4, 6)}-${String(blockDate).substring(6, 8)}` : '--';
+          const blockLines = topBlocks.map(b => `
+             <div class="tooltip-item">
+               <span class="label">${b.blockName}:</span>
+               <span class="value ${Number(b.avgChange) >= 0 ? 'up' : 'down'}">
+                 ${Number(b.avgChange) >= 0 ? '+' : ''}${Number(b.avgChange).toFixed(2)}%（${b.stockCount}股）
+               </span>
+             </div>
+           `).join('');
+          tooltip.innerHTML = `
+             <div class="tooltip-title">${dayjs(dateStr).format('YYYY-MM-DD')}（周${'日一二三四五六'[dayjs(dateStr).day()]}）</div>
+             <div class="tooltip-item">
+               <span class="label">上涨占比:</span>
+               <span class="value ${value >= 50 ? 'up' : 'down'}">${value.toFixed(1)}%</span>
+             </div>
+             <div class="tooltip-item">
+               <span class="label">上涨/有效:</span>
+               <span class="value">${upCount}/${validCount}</span>
+             </div>
+             <div class="tooltip-item">
+               <span class="label">板块基准日:</span>
+               <span class="value">${blockDateStr}</span>
+             </div>
+             ${blockLines}
+           `;
+
+          let x = param.point.x + 15;
+          const y = param.point.y + 15;
+          if (x > moneyEffectContainerRef.current.clientWidth - 200) {
+            x = param.point.x - 215;
+          }
+          tooltip.style.left = x + 'px';
+          tooltip.style.top = y + 'px';
+        }
+      }
+    });
+
+    chart.applyOptions({
+      localization: {
+        timeFormatter: (time) => dayjs(time).format('YYYY-MM-DD'),
+      },
+    });
+
+    chart.timeScale().fitContent();
+  };
+
+  // 赚钱效应折线图（科技情绪 tab 底部）：数据就绪且 tab 激活时渲染
+  useEffect(() => {
+    if (activeTab !== 'realTime') return;
+    if (moneyEffectData.length > 0 && moneyEffectContainerRef.current) {
+      renderMoneyEffectChart(moneyEffectData);
+    }
+  }, [activeTab, moneyEffectData]);
+
   const renderTechChart = (techData) => {
     if (techChartRef.current) {
       techChartRef.current.remove();
@@ -1787,6 +1918,26 @@ const Sentiment = () => {
                   </>
                 ) : (
                   <Alert message="暂无科技板块情绪数据" type="info" showIcon />
+                )}
+              </Card>
+            </Col>
+
+            <Col span={24}>
+              <Card
+                title={<span><LineChartOutlined /> 赚钱效应</span>}
+                bordered={false}
+                className="chart-card"
+              >
+                {moneyEffectData.length > 0 ? (
+                  <>
+                    <div ref={moneyEffectContainerRef} className="chart-container chart-container-amount" />
+                    <div style={{ marginTop: 8, fontSize: 12, color: '#999', lineHeight: 1.6 }}>
+                      口径：取上一交易日重点板块（排除银行）中涨幅前三（成分股数量 ≥ 5）的板块——若前三板块当日涨幅未全部为正，当日数值直接记 0%；
+                      否则统计其全部成分股在当日的上涨个股占比。大于 50% 红色、低于 50% 绿色。历史数据落盘后不随板块成员变动重算，仅按日增量追加。
+                    </div>
+                  </>
+                ) : (
+                  <Alert message="暂无赚钱效应数据" type="info" showIcon />
                 )}
               </Card>
             </Col>

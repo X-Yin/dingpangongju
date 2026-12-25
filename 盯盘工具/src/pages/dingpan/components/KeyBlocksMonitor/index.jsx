@@ -16,6 +16,10 @@ const OVERSEAS_COMPUTE_BLOCKS = ['ccl', 'MLCC', '液冷', '电子布', 'PPE 树�
 // 板块名统一口径：忽略大小写与空格（如 "PPE树脂" / "PPE 树脂"、"CCL" / "ccl"）
 const normalizeBlockName = (name) => String(name || '').replace(/\s+/g, '').toLowerCase();
 
+// 板块特殊标记：全面高潮优先，其次预高潮（两者都走独立定制样式，不跟随主题色）
+const isHighlightedBlock = (b) => !!(b?.climax || b?.preClimax);
+const highlightClass = (b) => (b?.climax ? ' is-climax' : (b?.preClimax ? ' is-pre-climax' : ''));
+
 // 自治组件：自己轮询重点板块列表 + 实时板块数据。
 // 展示样式与「自定义板块涨幅前十」（BlockRankingCards）完全一致：
 // blocks-grid + unified-list-item 紧凑卡片，hover Popover 展示成分股涨跌幅
@@ -65,12 +69,14 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
                     avgChange: Number(b.avgChange) || 0,
                     stocks: sorted,
                     climax: !!b.climax,
+                    preClimax: !!b.preClimax && !b.climax,
                 });
                 return {
                     blockName: b.blockName,
                     avgChange: Number(b.avgChange) || 0,
                     stockCount: stocks.length,
                     climax: !!b.climax,
+                    preClimax: !!b.preClimax && !b.climax,
                 };
             });
 
@@ -82,6 +88,7 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
                     stockCount: hit ? hit.stocks.length : 0,
                     allStocks: hit ? hit.stocks : [],
                     climax: !!hit?.climax,
+                    preClimax: !!hit?.preClimax,
                 };
             });
 
@@ -141,6 +148,7 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
                 stockCount: info?.stockCount || 0,
                 allStocks: [],
                 climax: !!info?.climax,
+                preClimax: !!info?.preClimax,
             });
         }
         setOrderedBlocks(nextOrdered);
@@ -440,9 +448,9 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
                                     mouseLeaveDelay={0.1}
                                 >
                                     <div
-                                        className={`unified-list-item kb-item-with-delete${b.climax ? ' is-climax' : ''}`}
+                                        className={`unified-list-item kb-item-with-delete${highlightClass(b)}`}
                                         onClick={() => onBlockClick && onBlockClick(b.blockName)}
-                                        style={b.climax ? undefined : borderStyle(themeColor)}
+                                        style={isHighlightedBlock(b) ? undefined : borderStyle(themeColor)}
                                     >
                                         {/* 悬浮删除按钮（右侧垂直居中滑入 + 红色图标 + Popconfirm 防误触） */}
                                         <Popconfirm
@@ -465,11 +473,11 @@ const KeyBlocksMonitor = ({ onBlockClick, onOpenOverlayTimeLine, overlayInlineAd
                                         </Popconfirm>
                                         <div className="item-name">
                                             {/* 默认 11px，超过 4 个字的名称用 10px */}
-                                            <span style={b.climax ? { userSelect: 'none', fontSize: b.blockName.length > 4 ? '10px' : '11px' } : { userSelect: 'none', fontSize: b.blockName.length > 4 ? '10px' : '11px', ...titleStyle(themeColor) }}>{b.blockName}</span>
+                                            <span style={isHighlightedBlock(b) ? { userSelect: 'none', fontSize: b.blockName.length > 4 ? '10px' : '11px' } : { userSelect: 'none', fontSize: b.blockName.length > 4 ? '10px' : '11px', ...titleStyle(themeColor) }}>{b.blockName}</span>
                                         </div>
                                         <span
                                             className={`item-value ${Number(b.avgChange) >= 0 ? 'up' : 'down'}`}
-                                            style={b.climax ? { userSelect: 'none' } : { userSelect: 'none', ...numberStyle(themeColor) }}
+                                            style={isHighlightedBlock(b) ? { userSelect: 'none' } : { userSelect: 'none', ...numberStyle(themeColor) }}
                                         >
                                             {pct(b.avgChange)}
                                         </span>

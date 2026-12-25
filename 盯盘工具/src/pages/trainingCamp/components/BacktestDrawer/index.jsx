@@ -293,6 +293,10 @@ const STRATEGY_OPTIONS = [
   { value: 'ice_rebound_first_hit_5', label: '冰点反弹-率先冲击5%' },
   // 冰点反弹-率先冲击5%-延迟买入（2026-12-22 用户新增）：在 5% 策略基础上仅把买点时段限制为 10:30–11:30
   { value: 'ice_rebound_first_hit_5_delayed_buy', label: '冰点反弹-率先冲击5%-延迟买入' },
+  // 板块集体高潮5%（2026-12-25 用户新增，仅回测）：10:30 之后重点板块达到板块高潮（判定方法与盯盘页重点板块一致）时，
+  // 买入高潮板块中当下涨幅落在 5%–8% 区间内涨幅最大的个股（全仓单持仓）；卖点 = 冰点反弹通用卖点
+  // + 买入当日被套住且次日竞价低开 → 次日 09:50 卖出（后端独立引擎 blockClimax5Backtest.js）
+  { value: 'block_climax_5', label: '板块集体高潮5%' },
   { value: 'highest_3d_reports', label: '3日研报覆盖数最多' },
   { value: 'highest_5d_reports', label: '5日研报覆盖数最多' },
   { value: 'highest_3d_reports_top5_gain', label: '3日研报前五&涨幅最大' },
@@ -405,6 +409,11 @@ const STRATEGY_CATEGORIES = [
     key: 'ice_rebound',
     label: '冰点反弹类',
     ids: ['ice_rebound_first_hit_3', 'ice_rebound_first_hit_4', 'ice_rebound_first_hit_5', 'ice_rebound_first_hit_5_delayed_buy'],
+  },
+  {
+    key: 'block_climax',
+    label: '板块高潮类',
+    ids: ['block_climax_5'],
   },
 ];
 
@@ -1013,6 +1022,35 @@ const iceReboundNote = (n, delayedBuy = false) => {
     ],
   };
 };
+// 板块集体高潮5%（2026-12-25 用户新增，仅回测；后端独立引擎 blockClimax5Backtest.js）：
+// 买点 = 10:30 之后重点板块（data/key_blocks.json，与盯盘页「重点板块」同一份清单）达到板块高潮时，
+//   买入高潮板块中当下涨幅落在 5%–8% 区间内涨幅最大的个股（高潮判定复用 block.js 的 evaluateBlockClimax，与盯盘页一致）；
+// 卖点 = 冰点反弹通用卖点（成本线 0%「低于成本价即卖」+ 禁用竞价低开自救 + 盘中大跌 -7% 强卖）
+//   + 新增：买入当日被套住（收盘价 < 买入价）且次日竞价低开（开盘价 < 买入日收盘价）→ 次日 09:50 卖出
+const BLOCK_CLIMAX_5_STRATEGY_IDS = ['block_climax_5'];
+const isBlockClimax5Strategy = (id) => BLOCK_CLIMAX_5_STRATEGY_IDS.includes(id);
+const blockClimaxBuyRules = [
+  { key: 'bc5_climax', title: '买点前置（10:30 之后）：重点板块达到板块高潮（判定方法与盯盘页重点板块一致）', desc: '**重点板块清单** = data/key_blocks.json（与盯盘页「重点板块」同一份配置，可通过盯盘页「添加 / 管理重点板块」维护）；**板块高潮判定与盯盘页完全一致**（复用 block.js 的 evaluateBlockClimax，五项同时满足）：① 板块内有效个股 ≥ 5；② 涨幅 > 8% 的个股 ≥ 2；③ 涨幅 > 5% 的个股 ≥ 4；④ 涨幅 > 11% 的个股 ≥ 1；⑤ 板块平均涨幅 ≥ 3%。板块成分股与板块平均涨幅按当日 **1 分钟分时现算**（成分股来自 constant/block_code.js，与 /block 板块数据同源）。**买点只看 10:30 之后**（2026-12-25 用户要求）：10:30 之前的高潮不参与。' },
+  { key: 'bc5_pick', title: '选股：高潮重点板块中「当下涨幅 5% – 8%」涨幅最大的个股', desc: '在所有**命中高潮的重点板块**成分股中，取**当下涨幅（较昨收）落在 5% – 8% 区间内涨幅最大**的那一只买入（同区间按涨幅最大者排序，取第一名）；区间内无候选则该桶不买、后续桶继续判定。候选个股须在**当日回放桶**内（自选股口径，与其它回测策略一致：通用卖点的均线 / 抗分歧等条件依赖回放数据）。' },
+  { key: 'bc5_window', title: '买点时段：10:30 – 14:30，按 5 分钟桶分时价成交', desc: '**10:30 – 14:30** 内逐 5 分钟桶判定；命中即按**当桶分时价**全仓买入，14:30 之后尾盘不再追买。' },
+  { key: 'bc5_limit_up', title: '涨停过滤：买入时未涨停（买不进则顺延到区间内下一档涨幅）', desc: '买入时已涨停（主板涨幅 > 9.5%、创业/科创板 > 19%）的候选买不进，**顺延到 5% – 8% 区间内下一档涨幅**个股；区间内全部涨停则本次不买。' },
+  { key: 'bc5_position', title: '仓位：全仓直接买入、单持仓（卖出后当日可再买，同一只股票当日不重复买）', desc: '每次买入均**全仓（权重 1）**，同一时间最多持有 1 只；**当日卖出后仍可继续买入**（后续桶再次命中高潮即买），但**同一只股票当日不重复买入**。' },
+];
+const blockClimaxSellRules = [
+  { key: 'bc5_950_sell', title: '【本策略新增】买入当日被套住 + 次日竞价低开 → 次日 09:50 卖出', desc: '**买入当日被套住** = 买入日收盘价 **低于买入价**；**次日竞价低开** = 次一交易日开盘价（当日首分钟价）**低于买入日收盘价**。两者同时满足时，**次日 09:30 – 09:50 一律持有**（给早盘自救留时间、该时段不参与其它卖点），**到 09:50 按当桶分时价卖出**。' },
+  ...SELL_RULES.map((r) => (r.key === 'condition7'
+    ? { key: 'condition7', title: '跌破成本线-0%（低于成本价即卖）', desc: '现价**低于持仓成本价**（成本价 = 买入价，阈值 0%）即触发卖出，**不等 -2%**；**禁用竞价低开自救窗口**——隔夜持仓 9:30 开盘价低于成本价即按 9:30 分时价直接卖出，不再观察开盘拉升 / 回落。**买入当日在成本价上方（有盈利）随后跌破成本价时同样即刻卖出**（给回利润即离场）。被套 + 次日竞价低开的持仓例外：该情形按「次日 09:50 卖出」处理。' }
+    : r)),
+];
+const blockClimaxNote = {
+  group: '板块高潮·集体高潮5%',
+  bullets: [
+    '**策略定位**：不博冰点反弹，而是**追板块集体高潮中的中段个股**——重点板块进入「集体高潮」（多只个股大涨、板块平均涨幅 ≥ 3%）说明资金正在该板块集中做多，此时买入板块内**涨幅 5% – 8% 的中段个股**（不是已经涨停 / 涨超 8% 的高位股），赚板块惯性延续的一段。',
+    '**买点（2026-12-25 用户要求）**：**10:30 之后**逐 5 分钟桶判定**重点板块**（data/key_blocks.json，与盯盘页「重点板块」同一份清单）是否处于**板块高潮**——判定方法与盯盘页重点板块**完全一致**（板块内有效个股 ≥ 5、涨幅 > 8% 个股 ≥ 2、涨幅 > 5% 个股 ≥ 4、涨幅 > 11% 个股 ≥ 1、板块平均涨幅 ≥ 3%，五项同时满足，成分股与平均涨幅按当日 1 分钟分时现算）。命中高潮的重点板块中，买入**当下涨幅 5% – 8% 区间内涨幅最大**的个股，按该 5 分钟桶分时价全仓成交；买入时段 **10:30 – 14:30**；涨停买不进则顺延到区间内下一档涨幅。',
+    '**仓位**：**全仓单持仓**——同一时间最多持有 1 只；当日卖出后可继续买（同一只股票当日不重复买）。',
+    '**卖点**：① **买入当日被套住**（买入日收盘价 < 买入价）**且次日竞价低开**（次日开盘价 < 买入日收盘价）→ **次日 09:50 卖出**（09:30 – 09:50 持有、不参与其它卖点）；② 其余与「冰点反弹-率先冲击5%」一致——通用 7 条件卖点（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / **跌破成本线（低于成本价即卖，阈值 0%）**）+ **盘中大跌 -7% 强卖**；**禁用竞价低开自救窗口**（9:30 开盘低于成本价直接卖）；买入当日有过盈利、随后跌破成本价时同样即刻卖出；**快进快出专属机制不启用**。',
+  ],
+};
 const EMOTION_BURST_DRIFT_STRATEGY_IDS = ['emotion_burst_drift_leader'];const isEmotionBurstDriftStrategy = (id) => EMOTION_BURST_DRIFT_STRATEGY_IDS.includes(id);
 const emotionBurstDriftBuyRules = [
   { key: 'ebd_tech_emotion', title: '买点前置：前一交易日「科技情绪指数」收盘 > 10', desc: '取**前一交易日**科技情绪指数的**收盘值**，须 **> 10**；数值 ≤ 10 或缺失时**次日不买**。' },
@@ -1592,6 +1630,8 @@ export const STRATEGY_SPECIFIC_NOTES = {
   ice_rebound_first_hit_5: iceReboundNote(5),
   // ---- 冰点反弹-率先冲击5%-延迟买入（2026-12-22 用户新增，仅回测：买点时段限制为 10:30–11:30） ----
   ice_rebound_first_hit_5_delayed_buy: iceReboundNote(5, true),
+  // ---- 板块集体高潮5%（2026-12-25 用户新增，仅回测） ----
+  block_climax_5: blockClimaxNote,
 
   // ---- N 日涨幅最大-成交量占比（2026-10-25 用户新增，N = 2/3/4/5） ----
   highest_2d_gain_volume_share: gainVolumeShareNote(2),
@@ -1607,6 +1647,7 @@ export const getStrategyRuleSets = (strategy) => {
   const s = strategy;
   let buyRules = BUY_RULES;
   if (isMoodWeeklyStrategy(s)) buyRules = moodWeeklyBuyRules;
+  else if (isBlockClimax5Strategy(s)) buyRules = blockClimaxBuyRules;
   else if (isIceReboundStrategy(s)) buyRules = iceReboundBuyRules(iceReboundN(s), isIceReboundDelayedBuy(s));
   else if (isMoodTimingStrategy(s)) buyRules = moodTimingBuyRules(moodTimingN(s));
   else if (isMoodBlockResonanceStrategy(s)) buyRules = moodBlockResonanceBuyRules;
@@ -1626,6 +1667,7 @@ export const getStrategyRuleSets = (strategy) => {
 
   let sellRules = SELL_RULES;
   if (isMoodWeeklyStrategy(s)) sellRules = moodWeeklySellRules;
+  else if (isBlockClimax5Strategy(s)) sellRules = blockClimaxSellRules;
   else if (isMoodTimingStrategy(s)) sellRules = moodTimingSellRules;
   else if (isMoodBlockResonanceStrategy(s)) sellRules = extremeWinSellRules;
   else if (isWashFusionStrategy(s)) sellRules = washFusionSellRules;

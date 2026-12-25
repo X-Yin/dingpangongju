@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 import axios from 'axios';
 import { isTradingDay, isNonTradingDay } from '../../utils/tradingDay';
 import { local_ip } from '../../constant';
+import DateDetailModal from './DateDetailModal';
 import './index.scss';
 
 const STORAGE_KEY_INDEX = 'index_overlay_tline_index';
@@ -25,6 +26,10 @@ const REALTIME_COLOR = '#f5222d';
 const HISTORY_DAYS = 100;      // 回看历史交易日数
 const MIN_COMPARE_POINTS = 5;  // 当下分时至少积累的网格点数，不足则暂不比较
 const HISTORY_POOL_SIZE = 6;   // 历史分时并发拉取数
+
+// 科技情绪预筛：取当日之前 3 个交易日的情绪"数值+走势"窗口，在历史中找相似窗口
+const EMOTION_WINDOW_DAYS = 3;   // 情绪窗口长度（天）
+const EMOTION_POOL_SIZE = 15;    // 情绪预筛后保留的候选日数量，再进入分时相似度对比
 
 // 交易分钟网格：9:31-11:30（120 格）+ 13:01-15:00（120 格），共 240 格
 const GRID_MINUTES = (() => {
@@ -126,6 +131,22 @@ const computeSimilarity = (vecA, vecB) => {
     return 0.5 * shapeScore + 0.5 * levelScore;
 };
 
+// 取严格早于 date 的最近 N 个科技情绪交易日数值序列（升序）
+// 不足 N 天（历史起点之前）返回 null；走势与数值均由 computeSimilarity 统一度量
+const getEmotionWindowBefore = (emotionHistory, date, n = EMOTION_WINDOW_DAYS) => {
+    if (!date || !Array.isArray(emotionHistory) || emotionHistory.length < n) return null;
+    let lo = 0, hi = emotionHistory.length;
+    while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (emotionHistory[mid].date < date) lo = mid + 1;
+        else hi = mid;
+    }
+    if (lo < n) return null;
+    const win = [];
+    for (let i = lo - n; i < lo; i++) win.push(emotionHistory[i].value);
+    return win;
+};
+
 const formatTimestamp = (minute) => {
     const minStr = String(minute).padStart(4, '0');
     const hh = minStr.substring(0, 2);
@@ -186,6 +207,12 @@ const IndexOverlayTline = ({
     const [historyProgress, setHistoryProgress] = useState({ loaded: 0, total: 0 });
     // realtimeInfo: { date: 'YYYYMMDD' | null, line: [{minute, change}] }
     const [realtimeInfo, setRealtimeInfo] = useState({ date: null, line: [] });
+    // 科技情绪日线历史（升序）：{date: 'YYYYMMDD', value: number}
+    // 每天最多拉一次（窗口只用到已收盘的过去 3 天，日内无需刷新；跨天时由 5 分钟轮询触发重拉）
+    const [emotionHistory, setEmotionHistory] = useState([]);
+    const emotionFetchDayRef = useRef(null);
+    // 相似日复盘弹窗：点击 Top3 标签打开，记录被点击的日期（YYYYMMDD）
+    const [detailDate, setDetailDate] = useState(null);
 
     const containerRef = useRef(null);
     const chartRef = useRef(null);
@@ -198,6 +225,25 @@ const IndexOverlayTline = ({
     const historyCacheRef = useRef({});
 
     useEffect(() => { indexCodeRef.current = indexCode; }, [indexCode]);
+
+    // 拉取科技情绪日线历史（同一天内只拉一次；force 用于挂载首次）
+    const loadEmotionHistory = useCallback(async (force = false) => {
+        const todayStr = dayjs().format('YYYYMMDD');
+        if (!force && emotionFetchDayRef.current === todayStr) return;
+        emotionFetchDayRef.current = todayStr;
+        try {
+            const res = await axios.get(`/tech_emotion_daily_history`);
+            const list = Array.isArray(res.data?.data) ? res.data.data : [];
+            setEmotionHistory(list
+                .filter(item => item && item.date != null && item.changeSumResult != null
+                    && !Number.isNaN(Number(item.changeSumResult)))
+                .map(item => ({ date: String(item.date), value: Number(item.changeSumResult) }))
+                .sort((a, b) => a.date.localeCompare(b.date)));
+        } catch (e) {
+            console.error('获取科技情绪日线历史失败', e);
+            setEmotionHistory([]);
+        }
+    }, []);
 
     // 持久化指数选择
     useEffect(() => {
@@ -343,6 +389,7 @@ const IndexOverlayTline = ({
     const handleRefreshSimilarity = useCallback(async () => {
         if (refreshing) return;
         setRefreshing(true);
+        loadEmotionHistory(); // 跨天后手动刷新时同步情绪历史（同一天内直接跳过）
         let freshLine = null;
         try {
             freshLine = await fetchRealtimeData();
@@ -355,7 +402,7 @@ const IndexOverlayTline = ({
         } else {
             runComparison();
         }
-    }, [refreshing, fetchRealtimeData, compareWithVec, runComparison]);
+    }, [refreshing, fetchRealtimeData, compareWithVec, runComparison, loadEmotionHistory]);
 
     // 历史数据加载完成 / 指数切换后立即对比一次（收盘后、周末也能展示）
     useEffect(() => {
@@ -365,11 +412,12 @@ const IndexOverlayTline = ({
     // 每 5 分钟做一次相似度比较并更新图表（仅交易时段，非交易时段定时器空转）
     useEffect(() => {
         const timer = setInterval(() => {
+            loadEmotionHistory(); // 跨天后自动重拉情绪历史（同一天内直接跳过）
             if (!isTradingSession()) return;
             runComparison();
         }, 5 * 60 * 1000);
         return () => clearInterval(timer);
-    }, [runComparison]);
+    }, [runComparison, loadEmotionHistory]);
 
     // 实时线轮询：每 10s 拉取一次（递归调用经由 ref，避免 useCallback 自引用）
     // 定时器常驻、tick 内判断交易时段：非交易时段（收盘/周末/午休）空转不发请求，下一交易时段自动恢复
@@ -398,6 +446,7 @@ const IndexOverlayTline = ({
     // 初始化：拉取历史数据 + 拉取一次实时数据（收盘后/周末也能展示完整分时）+ 启动实时轮询循环
     useEffect(() => {
         loadHistory(indexCodeRef.current);
+        loadEmotionHistory(true);
         fetchRealtimeData();
         scheduleNextPoll();
         return () => {
@@ -420,24 +469,49 @@ const IndexOverlayTline = ({
         loadHistory(indexCode);
     }, [indexCode]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    // 相似度 Top3：对比快照切片 vs 过去 100 天同期切片，得分降序取前 3
+    // 相似度 Top3（两阶段）：
+    // 第一阶段：以"当日之前 3 个交易日的科技情绪（数值+走势）"为窗口，在历史每个候选日前
+    //   取同样的 3 日情绪窗口算相似度，筛出情绪最相似的 EMOTION_POOL_SIZE 天；
+    // 第二阶段：候选日再与当日分时切片对比，按分时相似度降序取前 3。
+    // （情绪历史缺失/窗口不足时回退为原有的全量分时对比）
     const topMatches = useMemo(() => {
         if (!comparison || !historyDates.length) return [];
         const cutoff = comparison.cutoffIdx;
         const vec = comparison.vec;
         const need = Math.max(MIN_COMPARE_POINTS, Math.ceil(vec.length * 0.9));
+
+        // 第一阶段：科技情绪 3 日窗口预筛
+        let pool = null;
+        const currentEmotionWin = getEmotionWindowBefore(emotionHistory, currentDateStr);
+        if (currentEmotionWin) {
+            const emotionScored = [];
+            for (const d of historyDates) {
+                if (d === currentDateStr) continue;
+                if (!historyMap[d] || historyMap[d].length === 0) continue; // 无分时数据的日期不进候选池
+                const win = getEmotionWindowBefore(emotionHistory, d);
+                if (!win) continue; // 情绪窗口不足 3 天（多见于情绪历史起点之前）
+                emotionScored.push({ date: d, emotionScore: computeSimilarity(currentEmotionWin, win) });
+            }
+            if (emotionScored.length > 0) {
+                emotionScored.sort((a, b) => b.emotionScore - a.emotionScore || (a.date < b.date ? 1 : -1));
+                pool = emotionScored.slice(0, EMOTION_POOL_SIZE);
+            }
+        }
+        const candidates = pool
+            || historyDates.filter(d => d !== currentDateStr).map(d => ({ date: d, emotionScore: null }));
+
+        // 第二阶段：分时切片相似度对比
         const scored = [];
-        for (const d of historyDates) {
-            if (d === currentDateStr) continue;
-            const grid = mapLineToGrid(historyMap[d]);
+        for (const cand of candidates) {
+            const grid = mapLineToGrid(historyMap[cand.date]);
             if (countGridValid(grid, cutoff) < need) continue;
             const candVec = sliceAndFill(grid, cutoff);
             if (!candVec) continue;
-            scored.push({ date: d, score: computeSimilarity(vec, candVec) });
+            scored.push({ date: cand.date, score: computeSimilarity(vec, candVec), emotionScore: cand.emotionScore });
         }
         scored.sort((a, b) => b.score - a.score || (a.date < b.date ? 1 : -1));
         return scored.slice(0, 3);
-    }, [comparison, historyDates, historyMap, currentDateStr]);
+    }, [comparison, historyDates, historyMap, currentDateStr, emotionHistory]);
 
     // 所有要绘制的折线：Top3 完整历史线 + 当下线
     const allLines = useMemo(() => {
@@ -698,21 +772,30 @@ const IndexOverlayTline = ({
             <div className="iot-toolbar">
                 {topMatches.length > 0 && (
                     <div className="iot-date-tags">
-                        <span className="iot-tags-title">相似度 Top3</span>
+                        <Tooltip title="先按近3日科技情绪（数值+走势）在历史中预筛相似日期，再与当日分时对比取最相似3天">
+                            <span className="iot-tags-title">相似度 Top3</span>
+                        </Tooltip>
                         {topMatches.map((m, idx) => {
                             const tagColor = DATE_COLORS[idx % DATE_COLORS.length];
                             return (
-                                <Tag
+                                <Tooltip
                                     key={m.date}
-                                    className="iot-date-tag"
-                                    style={{ borderColor: tagColor + '55' }}
+                                    title={m.emotionScore != null
+                                        ? `近3日情绪相似 ${Math.round(m.emotionScore * 100)}% · 分时相似 ${Math.round(m.score * 100)}%，点击查看该日复盘`
+                                        : `分时相似 ${Math.round(m.score * 100)}%，点击查看该日复盘`}
                                 >
-                                    <span className="iot-date-dot" style={{ background: tagColor }} />
-                                    <span className="iot-date-label">{dayjs(m.date).format('MM-DD')}</span>
-                                    <span className="iot-match-score" style={{ color: tagColor }}>
-                                        {Math.round(m.score * 100)}%
-                                    </span>
-                                </Tag>
+                                    <Tag
+                                        className="iot-date-tag"
+                                        style={{ borderColor: tagColor + '55', cursor: 'pointer' }}
+                                        onClick={() => setDetailDate(m.date)}
+                                    >
+                                        <span className="iot-date-dot" style={{ background: tagColor }} />
+                                        <span className="iot-date-label">{dayjs(m.date).format('MM-DD')}</span>
+                                        <span className="iot-match-score" style={{ color: tagColor }}>
+                                            {Math.round(m.score * 100)}%
+                                        </span>
+                                    </Tag>
+                                </Tooltip>
                             );
                         })}
                     </div>
@@ -748,6 +831,15 @@ const IndexOverlayTline = ({
                     </span>
                 </div>
             )}
+
+            {/* 相似日复盘弹窗：上=科技情绪折线（竖线标注该日），下=指数日K线（特殊标记+点击看分时） */}
+            <DateDetailModal
+                open={!!detailDate}
+                date={detailDate}
+                indexCode={indexCode}
+                emotionHistory={emotionHistory}
+                onClose={() => setDetailDate(null)}
+            />
         </>
     );
 

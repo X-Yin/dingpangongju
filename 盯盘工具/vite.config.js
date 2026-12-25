@@ -93,6 +93,7 @@ const BACKEND_PREFIXES = [
   'ma_slope_diagnosis',
   'mark_tech_index_ice',
   'market_emotion_cycle',
+  'money_effect',
   'monitor_snapshots',
   'notice_data',
   'ob_theme_packs',

@@ -4065,5 +4065,19 @@
     "marketValue": 5668448458,
     "circulatingMarketValue": 5668448458,
     "updatedAt": "2026-12-24 09:05:01"
+  },
+  {
+    "code": "sz002009",
+    "name": "天奇股份",
+    "marketValue": 6950589816,
+    "circulatingMarketValue": 6121117192,
+    "updatedAt": "2026-12-25 09:05:51"
+  },
+  {
+    "code": "sh603399",
+    "name": "永杉锂业",
+    "marketValue": 5035817079,
+    "circulatingMarketValue": 5035817079,
+    "updatedAt": "2026-12-25 09:05:51"
   }
 ]

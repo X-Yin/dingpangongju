@@ -1,5 +1,5 @@
 // 板块高潮全局弹窗
-// 后端每 5 分钟判定一次板块高潮（个股数 >= 5、涨幅 > 8% >= 2 只、涨幅 > 5% >= 4 只、平均涨幅 >= 3%），
+// 后端开盘 9:30-9:50 每分钟、9:50 之后每 5 分钟判定一次板块高潮（个股数 >= 5、涨幅 > 8% >= 2 只、涨幅 > 5% >= 4 只、涨幅 > 11% >= 1 只、平均涨幅 >= 3%），
 // 当板块从「上一轮未高潮」变为「本轮高潮」时经 WS（type:'block_climax'）推送；
 // 弹窗展示命中的板块名称与全部成分股（按涨幅从高到低排序）。
 import { useCallback, useEffect, useState, memo } from 'react';
@@ -87,7 +87,7 @@ const BlockClimaxAlert = () => {
                     {fmtPct(block.avgChange)}
                   </span>
                   <span style={{ marginLeft: 'auto', fontSize: 12, color: '#94a3b8' }}>
-                    共 {block.stockCount ?? block.stocks?.length ?? 0} 只 · 涨幅&gt;8% {block.over8Count ?? 0} 只 · 涨幅&gt;5% {block.over5Count ?? 0} 只
+                    共 {block.stockCount ?? block.stocks?.length ?? 0} 只 · 涨幅&gt;8% {block.over8Count ?? 0} 只 · 涨幅&gt;5% {block.over5Count ?? 0} 只 · 涨幅&gt;11% {block.over11Count ?? 0} 只
                   </span>
                 </div>
                 <div style={{ padding: '4px 14px 8px' }}>

@@ -15,6 +15,7 @@ const { runMoodBlockResonanceBacktest } = require('./moodBlockResonanceBacktest'
 const { runMoodTimingBacktest } = require('./moodTimingBacktest');
 const { runEmotionWeeklyBacktest } = require('./emotionWeeklyBacktest');
 const { runIceReboundFirstHitBacktest } = require('./iceReboundFirstHitBacktest');
+const { runBlockClimax5Backtest } = require('./blockClimax5Backtest');
 const { getTrainingCampDates, loadTrainingCampData } = require('../deps');
 const { buildWindowAxis } = require('./pickHelpers');
 const { CYB_GATE_STRATEGY_IDS, CYB_INDEX_CODE, STAR_INDEX_CODE, annotateIndexGateChecksWithStock, precomputeTurnMap, withDualGateInfo } = require('./indexGate');
@@ -74,7 +75,9 @@ const runRangeBacktestMulti = async (startDate, endDate, strategyIds, onProgress
   // 冰点反弹-率先冲击n% 走独立引擎（同单策略路径）。2026-12-08 补上：此前本 multi 路径未分发
   // iceReboundFirstHitMode，worker 全量重跑会把它按常规循环回测并覆盖其正确缓存
   const iceReboundIds = ids.filter(id => STRATEGIES[id]?.iceReboundFirstHitMode === true);
-  const regularIds = ids.filter(id => STRATEGIES[id]?.keyBlockDays == null && STRATEGIES[id]?.extremeWinMode !== true && STRATEGIES[id]?.fusedEmoWinMode !== true && STRATEGIES[id]?.reverseLeaderMode !== true && STRATEGIES[id]?.nBoardMode !== true && STRATEGIES[id]?.volumeShareMode !== true && STRATEGIES[id]?.gainVolumeShareMode !== true && STRATEGIES[id]?.emotionBurstDriftMode !== true && STRATEGIES[id]?.emotionBurstFollowMode !== true && STRATEGIES[id]?.firstBoardWashMode !== true && STRATEGIES[id]?.volumeWashoutMode !== true && STRATEGIES[id]?.washFusionMode !== true && STRATEGIES[id]?.moodBlockResonanceMode !== true && STRATEGIES[id]?.moodTimingMode !== true && STRATEGIES[id]?.moodWeeklyMode !== true && STRATEGIES[id]?.iceReboundFirstHitMode !== true);
+  // 板块集体高潮5% 走独立引擎（同单策略路径，2026-12-25 用户新增）
+  const blockClimax5Ids = ids.filter(id => STRATEGIES[id]?.blockClimax5Mode === true);
+  const regularIds = ids.filter(id => STRATEGIES[id]?.keyBlockDays == null && STRATEGIES[id]?.extremeWinMode !== true && STRATEGIES[id]?.fusedEmoWinMode !== true && STRATEGIES[id]?.reverseLeaderMode !== true && STRATEGIES[id]?.nBoardMode !== true && STRATEGIES[id]?.volumeShareMode !== true && STRATEGIES[id]?.gainVolumeShareMode !== true && STRATEGIES[id]?.emotionBurstDriftMode !== true && STRATEGIES[id]?.emotionBurstFollowMode !== true && STRATEGIES[id]?.firstBoardWashMode !== true && STRATEGIES[id]?.volumeWashoutMode !== true && STRATEGIES[id]?.washFusionMode !== true && STRATEGIES[id]?.moodBlockResonanceMode !== true && STRATEGIES[id]?.moodTimingMode !== true && STRATEGIES[id]?.moodWeeklyMode !== true && STRATEGIES[id]?.iceReboundFirstHitMode !== true && STRATEGIES[id]?.blockClimax5Mode !== true);
   const results = [];
   for (const strategyId of keyBlockIds) {
     const result = await runKeyBlockBacktest(startDate, endDate, strategyId, onProgress);
@@ -138,6 +141,10 @@ const runRangeBacktestMulti = async (startDate, endDate, strategyIds, onProgress
   }
   for (const strategyId of iceReboundIds) {
     const result = await runIceReboundFirstHitBacktest(startDate, endDate, strategyId, onProgress);
+    results.push({ strategyId, result });
+  }
+  for (const strategyId of blockClimax5Ids) {
+    const result = await runBlockClimax5Backtest(startDate, endDate, strategyId, onProgress);
     results.push({ strategyId, result });
   }
   if (regularIds.length === 0) return results;

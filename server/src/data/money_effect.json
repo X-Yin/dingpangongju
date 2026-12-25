@@ -1,0 +1,3471 @@
+{
+  "20260609": {
+    "date": "20260609",
+    "displayDate": "20260610",
+    "pct": 46.88,
+    "upCount": 15,
+    "validCount": 32,
+    "topBlocks": [
+      {
+        "blockName": "电子布",
+        "avgChange": 8.47,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 6.73,
+        "stockCount": 7
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 5.58,
+        "stockCount": 20
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:10"
+  },
+  "20260610": {
+    "date": "20260610",
+    "displayDate": "20260611",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": 0.26,
+        "stockCount": 7
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -0.18,
+        "stockCount": 20
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -0.81,
+        "stockCount": 5
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260611": {
+    "date": "20260611",
+    "displayDate": "20260612",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "电子布",
+        "avgChange": 3.49,
+        "stockCount": 5
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 1.8,
+        "stockCount": 20
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -0.52,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260612": {
+    "date": "20260612",
+    "displayDate": "20260615",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": -0.27,
+        "stockCount": 20
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -0.49,
+        "stockCount": 7
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -0.94,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260615": {
+    "date": "20260615",
+    "displayDate": "20260616",
+    "pct": 73.68,
+    "upCount": 14,
+    "validCount": 19,
+    "topBlocks": [
+      {
+        "blockName": "电子布",
+        "avgChange": 12.47,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 6.4,
+        "stockCount": 7
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 6.16,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260616": {
+    "date": "20260616",
+    "displayDate": "20260617",
+    "pct": 77.78,
+    "upCount": 14,
+    "validCount": 18,
+    "topBlocks": [
+      {
+        "blockName": "电子布",
+        "avgChange": 10.11,
+        "stockCount": 5
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 7.65,
+        "stockCount": 6
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 2.67,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260617": {
+    "date": "20260617",
+    "displayDate": "20260618",
+    "pct": 75,
+    "upCount": 24,
+    "validCount": 32,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": 6.74,
+        "stockCount": 20
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": 6.73,
+        "stockCount": 5
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 4.85,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260618": {
+    "date": "20260618",
+    "displayDate": "20260622",
+    "pct": 47.06,
+    "upCount": 16,
+    "validCount": 34,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": 5.55,
+        "stockCount": 20
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 2.54,
+        "stockCount": 7
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 0.68,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260622": {
+    "date": "20260622",
+    "displayDate": "20260623",
+    "pct": 51.61,
+    "upCount": 16,
+    "validCount": 31,
+    "topBlocks": [
+      {
+        "blockName": "电子布",
+        "avgChange": 4.39,
+        "stockCount": 5
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 2.97,
+        "stockCount": 6
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 2.06,
+        "stockCount": 20
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260623": {
+    "date": "20260623",
+    "displayDate": "20260624",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": 0.44,
+        "stockCount": 20
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -3.74,
+        "stockCount": 7
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": -5.14,
+        "stockCount": 6
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260624": {
+    "date": "20260624",
+    "displayDate": "20260625",
+    "pct": 78.13,
+    "upCount": 25,
+    "validCount": 32,
+    "topBlocks": [
+      {
+        "blockName": "电子布",
+        "avgChange": 11.42,
+        "stockCount": 5
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 5.28,
+        "stockCount": 20
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 2.39,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260625": {
+    "date": "20260625",
+    "displayDate": "20260626",
+    "pct": 53.13,
+    "upCount": 17,
+    "validCount": 32,
+    "topBlocks": [
+      {
+        "blockName": "电子布",
+        "avgChange": 7.24,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 5.5,
+        "stockCount": 7
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 4.59,
+        "stockCount": 20
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260626": {
+    "date": "20260626",
+    "displayDate": "20260629",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "电子布",
+        "avgChange": 6.57,
+        "stockCount": 5
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 0.19,
+        "stockCount": 20
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -5.91,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260629": {
+    "date": "20260629",
+    "displayDate": "20260630",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": 3.99,
+        "stockCount": 20
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 0.92,
+        "stockCount": 7
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -3.12,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260630": {
+    "date": "20260630",
+    "displayDate": "20260701",
+    "pct": 25,
+    "upCount": 5,
+    "validCount": 20,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 8.38,
+        "stockCount": 6
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 6.72,
+        "stockCount": 7
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 6.32,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260701": {
+    "date": "20260701",
+    "displayDate": "20260702",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "电子布",
+        "avgChange": -2.09,
+        "stockCount": 5
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -2.91,
+        "stockCount": 20
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -3.46,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260702": {
+    "date": "20260702",
+    "displayDate": "20260703",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": -4.56,
+        "stockCount": 7
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -5.32,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -6.07,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260703": {
+    "date": "20260703",
+    "displayDate": "20260706",
+    "pct": 31.58,
+    "upCount": 6,
+    "validCount": 19,
+    "topBlocks": [
+      {
+        "blockName": "pcb",
+        "avgChange": 5.27,
+        "stockCount": 7
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": 3.51,
+        "stockCount": 5
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 2.16,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260706": {
+    "date": "20260706",
+    "displayDate": "20260707",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": 5.1,
+        "stockCount": 7
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 2.09,
+        "stockCount": 20
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": -2.95,
+        "stockCount": 6
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260707": {
+    "date": "20260707",
+    "displayDate": "20260708",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": 1.03,
+        "stockCount": 20
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -0.19,
+        "stockCount": 7
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -2.45,
+        "stockCount": 5
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260708": {
+    "date": "20260708",
+    "displayDate": "20260709",
+    "pct": 100,
+    "upCount": 31,
+    "validCount": 31,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": 9.19,
+        "stockCount": 7
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 2.44,
+        "stockCount": 20
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 0.8,
+        "stockCount": 6
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260709": {
+    "date": "20260709",
+    "displayDate": "20260710",
+    "pct": 6.45,
+    "upCount": 2,
+    "validCount": 31,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": 8.35,
+        "stockCount": 20
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 8.12,
+        "stockCount": 7
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 6.96,
+        "stockCount": 6
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260710": {
+    "date": "20260710",
+    "displayDate": "20260713",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": -2.61,
+        "stockCount": 7
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": -2.65,
+        "stockCount": 6
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -4.05,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260713": {
+    "date": "20260713",
+    "displayDate": "20260714",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": -0.96,
+        "stockCount": 7
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -3.47,
+        "stockCount": 20
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -5.45,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260714": {
+    "date": "20260714",
+    "displayDate": "20260715",
+    "pct": 16.67,
+    "upCount": 3,
+    "validCount": 18,
+    "topBlocks": [
+      {
+        "blockName": "电子布",
+        "avgChange": 10.36,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 7.11,
+        "stockCount": 7
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 4.67,
+        "stockCount": 6
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260715": {
+    "date": "20260715",
+    "displayDate": "20260716",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": -2.22,
+        "stockCount": 7
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": -2.84,
+        "stockCount": 6
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -2.88,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260716": {
+    "date": "20260716",
+    "displayDate": "20260717",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": 3.82,
+        "stockCount": 7
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 1.11,
+        "stockCount": 7
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -1.52,
+        "stockCount": 20
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260717": {
+    "date": "20260717",
+    "displayDate": "20260720",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": -6.21,
+        "stockCount": 20
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -6.87,
+        "stockCount": 7
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -8.77,
+        "stockCount": 5
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260720": {
+    "date": "20260720",
+    "displayDate": "20260721",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": 4.57,
+        "stockCount": 7
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -2.05,
+        "stockCount": 20
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -5.34,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260721": {
+    "date": "20260721",
+    "displayDate": "20260722",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": 0,
+        "stockCount": 20
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 0,
+        "stockCount": 7
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 0,
+        "stockCount": 6
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260722": {
+    "date": "20260722",
+    "displayDate": "20260723",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": 8.05,
+        "stockCount": 7
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -0.95,
+        "stockCount": 20
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -2.84,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260723": {
+    "date": "20260723",
+    "displayDate": "20260724",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "pcb",
+        "avgChange": -0.66,
+        "stockCount": 7
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -0.94,
+        "stockCount": 5
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": -2,
+        "stockCount": 6
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260724": {
+    "date": "20260724",
+    "displayDate": "20260727",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": 0.29,
+        "stockCount": 20
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -0.32,
+        "stockCount": 7
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -2.43,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260727": {
+    "date": "20260727",
+    "displayDate": "20260728",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 18,
+    "topBlocks": [
+      {
+        "blockName": "电子布",
+        "avgChange": 12.5,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 6.16,
+        "stockCount": 7
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 4.25,
+        "stockCount": 6
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260728": {
+    "date": "20260728",
+    "displayDate": "20260729",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": -7.24,
+        "stockCount": 7
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -7.63,
+        "stockCount": 20
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -8.04,
+        "stockCount": 5
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260729": {
+    "date": "20260729",
+    "displayDate": "20260730",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "pcb",
+        "avgChange": -1.56,
+        "stockCount": 7
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -1.6,
+        "stockCount": 5
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -2.5,
+        "stockCount": 20
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260730": {
+    "date": "20260730",
+    "displayDate": "20260731",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "电子布",
+        "avgChange": -2.12,
+        "stockCount": 5
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -8.05,
+        "stockCount": 7
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -8.45,
+        "stockCount": 20
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260731": {
+    "date": "20260731",
+    "displayDate": "20260803",
+    "pct": 35,
+    "upCount": 7,
+    "validCount": 20,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": 10.05,
+        "stockCount": 7
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 7.96,
+        "stockCount": 6
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 6.8,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260803": {
+    "date": "20260803",
+    "displayDate": "20260804",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 1.8,
+        "stockCount": 6
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -0.42,
+        "stockCount": 7
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": -5.17,
+        "stockCount": 5
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260804": {
+    "date": "20260804",
+    "displayDate": "20260805",
+    "pct": 83.33,
+    "upCount": 15,
+    "validCount": 18,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 11.56,
+        "stockCount": 6
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": 8.96,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 8.39,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260805": {
+    "date": "20260805",
+    "displayDate": "20260806",
+    "pct": 90,
+    "upCount": 27,
+    "validCount": 30,
+    "topBlocks": [
+      {
+        "blockName": "电子布",
+        "avgChange": 10.65,
+        "stockCount": 5
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": 9.71,
+        "stockCount": 5
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 7.4,
+        "stockCount": 20
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260806": {
+    "date": "20260806",
+    "displayDate": "20260807",
+    "pct": 100,
+    "upCount": 16,
+    "validCount": 16,
+    "topBlocks": [
+      {
+        "blockName": "CCL",
+        "avgChange": 5.21,
+        "stockCount": 5
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": 4.96,
+        "stockCount": 5
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 4.79,
+        "stockCount": 6
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260807": {
+    "date": "20260807",
+    "displayDate": "20260810",
+    "pct": 41.18,
+    "upCount": 7,
+    "validCount": 17,
+    "topBlocks": [
+      {
+        "blockName": "CCL",
+        "avgChange": 9.51,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 9.38,
+        "stockCount": 7
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": 8.56,
+        "stockCount": 5
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260810": {
+    "date": "20260810",
+    "displayDate": "20260811",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "CCL",
+        "avgChange": 0.55,
+        "stockCount": 5
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": -0.11,
+        "stockCount": 6
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -0.14,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260811": {
+    "date": "20260811",
+    "displayDate": "20260812",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": -0.25,
+        "stockCount": 7
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": -0.26,
+        "stockCount": 5
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -0.29,
+        "stockCount": 5
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260812": {
+    "date": "20260812",
+    "displayDate": "20260813",
+    "pct": 11.11,
+    "upCount": 2,
+    "validCount": 18,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 7.24,
+        "stockCount": 6
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 3.69,
+        "stockCount": 7
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": 3.28,
+        "stockCount": 5
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260813": {
+    "date": "20260813",
+    "displayDate": "20260814",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": 6.35,
+        "stockCount": 7
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": -0.66,
+        "stockCount": 6
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -1.32,
+        "stockCount": 20
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260814": {
+    "date": "20260814",
+    "displayDate": "20260817",
+    "pct": 100,
+    "upCount": 16,
+    "validCount": 16,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 5.49,
+        "stockCount": 6
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": 4.28,
+        "stockCount": 5
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": 2.21,
+        "stockCount": 5
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260817": {
+    "date": "20260817",
+    "displayDate": "20260818",
+    "pct": 48.39,
+    "upCount": 15,
+    "validCount": 31,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 12.54,
+        "stockCount": 6
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 5.62,
+        "stockCount": 20
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": 3.89,
+        "stockCount": 5
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260818": {
+    "date": "20260818",
+    "displayDate": "20260819",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 0.75,
+        "stockCount": 6
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -0.14,
+        "stockCount": 20
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -1.06,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260819": {
+    "date": "20260819",
+    "displayDate": "20260820",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": -9.06,
+        "stockCount": 20
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -9.28,
+        "stockCount": 7
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": -9.61,
+        "stockCount": 6
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260820": {
+    "date": "20260820",
+    "displayDate": "20260821",
+    "pct": 70,
+    "upCount": 14,
+    "validCount": 20,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 10.21,
+        "stockCount": 6
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 1.42,
+        "stockCount": 7
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 0.46,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260821": {
+    "date": "20260821",
+    "displayDate": "20260824",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 19,
+    "topBlocks": [
+      {
+        "blockName": "CCL",
+        "avgChange": 4.52,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 4.07,
+        "stockCount": 7
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 1.58,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260824": {
+    "date": "20260824",
+    "displayDate": "20260825",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": -2.09,
+        "stockCount": 6
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -2.71,
+        "stockCount": 20
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -3.88,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260825": {
+    "date": "20260825",
+    "displayDate": "20260826",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "CCL",
+        "avgChange": 4.58,
+        "stockCount": 5
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 0.26,
+        "stockCount": 7
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 0,
+        "stockCount": 6
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260826": {
+    "date": "20260826",
+    "displayDate": "20260827",
+    "pct": 100,
+    "upCount": 34,
+    "validCount": 34,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": 3.69,
+        "stockCount": 20
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 1.81,
+        "stockCount": 7
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 0.94,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260827": {
+    "date": "20260827",
+    "displayDate": "20260828",
+    "pct": 31.25,
+    "upCount": 5,
+    "validCount": 16,
+    "topBlocks": [
+      {
+        "blockName": "CCL",
+        "avgChange": 7.67,
+        "stockCount": 5
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 7.5,
+        "stockCount": 6
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": 5.82,
+        "stockCount": 5
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260828": {
+    "date": "20260828",
+    "displayDate": "20260831",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "CCL",
+        "avgChange": 2.95,
+        "stockCount": 5
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -0.74,
+        "stockCount": 5
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -2.23,
+        "stockCount": 20
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260831": {
+    "date": "20260831",
+    "displayDate": "20260901",
+    "pct": 5.88,
+    "upCount": 1,
+    "validCount": 17,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": 6.39,
+        "stockCount": 7
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": 3.04,
+        "stockCount": 5
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": 2.74,
+        "stockCount": 5
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260901": {
+    "date": "20260901",
+    "displayDate": "20260902",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": -2.21,
+        "stockCount": 20
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": -3.6,
+        "stockCount": 6
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -3.66,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260902": {
+    "date": "20260902",
+    "displayDate": "20260903",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "CCL",
+        "avgChange": 0.98,
+        "stockCount": 5
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -0.06,
+        "stockCount": 5
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -0.54,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260903": {
+    "date": "20260903",
+    "displayDate": "20260904",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 0.83,
+        "stockCount": 6
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -0.39,
+        "stockCount": 20
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -1.2,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260904": {
+    "date": "20260904",
+    "displayDate": "20260907",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "pcb",
+        "avgChange": 0.13,
+        "stockCount": 7
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -3.79,
+        "stockCount": 20
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": -4.27,
+        "stockCount": 6
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260907": {
+    "date": "20260907",
+    "displayDate": "20260908",
+    "pct": 50,
+    "upCount": 9,
+    "validCount": 18,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 12.31,
+        "stockCount": 6
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 9.09,
+        "stockCount": 7
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": 7.69,
+        "stockCount": 5
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260908": {
+    "date": "20260908",
+    "displayDate": "20260909",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "pcb",
+        "avgChange": 1.42,
+        "stockCount": 7
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": 1.07,
+        "stockCount": 5
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -0.05,
+        "stockCount": 5
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260909": {
+    "date": "20260909",
+    "displayDate": "20260910",
+    "pct": 88.24,
+    "upCount": 15,
+    "validCount": 17,
+    "topBlocks": [
+      {
+        "blockName": "CCL",
+        "avgChange": 4.18,
+        "stockCount": 5
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": 1.79,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 1.69,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260910": {
+    "date": "20260910",
+    "displayDate": "20260911",
+    "pct": 56.25,
+    "upCount": 9,
+    "validCount": 16,
+    "topBlocks": [
+      {
+        "blockName": "CCL",
+        "avgChange": 4,
+        "stockCount": 5
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": 2.48,
+        "stockCount": 5
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 0.75,
+        "stockCount": 6
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260911": {
+    "date": "20260911",
+    "displayDate": "20260914",
+    "pct": 58.82,
+    "upCount": 10,
+    "validCount": 17,
+    "topBlocks": [
+      {
+        "blockName": "CCL",
+        "avgChange": 4.44,
+        "stockCount": 5
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": 2.24,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 0.63,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260914": {
+    "date": "20260914",
+    "displayDate": "20260915",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "电子布",
+        "avgChange": 1.27,
+        "stockCount": 5
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -0.07,
+        "stockCount": 7
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": -0.39,
+        "stockCount": 5
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260915": {
+    "date": "20260915",
+    "displayDate": "20260916",
+    "pct": 96.67,
+    "upCount": 29,
+    "validCount": 30,
+    "topBlocks": [
+      {
+        "blockName": "CCL",
+        "avgChange": 5.08,
+        "stockCount": 5
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": 3.25,
+        "stockCount": 5
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 3.13,
+        "stockCount": 20
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260916": {
+    "date": "20260916",
+    "displayDate": "20260917",
+    "pct": 27.27,
+    "upCount": 9,
+    "validCount": 33,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 12.28,
+        "stockCount": 6
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 4.3,
+        "stockCount": 20
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 4.17,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260917": {
+    "date": "20260917",
+    "displayDate": "20260918",
+    "pct": 77.78,
+    "upCount": 14,
+    "validCount": 18,
+    "topBlocks": [
+      {
+        "blockName": "电子布",
+        "avgChange": 0.72,
+        "stockCount": 5
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 0.48,
+        "stockCount": 6
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 0.34,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260918": {
+    "date": "20260918",
+    "displayDate": "20260921",
+    "pct": 45.45,
+    "upCount": 15,
+    "validCount": 33,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": 3.63,
+        "stockCount": 20
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 3.26,
+        "stockCount": 6
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 2.4,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260921": {
+    "date": "20260921",
+    "displayDate": "20260922",
+    "pct": 47.06,
+    "upCount": 8,
+    "validCount": 17,
+    "topBlocks": [
+      {
+        "blockName": "pcb",
+        "avgChange": 4.87,
+        "stockCount": 7
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": 2.86,
+        "stockCount": 5
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": 2.7,
+        "stockCount": 5
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260922": {
+    "date": "20260922",
+    "displayDate": "20260923",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "电子布",
+        "avgChange": 0.48,
+        "stockCount": 5
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -0.24,
+        "stockCount": 20
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": -0.41,
+        "stockCount": 5
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260923": {
+    "date": "20260923",
+    "displayDate": "20260924",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 18,
+    "topBlocks": [
+      {
+        "blockName": "CCL",
+        "avgChange": 1.84,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 1.25,
+        "stockCount": 7
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 0.38,
+        "stockCount": 6
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260924": {
+    "date": "20260924",
+    "displayDate": "20260928",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": -2.43,
+        "stockCount": 7
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -2.44,
+        "stockCount": 20
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": -3.43,
+        "stockCount": 6
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260928": {
+    "date": "20260928",
+    "displayDate": "20260929",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": -4.59,
+        "stockCount": 20
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": -5.2,
+        "stockCount": 5
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -6.64,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260929": {
+    "date": "20260929",
+    "displayDate": "20260930",
+    "pct": 33.33,
+    "upCount": 6,
+    "validCount": 18,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 4.69,
+        "stockCount": 6
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": 3.88,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 3.36,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20260930": {
+    "date": "20260930",
+    "displayDate": "20261008",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 0.26,
+        "stockCount": 6
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -1.65,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -1.88,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261008": {
+    "date": "20261008",
+    "displayDate": "20261009",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "CCL",
+        "avgChange": 1.25,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -2.19,
+        "stockCount": 7
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -2.92,
+        "stockCount": 5
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261009": {
+    "date": "20261009",
+    "displayDate": "20261012",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 1.49,
+        "stockCount": 6
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -0.37,
+        "stockCount": 7
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -0.48,
+        "stockCount": 20
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261012": {
+    "date": "20261012",
+    "displayDate": "20261013",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": -2.47,
+        "stockCount": 20
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -2.98,
+        "stockCount": 7
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -3.05,
+        "stockCount": 5
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261013": {
+    "date": "20261013",
+    "displayDate": "20261014",
+    "pct": 38.89,
+    "upCount": 7,
+    "validCount": 18,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 5.67,
+        "stockCount": 6
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": 5.31,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 4.36,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261014": {
+    "date": "20261014",
+    "displayDate": "20261015",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "AI 剧",
+        "avgChange": 3.19,
+        "stockCount": 19
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": 3.13,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -0.94,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261015": {
+    "date": "20261015",
+    "displayDate": "20261016",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "CCL",
+        "avgChange": -0.12,
+        "stockCount": 5
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -0.91,
+        "stockCount": 20
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -1.82,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261016": {
+    "date": "20261016",
+    "displayDate": "20261019",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "电子布",
+        "avgChange": 0.02,
+        "stockCount": 5
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -0.52,
+        "stockCount": 20
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -1.91,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261019": {
+    "date": "20261019",
+    "displayDate": "20261020",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "pcb",
+        "avgChange": 0.74,
+        "stockCount": 7
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 0.04,
+        "stockCount": 7
+      },
+      {
+        "blockName": "AI 剧",
+        "avgChange": -0.28,
+        "stockCount": 19
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261020": {
+    "date": "20261020",
+    "displayDate": "20261021",
+    "pct": 54.84,
+    "upCount": 17,
+    "validCount": 31,
+    "topBlocks": [
+      {
+        "blockName": "AI 剧",
+        "avgChange": 4.6,
+        "stockCount": 19
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": 1.93,
+        "stockCount": 5
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 1.84,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261021": {
+    "date": "20261021",
+    "displayDate": "20261022",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 16,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 6.7,
+        "stockCount": 6
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": 1.52,
+        "stockCount": 5
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": 1.05,
+        "stockCount": 5
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261022": {
+    "date": "20261022",
+    "displayDate": "20261023",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": -3.32,
+        "stockCount": 20
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -4.2,
+        "stockCount": 7
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -5.91,
+        "stockCount": 5
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261023": {
+    "date": "20261023",
+    "displayDate": "20261026",
+    "pct": 17.39,
+    "upCount": 8,
+    "validCount": 46,
+    "topBlocks": [
+      {
+        "blockName": "AI 剧",
+        "avgChange": 4.24,
+        "stockCount": 19
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 2.27,
+        "stockCount": 7
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 1.96,
+        "stockCount": 20
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261026": {
+    "date": "20261026",
+    "displayDate": "20261027",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "AI 剧",
+        "avgChange": -0.36,
+        "stockCount": 19
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -3,
+        "stockCount": 7
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -3.39,
+        "stockCount": 20
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261027": {
+    "date": "20261027",
+    "displayDate": "20261028",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "AI 剧",
+        "avgChange": -0.62,
+        "stockCount": 19
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": -1.74,
+        "stockCount": 6
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -3.39,
+        "stockCount": 5
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261028": {
+    "date": "20261028",
+    "displayDate": "20261029",
+    "pct": 30,
+    "upCount": 9,
+    "validCount": 30,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 7.35,
+        "stockCount": 6
+      },
+      {
+        "blockName": "AI 剧",
+        "avgChange": 5.9,
+        "stockCount": 19
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": 5.03,
+        "stockCount": 5
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261029": {
+    "date": "20261029",
+    "displayDate": "20261030",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "AI 剧",
+        "avgChange": -2.23,
+        "stockCount": 19
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -5.03,
+        "stockCount": 20
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -6.38,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261030": {
+    "date": "20261030",
+    "displayDate": "20261102",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "CCL",
+        "avgChange": -0.25,
+        "stockCount": 5
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -4.96,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -5.19,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261102": {
+    "date": "20261102",
+    "displayDate": "20261103",
+    "pct": 18.18,
+    "upCount": 8,
+    "validCount": 44,
+    "topBlocks": [
+      {
+        "blockName": "AI 剧",
+        "avgChange": 14.27,
+        "stockCount": 19
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": 3.21,
+        "stockCount": 5
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 2.7,
+        "stockCount": 20
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261103": {
+    "date": "20261103",
+    "displayDate": "20261104",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "AI 剧",
+        "avgChange": -0.05,
+        "stockCount": 19
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -5.26,
+        "stockCount": 5
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -5.39,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261104": {
+    "date": "20261104",
+    "displayDate": "20261105",
+    "pct": 75.76,
+    "upCount": 25,
+    "validCount": 33,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": 14.11,
+        "stockCount": 20
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 11.62,
+        "stockCount": 6
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 10.22,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261105": {
+    "date": "20261105",
+    "displayDate": "20261106",
+    "pct": 17.39,
+    "upCount": 8,
+    "validCount": 46,
+    "topBlocks": [
+      {
+        "blockName": "AI 剧",
+        "avgChange": 4.62,
+        "stockCount": 19
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 4.13,
+        "stockCount": 20
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 4.02,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261106": {
+    "date": "20261106",
+    "displayDate": "20261109",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "AI 剧",
+        "avgChange": -1.6,
+        "stockCount": 19
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -1.61,
+        "stockCount": 20
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -3.39,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261109": {
+    "date": "20261109",
+    "displayDate": "20261110",
+    "pct": 89.47,
+    "upCount": 17,
+    "validCount": 19,
+    "topBlocks": [
+      {
+        "blockName": "pcb",
+        "avgChange": 4.47,
+        "stockCount": 7
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": 2.98,
+        "stockCount": 5
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 2.16,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261110": {
+    "date": "20261110",
+    "displayDate": "20261111",
+    "pct": 68.75,
+    "upCount": 22,
+    "validCount": 32,
+    "topBlocks": [
+      {
+        "blockName": "AI 剧",
+        "avgChange": 6.83,
+        "stockCount": 19
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 5.3,
+        "stockCount": 6
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 3.17,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261111": {
+    "date": "20261111",
+    "displayDate": "20261112",
+    "pct": 44.44,
+    "upCount": 8,
+    "validCount": 18,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 14.78,
+        "stockCount": 6
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 8.32,
+        "stockCount": 7
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": 7.58,
+        "stockCount": 5
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261112": {
+    "date": "20261112",
+    "displayDate": "20261113",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": 4.4,
+        "stockCount": 7
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 1.6,
+        "stockCount": 20
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -0.16,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261113": {
+    "date": "20261113",
+    "displayDate": "20261116",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": 1.41,
+        "stockCount": 7
+      },
+      {
+        "blockName": "AI 剧",
+        "avgChange": 0.96,
+        "stockCount": 19
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -2.58,
+        "stockCount": 20
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261116": {
+    "date": "20261116",
+    "displayDate": "20261117",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "AI 剧",
+        "avgChange": -0.8,
+        "stockCount": 19
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -4.65,
+        "stockCount": 7
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -7.02,
+        "stockCount": 20
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261117": {
+    "date": "20261117",
+    "displayDate": "20261118",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": 2.9,
+        "stockCount": 20
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 0.66,
+        "stockCount": 7
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -0.94,
+        "stockCount": 5
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261118": {
+    "date": "20261118",
+    "displayDate": "20261119",
+    "pct": 21.05,
+    "upCount": 8,
+    "validCount": 38,
+    "topBlocks": [
+      {
+        "blockName": "华为",
+        "avgChange": 7.4,
+        "stockCount": 28
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 6.38,
+        "stockCount": 7
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": 4.54,
+        "stockCount": 5
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261119": {
+    "date": "20261119",
+    "displayDate": "20261120",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": 1.62,
+        "stockCount": 20
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -0.06,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -0.41,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261120": {
+    "date": "20261120",
+    "displayDate": "20261123",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "CCL",
+        "avgChange": 1.78,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -0.65,
+        "stockCount": 7
+      },
+      {
+        "blockName": "AI 剧",
+        "avgChange": -3.41,
+        "stockCount": 19
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261123": {
+    "date": "20261123",
+    "displayDate": "20261124",
+    "pct": 76.92,
+    "upCount": 50,
+    "validCount": 65,
+    "topBlocks": [
+      {
+        "blockName": "物理AI",
+        "avgChange": 10.52,
+        "stockCount": 40
+      },
+      {
+        "blockName": "AI 剧",
+        "avgChange": 10.2,
+        "stockCount": 19
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 8.6,
+        "stockCount": 6
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261124": {
+    "date": "20261124",
+    "displayDate": "20261125",
+    "pct": 2.99,
+    "upCount": 2,
+    "validCount": 67,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": 4.79,
+        "stockCount": 7
+      },
+      {
+        "blockName": "物理AI",
+        "avgChange": 4.42,
+        "stockCount": 40
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 2.78,
+        "stockCount": 20
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261125": {
+    "date": "20261125",
+    "displayDate": "20261126",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": -3.98,
+        "stockCount": 6
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -4.44,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -5.27,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261126": {
+    "date": "20261126",
+    "displayDate": "20261127",
+    "pct": 100,
+    "upCount": 36,
+    "validCount": 36,
+    "topBlocks": [
+      {
+        "blockName": "华为",
+        "avgChange": 4.29,
+        "stockCount": 28
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 3.84,
+        "stockCount": 7
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": 3.82,
+        "stockCount": 5
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261127": {
+    "date": "20261127",
+    "displayDate": "20261130",
+    "pct": 100,
+    "upCount": 33,
+    "validCount": 33,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": 18.68,
+        "stockCount": 20
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 17.72,
+        "stockCount": 6
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 16.23,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261130": {
+    "date": "20261130",
+    "displayDate": "20261201",
+    "pct": 31.37,
+    "upCount": 16,
+    "validCount": 51,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": 12.2,
+        "stockCount": 7
+      },
+      {
+        "blockName": "华为",
+        "avgChange": 11.15,
+        "stockCount": 28
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 9.91,
+        "stockCount": 20
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261201": {
+    "date": "20261201",
+    "displayDate": "20261202",
+    "pct": 97.3,
+    "upCount": 36,
+    "validCount": 37,
+    "topBlocks": [
+      {
+        "blockName": "CCL",
+        "avgChange": 4.7,
+        "stockCount": 5
+      },
+      {
+        "blockName": "华为",
+        "avgChange": 1.08,
+        "stockCount": 28
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": 0.06,
+        "stockCount": 5
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261202": {
+    "date": "20261202",
+    "displayDate": "20261203",
+    "pct": 25,
+    "upCount": 9,
+    "validCount": 36,
+    "topBlocks": [
+      {
+        "blockName": "华为",
+        "avgChange": 7,
+        "stockCount": 28
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 5.96,
+        "stockCount": 7
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": 4.81,
+        "stockCount": 5
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261203": {
+    "date": "20261203",
+    "displayDate": "20261204",
+    "pct": 5.56,
+    "upCount": 1,
+    "validCount": 18,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 2.28,
+        "stockCount": 6
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": 1.45,
+        "stockCount": 5
+      },
+      {
+        "blockName": "光通信",
+        "avgChange": 0.04,
+        "stockCount": 8
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261204": {
+    "date": "20261204",
+    "displayDate": "20261207",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "华为",
+        "avgChange": -1.63,
+        "stockCount": 28
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -2.15,
+        "stockCount": 7
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": -2.58,
+        "stockCount": 20
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261207": {
+    "date": "20261207",
+    "displayDate": "20261208",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": 0.49,
+        "stockCount": 7
+      },
+      {
+        "blockName": "灵巧手",
+        "avgChange": -0.6,
+        "stockCount": 9
+      },
+      {
+        "blockName": "华为",
+        "avgChange": -1.04,
+        "stockCount": 28
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261208": {
+    "date": "20261208",
+    "displayDate": "20261209",
+    "pct": 53.52,
+    "upCount": 38,
+    "validCount": 71,
+    "topBlocks": [
+      {
+        "blockName": "物理AI",
+        "avgChange": 5.51,
+        "stockCount": 40
+      },
+      {
+        "blockName": "灵巧手",
+        "avgChange": 4.77,
+        "stockCount": 9
+      },
+      {
+        "blockName": "华为",
+        "avgChange": 3.91,
+        "stockCount": 28
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261209": {
+    "date": "20261209",
+    "displayDate": "20261210",
+    "pct": 50.79,
+    "upCount": 32,
+    "validCount": 63,
+    "topBlocks": [
+      {
+        "blockName": "灵巧手",
+        "avgChange": 2.85,
+        "stockCount": 9
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 1.71,
+        "stockCount": 20
+      },
+      {
+        "blockName": "物理AI",
+        "avgChange": 1.48,
+        "stockCount": 40
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261210": {
+    "date": "20261210",
+    "displayDate": "20261211",
+    "pct": 15.79,
+    "upCount": 3,
+    "validCount": 19,
+    "topBlocks": [
+      {
+        "blockName": "电子布",
+        "avgChange": 3.03,
+        "stockCount": 5
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 2.75,
+        "stockCount": 6
+      },
+      {
+        "blockName": "光通信",
+        "avgChange": 2.46,
+        "stockCount": 8
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261211": {
+    "date": "20261211",
+    "displayDate": "20261214",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "AI 剧",
+        "avgChange": 1.2,
+        "stockCount": 19
+      },
+      {
+        "blockName": "物理AI",
+        "avgChange": 0.67,
+        "stockCount": 40
+      },
+      {
+        "blockName": "灵巧手",
+        "avgChange": -0.13,
+        "stockCount": 9
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261214": {
+    "date": "20261214",
+    "displayDate": "20261215",
+    "pct": 83.67,
+    "upCount": 41,
+    "validCount": 49,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 2.42,
+        "stockCount": 6
+      },
+      {
+        "blockName": "灵巧手",
+        "avgChange": 2.16,
+        "stockCount": 9
+      },
+      {
+        "blockName": "物理AI",
+        "avgChange": 1.17,
+        "stockCount": 40
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261215": {
+    "date": "20261215",
+    "displayDate": "20261216",
+    "pct": 56.76,
+    "upCount": 21,
+    "validCount": 37,
+    "topBlocks": [
+      {
+        "blockName": "灵巧手",
+        "avgChange": 5.59,
+        "stockCount": 9
+      },
+      {
+        "blockName": "半导体",
+        "avgChange": 3.63,
+        "stockCount": 20
+      },
+      {
+        "blockName": "光通信",
+        "avgChange": 2.86,
+        "stockCount": 8
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261216": {
+    "date": "20261216",
+    "displayDate": "20261217",
+    "pct": 69.57,
+    "upCount": 16,
+    "validCount": 23,
+    "topBlocks": [
+      {
+        "blockName": "光通信",
+        "avgChange": 6.59,
+        "stockCount": 8
+      },
+      {
+        "blockName": "灵巧手",
+        "avgChange": 3.17,
+        "stockCount": 9
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 2.72,
+        "stockCount": 6
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261217": {
+    "date": "20261217",
+    "displayDate": "20261218",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 18,
+    "topBlocks": [
+      {
+        "blockName": "MPO",
+        "avgChange": 2.26,
+        "stockCount": 6
+      },
+      {
+        "blockName": "CCL",
+        "avgChange": 1.84,
+        "stockCount": 5
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": 1.57,
+        "stockCount": 7
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261218": {
+    "date": "20261218",
+    "displayDate": "20261221",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "半导体",
+        "avgChange": 0.16,
+        "stockCount": 20
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -1.02,
+        "stockCount": 7
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": -1.62,
+        "stockCount": 5
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261221": {
+    "date": "20261221",
+    "displayDate": "20261222",
+    "pct": 35.48,
+    "upCount": 22,
+    "validCount": 62,
+    "topBlocks": [
+      {
+        "blockName": "灵巧手",
+        "avgChange": 6.4,
+        "stockCount": 9
+      },
+      {
+        "blockName": "物理AI",
+        "avgChange": 5.47,
+        "stockCount": 40
+      },
+      {
+        "blockName": "AI 剧",
+        "avgChange": 5.31,
+        "stockCount": 19
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261222": {
+    "date": "20261222",
+    "displayDate": "20261223",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "灵巧手",
+        "avgChange": 1.56,
+        "stockCount": 9
+      },
+      {
+        "blockName": "物理AI",
+        "avgChange": 0.58,
+        "stockCount": 40
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -2.98,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261223": {
+    "date": "20261223",
+    "displayDate": "20261224",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "AI 剧",
+        "avgChange": -2.17,
+        "stockCount": 19
+      },
+      {
+        "blockName": "灵巧手",
+        "avgChange": -3.21,
+        "stockCount": 9
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": -3.29,
+        "stockCount": 7
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261224": {
+    "date": "20261224",
+    "displayDate": "20261225",
+    "pct": 3.23,
+    "upCount": 2,
+    "validCount": 62,
+    "topBlocks": [
+      {
+        "blockName": "灵巧手",
+        "avgChange": 8.31,
+        "stockCount": 9
+      },
+      {
+        "blockName": "物理AI",
+        "avgChange": 5.94,
+        "stockCount": 40
+      },
+      {
+        "blockName": "AI 剧",
+        "avgChange": 2.09,
+        "stockCount": 19
+      }
+    ],
+    "computedAt": "2026/12/25 17:27:11"
+  }
+}

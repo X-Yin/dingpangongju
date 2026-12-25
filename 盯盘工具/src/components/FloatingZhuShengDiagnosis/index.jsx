@@ -52,6 +52,8 @@ const INDEX_CODES = [
 const TARGET_BLOCKS = ['光通信', '半导体', 'MPO', 'CCL', 'PCB'];
 const OUTSIDE_NAMES = ['纳指期货', '韩国综合指数', '日经225'];
 const AI_PLATFORM_LABEL = { doubao: '豆包', qwen: '千问' };
+// 每个交易日 9:35 自动打开抽屉并复制数据的开关（2026-12-25 用户要求先关闭，改回 true 即恢复）
+const AUTO_OPEN_ENABLED = false;
 
 // 提示词默认文案（后端未保存过自定义文案时使用；保存后以后端文案为准，可在抽屉右侧 textarea 中修改）
 const DEFAULT_PROMPT = `以下是当日主升的前提条件，请根据上方提供的数据逐条比对，分析当前是否满足「当日主升」的条件；如果不满足，请逐条列举哪些条件不满足，并给出对应的数据依据；最后给出明确结论（当日是否主升日、当前是否允许盘中买入）：
@@ -947,9 +949,11 @@ const FloatingZhuShengDiagnosis = () => {
 
   // 自动触发：每个交易日 9:35:00~9:40:00 窗口内自动打开抽屉并复制数据（每天仅一次）
   // 通过 ref 调用最新 runCopy，避免闭包过期；localStorage 记录当日已触发，防止页面刷新重复弹窗
+  // 目前 AUTO_OPEN_ENABLED=false，自动触发已关闭（仅保留手动点击悬浮球打开）
   const runCopyRef = useRef(null);
   useEffect(() => { runCopyRef.current = runCopy; });
   useEffect(() => {
+    if (!AUTO_OPEN_ENABLED) return undefined;
     const AUTO_KEY_PREFIX = 'zhusheng_auto_';
     const check = () => {
       const now = new Date();

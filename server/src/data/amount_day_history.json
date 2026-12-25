@@ -1,5 +1,14 @@
 [
   {
+    "date": "20261225",
+    "mainMoney": -475.28,
+    "amountChangeDiff": 291.48,
+    "mainMoneyRaw": "-475.28",
+    "amountChangeDiffRaw": "291.48",
+    "totalAmount": 12400,
+    "totalAmountRaw": "12400亿"
+  },
+  {
     "date": "20261224",
     "mainMoney": -2.74,
     "amountChangeDiff": -1132.72,

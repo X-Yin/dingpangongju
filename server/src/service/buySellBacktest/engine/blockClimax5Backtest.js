@@ -1,0 +1,467 @@
+// ============================================================
+// 板块集体高潮5%（2026-12-25 用户新增；仅回测；独立引擎）
+//
+// 买点：10:30 之后，逐 5 分钟桶判定「重点板块」是否处于板块高潮状态。
+//   重点板块 = data/key_blocks.json（与盯盘页「重点板块」同一份清单）中的板块；
+//   板块高潮判定复用 block.js 的 evaluateBlockClimax（与盯盘页重点板块完全一致）：
+//     板块内有效个股 ≥ 5、涨幅 > 8% 个股 ≥ 2、涨幅 > 5% 个股 ≥ 4、涨幅 > 11% 个股 ≥ 1、板块平均涨幅 ≥ 3%；
+//   板块成分股与板块平均涨幅按当日 1 分钟分时现算（成分股来自 constant/block_code.js，与 /block 同源）。
+//   命中高潮的重点板块中，买入当下涨幅落在 5% – 8% 区间内涨幅最大的个股（按该 5 分钟桶分时价全仓买入）；
+//   买入时段 10:30 – 14:30；涨停买不进则顺延到下一只（下一档涨幅）；全仓单持仓，卖出后当日可再买
+//   （同一只股票当日不重复买入）。
+// 卖点：
+//   ① 买入当日被套住（买入日收盘价 < 买入价）且次日竞价低开（次日开盘价 < 买入日收盘价）→ 次日 09:50 卖出；
+//   ② 其余与「冰点反弹-率先冲击5%」一致——通用卖点 hook（generalSellPositions：通用 7 条件卖点 +
+//      盘中大跌 -7% 强卖），成本线止损 costLinePct = 0（低于成本价即卖）、禁用竞价低开自救窗口。
+// ============================================================
+const fs = require('fs');
+const path = require('path');
+const { STRATEGIES } = require('../strategies/registry');
+const { getTrainingCampDates, loadTrainingCampData, batchParallel, getSingleStockTlineDataByDate } = require('../deps');
+const { buildReplayStocksWithTline, extractDailyInfo, isLimitUpAtBuy } = require('./replayData');
+const { generalSellPositions } = require('./sellHooks/generalSell');
+const { passWatchlistGate } = require('./pickHelpers');
+const { EXCLUDED_CODES } = require('../constants');
+const { attachBuyDayReturn, calcDrawdownStats, sortTradesByBuyTime } = require('../utils/tradeStats');
+const { round2 } = require('./extremeWinScores');
+const { evaluateBlockClimax } = require('../../block');
+const blockCodeList = require('../../../constant/block_code').default || [];
+
+const KEY_BLOCKS_PATH = path.resolve(__dirname, '../../../data/key_blocks.json');
+const BUY_TIME_MIN_MINUTE = 1030;   // 买点时段下界：10:30 之后才看重点板块高潮（2026-12-25 用户要求）
+const BUY_TIME_MAX_MINUTE = 1430;   // 买点时段上界：14:30（尾盘不再追买）
+const PICK_BAND_MIN_PCT = 5;        // 候选涨幅区间下界：当下涨幅 ≥ 5%
+const PICK_BAND_MAX_PCT = 8;        // 候选涨幅区间上界：当下涨幅 ≤ 8%
+const SELL_950_MINUTE = 950;        // 被套 + 次日竞价低开 → 次日 09:50 卖出
+
+const normBlockName = (name) => String(name || '').toLowerCase().replace(/\s+/g, '');
+const fmtMinute = (m) => (m != null
+  ? `${String(Math.floor(m / 100)).padStart(2, '0')}:${String(m % 100).padStart(2, '0')}`
+  : '--');
+const gainText = (v) => (v == null ? '--' : `${v > 0 ? '+' : ''}${Number(v).toFixed(2)}%`);
+
+// 重点板块清单（data/key_blocks.json）：与盯盘页 /api/key_blocks 同源文件
+const readKeyBlockNames = () => {
+  try {
+    const list = JSON.parse(fs.readFileSync(KEY_BLOCKS_PATH, 'utf-8'));
+    return Array.isArray(list) ? list.map((n) => String(n)) : [];
+  } catch (e) {
+    return [];
+  }
+};
+
+// 重点板块 → 成分股（constant/block_code.js，与 /block 板块数据同源；保持 key_blocks.json 的板块顺序）
+const buildKeyBlockDefs = () => {
+  const names = readKeyBlockNames();
+  if (names.length === 0) return [];
+  const nameSet = new Set(names.map(normBlockName));
+  const map = new Map(); // normName -> { name, codes: [] }
+  for (const item of blockCodeList) {
+    if (!item || !item.code || !item.blockName) continue;
+    if (item.code === '__block_placeholder__') continue;
+    const key = normBlockName(item.blockName);
+    if (!nameSet.has(key)) continue;
+    if (!map.has(key)) map.set(key, { name: item.blockName, codes: [] });
+    const def = map.get(key);
+    if (!def.codes.includes(item.code)) def.codes.push(item.code);
+  }
+  return names.map((n) => map.get(normBlockName(n))).filter(Boolean);
+};
+
+// 个股当日 1 分钟分时（懒加载缓存：每日一份；与训练营回放同源，磁盘按日捆绑缓存）
+const loadDaySeries = async (codes, dateNum) => {
+  const map = new Map(); // code -> [{ minute, px, pct }]
+  await batchParallel(codes, async (code) => {
+    try {
+      const t = await getSingleStockTlineDataByDate(code, dateNum);
+      const preclose = parseFloat(t?.preclose_px);
+      if (!(preclose > 0) || !Array.isArray(t.line) || t.line.length === 0) return;
+      const points = [];
+      for (const p of t.line) {
+        if (!p || p.minute == null || p.last_px == null) continue;
+        const minute = parseInt(p.minute, 10);
+        const px = parseFloat(p.last_px);
+        if (!Number.isFinite(minute) || !(px > 0)) continue;
+        points.push({ minute, px, pct: ((px - preclose) / preclose) * 100 });
+      }
+      points.sort((a, b) => a.minute - b.minute);
+      if (points.length > 0) map.set(code, points);
+    } catch (e) { /* 分时缺失按无行情处理 */ }
+  }, 10);
+  return map;
+};
+
+// 取某分钟「当时」的分时点（最后一个 minute ≤ 目标分钟的点，与 /block 实时口径一致）
+const pointAt = (points, minute) => {
+  if (!Array.isArray(points) || points.length === 0) return null;
+  let lo = 0;
+  let hi = points.length - 1;
+  let ans = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (points[mid].minute <= minute) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  return ans >= 0 ? points[ans] : null;
+};
+
+// 某一时点各重点板块的高潮判定（成分股按 1 分钟分时取当时涨幅现算板块平均涨幅，再走 evaluateBlockClimax）
+const evaluateDayClimaxAt = (defs, series, minute) => {
+  const hits = [];
+  for (const def of defs) {
+    const stocks = [];
+    for (const code of def.codes) {
+      if (EXCLUDED_CODES.has(code)) continue;
+      const p = pointAt(series.get(code), minute);
+      if (p) stocks.push({ code, change: p.pct });
+    }
+    if (stocks.length === 0) continue;
+    const avgChange = stocks.reduce((sum, s) => sum + s.change, 0) / stocks.length;
+    const stats = evaluateBlockClimax(stocks, avgChange);
+    if (stats.hit) {
+      hits.push({
+        blockName: def.name,
+        avgChange: round2(avgChange),
+        stockCount: stats.stockCount,
+        over8Count: stats.over8Count,
+        over5Count: stats.over5Count,
+        over11Count: stats.over11Count,
+      });
+    }
+  }
+  return hits;
+};
+
+const buildBuyChecks = ({ climaxBlocks, pick, bandCandidates, skippedLimitUp }) => [
+  {
+    id: 'bc5_block_climax',
+    title: '买点前置：重点板块处于板块高潮（判定方法与盯盘页重点板块一致）',
+    passed: true,
+    value: climaxBlocks.map((b) => `${b.blockName}（均涨 ${gainText(b.avgChange)}，有效 ${b.stockCount} 只，>8% ${b.over8Count} 只，>5% ${b.over5Count} 只，>11% ${b.over11Count} 只）`).join('；'),
+    reason: '重点板块清单 = data/key_blocks.json（盯盘页重点板块同源）；高潮判定复用 block.js evaluateBlockClimax：板块内有效个股 ≥ 5、涨幅 > 8% 个股 ≥ 2、涨幅 > 5% 个股 ≥ 4、涨幅 > 11% 个股 ≥ 1、板块平均涨幅 ≥ 3%（五项同时满足）',
+  },
+  {
+    id: 'bc5_pick_band',
+    title: `选股：高潮重点板块中当下涨幅 ${PICK_BAND_MIN_PCT}% – ${PICK_BAND_MAX_PCT}% 涨幅最大者`,
+    passed: true,
+    value: `${pick.name}（${pick.blockName}）当下涨幅 ${gainText(pick.pct)}`
+      + (bandCandidates.length > 1 ? `；同区间候选 ${bandCandidates.filter((c) => c.code !== pick.code).map((c) => `${c.name}(${gainText(c.pct)})`).join('、')}` : ''),
+    reason: `在命中高潮的重点板块（${climaxBlocks.map((b) => b.blockName).join('、')}）成分股中，取当下涨幅落在 ${PICK_BAND_MIN_PCT}% – ${PICK_BAND_MAX_PCT}% 区间内涨幅最大的个股买入（同区间取涨幅最大者）；候选须在当日回放桶内（自选股口径，均线/抗分歧等通用卖点依赖回放数据）`,
+  },
+  {
+    id: 'bc5_buy_time',
+    title: `买点时段：${fmtMinute(BUY_TIME_MIN_MINUTE)} – ${fmtMinute(BUY_TIME_MAX_MINUTE)}（10:30 之后）`,
+    passed: true,
+    value: `成交分钟 ${pick.buyMinuteText}`,
+    reason: '2026-12-25 用户要求「10:30 之后看哪些重点板块是高潮的」：10:30 之前的高潮不参与，14:30 之后尾盘不再追买',
+  },
+  {
+    id: 'bc5_limit_up',
+    title: '涨停过滤：买入时未涨停（涨停价买不进，顺延下一档涨幅）',
+    passed: true,
+    value: `买入时涨幅 ${gainText(pick.pct)} 未达涨停阈值`
+      + (skippedLimitUp.length > 0 ? `；涨停顺延 ${skippedLimitUp.map((x) => `${x.name}(${gainText(x.pct)})`).join('、')}` : ''),
+    reason: '买入时已涨停（主板涨幅 > 9.5%、创业/科创板 > 19%）的候选买不进，顺延到区间内下一档涨幅个股',
+  },
+  {
+    id: 'bc5_position',
+    title: '仓位：全仓直接买入，单持仓',
+    passed: true,
+    value: `成交价 ${Number(pick.px).toFixed(2)}，仓位 100%`,
+    reason: '每次买入均全仓（权重 1），同一时间最多持有 1 只；当日卖出后仍可继续买入，但同一只股票当日不重复买',
+  },
+];
+
+const runBlockClimax5Backtest = async (startDate, endDate, strategyId, onProgress) => {
+  const strategy = STRATEGIES[strategyId];
+  if (!strategy || strategy.blockClimax5Mode !== true) {
+    return { success: false, message: `未知「板块集体高潮5%」策略: ${strategyId}` };
+  }
+  const defs = buildKeyBlockDefs();
+  if (defs.length === 0) {
+    return { success: false, message: '重点板块清单为空（data/key_blocks.json）或板块成分股缺失，无法回测' };
+  }
+  const keyBlockCodes = [];
+  const codeBlockNames = new Map(); // code -> [板块名]
+  for (const def of defs) {
+    for (const code of def.codes) {
+      if (EXCLUDED_CODES.has(code)) continue;
+      if (!codeBlockNames.has(code)) { codeBlockNames.set(code, []); keyBlockCodes.push(code); }
+      codeBlockNames.get(code).push(def.name);
+    }
+  }
+
+  const allDates = getTrainingCampDates();
+  const rangeDates = allDates.filter((d) => d >= startDate && d <= endDate).sort();
+  const total = rangeDates.length;
+  if (total === 0) return { success: false, message: '所选日期范围内无可回测交易日' };
+
+  const positions = [];  // 全仓单持仓（同一时间最多 1 只）
+  const trades = [];     // 卖点 hook 记账
+  const skippedDates = [];
+  const seenStocks = new Map();
+  const dailyInfos = new Map(); // dateStr -> Map<code, { closePx, changePct }>
+
+  for (let di = 0; di < total; di += 1) {
+    const dateStr = rangeDates[di];
+    const dateDisplay = `${dateStr.substring(0, 4)}-${dateStr.substring(4, 6)}-${dateStr.substring(6, 8)}`;
+    const dateNum = parseInt(dateStr, 10);
+    if (onProgress) onProgress({ current: di + 1, total, date: dateStr, status: 'loading' });
+
+    let campData;
+    try {
+      campData = await loadTrainingCampData(dateStr, { allowMissingFund: true });
+    } catch (e) {
+      skippedDates.push({ date: dateStr, message: e.message || '加载失败' });
+      continue;
+    }
+    if (!campData || campData.success === false) {
+      skippedDates.push({ date: dateStr, message: campData?.message || '无回放数据' });
+      continue;
+    }
+    const timeBuckets = campData.timeBuckets || [];
+    if (timeBuckets.length === 0) {
+      skippedDates.push({ date: dateStr, message: '无时间桶数据' });
+      continue;
+    }
+
+    dailyInfos.set(dateStr, extractDailyInfo(campData, dateStr));
+
+    // 当日可交易的重点板块成分股（须在当日回放桶内：均线/抗分歧等通用卖点依赖回放数据；
+    // 且通过自选股时点门禁，避免后加自选股污染历史回测）
+    const dayPool = new Map(); // code -> { name, lastPct }
+    for (const bucket of timeBuckets) {
+      const minute = Number(bucket.minute);
+      for (const sc of bucket.stockChanges || []) {
+        if (!sc || !sc.code || EXCLUDED_CODES.has(sc.code)) continue;
+        if (!codeBlockNames.has(sc.code)) continue;
+        if (!passWatchlistGate(sc.code, dateStr, minute)) continue;
+        if (!dayPool.has(sc.code)) dayPool.set(sc.code, { name: sc.name || sc.code, lastPct: null });
+        if (sc.changePct != null) dayPool.get(sc.code).lastPct = Number(sc.changePct);
+      }
+    }
+    for (const [code, info] of dayPool) {
+      if (!seenStocks.has(code)) seenStocks.set(code, { code, name: info.name });
+    }
+
+    if (onProgress) onProgress({ current: di + 1, total, date: dateStr, status: 'running' });
+    const replayStocks = await buildReplayStocksWithTline(campData, dateStr);
+
+    // 当日重点板块成分股 1 分钟分时（高潮判定用，板块平均涨幅/个股涨幅现算）
+    const seriesCache = await loadDaySeries(keyBlockCodes, dateNum);
+
+    // 隔夜持仓：判定「买入当日是否被套住 + 次日是否竞价低开」（只在其后第一个交易日判定一次）
+    for (const pos of positions) {
+      if (pos.trapChecked || pos.buyDate >= dateStr) continue;
+      pos.trapChecked = true;
+      const buyClose = pos.buyDayClose != null ? Number(pos.buyDayClose) : null;
+      const pts = seriesCache.get(pos.code);
+      const todayOpen = pts && pts.length > 0 ? pts[0].px : null; // 当日首分钟价 = 竞价开盘价
+      pos.trappedOnBuyDay = buyClose != null && pos.buyPrice > 0 && buyClose < pos.buyPrice;
+      pos.nextOpen = todayOpen;
+      if (pos.trappedOnBuyDay && todayOpen != null && buyClose != null && todayOpen < buyClose) {
+        pos.hold950Date = dateStr; // 被套且次日竞价低开 → 当日 09:50 卖出（09:30 – 09:50 不参与其它卖点）
+      }
+    }
+
+    const tradedToday = new Set();
+
+    for (let bi = 0; bi < timeBuckets.length; bi += 1) {
+      const bucket = timeBuckets[bi];
+      const minute = Number(bucket.minute);
+      const bucketStockMap = new Map();
+      for (const sc of bucket.stockChanges || []) {
+        if (sc && sc.code) bucketStockMap.set(sc.code, sc);
+      }
+
+      // ---- 卖出 ----
+      // ① 被套 + 次日竞价低开：09:50 之前一律持有（给早盘自救留时间），到 09:50 当桶按分时价卖出
+      // ② 其余沿用冰点反弹口径（通用 7 条件卖点 + 盘中大跌 -7% 强卖，costLinePct=0 低于成本价即卖）
+      if (positions.length > 0) {
+        const tradesBefore = trades.length;
+        if (Number.isFinite(minute) && minute >= SELL_950_MINUTE) {
+          const sell950 = positions.filter((p) => p.hold950Date === dateStr);
+          if (sell950.length > 0) {
+            for (const pos of sell950) {
+              const sc = bucketStockMap.get(pos.code);
+              const pt = pointAt(seriesCache.get(pos.code), minute);
+              const sellPrice = sc && Number(sc.lastPx) > 0 ? Number(sc.lastPx) : (pt ? pt.px : null);
+              if (!(sellPrice > 0)) continue; // 该桶无价：留到下一桶
+              const px = round2(sellPrice);
+              const rawReturnRate = pos.buyPrice > 0 ? round2(((px - pos.buyPrice) / pos.buyPrice) * 100) : null;
+              trades.push({
+                seq: trades.length + 1,
+                metric: pos.metric,
+                code: pos.code,
+                stockName: pos.stockName,
+                buyDate: pos.buyDate,
+                buyDateDisplay: pos.buyDateDisplay,
+                buyTime: pos.buyTime,
+                buyPrice: pos.buyPrice,
+                buyChange: pos.buyChange,
+                buyReason: pos.buyReason,
+                buyChecks: pos.buyChecks,
+                sellDate: dateStr,
+                sellDateDisplay: dateDisplay,
+                sellTime: fmtMinute(minute),
+                sellPrice: px,
+                sellChange: sc && sc.changePct != null ? round2(sc.changePct) : (pt ? round2(pt.pct) : null),
+                sellReason: `买入当日被套住（买入日 ${pos.buyDateDisplay} 收盘价 ${Number(pos.buyDayClose).toFixed(2)} < 买入价 ${pos.buyPrice.toFixed(2)}）`
+                  + `且次日竞价低开（开盘价 ${pos.nextOpen != null ? Number(pos.nextOpen).toFixed(2) : '--'} < 买入日收盘价 ${Number(pos.buyDayClose).toFixed(2)}）`
+                  + `，按策略于次日 ${fmtMinute(SELL_950_MINUTE)} 卖出`,
+                returnRate: rawReturnRate,
+              });
+              const idx = positions.indexOf(pos);
+              if (idx >= 0) positions.splice(idx, 1);
+            }
+          }
+        }
+        // 通用卖点（被套 + 次日低开的持仓在 09:50 前不参与其它卖点）
+        const running = positions.filter((p) => !(p.hold950Date === dateStr && minute < SELL_950_MINUTE));
+        if (running.length > 0) {
+          await generalSellPositions({ positions: running, strategy, bi, replayStocks, timeBuckets, dateStr, dateDisplay, singleTrades: trades });
+          // running 中已卖出的条目被 hook 就地移除：以 running 的剩余成员重建 positions
+          const keep = new Set(running);
+          for (const p of positions.slice()) {
+            if (p.hold950Date === dateStr && minute < SELL_950_MINUTE) continue; // 09:50 前持有的被套仓
+            if (!keep.has(p)) positions.splice(positions.indexOf(p), 1);
+          }
+        }
+        // 当日卖出的持仓当日不再重复买入（含 09:50 卖出与通用卖点卖出）
+        for (let ti = tradesBefore; ti < trades.length; ti += 1) {
+          const t = trades[ti];
+          if (t && t.sellDate === dateStr) tradedToday.add(t.code);
+        }
+      }
+
+      // ---- 买入 ----
+      if (positions.length > 0) continue;
+      if (!Number.isFinite(minute) || minute < BUY_TIME_MIN_MINUTE || minute > BUY_TIME_MAX_MINUTE) continue;
+      if (dayPool.size === 0) continue;
+
+      const climaxBlocks = evaluateDayClimaxAt(defs, seriesCache, minute);
+      if (climaxBlocks.length === 0) continue;
+      const climaxNames = new Set(climaxBlocks.map((b) => b.blockName));
+
+      // 命中高潮的重点板块成分股中，取当下涨幅落在 [5%, 8%] 且最大者
+      const bandCandidates = [];
+      for (const [code, info] of dayPool) {
+        if (tradedToday.has(code)) continue;
+        const names = codeBlockNames.get(code) || [];
+        if (!names.some((n) => climaxNames.has(n))) continue;
+        const sc = bucketStockMap.get(code);
+        if (!sc || sc.changePct == null || sc.lastPx == null) continue;
+        const pct = Number(sc.changePct);
+        if (!Number.isFinite(pct) || pct < PICK_BAND_MIN_PCT || pct > PICK_BAND_MAX_PCT) continue;
+        bandCandidates.push({ code, name: info.name, pct, px: Number(sc.lastPx), blockName: names.find((n) => climaxNames.has(n)) });
+      }
+      if (bandCandidates.length === 0) continue;
+      bandCandidates.sort((a, b) => b.pct - a.pct);
+      const skippedLimitUp = [];
+      let pick = null;
+      for (const cand of bandCandidates) {
+        if (isLimitUpAtBuy(cand.code, cand.pct)) { skippedLimitUp.push(cand); continue; }
+        pick = cand;
+        break;
+      }
+      if (!pick) continue;
+
+      const buyMinuteText = fmtMinute(minute);
+      const buyInfo = {
+        blockNames: pick.blockName,
+        climaxBlocks,
+        bandCandidates: bandCandidates.map((c) => ({ code: c.code, name: c.name, pct: round2(c.pct) })),
+        skippedLimitUp,
+      };
+      const pos = {
+        code: pick.code,
+        stockName: pick.name,
+        buyDate: dateStr,
+        buyDateDisplay: dateDisplay,
+        buyTime: buyMinuteText,
+        buyPrice: round2(pick.px),
+        buyChange: round2(pick.pct),
+        metric: round2(pick.pct),
+        weight: 1,
+        buyInfo,
+        buyReason: `重点板块 ${climaxBlocks.map((b) => `${b.blockName}(均涨${gainText(b.avgChange)}，>8% ${b.over8Count}只，>5% ${b.over5Count}只，>11% ${b.over11Count}只)`).join('、')} 处于板块高潮`
+          + `（判定与盯盘页重点板块一致），${buyMinuteText} 买入其中当下涨幅 ${gainText(pick.pct)} 最高的 ${pick.name}（${PICK_BAND_MIN_PCT}% – ${PICK_BAND_MAX_PCT}% 涨幅区间，所属板块 ${pick.blockName}）`
+          + `，按该 5 分钟桶分时价 ${round2(pick.px).toFixed(2)} 全仓买入`
+          + `${skippedLimitUp.length > 0 ? `；涨停买不进顺延 ${skippedLimitUp.map((x) => x.name).join('、')}` : ''}`
+          + `；卖点与「冰点反弹-率先冲击5%」一致（差异：买入当日被套住且次日竞价低开 → 次日 09:50 卖出）`,
+      };
+      pos.buyChecks = buildBuyChecks({
+        climaxBlocks,
+        pick: { ...pick, buyMinuteText },
+        bandCandidates,
+        skippedLimitUp,
+      });
+      positions.push(pos);
+      tradedToday.add(pick.code);
+    }
+
+    // 当日收盘后登记持仓的买入日收盘价（次日判定「被套 + 竞价低开」用）
+    for (const pos of positions) {
+      if (pos.buyDate !== dateStr) continue;
+      const eod = dailyInfos.get(dateStr)?.get(pos.code);
+      let closePx = eod && eod.closePx != null && eod.closePx > 0 ? Number(eod.closePx) : null;
+      if (closePx == null) {
+        const pt = pointAt(seriesCache.get(pos.code), 2400);
+        if (pt) closePx = pt.px;
+      }
+      pos.buyDayClose = closePx != null ? round2(closePx) : null;
+    }
+  }
+
+  // ---- 组装结果 ----
+  const currentHoldings = [];
+  for (const pos of positions) {
+    const h = { ...pos };
+    let closePx = null;
+    for (let i = rangeDates.length - 1; i >= 0; i -= 1) {
+      const info = dailyInfos.get(rangeDates[i])?.get(pos.code);
+      if (info && info.closePx != null && info.closePx > 0) { closePx = info.closePx; break; }
+    }
+    h.buyReturn = closePx != null && pos.buyPrice > 0
+      ? round2(((closePx - pos.buyPrice) / pos.buyPrice) * 100)
+      : null;
+    h.rawBuyReturn = h.buyReturn;
+    currentHoldings.push(h);
+  }
+
+  // 全仓单持仓：逐笔复利即等价账户口径；期末持仓按最近收盘价估算浮盈一并折算
+  const overallReturn = (() => {
+    let acc = 1;
+    for (const t of trades) {
+      if (t.returnRate != null && Number.isFinite(t.returnRate)) acc *= 1 + t.returnRate / 100;
+    }
+    for (const h of currentHoldings) acc *= 1 + (h.buyReturn || 0) / 100;
+    return round2((acc - 1) * 100);
+  })();
+
+  const validTrades = trades.filter((t) => t.returnRate != null && Number.isFinite(t.returnRate));
+  const winCount = validTrades.filter((t) => t.returnRate > 0).length;
+  await attachBuyDayReturn(trades);
+  if (currentHoldings.length > 0) await attachBuyDayReturn(currentHoldings);
+
+  return {
+    success: true,
+    type: 'single',
+    strategy: { id: strategy.id, name: strategy.name, desc: strategy.desc },
+    range: { startDate, endDate },
+    skippedDates,
+    seenStocks: Array.from(seenStocks.values()),
+    trades: sortTradesByBuyTime(trades),
+    currentHolding: currentHoldings[0] || null,
+    currentHoldings,
+    summary: {
+      tradeCount: trades.length,
+      winCount,
+      winRate: validTrades.length > 0 ? round2((winCount / validTrades.length) * 100) : null,
+      ...calcDrawdownStats(validTrades),
+      overallReturn,
+      holding: currentHoldings.length > 0,
+    },
+  };
+};
+
+module.exports = { runBlockClimax5Backtest };

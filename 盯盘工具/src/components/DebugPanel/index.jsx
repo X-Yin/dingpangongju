@@ -45,6 +45,8 @@ const DebugPanel = () => {
   const [irMocking, setIrMocking] = useState(null);
   // 板块高潮 MOCK
   const [blockClimaxMocking, setBlockClimaxMocking] = useState(false);
+  // 板块预高潮 MOCK
+  const [blockPreClimaxMocking, setBlockPreClimaxMocking] = useState(false);
   // 周期思考提醒弹窗时间（默认 14:30，存 localStorage）
   const [periodThinkingTime, setPeriodThinkingTime] = useState(() => {
     const [h, m] = readPeriodThinkingTime().split(':').map(Number);
@@ -367,6 +369,25 @@ const DebugPanel = () => {
       toast.error(`mock 请求失败：${e.message}`);
     } finally {
       setBlockClimaxMocking(false);
+    }
+  };
+
+  // 板块预高潮 MOCK：经与实盘一致的 WS 链路（type:'block_pre_climax'）推送，前端弹出预高潮全局弹窗
+  const triggerBlockPreClimaxMock = async () => {
+    if (blockPreClimaxMocking) return;
+    setBlockPreClimaxMocking(true);
+    try {
+      const res = await axios.post(`/debug/mock_block_pre_climax`);
+      const d = res.data;
+      if (d?.success) {
+        toast.success(`已模拟板块预高潮：${(d.blocks || []).join('、')}`, 4);
+      } else {
+        toast.error(d?.error || 'mock 触发失败');
+      }
+    } catch (e) {
+      toast.error(`mock 请求失败：${e.message}`);
+    } finally {
+      setBlockPreClimaxMocking(false);
     }
   };
 
@@ -782,7 +803,9 @@ const DebugPanel = () => {
           <Card size="small" title="17. 板块高潮弹窗 Mock">
             <Paragraph type="secondary" style={{ marginBottom: 12, fontSize: 12 }}>
               实盘规则：板块内个股数 ≥ 5、涨幅 &gt; 8% 的个股 ≥ 2 只、涨幅 &gt; 5% 的个股 ≥ 4 只、
-              板块平均涨幅 ≥ 3% 时判定为板块高潮。后端每 5 分钟判定一次，仅在「上一轮未高潮 → 本轮高潮」时
+              涨幅 &gt; 11% 的个股 ≥ 1 只、板块平均涨幅 ≥ 3% 时判定为板块高潮。
+              后端开盘 9:30-9:50 每分钟、9:50 之后每 5 分钟判定一次，
+              仅在「上一轮未高潮 → 本轮高潮」时
               经 WS（type:'block_climax'）推送，前端弹出全局弹窗展示板块名称与全部成分股（涨幅从高到低）。
               此按钮直接经同一 WS 链路推送一条调试弹窗，不改动判定状态。
             </Paragraph>
@@ -794,6 +817,26 @@ const DebugPanel = () => {
               style={{ background: '#b91c1c', borderColor: '#b91c1c' }}
             >
               触发板块高潮弹窗
+            </Button>
+          </Card>
+
+          {/* 模块十八：板块预高潮弹窗 */}
+          <Card size="small" title="18. 板块预高潮弹窗 Mock">
+            <Paragraph type="secondary" style={{ marginBottom: 12, fontSize: 12 }}>
+              实盘规则：板块内个股数 ≥ 5、涨幅 &gt; 5% 的个股 ≥ 3 只、板块平均涨幅 ≥ 3%，
+              且未达到全面高潮时判定为板块预高潮。后端开盘 9:30-9:50 每分钟、9:50 之后每 5 分钟判定一次，
+              仅在「上一轮未预高潮 → 本轮预高潮」时
+              经 WS（type:'block_pre_climax'）推送，前端弹出全局弹窗展示板块名称与全部成分股（涨幅从高到低）。
+              此按钮直接经同一 WS 链路推送一条调试弹窗，不改动判定状态。
+            </Paragraph>
+            <Button
+              type="primary"
+              icon={<ThunderboltOutlined />}
+              loading={blockPreClimaxMocking}
+              onClick={triggerBlockPreClimaxMock}
+              style={{ background: '#7c3aed', borderColor: '#7c3aed' }}
+            >
+              触发板块预高潮弹窗
             </Button>
           </Card>
 
