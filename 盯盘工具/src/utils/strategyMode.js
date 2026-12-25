@@ -16,7 +16,7 @@ export const MODE_ATTACK_DEFENSE = 'attack_defense';
 export const MODE_WASH_FUSION = 'wash_fusion_extreme_odds';
 export const MODE_ICE_REBOUND = 'ice_rebound';
 // 板块集体高潮5%（2026-12-25 用户新增）：买点由 blockClimaxLive 常驻扫描（5 分钟桶诊断，10:30 后判高潮），
-//   卖点 = 通用卖点 + 盘中大跌强卖 + 低于成本价即卖 + 被套次日竞价低开 09:50 卖出
+//   卖点 = 通用卖点 + 盘中大跌强卖 + 跌破成本线 -2% 即卖 + 被套次日竞价低开 09:50 卖出（已禁用「连续三日抗分歧弱势」）
 export const MODE_BLOCK_CLIMAX = 'block_climax';
 export const MODE_MULTI = 'multi_mode';
 

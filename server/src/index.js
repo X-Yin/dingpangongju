@@ -2222,8 +2222,8 @@ app.post('/check_single_stock_sell_point', async (req, res) => {
       // 不含快进快出强卖（次日 10:00 强卖不适用）——与回测 highest_3d_gain 卖点体系完全一致
       result = await checkSingleStockSellPoint(code, costPrice, { disableQuickOut: true, alwaysCrashSell: true });
     } else if (sellStrategy === 'block_climax' || mode === strategyModeState.MODE_BLOCK_CLIMAX) {
-      // 板块集体高潮5%（2026-12-25 用户要求）：通用卖点 + 盘中大跌强卖 + 低于成本价即卖（costLinePct=0）
-      // + 禁用竞价低开自救 + 被套次日竞价低开 09:50 卖出（09:30-09:50 持有不参与其它卖点）
+      // 板块集体高潮5%（2026-12-25 用户要求）：通用卖点 + 盘中大跌强卖 -5%（由 -7% 收紧）+ 跌破成本线 -2% 即卖（由 0 改为 -2%）
+      // + 禁用竞价低开自救 + 禁用「连续三日抗分歧弱势」「科技板块情绪退潮」+ 被套次日竞价低开 09:50 卖出（09:30-09:50 持有不参与其它卖点）
       result = await checkBlockClimaxSellPointDetailed(code, costPrice, buyDate || null);
     } else if (sellStrategy === 'guerrilla') {
       // 游击战（2026-12-22 用户要求）：独立卖点集合——跌破成本线 / 竞价低开 / 竞价高开+盘中翻绿 / 科技情绪 < -20
@@ -2519,10 +2519,13 @@ app.get('/wash_fusion_extreme_odds_snapshot', async (req, res) => {
 });
 
 // 冰点反弹-率先冲击5% 实时快照（2026-11-28 用户要求）：返回最近一次诊断的内存快照
-// （快照本身实时——每 15s tick 内同一分钟只诊断一次；refresh 参数忽略，接受但不额外重算）
-app.get('/ice_rebound_snapshot', (req, res) => {
+// refresh=1（2026-12-26 用户新增「模式诊断」悬浮窗）：立即重新拉取全量数据并即时重算一次诊断
+// （板块平均涨幅 / 个股分时 / 科技情绪等全部现算），返回重算后的最新快照
+app.get('/ice_rebound_snapshot', async (req, res) => {
   try {
-    res.json({ success: true, data: iceReboundLive.getDisplayData() });
+    const refresh = String(req.query.refresh || '') === '1' || String(req.query.refresh || '') === 'true';
+    const data = refresh ? await iceReboundLive.refreshNow() : iceReboundLive.getDisplayData();
+    res.json({ success: true, data });
   } catch (error) {
     console.error('获取冰点反弹快照失败:', error);
     res.status(500).json({ success: false, message: error.message || '获取失败' });
@@ -2530,10 +2533,13 @@ app.get('/ice_rebound_snapshot', (req, res) => {
 });
 
 // 板块集体高潮5% 实时快照（2026-12-25 用户要求）：返回最近一次诊断的内存快照
-// （每 30s tick、同一 5 分钟桶只诊断一次；refresh 参数忽略，接受但不额外重算）
-app.get('/block_climax_snapshot', (req, res) => {
+// refresh=1（2026-12-26 用户新增「模式诊断」悬浮窗）：立即重新拉取全量数据并即时重算一次诊断
+// （重点板块高潮 / 板块平均涨幅 / 个股分时 / 竞价科技情绪等全部现算），返回重算后的最新快照
+app.get('/block_climax_snapshot', async (req, res) => {
   try {
-    res.json({ success: true, data: blockClimaxLive.getDisplayData() });
+    const refresh = String(req.query.refresh || '') === '1' || String(req.query.refresh || '') === 'true';
+    const data = refresh ? await blockClimaxLive.refreshNow() : blockClimaxLive.getDisplayData();
+    res.json({ success: true, data });
   } catch (error) {
     console.error('获取板块集体高潮快照失败:', error);
     res.status(500).json({ success: false, message: error.message || '获取失败' });

@@ -114,7 +114,11 @@ const isCrashSellStrategy = (s) => !!s && s.iceMode !== true && s.extremeWinMode
 for (const s of Object.values(STRATEGIES)) {
   if (!isCrashSellStrategy(s)) continue;
   s.crashSell = true;
-  if (s.emoQuickOut !== true) s.desc = `${s.desc}${CRASH_SELL_DESC}`;
+  if (s.emoQuickOut !== true) {
+    // 阈值可按策略覆盖（s.crashSellPct，2026-12-25 板块集体高潮5% = -5%）；默认 -7%
+    const crashPct = Number.isFinite(Number(s.crashSellPct)) ? Number(s.crashSellPct) : -7;
+    s.desc = `${s.desc}${crashPct === -7 ? CRASH_SELL_DESC : CRASH_SELL_DESC.replaceAll('-7', String(crashPct))}`;
+  }
 }
 
 // 检查4「开盘后自选科技股低于开盘价」按比例收紧（2026-10-19 用户定，取代原「创业板指斜率负收紧为 15」）：

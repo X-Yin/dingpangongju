@@ -22,7 +22,9 @@ const { EMO_QUICK_CRASH_PCT } = require('../constants');
 const fmtMin = (m) => `${String(Math.floor(Number(m) / 100)).padStart(2, '0')}:${String(Number(m) % 100).padStart(2, '0')}`;
 const pctTxt = (v) => (v == null || Number.isNaN(Number(v)) ? '缺失' : `${Number(v).toFixed(2)}%`);
 
-const locateCrashSellPoint = (pts, { upToMinute = Infinity } = {}) => {
+const locateCrashSellPoint = (pts, { upToMinute = Infinity, crashPct = EMO_QUICK_CRASH_PCT } = {}) => {
+  // 阈值可按策略覆盖（crashPct，2026-12-25 板块集体高潮5% 用 -5%）：默认 EMO_QUICK_CRASH_PCT（-7%）
+  const threshold = Number.isFinite(Number(crashPct)) ? Number(crashPct) : EMO_QUICK_CRASH_PCT;
   const list = (pts || [])
     .filter(p => p && p.minute != null && p.lastPx != null && Number(p.lastPx) > 0)
     .map(p => ({
@@ -33,7 +35,7 @@ const locateCrashSellPoint = (pts, { upToMinute = Infinity } = {}) => {
     .sort((a, b) => a.minute - b.minute);
   const out = { kind: 'none', pt: null, firstPt: list[0] || null, firstBelowPt: null };
   if (list.length === 0) return out;
-  const isBelow = (p) => p.change != null && p.change <= EMO_QUICK_CRASH_PCT;
+  const isBelow = (p) => p.change != null && p.change <= threshold;
   const inRange = (p) => p.minute <= upToMinute;
   out.firstBelowPt = list.find(isBelow) || null;
 
@@ -68,15 +70,17 @@ const locateCrashSellPoint = (pts, { upToMinute = Infinity } = {}) => {
 };
 
 // 生成卖出原因中与触发点相关的描述片段（各调用方自行拼接前缀与后缀）
-const describeCrashSell = ({ kind, pt, firstPt }) => {
+// threshold：策略覆盖的跌幅阈值（与 locateCrashSellPoint 的 crashPct 配套传入），默认 -7%
+const describeCrashSell = ({ kind, pt, firstPt, threshold = EMO_QUICK_CRASH_PCT }) => {
   if (!pt) return '';
+  const pctThreshold = Number.isFinite(Number(threshold)) ? Number(threshold) : EMO_QUICK_CRASH_PCT;
   if (kind === 'window') {
-    return `开盘首分钟 ${fmtMin(firstPt.minute)} 已 ≤ ${EMO_QUICK_CRASH_PCT}%（竞价低开 ${pctTxt(firstPt.change)}），自救拉升于 ${fmtMin(pt.minute)} 回落且仍 ≤ ${EMO_QUICK_CRASH_PCT}%（${pctTxt(pt.change)}），按该分钟价 ${Number(pt.lastPx).toFixed(2)} 成交`;
+    return `开盘首分钟 ${fmtMin(firstPt.minute)} 已 ≤ ${pctThreshold}%（竞价低开 ${pctTxt(firstPt.change)}），自救拉升于 ${fmtMin(pt.minute)} 回落且仍 ≤ ${pctThreshold}%（${pctTxt(pt.change)}），按该分钟价 ${Number(pt.lastPx).toFixed(2)} 成交`;
   }
   if (kind === 'window10') {
-    return `开盘首分钟 ${fmtMin(firstPt.minute)} 已 ≤ ${EMO_QUICK_CRASH_PCT}%（竞价低开 ${pctTxt(firstPt.change)}），10:00 前未出现回落，按 10:00 时点价 ${Number(pt.lastPx).toFixed(2)} 成交`;
+    return `开盘首分钟 ${fmtMin(firstPt.minute)} 已 ≤ ${pctThreshold}%（竞价低开 ${pctTxt(firstPt.change)}），10:00 前未出现回落，按 10:00 时点价 ${Number(pt.lastPx).toFixed(2)} 成交`;
   }
-  return `${fmtMin(pt.minute)} 当日跌幅（较昨收）${pctTxt(pt.change)} ≤ ${EMO_QUICK_CRASH_PCT}%`;
+  return `${fmtMin(pt.minute)} 当日跌幅（较昨收）${pctTxt(pt.change)} ≤ ${pctThreshold}%`;
 };
 
 module.exports = { locateCrashSellPoint, describeCrashSell, fmtMin, pctTxt };

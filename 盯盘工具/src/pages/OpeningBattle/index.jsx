@@ -2278,6 +2278,12 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
   const views = (() => {
     const list = [];
     const pushWfView = () => {
+      // 第一行：模式名 + 满足 / 未满足；第二行：未满足时的补充说明（2026-12-25 用户要求）
+      const wfState = wfSignal
+        ? { stateLabel: '已满足', stateDesc: '' }
+        : wfCandidates == null
+          ? { stateLabel: '诊断中…', stateDesc: '' }
+          : { stateLabel: '未满足', stateDesc: `等待买点触发（首板 ${wfFirstCount} / 二板 ${wfSecondCount} 候选）` };
       list.push({
         mode: MODE_WASH_FUSION,
         label: STRATEGY_MODE_OPTIONS.find((o) => o.value === MODE_WASH_FUSION)?.label,
@@ -2288,6 +2294,8 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
           },
         ],
         hit: wfSignal != null,
+        stateLabel: wfState.stateLabel,
+        stateDesc: wfState.stateDesc,
         conclusionText: wfSignal
           ? `${wfSignal.sourceLabel || '极致赔率'}买点命中：${(wfSignal.stocks || []).map((s) => `${s.stockName}（${s.code}）`).join('、')}；${wfSignal.positionHint || ''}`
           : `等待买点触发：首板起爆 ${wfFirstCount} 只、二板起爆 ${wfSecondCount} 只候选；盘中每 3 秒扫描一次，命中即推送（不限频控）`,
@@ -2299,42 +2307,94 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
         ],
       });
     };
-    // 冰点反弹-率先冲击5%：检查项来自 ice_rebound_snapshot 的 checks（门禁未过时后端直接给出未通过原因）
+    // 冰点反弹-率先冲击5%：检查项来自 ice_rebound_snapshot 的 checks（命中当日买点后由后端给出逐条判定）
+    // 汇总状态不再用「检查项条数为 0」判诊断中（未命中时后端本就返回空 checks，会出现整天显示「诊断中」），
+    // 改为按快照里的门禁 / 候选池 / 当日已推送状态直接给「已满足 / 未满足 + 原因」（2026-12-25 用户要求）
     const pushIceView = () => {
-      const dayEvt = irCandidates?.dayEvent || null;
-      const gateOpen = irCandidates?.gateOpen === true;
+      const snap = irCandidates;
+      const dayEvt = snap?.dayEvent || null;
+      const gateOpen = snap?.gateOpen === true;
+      // 推送后该股会被后端加入排除集合，dayEvent 随之变空——用当日已推送列表补「今日已触发」口径
+      const firedCount = (snap?.fired || []).length;
+      const hitToday = dayEvt != null || firedCount > 0;
+      // 第一行「已满足 / 未满足 / 诊断中」，第二行只在未满足时给出原因（情绪门禁 / 等待冲击 5% / 诊断失败）
+      const irState = hitToday
+        ? { stateLabel: '已满足', stateDesc: '' }
+        : !snap
+          ? { stateLabel: '诊断中…', stateDesc: '' }
+          : snap.error
+            ? { stateLabel: '未满足', stateDesc: `诊断失败：${snap.error}` }
+            : !gateOpen
+              ? { stateLabel: '未满足', stateDesc: '情绪门禁未过 · 今日不买' }
+              : { stateLabel: '未满足', stateDesc: `等待率先冲击 5%（候选 ${snap.poolSize ?? 0} 只）` };
       list.push({
         mode: MODE_ICE_REBOUND,
         label: STRATEGY_MODE_OPTIONS.find((o) => o.value === MODE_ICE_REBOUND)?.label,
         checkGroups: [
-          { label: '', items: sortChecks(irCandidates?.checks || []) },
+          { label: '', items: sortChecks(snap?.checks || []) },
         ],
-        hit: dayEvt != null,
+        hit: hitToday,
+        stateLabel: irState.stateLabel,
+        stateDesc: irState.stateDesc,
         conclusionText: dayEvt
           ? `今日买点已触发：${dayEvt.name}（${dayEvt.code}） ${formatEventMinute(dayEvt.event?.minute)} ${formatSignedPercent(dayEvt.event?.pct)}`
-          : !gateOpen
-            ? `情绪门禁未过 · 今日不买（满足其一：昨日情绪 ≤ -20 且近两日 < 20；近三日依次递减且昨日 < -20${irCandidates?.gates?.iceSeq?.reason ? `；递减路径：${irCandidates.gates.iceSeq.reason}` : ''}）`
-            : `等待触发：候选池 ${irCandidates?.poolSize ?? 0} 只；盘中涨幅率先冲击 5% 即推送买点（5s 轮询 + 实时推送）`,
+          : firedCount > 0
+            ? `今日买点已触发并已推送（共 ${firedCount} 只：${(snap.fired || []).join('、')}）；当前仍在监控后续候选，命中即继续推送`
+            : !snap
+              ? '等待首次诊断结果（进入页面后会立即拉取快照并每 5 秒刷新）'
+              : snap.error
+                ? `诊断失败：${snap.error}（每 15 秒重试一次，无需手动刷新）`
+                : !gateOpen
+                  ? `情绪门禁未过 · 今日不买（满足其一：昨日情绪 ≤ -20 且近两日 < 20；近三日依次递减且昨日 < -20${snap?.gates?.iceSeq?.reason ? `；递减路径：${snap.gates.iceSeq.reason}` : ''}）`
+                  : `等待触发：候选池 ${snap?.poolSize ?? 0} 只；盘中涨幅率先冲击 5% 即推送买点（5s 轮询 + 实时推送）`,
         posHints: [],
       });
     };
     // 板块集体高潮5%：检查项来自 block_climax_snapshot 的 checks（触发桶命中时给出逐条判定）
+    // 汇总状态同冰点反弹：按竞价情绪门禁 / 买点时段 / 高潮板块 / 区间候选给出「已满足 / 未满足 + 原因」
     const pushBcView = () => {
-      const dayEvt = bcSnapshot?.dayEvent || null;
-      const climaxBlocks = bcSnapshot?.climaxBlocks || [];
-      const inBuyWindow = bcSnapshot?.inBuyWindow === true;
+      const snap = bcSnapshot;
+      const dayEvt = snap?.dayEvent || null;
+      const climaxBlocks = snap?.climaxBlocks || [];
+      const inBuyWindow = snap?.inBuyWindow === true;
+      const firedCount = (snap?.fired || []).length;
+      const hitToday = dayEvt != null || firedCount > 0;
+      // 第一行「已满足 / 未满足 / 诊断中」，第二行只在未满足时给出原因（竞价门禁 / 买点时段 / 高潮板块 / 区间候选）
+      const bcState = hitToday
+        ? { stateLabel: '已满足', stateDesc: '' }
+        : !snap
+          ? { stateLabel: '诊断中…', stateDesc: '' }
+          : snap.error
+            ? { stateLabel: '未满足', stateDesc: `诊断失败：${snap.error}` }
+            : snap.techEmoGateBlocked === true
+              ? { stateLabel: '未满足', stateDesc: '竞价开盘情绪门禁未过（9:30 科技情绪 ≥ 30）' }
+              : !inBuyWindow
+                ? { stateLabel: '未满足', stateDesc: '不在买点时段（10:30-14:30）' }
+                : climaxBlocks.length === 0
+                  ? { stateLabel: '未满足', stateDesc: '暂无重点板块达到高潮' }
+                  : { stateLabel: '未满足', stateDesc: '高潮板块内暂无 5%-8% 候选' };
       list.push({
         mode: MODE_BLOCK_CLIMAX,
         label: STRATEGY_MODE_OPTIONS.find((o) => o.value === MODE_BLOCK_CLIMAX)?.label,
         checkGroups: [
-          { label: '', items: sortChecks(bcSnapshot?.checks || []) },
+          { label: '', items: sortChecks(snap?.checks || []) },
         ],
-        hit: dayEvt != null,
+        hit: hitToday,
+        stateLabel: bcState.stateLabel,
+        stateDesc: bcState.stateDesc,
         conclusionText: dayEvt
           ? `今日买点已触发：${dayEvt.name}（${dayEvt.code}） ${formatEventMinute(dayEvt.event?.minute)} ${formatSignedPercent(dayEvt.event?.pct)} · 所属高潮板块 ${dayEvt.blockName || '--'}`
-          : climaxBlocks.length > 0
-            ? `${inBuyWindow ? '' : '当前不在买点时段（10:30-14:30）· '}高潮板块：${climaxBlocks.map((b) => `${b.blockName}（均涨 ${formatSignedPercent(b.avgChange)}）`).join('、')}；区间（5%-8%）内暂无可买候选或均已推送过`
-            : `等待重点板块进入集体高潮（判定与盯盘页重点板块一致，板块均涨 ≥3% 等五项同时满足）；买点时段 10:30-14:30，命中高潮后买入板块内涨幅 5%-8% 最大个股（5 分钟桶粒度诊断）`,
+          : firedCount > 0
+            ? `今日买点已触发并已推送（共 ${firedCount} 只：${(snap.fired || []).join('、')}）；当前仍在监控后续桶，命中即继续推送`
+            : !snap
+              ? '等待首次诊断结果（进入页面后会立即拉取快照并每 5 秒刷新）'
+              : snap.error
+                ? `诊断失败：${snap.error}（每 30 秒重试一次，无需手动刷新）`
+                : snap.techEmoGateBlocked === true
+                  ? `竞价开盘门禁未过：9:30 科技情绪指数 ${snap.openTechEmotion != null ? Number(snap.openTechEmotion).toFixed(2) : '--'} ≥ 30，当日跳过不买（候选仅展示）`
+                  : climaxBlocks.length > 0
+                    ? `${inBuyWindow ? '' : '当前不在买点时段（10:30-14:30）· '}高潮板块：${climaxBlocks.map((b) => `${b.blockName}（均涨 ${formatSignedPercent(b.avgChange)}）`).join('、')}；区间（5%-8%）内暂无可买候选或均已推送过`
+                    : `等待重点板块进入集体高潮（判定与盯盘页重点板块一致，板块均涨 ≥3% 等五项同时满足）；买点时段 10:30-14:30，命中高潮后买入板块内涨幅 5%-8% 最大个股（5 分钟桶粒度诊断）`,
         posHints: [],
       });
     };
@@ -2462,12 +2522,16 @@ const BuyPointDiagnosisCard = ({ onResultChange, themeVars, themeClass, themeTon
               {views.map((v) => {
                 const total = v.checkGroups.reduce((n, g) => n + g.items.length, 0);
                 const passed = v.checkGroups.reduce((n, g) => n + g.items.filter((c) => c.passed).length, 0);
+                // 第一行：模式名 + 满足 / 未满足；第二行：未满足时的补充说明（门禁未过 / 不在买点时段 / 通过条数）
+                const stateLabel = v.stateLabel || (v.hit ? '已满足' : total === 0 ? '诊断中…' : '未满足');
+                const stateDesc = v.stateDesc != null ? v.stateDesc : (v.hit || total === 0 ? '' : `通过 ${passed}/${total}`);
                 return (
                   <div key={v.mode} className={`ob-summary-mode ${v.hit ? 'hit' : 'miss'}`}>
-                    <span className="ob-summary-mode-name">{v.label}</span>
-                    <span className="ob-summary-mode-state">
-                      {v.hit ? '已满足' : total === 0 ? '诊断中…' : `未满足 · 通过 ${passed}/${total}`}
-                    </span>
+                    <div className="ob-summary-mode-row">
+                      <span className="ob-summary-mode-name">{v.label}</span>
+                      <span className="ob-summary-mode-state">{stateLabel}</span>
+                    </div>
+                    {stateDesc ? <div className="ob-summary-mode-desc">{stateDesc}</div> : null}
                   </div>
                 );
               })}
@@ -2713,7 +2777,7 @@ const SellPointDiagnosisCard = ({ themeVars, themeClass, themeTone }) => {
             : isExtreme
               ? '卖点条件：完整龙头战法 9 条 + 竞价大幅低开后「冲高回落 / 开盘自救」（共 11 条，情绪游资-极致胜率）'
               : isBlockClimax
-                ? '卖点条件：通用 7 条件 + 盘中大跌 -7% 强卖 + 跌破成本线-0%（低于成本价即卖，禁用竞价低开自救）+ 被套次日竞价低开 09:50 卖出（板块集体高潮5%，5min 时间桶；未设置时按板块集体高潮兜底）'
+                ? '卖点条件：通用 7 条件（已禁用「连续三日抗分歧弱势」「科技板块情绪退潮」）+ 盘中大跌强卖 -5%（2026-12-25 由 -7% 收紧）+ 跌破成本线-2%（2026-12-25 由 0 改为 -2%，禁用竞价低开自救）+ 被套次日竞价低开 09:50 卖出（板块集体高潮5%，5min 时间桶；未设置时按板块集体高潮兜底）'
                 : '卖点条件：N 日涨幅最大策略'
         }>
           <WarningOutlined className="ob-module-icon" />

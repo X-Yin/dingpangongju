@@ -29,7 +29,10 @@ const generalSellPositions = async ({ positions, strategy, bi, replayStocks, tim
     // 需等到首个回落分钟才卖，尚未等到则本桶不卖、后续桶继续跟踪
     if (strategy.emoQuickOut === true || strategy.crashSell === true) {
       const crashEntry = (replayStocks || []).find(s => s && s.code === pos.code);
-      const crashLoc = locateCrashSellPoint(crashEntry?.tlinePoints, { upToMinute: Number(bucket.minute) });
+      // 阈值可按策略覆盖（strategy.crashSellPct，2026-12-25 板块集体高潮5% = -5%）；默认 EMO_QUICK_CRASH_PCT（-7%）
+      const crashOpts = { upToMinute: Number(bucket.minute) };
+      if (Number.isFinite(Number(strategy.crashSellPct))) crashOpts.crashPct = Number(strategy.crashSellPct);
+      const crashLoc = locateCrashSellPoint(crashEntry?.tlinePoints, crashOpts);
       const crashPt = crashLoc.pt;
       if (crashPt) {
         const sellPrice = parseFloat(Number(crashPt.lastPx).toFixed(2));
@@ -61,8 +64,8 @@ const generalSellPositions = async ({ positions, strategy, bi, replayStocks, tim
           sellPrice,
           sellChange: crashPt.change != null ? parseFloat(Number(crashPt.change).toFixed(2)) : null,
           sellReason: strategy.emoQuickOut === true
-            ? `快进快出系列盘中大跌强卖：${describeCrashSell(crashLoc)}，无条件卖出${buildQuickOutExemptSuffix(pos)}`
-            : `策略通用盘中大跌强卖：${describeCrashSell(crashLoc)}，无条件卖出`,
+            ? `快进快出系列盘中大跌强卖：${describeCrashSell({ ...crashLoc, threshold: strategy.crashSellPct })}，无条件卖出${buildQuickOutExemptSuffix(pos)}`
+            : `策略通用盘中大跌强卖：${describeCrashSell({ ...crashLoc, threshold: strategy.crashSellPct })}，无条件卖出`,
           returnRate,
         });
         positions.splice(pi, 1);
@@ -74,7 +77,7 @@ const generalSellPositions = async ({ positions, strategy, bi, replayStocks, tim
     //（仅条件7「跌破成本线 -2%」判定使用；收益率 returnRate 仍按各自实际买入价计算）
     // 「两次买入（不同股）」同股合并（2026-10-23）：用循环前快照，避免先卖出一份后另一份失效
     const unifiedCost = unifiedCostMap.has(pos.code) ? unifiedCostMap.get(pos.code) : getUnifiedCostLinePrice(pos, positions, strategy);
-    const position = { code: pos.code, stockName: pos.stockName, buyPrice: pos.buyPrice, buyDate: pos.buyDate, costLinePct: strategy.costLinePct, ...(strategy.disableCostLineSelfRescue === true ? { disableCostLineSelfRescue: true } : {}), ...(unifiedCost != null ? { costLinePrice: unifiedCost } : {}) };
+    const position = { code: pos.code, stockName: pos.stockName, buyPrice: pos.buyPrice, buyDate: pos.buyDate, costLinePct: strategy.costLinePct, ...(strategy.disableCostLineSelfRescue === true ? { disableCostLineSelfRescue: true } : {}), ...(Array.isArray(strategy.disabledSellConditions) && strategy.disabledSellConditions.length > 0 ? { disabledSellConditions: strategy.disabledSellConditions } : {}), ...(unifiedCost != null ? { costLinePrice: unifiedCost } : {}) };
     const result = await runSellPointDiagnosis(position, bucket, replayStocks, timeBuckets, bi, dateStr);
     if (result.isSell && result.closePrice != null) {
       const satisfiedNames = result.conditions.filter(c => c.satisfied).map(c => c.name).join('、');

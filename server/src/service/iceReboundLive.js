@@ -54,10 +54,13 @@ const minuteOfDayOf = (hhmm) => Math.floor(Number(hhmm) / 100) * 60 + (Number(hh
 let timer = null;
 let running = false;
 let stateDate = null;          // 跨日重置标记
-let lastDiagMinute = null;     // 买点诊断粒度 = 1 分钟：同一 minute（HHMM）只诊断一次
+let lastDiagMinute = null;     // 买点诊断粒度 = 1 分钟：同一 minute（HHMM）只诊断一次（仅诊断成功后记账，失败下一 tick 重试）
 let firedCodes = new Set();    // 当日已推送过买点的候选（从后续 dayEvent 选取中剔除，避免旧触发事件
                                // 长期占用 dayEvent 挡住新触发；推送本身不限次数，仅受 5 分钟冷却约束）
 let lastPushAt = 0;            // 最近一次买点推送时间戳（5 分钟冷却：距上次推送 ≥5min 才允许下一次推送）
+let pendingPush = null;        // 冷却期内待补推的买点（{ dayEvent, checks, gates, poolSize, potentialCount, detectedAt }）：
+                               // 事件在冷却期内被发现时不能丢弃（否则冷却结束也补不回来 → 漏推买点）。
+                               // 新鲜度只在新发现事件的当轮校验，进入本队列后不再按分钟过期（2026-12-25 修复）
 let snapshot = null;           // 最近一次诊断快照（无论是否触发都更新）
 let fallbackAt = 0;            // 最近交易日展示快照的上次刷新时间（节流用）
 
@@ -68,6 +71,7 @@ const ensureDayState = (dateStr) => {
   lastDiagMinute = null;
   firedCodes = new Set();
   lastPushAt = 0;
+  pendingPush = null;
   snapshot = null;
 };
 
@@ -110,6 +114,58 @@ const buildStockOf = (dayEvent) => ({
 });
 
 // ============================================================
+// 待推送队列出队：冷却结束即推送（WS 广播 + 落盘 + 飞书卡片）
+//   由 tick（每 15s）与诊断后各调用一次，保证冷却一结束就补推，不等下一分钟诊断
+// ============================================================
+const flushPendingPush = async (dateStr) => {
+  if (!pendingPush) return false;
+  if (Date.now() - lastPushAt < BUY_PUSH_COOLDOWN_MS) return false;
+  lastPushAt = Date.now();
+  const { dayEvent, checks, gates, poolSize, potentialCount, detectedAt } = pendingPush;
+  pendingPush = null;
+  firedCodes.add(dayEvent.code);
+  const stock = buildStockOf(dayEvent);
+  const delayedMin = detectedAt && Date.now() - detectedAt >= 60000
+    ? Math.round((Date.now() - detectedAt) / 60000)
+    : 0;
+  wsServer.broadcast({
+    type: 'ice_rebound_buy',
+    ts: Date.now(),
+    open: true,
+    data: {
+      date: dateStr,
+      source: SOURCE,
+      sourceLabel: SOURCE_LABEL,
+      stocks: [stock],
+      checks,
+      rules: RULES,
+    },
+  });
+  console.log(`[冰点反弹] ${dateStr} ${dayEvent.name}（${dayEvent.code}）于 ${fmtMinute(dayEvent.event.minute)} 率先盘中涨幅达到 +${HIT_PCT}%（触发涨幅 ${dayEvent.event.pct.toFixed(2)}%），按 1 分钟回溯价 ${dayEvent.event.px} 买入${delayedMin > 0 ? `（推送冷却补推，延迟约 ${delayedMin} 分钟）` : ''}${dayEvent.sectorGate ? `；板块门禁延后：触发时 ${dayEvent.sectorGate.triggerVals.map((v) => `${v.name} ${v.pct != null ? v.pct.toFixed(2) + '%' : '--'}`).join('、')} 同时 < -1%，${fmtMinute(dayEvent.sectorGate.openMinute)} 条件打破（${dayEvent.sectorGate.openVals.map((v) => `${v.name} ${v.pct != null ? v.pct.toFixed(2) + '%' : '--'}`).join('、')}）后买入` : ''}`);
+  // 落盘：买点卡片推送记录（WS 广播 + 飞书卡片），带触发明细与门禁快照
+  logIceRebound({
+    date: dateStr,
+    stocks: [stock],
+    checks,
+    gates,
+    poolSize,
+    potentialCount,
+    note: delayedMin > 0 ? `买点卡片推送（WS 广播 + 飞书卡片；推送冷却补推，延迟约 ${delayedMin} 分钟）` : '买点卡片推送（WS 广播 + 飞书卡片）',
+  });
+  try {
+    await feishuNotify.sendFeishuCard(feishuNotify.buildIceReboundBuyCard({
+      buyStocks: [stock],
+      triggerTime: stock.timestamp,
+      timestamp: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+      prevTechEmotion: gates?.prevTechEmotion,
+    }));
+  } catch (e) {
+    console.error('冰点反弹买点飞书发送失败:', e.message);
+  }
+  return true;
+};
+
+// ============================================================
 // 单次诊断（供 tick 调用；验证脚本也可直接调用，不做时间窗 / 交易日 / 分钟粒度门控）
 // ============================================================
 const runDiagnosis = async (dateStr, minuteKey, { notify = true, fallback = false } = {}) => {
@@ -130,7 +186,7 @@ const runDiagnosis = async (dateStr, minuteKey, { notify = true, fallback = fals
       error: (signal && signal.message) || '买点信号诊断失败',
     };
     console.error(`[冰点反弹] ${dateStr} 买点信号诊断失败: ${snapshot.error}`);
-    wsServer.broadcast({ type: 'ice_rebound_candidates', ts: Date.now(), open: true, data: getDisplayData() });
+    wsServer.broadcast({ type: 'ice_rebound_candidates', ts: Date.now(), open: false, data: getDisplayData() });
     return false;
   }
 
@@ -154,10 +210,12 @@ const runDiagnosis = async (dateStr, minuteKey, { notify = true, fallback = fals
   // 过期回溯买点防重放（2026-12-07 修复）：getIceReboundBuySignal 是「逐 1 分钟回溯」全天分时取首次冲击，
   // 服务中途启动/重启时（内存推送状态已清空）会回溯到几小时前的触发事件并当新买点推送
   // （如 14:25 启动回溯到 09:32 锐捷网络 +5.11%，卡片显示触发时涨幅而非现价）。
-  // 规则：仅当触发分钟在最近 STALE_EVENT_TOLERANCE_MIN 分钟内才视为有效信号（容忍分时数据 1–2 分钟
-  // 延迟，并与推送冷却窗口对齐——冷却期内等待推送的事件不会提前过期）；过期事件仅标记已消费
+  // 规则：仅当触发分钟在最近 STALE_EVENT_TOLERANCE_MIN 分钟内才视为有效信号；过期事件仅标记已消费
   // （firedCodes），避免它长期占用 dayEvent 挡住后续新鲜触发。
-  if (notify && !fallback && signal.dayEvent && minuteKey != null) {
+  // 2026-12-25 修复：新鲜度只对「本轮新发现、尚未进入待推送队列」的事件校验——已在 pendingPush
+  // 排队等冷却结束的事件不再按「触发分钟 vs 当前分钟」比较，否则冷却 5 分钟 + 事件分钟推进会让
+  // 冷却期内的合法买点被判过期丢弃（线上表现为应该买入却没推送卡片）。
+  if (notify && !fallback && signal.dayEvent && !pendingPush && minuteKey != null) {
     const evMd = minuteOfDayOf(signal.dayEvent.event?.minute);
     const curMd = minuteOfDayOf(minuteKey);
     if (evMd < curMd - STALE_EVENT_TOLERANCE_MIN) {
@@ -182,50 +240,23 @@ const runDiagnosis = async (dateStr, minuteKey, { notify = true, fallback = fals
     }
   }
 
-  // 买点命中通知（2026-12-07 用户改）：不限推送次数，仅要求距上一次推送 ≥ 5 分钟冷却；
-  // 冷却期内触发的新事件保持为 dayEvent 等待，冷却到期后的下一轮诊断补推（触发分钟仍在容忍窗口内）
-  if (notify && !fallback && signal.dayEvent && Date.now() - lastPushAt >= BUY_PUSH_COOLDOWN_MS) {
-    lastPushAt = Date.now();
-    firedCodes.add(signal.dayEvent.code);
-    const stock = buildStockOf(signal.dayEvent);
-    wsServer.broadcast({
-      type: 'ice_rebound_buy',
-      ts: Date.now(),
-      open: true,
-      data: {
-        date: dateStr,
-        source: SOURCE,
-        sourceLabel: SOURCE_LABEL,
-        stocks: [stock],
-        checks: signal.checks,
-        rules: RULES,
-      },
-    });
-    console.log(`[冰点反弹] ${dateStr} ${signal.dayEvent.name}（${signal.dayEvent.code}）于 ${fmtMinute(signal.dayEvent.event.minute)} 率先盘中涨幅达到 +${HIT_PCT}%（触发涨幅 ${signal.dayEvent.event.pct.toFixed(2)}%），按 1 分钟回溯价 ${signal.dayEvent.event.px} 买入${signal.dayEvent.sectorGate ? `；板块门禁延后：触发时 ${signal.dayEvent.sectorGate.triggerVals.map((v) => `${v.name} ${v.pct != null ? v.pct.toFixed(2) + '%' : '--'}`).join('、')} 同时 < -1%，${fmtMinute(signal.dayEvent.sectorGate.openMinute)} 条件打破（${signal.dayEvent.sectorGate.openVals.map((v) => `${v.name} ${v.pct != null ? v.pct.toFixed(2) + '%' : '--'}`).join('、')}）后买入` : ''}`);
-    // 落盘：买点卡片推送记录（WS 广播 + 飞书卡片），带触发明细与门禁快照
-    logIceRebound({
-      date: dateStr,
-      stocks: [stock],
+  // 新发现的新鲜买点先进入待推送队列：冷却期内不再丢弃，冷却结束由 flushPendingPush 补推
+  if (notify && !fallback && signal.dayEvent && !pendingPush) {
+    pendingPush = {
+      dayEvent: signal.dayEvent,
       checks: signal.checks,
       gates: signal.gates,
       poolSize: signal.poolSize,
       potentialCount: signal.potentialCount,
-      note: '买点卡片推送（WS 广播 + 飞书卡片）',
-    });
-    try {
-      await feishuNotify.sendFeishuCard(feishuNotify.buildIceReboundBuyCard({
-        buyStocks: [stock],
-        triggerTime: stock.timestamp,
-        timestamp: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-        prevTechEmotion: signal.gates?.prevTechEmotion,
-      }));
-    } catch (e) {
-      console.error('冰点反弹买点飞书发送失败:', e.message);
-    }
+      detectedAt: Date.now(),
+    };
   }
 
+  // 买点命中通知（2026-12-07 用户改）：不限推送次数，仅要求距上一次推送 ≥ 5 分钟冷却
+  if (notify && !fallback) await flushPendingPush(dateStr);
+
   // 每次诊断后（不只命中时）广播候选池快照
-  wsServer.broadcast({ type: 'ice_rebound_candidates', ts: Date.now(), open: true, data: getDisplayData() });
+  wsServer.broadcast({ type: 'ice_rebound_candidates', ts: Date.now(), open: false, data: getDisplayData() });
   return true;
 };
 
@@ -274,12 +305,56 @@ const tick = async () => {
 
     const dateStr = dayjs().format('YYYYMMDD');
     ensureDayState(dateStr);
+    // 冷却期内排队等推送的买点：每个 tick 先尝试补推（不必等到下一分钟诊断）
+    await flushPendingPush(dateStr);
     const minuteKey = now.getHours() * 100 + now.getMinutes();
     if (lastDiagMinute === minuteKey) return; // 1 分钟粒度：同一分钟只诊断一次
-    lastDiagMinute = minuteKey;
-    await runDiagnosis(dateStr, minuteKey);
+    // 仅诊断成功才记账：诊断失败（数据未就绪 / 拉取异常 / 抛错）时保留 minuteKey 未消费，
+    // 下一个 15s tick 会在同一分钟内重试，避免一次失败就丢掉整个分钟的买点（2026-12-25 修复）
+    const ok = await runDiagnosis(dateStr, minuteKey);
+    if (ok !== false) lastDiagMinute = minuteKey;
   } catch (e) {
     console.error('冰点反弹线上轮询任务异常:', e.message);
+  } finally {
+    running = false;
+  }
+};
+
+// ============================================================
+// 手动即时诊断（2026-12-26 用户新增：前端「模式诊断」悬浮窗点击后立即重算，不等 15s tick）
+//   盘中：绕过「同一分钟只诊断一次」门控立即 runDiagnosis（推送仍走冷却队列，不会重复发卡）；
+//   非交易日/非盘中：绕过 5 分钟节流与「已有快照直接复用」守卫，用最近交易日强制重算展示快照
+// ============================================================
+const refreshNow = async () => {
+  if (running) return getDisplayData(); // 上一轮 tick 诊断进行中：直接返回当前快照，避免并发双算
+  running = true;
+  try {
+    const now = new Date();
+    const minuteOfDay = now.getHours() * 60 + now.getMinutes();
+    const inScanWindow = isTradingDay(now)
+      && minuteOfDay >= SCAN_START_MINUTE && minuteOfDay <= SCAN_END_MINUTE;
+    if (inScanWindow) {
+      const dateStr = dayjs().format('YYYYMMDD');
+      ensureDayState(dateStr);
+      const minuteKey = now.getHours() * 100 + now.getMinutes();
+      // 强制诊断：不检查 lastDiagMinute（同一分钟也重算），推送仍由 pendingPush/冷却统一约束
+      await runDiagnosis(dateStr, minuteKey);
+      if (lastDiagMinute == null) lastDiagMinute = minuteKey;
+    } else {
+      const todayStr = dayjs().format('YYYYMMDD');
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const beforeScan = isTradingDay(now) && nowMin < SCAN_START_MINUTE;
+      const dates = (getTrainingCampDates() || []).filter((d) => d <= todayStr && !(beforeScan && d === todayStr));
+      for (const d of dates.slice(0, FALLBACK_LOOKBACK_DAYS)) {
+        // eslint-disable-next-line no-await-in-loop
+        const ok = await runDiagnosis(d, null, { notify: false, fallback: true });
+        if (ok) break;
+      }
+    }
+    return getDisplayData();
+  } catch (e) {
+    console.error('冰点反弹手动即时诊断异常:', e.message);
+    return { ...getDisplayData(), error: e.message || '即时诊断失败' };
   } finally {
     running = false;
   }
@@ -307,6 +382,7 @@ module.exports = {
   stop,
   tick,
   runDiagnosis,
+  refreshNow,
   getDisplayData,
   ensureDayState,
 };

@@ -8,11 +8,16 @@
 //   板块成分股与板块平均涨幅按当日 1 分钟分时现算（成分股来自 constant/block_code.js，与 /block 同源）。
 //   命中高潮的重点板块中，买入当下涨幅落在 5% – 8% 区间内涨幅最大的个股（按该 5 分钟桶分时价全仓买入）；
 //   买入时段 10:30 – 14:30；涨停买不进则顺延到下一只（下一档涨幅）；全仓单持仓，卖出后当日可再买
-//   （同一只股票当日不重复买入）。
+//   （同一只股票当日不重复买入）；
+//   竞价开盘门禁（2026-12-25 用户要求）：当日 9:30 竞价开盘时科技情绪指数 ≥ 30 → 当日跳过不买（卖出不受影响）；
+//   收盘卖出（2026-12-25 用户要求新增）：连续两个交易日跌幅相加超过 -5%（两日均下跌、持仓在前一日已建仓）
+//   → 第二日收盘（15:00）卖出。
 // 卖点：
 //   ① 买入当日被套住（买入日收盘价 < 买入价）且次日竞价低开（次日开盘价 < 买入日收盘价）→ 次日 09:50 卖出；
 //   ② 其余与「冰点反弹-率先冲击5%」一致——通用卖点 hook（generalSellPositions：通用 7 条件卖点 +
-//      盘中大跌 -7% 强卖），成本线止损 costLinePct = 0（低于成本价即卖）、禁用竞价低开自救窗口。
+//      盘中大跌强卖），成本线止损 costLinePct = 2（跌破成本线 -2% 即卖）、禁用竞价低开自救窗口；
+//      2026-12-25 用户要求：禁用「连续三日抗分歧弱势」「科技板块情绪退潮」卖出条件（strategy.disabledSellConditions），
+//      盘中大跌强卖阈值由 -7% 收紧为 -5%（strategy.crashSellPct，盘中跌幅超过 -5% 即卖）。
 // ============================================================
 const fs = require('fs');
 const path = require('path');
@@ -33,6 +38,14 @@ const BUY_TIME_MAX_MINUTE = 1430;   // 买点时段上界：14:30（尾盘不再
 const PICK_BAND_MIN_PCT = 5;        // 候选涨幅区间下界：当下涨幅 ≥ 5%
 const PICK_BAND_MAX_PCT = 8;        // 候选涨幅区间上界：当下涨幅 ≤ 8%
 const SELL_950_MINUTE = 950;        // 被套 + 次日竞价低开 → 次日 09:50 卖出
+const BUY_OPEN_TECH_EMO_MAX = 30;   // 竞价开盘门禁（2026-12-25 用户要求）：9:30 科技情绪指数 ≥ 30 当日跳过不买
+
+// 竞价开盘 9:30 科技情绪指数（取 9:30 时间桶 techEmotion；缺失/非数值返回 null，门禁不拦截）
+const readOpenTechEmotion930 = (buckets) => {
+  const b930 = (buckets || []).find((b) => Number(b.minute) === 930);
+  const v = b930 && b930.techEmotion != null ? Number(b930.techEmotion) : null;
+  return v != null && Number.isFinite(v) ? v : null;
+};
 
 const normBlockName = (name) => String(name || '').toLowerCase().replace(/\s+/g, '');
 const fmtMinute = (m) => (m != null
@@ -232,6 +245,10 @@ const runBlockClimax5Backtest = async (startDate, endDate, strategyId, onProgres
 
     dailyInfos.set(dateStr, extractDailyInfo(campData, dateStr));
 
+    // 竞价开盘 9:30 科技情绪门禁（2026-12-25 用户要求）：9:30 桶科技情绪指数 ≥ 30 → 当日跳过不买（卖出不受影响）
+    const openTechEmotion930 = readOpenTechEmotion930(timeBuckets);
+    const techEmoGateBlocked = openTechEmotion930 != null && openTechEmotion930 >= BUY_OPEN_TECH_EMO_MAX;
+
     // 当日可交易的重点板块成分股（须在当日回放桶内：均线/抗分歧等通用卖点依赖回放数据；
     // 且通过自选股时点门禁，避免后加自选股污染历史回测）
     const dayPool = new Map(); // code -> { name, lastPct }
@@ -281,7 +298,8 @@ const runBlockClimax5Backtest = async (startDate, endDate, strategyId, onProgres
 
       // ---- 卖出 ----
       // ① 被套 + 次日竞价低开：09:50 之前一律持有（给早盘自救留时间），到 09:50 当桶按分时价卖出
-      // ② 其余沿用冰点反弹口径（通用 7 条件卖点 + 盘中大跌 -7% 强卖，costLinePct=0 低于成本价即卖）
+      // ② 其余沿用冰点反弹口径（通用 7 条件卖点 + 盘中大跌强卖 -5%，costLinePct=2 跌破成本线 -2% 即卖；
+      //    已禁用「连续三日抗分歧弱势」「科技板块情绪退潮」）
       if (positions.length > 0) {
         const tradesBefore = trades.length;
         if (Number.isFinite(minute) && minute >= SELL_950_MINUTE) {
@@ -343,6 +361,7 @@ const runBlockClimax5Backtest = async (startDate, endDate, strategyId, onProgres
       if (positions.length > 0) continue;
       if (!Number.isFinite(minute) || minute < BUY_TIME_MIN_MINUTE || minute > BUY_TIME_MAX_MINUTE) continue;
       if (dayPool.size === 0) continue;
+      if (techEmoGateBlocked) continue; // 竞价 9:30 科技情绪 ≥ 30：当日跳过不买（2026-12-25 用户要求）
 
       const climaxBlocks = evaluateDayClimaxAt(defs, seriesCache, minute);
       if (climaxBlocks.length === 0) continue;
@@ -403,6 +422,56 @@ const runBlockClimax5Backtest = async (startDate, endDate, strategyId, onProgres
       });
       positions.push(pos);
       tradedToday.add(pick.code);
+    }
+
+    // 收盘卖出（2026-12-25 用户要求新增）：连续两个交易日跌幅相加超过 -5% → 第二日（当日）收盘卖出
+    // 口径：昨日 EOD 涨幅 + 当日 EOD 涨幅均为下跌且相加 < -5%；持仓须在前一日已建仓（两日均在持仓期内）；
+    // 按当日收盘价成交，卖出时间标注 15:00 收盘
+    if (di > 0 && positions.length > 0) {
+      const prevDateStr = rangeDates[di - 1];
+      const prevDateDisplay = `${prevDateStr.substring(0, 4)}-${prevDateStr.substring(4, 6)}-${prevDateStr.substring(6, 8)}`;
+      const todayEod = dailyInfos.get(dateStr);
+      const prevEod = dailyInfos.get(prevDateStr);
+      for (const pos of positions.slice()) {
+        if (pos.buyDate > prevDateStr) continue; // 前一日尚未持仓：不构成「连续两天持仓期跌幅」
+        const pctToday = todayEod?.get(pos.code)?.changePct;
+        const pctPrev = prevEod?.get(pos.code)?.changePct;
+        if (pctToday == null || !Number.isFinite(Number(pctToday))
+          || pctPrev == null || !Number.isFinite(Number(pctPrev))) continue;
+        if (!(Number(pctToday) < 0 && Number(pctPrev) < 0)) continue; // 须连续两日均为下跌
+        const twoDaySum = round2(Number(pctToday) + Number(pctPrev));
+        if (!(twoDaySum < -5)) continue; // 两日跌幅相加超过 -5%
+        let closePx = todayEod?.get(pos.code)?.closePx;
+        if (!(closePx > 0)) {
+          const pt = pointAt(seriesCache.get(pos.code), 2400);
+          if (pt) closePx = pt.px;
+        }
+        if (!(closePx > 0)) continue;
+        const px = round2(Number(closePx));
+        const rawReturnRate = pos.buyPrice > 0 ? round2(((px - pos.buyPrice) / pos.buyPrice) * 100) : null;
+        trades.push({
+          seq: trades.length + 1,
+          metric: pos.metric,
+          code: pos.code,
+          stockName: pos.stockName,
+          buyDate: pos.buyDate,
+          buyDateDisplay: pos.buyDateDisplay,
+          buyTime: pos.buyTime,
+          buyPrice: pos.buyPrice,
+          buyChange: pos.buyChange,
+          buyReason: pos.buyReason,
+          buyChecks: pos.buyChecks,
+          sellDate: dateStr,
+          sellDateDisplay: dateDisplay,
+          sellTime: '15:00',
+          sellPrice: px,
+          sellChange: round2(Number(pctToday)),
+          sellReason: `连续两个交易日跌幅相加 ${gainText(twoDaySum)}，超过 -5%（${prevDateDisplay} ${gainText(Number(pctPrev))} + 当日 ${gainText(Number(pctToday))}），按策略于当日收盘（15:00）卖出`,
+          returnRate: rawReturnRate,
+        });
+        const idx = positions.indexOf(pos);
+        if (idx >= 0) positions.splice(idx, 1);
+      }
     }
 
     // 当日收盘后登记持仓的买入日收盘价（次日判定「被套 + 竞价低开」用）
@@ -552,6 +621,11 @@ const getBlockClimax5BuySignal = async ({ dateStr, minute = null, excludeCodes =
   const evalMinute = evalBucket ? Number(evalBucket.minute) : null;
   const inBuyWindow = evalMinute != null && evalMinute >= BUY_TIME_MIN_MINUTE && evalMinute <= BUY_TIME_MAX_MINUTE;
 
+  // 竞价开盘 9:30 科技情绪门禁（2026-12-25 用户要求）：9:30 桶科技情绪指数 ≥ 30 → 当日不产生买点
+  //（候选照常展示便于观察；情绪数据缺失时不拦截）
+  const openTechEmotion930 = readOpenTechEmotion930(timeBuckets);
+  const techEmoGateBlocked = openTechEmotion930 != null && openTechEmotion930 >= BUY_OPEN_TECH_EMO_MAX;
+
   // 当前时点各重点板块高潮判定（strict=true 实时拉 1 分钟分时，板块平均涨幅按分时现算）
   let climaxBlocks = [];
   try {
@@ -591,10 +665,11 @@ const getBlockClimax5BuySignal = async ({ dateStr, minute = null, excludeCodes =
   }
   bandCandidates.sort((a, b) => b.pct - a.pct);
 
-  // 买点事件：高潮重点板块成分股中当下涨幅 [5%, 8%] 涨幅最大且未涨停者（excludeCodes 顺延）
+  // 买点事件：高潮重点板块成分股中当下涨幅 [5%, 8%] 涨幅最大且未涨停者（excludeCodes 顺延；
+  // 竞价 9:30 科技情绪 ≥ 30 时当日不产生买点）
   let dayEvent = null;
   const skippedLimitUp = [];
-  if (inBuyWindow && climaxBlocks.length > 0) {
+  if (inBuyWindow && climaxBlocks.length > 0 && !techEmoGateBlocked) {
     const buyCandidates = bandCandidates.filter((c) => c.inClimax && !excludeSet.has(String(c.code)));
     for (const cand of buyCandidates) {
       if (isLimitUpAtBuy(cand.code, cand.pct)) { skippedLimitUp.push(cand); continue; }
@@ -618,6 +693,8 @@ const getBlockClimax5BuySignal = async ({ dateStr, minute = null, excludeCodes =
     dateStr: String(dateStr),
     minute: evalMinute,
     inBuyWindow,
+    openTechEmotion: openTechEmotion930,
+    techEmoGateBlocked,
     climaxBlocks,
     poolSize: dayPool.size,
     dayEvent: dayEvent
@@ -630,14 +707,21 @@ const getBlockClimax5BuySignal = async ({ dateStr, minute = null, excludeCodes =
       : null,
     candidates,
     skippedLimitUp,
-    checks: dayEvent
+    checks: (dayEvent
       ? buildBuyChecks({
         climaxBlocks,
         pick: { ...dayEvent, buyMinuteText: fmtMinute(evalMinute) },
         bandCandidates,
         skippedLimitUp,
       })
-      : [],
+      : []
+    ).concat(techEmoGateBlocked ? [{
+      id: 'bc5_tech_emo_gate',
+      title: `竞价开盘 9:30 科技情绪指数 ≥ ${BUY_OPEN_TECH_EMO_MAX}，当日跳过不买（2026-12-25 用户要求）`,
+      passed: false,
+      value: `9:30 科技情绪指数 ${openTechEmotion930.toFixed(2)} ≥ ${BUY_OPEN_TECH_EMO_MAX}`,
+      reason: '当日竞价开盘（9:30 桶）科技情绪指数 ≥ 30 视为情绪过热，全天不产生买点；候选仅展示，持仓卖出不受影响',
+    }] : []),
   };
 };
 

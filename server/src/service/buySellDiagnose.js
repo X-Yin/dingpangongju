@@ -2116,6 +2116,7 @@ const checkSellPointDetailed = async (code, tradeDate, klineData, costPrice = nu
   }
 
   // ===== 条件9：快进快出系列盘中大跌强卖（当日跌幅较昨收 ≤ -7% 无条件卖出，2026-10-16 实盘新增） =====
+  //   阈值可按策略覆盖（opts.crashSellPct，2026-12-25 板块集体高潮5% = -5%）；默认 EMO_QUICK_CRASH_PCT（-7%）
   // 口径与回测一致（emoQuickOutSell 盘中大卖点 + generalSell 桶级预检），共用 engine/crashSellWindow.js：
   //   仅适用于「快进快出系列持仓」——买入日为快进快出日（checkEmoQuickOutDay 判定，含已豁免转通用条件的持仓）；
   //   买入当日不生效（次日起生效，与浮窗「买入当日卖点诊断不生效」口径一致）；
@@ -2123,8 +2124,10 @@ const checkSellPointDetailed = async (code, tradeDate, klineData, costPrice = nu
   //   直接卖出，改为等待资金自救拉升结束的首个「回落且仍 ≤ -7%」的分钟再卖（10:00 前未回落且 10:00 仍
   //   ≤ -7% 则按 10:00 时点价兜底）；非竞价低开（盘中才跌破）仍为即时卖出；
   //   分时点 change 缺失时跳过该点（与回测口径一致）
+  // 阈值可按策略覆盖（opts.crashSellPct，2026-12-25 板块集体高潮5% = -5%）；默认 EMO_QUICK_CRASH_PCT（-7%）
+  const crashPct9 = Number.isFinite(Number(opts?.crashSellPct)) ? Number(opts.crashSellPct) : EMO_QUICK_CRASH_PCT;
   const condition9 = {
-    name: '盘中大跌强卖（跌幅≤-7%）',
+    name: `盘中大跌强卖（跌幅≤${crashPct9}%）`,
     satisfied: false,
     pending: false,
     pendingMinutes: 0,
@@ -2144,7 +2147,7 @@ const checkSellPointDetailed = async (code, tradeDate, klineData, costPrice = nu
     const buyDateText9 = buyDateStr9 != null ? formatDateStr(parseInt(buyDateStr9, 10)) : '缺失';
     const baseSubs9 = [
       { label: '买入日', value: buyDateText9 },
-      { label: '跌幅阈值（较昨收）', value: `≤ ${EMO_QUICK_CRASH_PCT}%` },
+      { label: '跌幅阈值（较昨收）', value: `≤ ${crashPct9}%` },
     ];
     if (!isQuickOutSeries9 || !isOvernight9) {
       condition9.detail = !isQuickOutSeries9
@@ -2164,13 +2167,13 @@ const checkSellPointDetailed = async (code, tradeDate, klineData, costPrice = nu
           .map((p) => ({ minute: Number(p.minute), change: Number(p.change), lastPx: Number(p.last_px) }))
           .sort((a, b) => a.minute - b.minute);
         tlineOk9 = true;
-        crashLoc9 = locateCrashSellPoint(pts9);
+        crashLoc9 = locateCrashSellPoint(pts9, { crashPct: crashPct9 });
       } catch (e) { /* 分时拉取失败按数据缺失处理 */ }
       const crashPt9 = crashLoc9?.pt || null;
       const fmtMinute9 = (m) => `${String(Math.floor(m / 100)).padStart(2, '0')}:${String(m % 100).padStart(2, '0')}`;
       if (crashPt9) {
         condition9.satisfied = true;
-        condition9.detail = `${crashSellLabel9}：${describeCrashSell(crashLoc9)}，无条件卖出（不受强卖豁免保护）`;
+        condition9.detail = `${crashSellLabel9}：${describeCrashSell({ ...crashLoc9, threshold: crashPct9 })}，无条件卖出（不受强卖豁免保护）`;
         condition9.subConditions = [
           ...baseSubs9,
           { label: '触发时间', value: fmtMinute9(crashPt9.minute) },
@@ -2179,13 +2182,17 @@ const checkSellPointDetailed = async (code, tradeDate, klineData, costPrice = nu
       } else {
         condition9.detail = !tlineOk9
           ? '当日分时数据拉取失败，无法判断盘中大跌强卖'
-          : `当日分时未见跌幅 ≤ ${EMO_QUICK_CRASH_PCT}% 的分钟（截至 ${dayjs().format('HH:mm')}），未触发`;
+          : `当日分时未见跌幅 ≤ ${crashPct9}% 的分钟（截至 ${dayjs().format('HH:mm')}），未触发`;
         condition9.subConditions = [...baseSubs9, { label: '状态', value: !tlineOk9 ? '数据缺失' : '未触发' }];
       }
     }
   }
 
-  const conditions = [condition1, condition2, condition3, condition4, condition5, condition6, condition7, condition8a, condition8b, condition9];
+  // 按策略禁用部分卖出条件（opts.disabledConditions：条件名数组；2026-12-25 板块集体高潮5% 启用，
+  // 禁用「连续三日抗分歧弱势」）：被禁用的条件不参与触发计数（satisfiedCount / isSell）
+  const disabledSellNames = new Set(Array.isArray(opts?.disabledConditions) ? opts.disabledConditions : []);
+  const conditions = [condition1, condition2, condition3, condition4, condition5, condition6, condition7, condition8a, condition8b, condition9]
+    .filter(c => !disabledSellNames.has(c.name));
   const satisfiedCount = conditions.filter(c => c.satisfied).length;
   const isSell = satisfiedCount > 0;
 
@@ -4238,18 +4245,24 @@ const checkSingleStockSellPoint = async (code, costPrice = null, opts = {}) => {
 };
 
 // 板块集体高潮5% 卖点诊断（2026-12-25 用户新增）：
-//   ① 通用卖点（与冰点反弹同口径）：通用 7 条件 + 盘中大跌 -7% 强卖（无条件生效）+ 成本线止损
-//      costLinePct=0（低于成本价即卖，不等 -2%）+ 禁用竞价低开自救（9:30 开盘低于成本线直接卖）；
+//   ① 通用卖点（与冰点反弹同口径）：通用 7 条件 + 盘中大跌强卖（无条件生效）+ 成本线止损
+//      costLinePct=2（跌破成本线 -2% 即卖；2026-12-25 用户要求由 0 改为 -2%）+ 禁用竞价低开自救（9:30 开盘低于成本线直接卖）；
+//      2026-12-25 用户要求：禁用「连续三日抗分歧弱势」「科技板块情绪退潮」卖出条件（disabledConditions），
+//      盘中大跌强卖阈值由 -7% 收紧为 -5%（crashSellPct，盘中跌幅超过 -5% 即卖）；
+//   ③【2026-12-25 新增】连续两日跌幅相加超过 -5%（两日均下跌）→ 当日收盘（15:00）卖出，14:50 后生效；
 //   ②【本策略新增】买入当日被套住（买入日收盘价 < 买入价）且次日竞价低开（次日开盘价 < 买入日收盘价）
 //      → 次日 09:30 – 09:50 一律持有（该时段不参与其它卖点，其余条件标注「已豁免」），到 09:50 卖出。
 //   buyDate 为买入日期（YYYY-MM-DD）；买入当日不适用 9:50 规则（买入当日卖点诊断本就不生效）。
 const checkBlockClimaxSellPointDetailed = async (code, costPrice = null, buyDate = null) => {
   const round2v = (v) => (v == null || !Number.isFinite(Number(v)) ? null : parseFloat(Number(v).toFixed(2)));
   try {
-    // 基础卖点：通用 7 条件 + 盘中大跌 -7% 强卖（无条件生效）+ costLinePct=0 + 禁用竞价低开自救
+    // 基础卖点：通用 7 条件 + 盘中大跌强卖 -5%（2026-12-25 用户要求由 -7% 收紧）+ costLinePct=2（跌破成本线 -2% 即卖，2026-12-25 由 0 改为 -2%）
+    // + 禁用竞价低开自救 + 禁用「连续三日抗分歧弱势」「科技板块情绪退潮」（2026-12-25 用户要求）
     const base = await checkSingleStockSellPoint(code, costPrice, {
-      costLinePct: 0,
+      costLinePct: 2,
       disableCostLineSelfRescue: true,
+      disabledConditions: ['连续三日抗分歧弱势', '科技板块情绪退潮'],
+      crashSellPct: -5,
       alwaysCrashSell: true,
     });
 
@@ -4333,6 +4346,51 @@ const checkBlockClimaxSellPointDetailed = async (code, costPrice = null, buyDate
         exempted: !hasValidBuyDate,
       });
     }
+
+    // 【2026-12-25 新增】连续两日跌幅相加超过 -5% → 当日收盘卖出：
+    // 昨日跌幅（K线收盘口径）+ 当日跌幅（较昨收）均为下跌且相加 < -5%；14:50 后生效（按收盘价卖出思路，收盘前推送）
+    let pctPrevDay2d = null;
+    try {
+      const kline2d = await getSingleStockData(code, 30);
+      const sorted2d = [...(kline2d || [])].sort((a, b) => Number(a.trade_date) - Number(b.trade_date));
+      const idxToday2d = sorted2d.findIndex((k) => Number(k.trade_date) === todayNum);
+      if (idxToday2d >= 2) {
+        const closePrev2d = parseFloat(sorted2d[idxToday2d - 1].close_px); // 昨收
+        const closePrevPrev2d = parseFloat(sorted2d[idxToday2d - 2].close_px); // 前日收盘
+        if (closePrevPrev2d > 0) pctPrevDay2d = (closePrev2d - closePrevPrev2d) / closePrevPrev2d * 100;
+      }
+    } catch (e) { /* K线缺失按无法判定处理 */ }
+    const pctToday2d = base?.detail?.change != null && Number.isFinite(Number(base.detail.change)) ? Number(base.detail.change) : null;
+    const twoDaySum2d = pctToday2d != null && pctPrevDay2d != null ? pctToday2d + pctPrevDay2d : null;
+    const twoDayRaw2d = twoDaySum2d != null && pctToday2d < 0 && pctPrevDay2d < 0 && twoDaySum2d < -5;
+    const twoDayTriggered2d = twoDayRaw2d && nowMinute >= 1450;
+    const cond2Day = {
+      name: '连续两日跌幅相加超过 -5% → 收盘卖出',
+      satisfied: twoDayTriggered2d,
+      pending: twoDayRaw2d && nowMinute < 1450,
+      pendingMinutes: 0,
+      detail: pctToday2d == null || pctPrevDay2d == null
+        ? '当日 / 昨日跌幅数据缺失，无法判断连续两日跌幅'
+        : !twoDayRaw2d
+          ? `昨日 ${pctPrevDay2d.toFixed(2)}% + 当日 ${pctToday2d.toFixed(2)}% = ${twoDaySum2d.toFixed(2)}%（须连续两日均下跌且相加 < -5%），未触发`
+          : twoDayTriggered2d
+            ? `连续两日下跌：昨日 ${pctPrevDay2d.toFixed(2)}% + 当日 ${pctToday2d.toFixed(2)}% = ${twoDaySum2d.toFixed(2)}% < -5%，按策略于当日收盘卖出`
+            : `连续两日下跌：昨日 ${pctPrevDay2d.toFixed(2)}% + 当日 ${pctToday2d.toFixed(2)}% = ${twoDaySum2d.toFixed(2)}% < -5%，但当前时间未到 14:50，收盘（15:00）卖出暂不生效`,
+      subConditions: [
+        { label: '昨日跌幅', value: pctPrevDay2d != null ? `${pctPrevDay2d.toFixed(2)}%` : '--' },
+        { label: '当日跌幅', value: pctToday2d != null ? `${pctToday2d.toFixed(2)}%` : '--' },
+        { label: '两日相加', value: twoDaySum2d != null ? `${twoDaySum2d.toFixed(2)}%` : '--' },
+        { label: '生效时间', value: '14:50 后（按当日收盘卖出）' },
+        { label: '判断规则', value: '连续两日均为下跌且跌幅相加 < -5% → 当日收盘卖出' },
+      ],
+    };
+    if (sell950Active && !sell950Triggered) {
+      // 09:30 – 09:50 被套低开持有期：本条件同样豁免
+      cond2Day.satisfied = false;
+      cond2Day.exempted = true;
+      cond2Day.detail = `${cond2Day.detail}（被套 + 竞价低开 → 09:30 – 09:50 持有观察，本时段不参与其它卖点）`;
+    }
+    conditions.push(cond2Day);
 
     const hit = conditions.filter((c) => c.satisfied);
     const isSell = hit.length > 0;

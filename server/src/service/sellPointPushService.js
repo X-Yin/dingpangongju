@@ -124,7 +124,7 @@ const resolveSellStrategy = (stock, mode) => {
   if (mode === strategyModeState.MODE_ICE_REBOUND) return 'ice_rebound';
   // 3日涨幅最大（2026-12-16 用户新增）：通用 7 条件卖点 + 盘中大跌强卖，不含快进快出强卖（5min 时间桶）
   if (mode === strategyModeState.MODE_HIGHEST_3D_GAIN) return 'highest_3d_gain';
-  // 板块集体高潮5%（2026-12-25 用户新增）：通用卖点 + 盘中大跌强卖 + 低于成本价即卖 + 被套次日竞价低开 09:50 卖出（5min 时间桶）
+  // 板块集体高潮5%（2026-12-25 用户新增）：通用卖点 + 盘中大跌强卖 -5% + 跌破成本线 -2% 即卖 + 被套次日竞价低开 09:50 卖出（5min 时间桶；已禁用「连续三日抗分歧弱势」「科技板块情绪退潮」）
   if (mode === strategyModeState.MODE_BLOCK_CLIMAX) return 'block_climax';
   return 'tech_attack';
 };
@@ -166,8 +166,8 @@ const diagnosePosition = async (stock, todayStr, mode, minuteEvalNow = true) => 
       // 不含快进快出强卖（次日 10:00 强卖不适用）——与回测 highest_3d_gain 卖点体系完全一致
       res = await checkSingleStockSellPoint(stock.code, stock.costPrice, { disableQuickOut: true, alwaysCrashSell: true });
     } else if (strategy === 'block_climax') {
-      // 板块集体高潮（2026-12-25 用户要求）：通用卖点 + 盘中大跌强卖 + 低于成本价即卖（costLinePct=0）
-      // + 禁用竞价低开自救 + 被套次日竞价低开 09:50 卖出（09:30-09:50 持有不参与其它卖点）
+      // 板块集体高潮（2026-12-25 用户要求）：通用卖点 + 盘中大跌强卖 -5%（2026-12-25 由 -7% 收紧）+ 跌破成本线 -2% 即卖（2026-12-25 由 0 改为 -2%）
+      // + 禁用竞价低开自救 + 禁用「连续三日抗分歧弱势」「科技板块情绪退潮」+ 被套次日竞价低开 09:50 卖出（09:30-09:50 持有不参与其它卖点）
       res = await checkBlockClimaxSellPointDetailed(stock.code, stock.costPrice, stock.buyDate || null);
     } else if (strategy === 'guerrilla') {
       // 游击战（2026-12-22 用户要求）：独立卖点集合——跌破成本线 / 竞价低开 / 竞价高开+盘中翻绿 / 科技情绪 < -20

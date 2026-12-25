@@ -2308,6 +2308,30 @@ $ob-mono: 'SF Mono', 'JetBrains Mono', Monaco, Consolas, monospace;
   }
 }
 
+// 买点诊断汇总条目：上下两行——第一行「模式名 + 满足/不满足」，第二行「未满足原因」
+.ob-summary-mode {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 3px;
+}
+
+.ob-summary-mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ob-summary-mode-desc {
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+  word-break: break-word;
+}
+
 .ob-summary-mode-state {
   flex-shrink: 0;
   font-size: 11.5px;
@@ -3317,6 +3341,7 @@ $ob-mono: 'SF Mono', 'JetBrains Mono', Monaco, Consolas, monospace;
   .ob-summary-mode,
   .ob-summary-stock { color: #1e293b !important; }
   .ob-summary-mode-state { color: #475569 !important; }
+  .ob-summary-mode-desc { color: #64748b !important; }
   .ob-summary-mode-name i { color: #475569 !important; }
   .ob-summary-stock-tag.safe,
   .ob-summary-stock-tag.today {

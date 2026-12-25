@@ -1,0 +1,233 @@
+// 「模式诊断」悬浮窗样式：整体复用 FloatingActiveProbe 的毛玻璃悬浮窗风格，
+// 宽度与其他右侧悬浮窗一致（72px），入口文字比其他悬浮窗更小（9px）。
+.floating-mode-diagnosis {
+  position: fixed;
+  z-index: 1000;
+  min-width: 72px;
+  max-width: 72px;
+  width: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 8px 0 9px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(245, 249, 255, 0.84) 100%);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 16px;
+  box-shadow:
+    0 16px 40px rgba(124, 58, 237, 0.12),
+    0 6px 16px rgba(139, 92, 246, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  overflow: hidden;
+  user-select: none;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+  // 顶部渐变高光描线
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 14px;
+    right: 14px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.8), transparent);
+    pointer-events: none;
+  }
+
+  &:hover {
+    transform: translateY(-1px) scale(1.04);
+    box-shadow:
+      0 20px 50px rgba(124, 58, 237, 0.16),
+      0 10px 24px rgba(139, 92, 246, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  }
+
+  .fmd-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 12px;
+    margin: 0 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    cursor: move;
+
+    .fmd-header-text {
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.08em;
+      color: #64748b;
+    }
+  }
+
+  // 纯文字操作项：字号比其他悬浮窗更小（9px），四字文案在 72px 宽度内单行放下
+  .fmd-action {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 18px;
+    margin: 6px 6px 0;
+    border-radius: 8px;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: #334155;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+
+    &:hover {
+      transform: translateY(-0.5px);
+    }
+
+    &:active {
+      transform: translateY(0) scale(0.98);
+    }
+  }
+
+  .fmd-action + .fmd-action {
+    margin-top: 6px;
+
+    // 文字项之间的极细分隔线
+    &::before {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: 8px;
+      right: 8px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.28), transparent);
+    }
+  }
+
+  .fmd-action--bc:hover {
+    color: #e11d48;
+    background: rgba(225, 29, 72, 0.07);
+  }
+
+  .fmd-action--ice:hover {
+    color: #0891b2;
+    background: rgba(8, 145, 178, 0.08);
+  }
+}
+
+// ===== 诊断弹窗 =====
+.fmd-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.fmd-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .fmd-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  .fmd-verdict {
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.6;
+
+    &.hit {
+      color: #15803d;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+    }
+
+    &.miss {
+      color: #b45309;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .fmd-hit-stock {
+      display: block;
+      font-weight: 700;
+    }
+  }
+
+  .fmd-check {
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+
+    &.passed {
+      background: rgba(34, 197, 94, 0.05);
+      border-color: rgba(34, 197, 94, 0.18);
+    }
+
+    &.failed {
+      background: rgba(239, 68, 68, 0.05);
+      border-color: rgba(239, 68, 68, 0.22);
+    }
+
+    .fmd-check-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+
+      .fmd-check-title {
+        flex: 1;
+        font-size: 12px;
+        font-weight: 600;
+        color: #334155;
+        line-height: 1.5;
+      }
+
+      .fmd-check-badge {
+        flex-shrink: 0;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 1px 8px;
+        border-radius: 999px;
+
+        &.passed {
+          color: #15803d;
+          background: rgba(34, 197, 94, 0.14);
+        }
+
+        &.failed {
+          color: #b91c1c;
+          background: rgba(239, 68, 68, 0.12);
+        }
+      }
+    }
+
+    .fmd-check-detail {
+      margin-top: 3px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #64748b;
+
+      b {
+        color: #0f172a;
+        margin-right: 8px;
+      }
+    }
+  }
+
+  .fmd-section-title {
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+  }
+}

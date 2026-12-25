@@ -280,6 +280,10 @@ const runSellPointDiagnosis = async (position, currentBucket, replayStocks, time
 
   const change = stock?.changePct != null ? toNumber(stock.changePct) : null;
 
+  // 按策略禁用部分卖出条件（position.disabledSellConditions：条件名数组；2026-12-25 板块集体高潮5% 启用，
+  // 禁用「连续三日抗分歧弱势」「科技板块情绪退潮」）：被禁用的条件不参与触发计数（satisfiedCount / isSell）
+  const disabledSellNames = new Set(Array.isArray(position?.disabledSellConditions) ? position.disabledSellConditions : []);
+
   const stockPoints = getTlinePoints(replayStocks, code, minute).filter(p => p.lastPx != null && p.lastPx > 0);
   const dayHigh = stockPoints.reduce((mx, p) => Math.max(mx, p.lastPx), 0);
   const openPrice = stockPoints.length > 0 ? stockPoints[0].lastPx : null;
@@ -438,6 +442,10 @@ const runSellPointDiagnosis = async (position, currentBucket, replayStocks, time
       },
     ];
   }
+  if (disabledSellNames.has('科技板块情绪退潮')) {
+    // 策略禁用本条件（2026-12-25 板块集体高潮5%）：覆盖为禁用态，不参与触发计数，也不进入返回的 conditions
+    condition3 = { name: '科技板块情绪退潮', satisfied: false, disabled: true, detail: '按策略配置已禁用本卖出条件，不参与卖点判定', subConditions: [] };
+  }
 
   // ===== 条件4：抗分歧指数 < 6 且 当前涨幅 ≤ -5%（14:50后生效） =====
   const isSh688 = String(code).toLowerCase().startsWith('sh688');
@@ -470,6 +478,11 @@ const runSellPointDiagnosis = async (position, currentBucket, replayStocks, time
   // 前两日用预计算的全天分数（resilience3dScores 前 2 位，历史数据）；当日为实时口径：
   // 用当日分钟级分时截至当前评估分钟现算，避免使用收盘后才能得到的未来数据（与线上 checkSellPointDetailed 当日口径一致）。
   // 预计算的收盘口径标志 resilience3dAllBelow10 仅供策略选股（extractDailyInfo 取 scores[2]），不再用于本条件
+  let condition5;
+  if (disabledSellNames.has('连续三日抗分歧弱势')) {
+    // 策略禁用本条件（2026-12-25 板块集体高潮5%）：跳过前两日分数计算与当日分时取数，不参与触发计数
+    condition5 = { name: '连续三日抗分歧弱势', satisfied: false, disabled: true, detail: '按策略配置已禁用本卖出条件，不参与卖点判定', subConditions: [] };
+  } else {
   const r3dScores = Array.isArray(stock?.resilience3dScores) ? stock.resilience3dScores : [];
   const prev1C5 = r3dScores.length > 0 ? r3dScores[0] : null;
   const prev2C5 = r3dScores.length > 1 ? r3dScores[1] : null;
@@ -515,6 +528,7 @@ const runSellPointDiagnosis = async (position, currentBucket, replayStocks, time
       { label: '阈值', value: '连续3日均 < 10' },
     ],
   };
+  }
 
   // ===== 条件6：现价跌破最迟一天买入（买入日 buyDate）当日的最低点 —— 需持续 ≥5 分钟 =====
   const lastBuyDayRaw = String(position?.buyDate || '').replace(/-/g, '');
@@ -637,7 +651,8 @@ const runSellPointDiagnosis = async (position, currentBucket, replayStocks, time
     ],
   };
 
-  const conditions = [condition1, condition2, condition3, condition4, condition5, condition6, condition7];
+  const conditions = [condition1, condition2, condition3, condition4, condition5, condition6, condition7]
+    .filter(c => !c.disabled && !disabledSellNames.has(c.name));
   const satisfiedCount = conditions.filter(c => c.satisfied).length;
   const isSell = satisfiedCount > 0;
   // 条件7 命中时用回溯出的精确触发分钟价/时间成交（对齐线上在触发当分钟即卖出的行为；尾盘抄底专属卖点同模式）
