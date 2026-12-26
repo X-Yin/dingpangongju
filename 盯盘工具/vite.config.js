@@ -84,6 +84,7 @@ const BACKEND_PREFIXES = [
   'get_watchlist_main_fund',
   'global_analysis_data',
   'hot_money_leader_list',
+  'ice_rebound_auction_check',
   'ice_rebound_snapshot',
   'jingjia_data',
   'kaipan_high_change_stocks',
