@@ -173,6 +173,7 @@ const runDiagnosis = async (dateStr, minuteKey, { notify = true, fallback = fals
   // 仅排除当日已推送过的候选（已推送的剔除避免旧事件占用 dayEvent）
   const excludeCodes = fallback ? [] : [...firedCodes];
   // noCache（2026-12-26 用户新增「模式诊断」手动即时重算）：无缓存纯实时，强制 strict 无缓存分时路径
+  // （2026-12-26 用户改：情绪指数/涨幅分时实时拉取；估值（总市值/历史日K）走缓存不重拉）
   const signal = await getIceReboundBuySignal({ dateStr, excludeCodes, strict: noCache ? true : !fallback, noCache });
 
   if (!signal || signal.success === false) {
@@ -325,7 +326,8 @@ const tick = async () => {
 // 手动即时诊断（2026-12-26 用户新增：前端「模式诊断」悬浮窗点击后立即重算，不等 15s tick）
 //   盘中：绕过「同一分钟只诊断一次」门控立即 runDiagnosis（推送仍走冷却队列，不会重复发卡）；
 //   非交易日/非盘中：绕过 5 分钟节流与「已有快照直接复用」守卫，用最近交易日强制重算展示快照；
-//   两种分支均 noCache 无缓存纯实时（2026-12-26 用户要求）：候选池/个股分时/估值/日K全部重新在线拉取
+//   两种分支均 noCache 无缓存纯实时（2026-12-26 用户改）：候选池/个股分时（情绪指数与涨幅数据）全部
+//   重新在线拉取；估值（总市值/历史日K）走缓存不重拉（2026-12-26 用户要求：估值可用缓存）
 // ============================================================
 const refreshNow = async () => {
   if (running) return getDisplayData(); // 上一轮 tick 诊断进行中：直接返回当前快照，避免并发双算

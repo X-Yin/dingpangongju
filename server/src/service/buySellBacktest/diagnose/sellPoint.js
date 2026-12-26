@@ -508,7 +508,7 @@ const runSellPointDiagnosis = async (position, currentBucket, replayStocks, time
   const fmtMinuteC5 = minute != null ? `${String(Math.floor(minute / 100)).padStart(2, '0')}:${String(minute % 100).padStart(2, '0')}` : '--';
   const prevDisplayC5 = [prev1C5, prev2C5].map(s => (s != null ? Number(s).toFixed(2) : '--')).join('、');
   const todayDisplayC5 = todayScoreC5 != null ? todayScoreC5.toFixed(2) : '--';
-  const condition5 = {
+  condition5 = {
     name: '连续三日抗分歧弱势',
     satisfied: allBelow10C5 && isAfter940C5,
     detail: !prevOkC5

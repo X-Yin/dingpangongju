@@ -128,19 +128,14 @@ const getBacktestValuationMap = () => {
 };
 const btFailedAt = new Map();
 // 拉取通用估值缓存里缺失（或缺少总市值字段）的代码（失败 60s 内不重试）
-// force=true（2026-12-26 用户新增「模式诊断」手动即时重算）：无视已有缓存全部重新在线拉取
-const ensureBacktestValuation = async (codes, { force = false } = {}) => {
+// 2026-12-26 用户改：估值数据走缓存（财联社总市值变化极慢），已移除「模式诊断」手动重算时的
+// force 全量重拉分支——估值不再随即时诊断重新在线拉取
+const ensureBacktestValuation = async (codes) => {
   const map = getBacktestValuationMap();
   const now = Date.now();
   const missing = [];
   for (const code of new Set((codes || []).filter(Boolean))) {
     const rec = map.get(code);
-    if (force) {
-      // 强制模式：全部重新拉取（仍跳过 60s 内刚失败的，避免无意义重试）
-      if (now - (btFailedAt.get(code) || 0) < RETRY_INTERVAL_MS) continue;
-      missing.push(code);
-      continue;
-    }
     // 已缓存且含总市值（mc）的记录跳过；仅有流通市值的旧记录需补拉，供「总市值」口径使用
     if (rec && rec.marketValue != null) continue;
     if (now - (btFailedAt.get(code) || 0) < RETRY_INTERVAL_MS) continue;

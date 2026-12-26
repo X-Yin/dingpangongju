@@ -155,8 +155,8 @@ const FloatingModeDiagnosis = () => {
     document.body.style.userSelect = 'none';
   };
 
-  // 即时诊断：携带 refresh=1，后端无缓存纯实时重算——重新在线拉取候选池/个股分时/板块分时/估值等
-  // 全量数据后现算（无缓存，历史日期也会重新拉取，耗时可能 1-3 分钟，视行情源响应而定）
+  // 即时诊断：携带 refresh=1，后端即时重算——情绪指数与个股/板块涨幅分时全部实时重新拉取现算，
+  // 估值（总市值/历史日K）走缓存不重拉（2026-12-26 用户要求：估值可用缓存，涨幅/情绪必须实时）
   const runDiagnose = async (m) => {
     setMode(m);
     setModalOpen(true);
@@ -241,7 +241,7 @@ const FloatingModeDiagnosis = () => {
         {loading ? (
           <div className="fmd-loading">
             <Spin />
-            <div>无缓存纯实时诊断中：全部个股/板块分时、估值数据重新在线拉取后现算（不吃任何缓存，约需 1-3 分钟）…</div>
+            <div>实时诊断中：情绪指数与个股/板块涨幅分时全部重新在线拉取后现算；估值（总市值/历史日K）走缓存不重拉（约需 1-3 分钟）…</div>
           </div>
         ) : !snap ? (
           <Empty description="暂无诊断数据" image={Empty.PRESENTED_IMAGE_SIMPLE} />

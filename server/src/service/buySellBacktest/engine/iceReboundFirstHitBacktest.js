@@ -37,7 +37,7 @@
 //         （与其它过滤器口径一致）。
 // ============================================================
 const { STRATEGIES } = require('../strategies/registry');
-const { getTrainingCampDates, loadTrainingCampData, batchParallel, getStockCloseOnOrBefore, stockHighChangeAt, ensureBarsForCodes } = require('../deps');
+const { getTrainingCampDates, loadTrainingCampData, batchParallel, getStockCloseOnOrBefore, stockHighChangeAt, ensureBarsForCodes, dayjs } = require('../deps');
 const { buildReplayStocksWithTline, extractDailyInfo, isLimitUpAtBuy } = require('./replayData');
 const { generalSellPositions } = require('./sellHooks/generalSell');
 const { passWatchlistGate } = require('./pickHelpers');
@@ -725,8 +725,12 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
 
   const dateNum = parseInt(String(dateStr), 10);
   // noCache（2026-12-26 用户新增「模式诊断」手动即时重算）：无缓存纯实时——
-  // 回放数据（候选池/分时桶）全部重新在线拉取；个股 1 分钟分时强制走 strict 无缓存路径
+  // 回放数据（候选池/分时桶）全部重新在线拉取；个股 1 分钟分时强制走 strict 无缓存路径。
+  // 2026-12-26 用户改：估值（总市值/历史日K）不重拉、走缓存——估值变化极慢，重拉白白拖慢诊断；
+  // 情绪指数与涨幅数据（分时/当日K线最高涨幅）仍必须实时
   const effectiveStrict = strict === true || noCache === true;
+  // 当日标记：日K盘中会新增当日K线（最高涨幅实时变化），noCache 时当日强制重拉；历史日期不可变走缓存
+  const isToday = String(dateStr) >= dayjs().format('YYYYMMDD');
   let campData;
   try {
     campData = await loadTrainingCampData(String(dateStr), { allowMissingFund: true, noCache });
@@ -798,9 +802,11 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
     potentialCount = potential.length;
     if (potential.length > 0) {
       // 候选估值/日K预拉取（个股总市值门槛用，与回测一致；拉取失败按缺失处理、严格顺延）
-      // noCache 时强制重新在线拉取估值与日K（无视已有缓存）
-      try { await ensureBacktestValuation(potential.map((c) => c.code), { force: noCache }); } catch (e) { /* 拉取失败按缺失处理 */ }
-      try { await ensureBarsForCodes(potential.map((c) => c.code), { force: noCache }); } catch (e) { /* 拉取失败按缺失处理 */ }
+      // 2026-12-26 用户改：估值走缓存不重拉（财联社总市值变化极慢，重拉徒增耗时）；
+      // 日K仅当日 noCache 时强制重拉——当日K线最高涨幅是「日K最高涨幅 ≥ n%」预筛的实时输入，
+      // 盘中新高随时变化；历史日期K线不可变，直接用缓存
+      try { await ensureBacktestValuation(potential.map((c) => c.code)); } catch (e) { /* 拉取失败按缺失处理 */ }
+      try { await ensureBarsForCodes(potential.map((c) => c.code), { force: noCache && isToday }); } catch (e) { /* 拉取失败按缺失处理 */ }
       // 仅对潜在候选加载 1 分钟分时（strict=true 走线上实时无缓存路径）并计算首个达标分钟
       const dayTline = buildDayTlineCache();
       await batchParallel(potential, async (c) => {
