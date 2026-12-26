@@ -136,6 +136,7 @@ const BACKEND_PREFIXES = [
   'tech_emotion_daily_history',
   'tech_emotion_intraday',
   'tech_emotion_intraday_5day',
+  'tech_emotion_predict',
   'technical_diagnosis',
   'theme_custom',
   'theme_day_stocks',

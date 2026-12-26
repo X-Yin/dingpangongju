@@ -45,6 +45,10 @@ const FloatingTechEmotion = () => {
   const [dailyHistory, setDailyHistory] = useState([]);
   const [chartModalOpen, setChartModalOpen] = useState(false);
   const chartContainerRef = useRef(null);
+  // 情绪预判（techEmotionPredict）：每次打开弹窗自动重新计算
+  const [prediction, setPrediction] = useState(null);
+  const [predLoading, setPredLoading] = useState(false);
+  const [predError, setPredError] = useState(null);
 
   const fetchTechEmotion = async () => {
     try {
@@ -291,9 +295,170 @@ const FloatingTechEmotion = () => {
   const jxhcDisplayValue = jxhcChange !== null ? jxhcChange.toFixed(2) : '--';
   const showJxhcAlert = jxhcChange !== null && jxhcChange < -2;
 
+  // 情绪预判模块（数据来自 /tech_emotion_predict，每次打开弹窗实时计算）
+  const PREDICT_MODE_LABELS = { auction: '竞价模式', intraday: '盘中模式', afterClose: '次日预判' };
+  const PATTERN_ORDER = ['高举高打', '高开低走', '冲高回落', '探底回升', '开盘诱多全天回落尾盘翘尾'];
+  const pctText = (v) => `${Math.round(Number(v) * 100)}%`;
+  const signedText = (v) => (v > 0 ? `+${v}` : `${v}`);
+
+  const renderCycleChip = (cycleItem, tag) => (
+    cycleItem ? (
+      <span key={tag} className={`fte-predict-cycle-chip fte-predict-cycle-${(cycleItem.code || '').toLowerCase()}`}>
+        {tag}{cycleItem.name} {pctText(cycleItem.probability)}
+      </span>
+    ) : null
+  );
+
+  const renderPatternBars = (probabilities) => (
+    <div className="fte-predict-patterns">
+      {PATTERN_ORDER.map((name) => {
+        const p = probabilities?.[name] || 0;
+        return (
+          <div key={name} className="fte-predict-pattern-row">
+            <span className="fte-predict-pattern-name">{name}</span>
+            <div className="fte-predict-pattern-bar-wrap">
+              <div className="fte-predict-pattern-bar" style={{ width: `${Math.min(100, Number(p) * 100)}%` }} />
+            </div>
+            <span className="fte-predict-pattern-pct">{pctText(p)}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const renderPredictionModule = () => {
+    const isAfterClose = prediction?.mode === 'afterClose';
+    const pred = isAfterClose ? prediction?.nextDay : prediction;
+    return (
+      <div className="fte-predict">
+        <div className="fte-predict-header">
+          <span className="fte-predict-title">情绪预判</span>
+          {prediction?.mode && (
+            <span className={`fte-predict-mode fte-predict-mode-${prediction.mode}`}>
+              {PREDICT_MODE_LABELS[prediction.mode] || prediction.mode}
+            </span>
+          )}
+          {prediction?.asOf && <span className="fte-predict-time">{`${String(prediction.asOf).slice(0, 2)}:${String(prediction.asOf).slice(2)}`}</span>}
+          <button
+            className="fte-predict-refresh"
+            onClick={(e) => { e.stopPropagation(); fetchPrediction(); }}
+            title="重新预测计算"
+          >
+            <ReloadOutlined style={{ fontSize: 12 }} spin={predLoading} />
+          </button>
+        </div>
+
+        {predLoading && !prediction && <div className="fte-predict-loading">预测计算中…</div>}
+        {predError && <div className="fte-predict-error">{predError}</div>}
+
+        {!predLoading && prediction && pred && (
+          <div className="fte-predict-body">
+            <div className="fte-predict-main">
+              <div className="fte-predict-point">
+                <span className={`fte-predict-point-value ${pred.prediction.point > 0 ? 'positive' : pred.prediction.point < 0 ? 'negative' : ''}`}>
+                  {signedText(pred.prediction.point)}
+                </span>
+                <span className="fte-predict-point-label">
+                  {isAfterClose ? '次日科技情绪指数预判' : '今日收盘科技情绪指数预判'}
+                </span>
+              </div>
+              <div className="fte-predict-meta">
+                <div className="fte-predict-interval">
+                  80% 区间 {signedText(pred.prediction.interval.p10)} ~ {signedText(pred.prediction.interval.p90)}
+                  <span className="fte-predict-mae">（历史平均误差约 {pred.prediction.modelMae}）</span>
+                </div>
+                <div className="fte-predict-conf-row">
+                  <span className={`fte-predict-conf fte-predict-conf-${pred.prediction.confidence?.level || 'none'}`}>
+                    可信度：{pred.prediction.confidence?.label || '--'}
+                  </span>
+                  {typeof pred.prediction.upProbability === 'number' && (
+                    <span className="fte-predict-up">收在 0 上方概率 {pctText(pred.prediction.upProbability)}</span>
+                  )}
+                </div>
+                <div className="fte-predict-cycle-row">
+                  {renderCycleChip(pred.cycle?.primary, '主判 ')}
+                  {renderCycleChip(pred.cycle?.alternative, '备判 ')}
+                </div>
+              </div>
+            </div>
+
+            <div className="fte-predict-section-title">走势形态预判（主判「{pred.pattern?.primary?.name}」 {pctText(pred.pattern?.primary?.probability || 0)}）</div>
+            {renderPatternBars(pred.pattern?.probabilities)}
+
+            {!isAfterClose && pred.conditional && (
+              <div className="fte-predict-conditional">
+                历史同类情形「{pred.conditional.condition}」共 {pred.conditional.n} 次：收盘情绪均值 {signedText(pred.conditional.mean)}，
+                收在退潮区（&lt;-20）的比例 {pctText(pred.conditional.belowMinus20)}，收在高潮区（&gt;20）的比例 {pctText(pred.conditional.above20)}
+              </div>
+            )}
+
+            {isAfterClose && Array.isArray(prediction.techOpenScenarios) && prediction.techOpenScenarios.length > 0 && (
+              <>
+                <div className="fte-predict-section-title">次日科技板块开盘强弱对照（今日情绪状态下，历史同类情形的收盘分布）</div>
+                <div className="fte-predict-scenarios">
+                  {prediction.techOpenScenarios.map((s) => (
+                    <div key={s.techOpenPct} className="fte-predict-scenario-row">
+                      <span className="fte-predict-scenario-gap">{s.techOpenPct < 0 ? `低开${Math.abs(s.techOpenPct)}%` : s.techOpenPct > 0 ? `高开${s.techOpenPct}%` : '平开'}</span>
+                      <span className={`fte-predict-scenario-emo ${s.mean > 0 ? 'positive' : s.mean < 0 ? 'negative' : ''}`}>{signedText(s.mean)}</span>
+                      <span className="fte-predict-scenario-pattern">历史 {s.n} 次 · 退潮区 {pctText(s.belowMinus20)} · 高潮区 {pctText(s.above20)}</span>
+                      <span className={`fte-predict-cycle-label fte-cycle-${(s.cycle?.primary?.code || '').toLowerCase()}`}>{s.cycle?.primary?.name} {pctText(s.cycle?.primary?.probability)}</span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {isAfterClose && Array.isArray(prediction.auctionScenarios) && prediction.auctionScenarios.length > 0 && (
+              <>
+                <div className="fte-predict-section-title">次日竞价情景推演</div>
+                <div className="fte-predict-scenarios">
+                  {prediction.auctionScenarios.map((s) => (
+                    <div key={s.label} className="fte-predict-scenario-row">
+                      <span className="fte-predict-scenario-gap">{s.label}</span>
+                      <span className={`fte-predict-scenario-emo ${s.emotion > 0 ? 'positive' : s.emotion < 0 ? 'negative' : ''}`}>{signedText(s.emotion)}</span>
+                      <span className={`fte-predict-cycle-label fte-cycle-${(s.cycle?.primary?.code || '').toLowerCase()}`}>{s.cycle?.primary?.name} {pctText(s.cycle?.primary?.probability)}</span>
+                      <span className="fte-predict-scenario-pattern">{s.pattern?.primary?.name} {pctText(s.pattern?.primary?.probability)}</span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {Array.isArray(pred.drivers) && pred.drivers.length > 0 && (
+              <ul className="fte-predict-drivers">
+                {pred.drivers.map((d, i) => <li key={i}>{d}</li>)}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+
+  const fetchPrediction = async () => {
+    setPredLoading(true);
+    setPredError(null);
+    try {
+      const res = await axios.get(`/tech_emotion_predict`);
+      // 防御：代理异常时 vite 可能返回 index.html（字符串）而非 JSON，直接判错避免渲染崩溃
+      const data = res.data;
+      if (!data || typeof data !== 'object' || !data.mode || !data.prediction && !data.nextDay) {
+        throw new Error('预判接口返回格式异常');
+      }
+      setPrediction(data);
+    } catch (err) {
+      console.error('Fetch tech emotion prediction failed:', err);
+      setPredError(err?.response?.data?.message || '预判计算失败');
+    } finally {
+      setPredLoading(false);
+    }
+  };
+
   const handleClick = () => {
     setChartModalOpen(true);
     fetchDailyHistory();
+    fetchPrediction();
   };
 
   return (
@@ -349,6 +514,7 @@ const FloatingTechEmotion = () => {
             <span><i className="fte-legend-dash fte-legend-dash--high" />20（高潮阈值）</span>
             <span><i className="fte-legend-dash fte-legend-dash--low" />-20（退潮阈值）</span>
           </div>
+          {renderPredictionModule()}
         </div>
       </Modal>
     </>

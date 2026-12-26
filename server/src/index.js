@@ -1100,6 +1100,89 @@ app.get('/tech_emotion_intraday_5day', (req, res) => {
   res.json(data);
 });
 
+// 科技情绪指数预判（techEmotionPredict：竞价/盘中/次日自动分流；弹窗每次打开实时计算）
+app.get('/tech_emotion_predict', async (req, res) => {
+  try {
+    const { predictToday } = require('./service/techEmotionPredict');
+    const now = new Date();
+    const tradeDate = Number(dayjs(now).format('YYYYMMDD'));
+
+    // 拉取双创当日分时构造盘中特征（无缓存实时拉；失败降级为先验模型）
+    let intraday = null;
+    try {
+      const buildQuote = (tline) => {
+        if (!tline || !Array.isArray(tline.line) || tline.line.length === 0 || !tline.preclose_px) return null;
+        const prices = tline.line.map(p => p.last_px).filter(p => typeof p === 'number');
+        if (!prices.length) return null;
+        return {
+          preclosePx: tline.preclose_px,
+          openPx: prices[0],
+          currentPx: prices[prices.length - 1],
+          lowPx: Math.min(...prices),
+          highPx: Math.max(...prices),
+        };
+      };
+      const [cbTline, kcTline] = await Promise.all([
+        getSingleStockTlineDataByDate('sz399006', tradeDate, { noCache: true }),
+        getSingleStockTlineDataByDate('sh000688', tradeDate, { noCache: true }),
+      ]);
+      const chuangye = buildQuote(cbTline);
+      const kechuang = buildQuote(kcTline);
+      if (chuangye && kechuang) intraday = { chuangye, kechuang };
+    } catch (e) {
+      console.error('预判拉取双创分时失败，降级先验模型:', e.message);
+    }
+
+    // 当日已记录科技情绪分时（盘中偏差修正用）
+    let todayEmoIntraday = null;
+    try {
+      const emoIntraday = getTechEmotionIntraday();
+      const list = emoIntraday && emoIntraday.data ? (emoIntraday.data[String(tradeDate)] || emoIntraday.data[tradeDate]) : null;
+      if (Array.isArray(list) && list.length > 0) todayEmoIntraday = list;
+    } catch (e) { /* 缺失不影响主流程 */ }
+
+    // 当日实时情绪 + 重点板块涨幅（来自训练营当日回放数据，与历史统计口径一致）
+    let live = null;
+    if (isTradingDay(now)) {
+      try {
+        const camp = await loadTrainingCampData(String(tradeDate), { allowMissingFund: true });
+        const buckets = camp && Array.isArray(camp.timeBuckets) ? camp.timeBuckets : [];
+        const toBlocks = (b) => Object.fromEntries((b?.blockRanking?.all || []).filter(x => typeof x.avgChange === 'number').map(x => [x.blockName, x.avgChange]));
+        const hhmm = dayjs(now).format('HHmm');
+        let curIdx = -1;
+        buckets.forEach((b, i) => { if (String(b.timeKey).slice(0, 4) <= hhmm) curIdx = i; });
+        const cur = curIdx >= 0 ? buckets[curIdx] : null;
+        if (cur && toBlocks(cur) && Object.keys(toBlocks(cur)).length) {
+          const open = buckets.find(b => String(b.timeKey).startsWith('0930'));
+          const prev = curIdx >= 2 ? buckets[curIdx - 2] : null; // 两个 5 分钟桶之前
+          live = {
+            emoT: typeof cur.techEmotion === 'number' ? cur.techEmotion : null,
+            blocks: toBlocks(cur),
+            openBlocks: open ? toBlocks(open) : null,
+            emoOpen: open && typeof open.techEmotion === 'number' ? open.techEmotion : null,
+            emoPrev10: prev && typeof prev.techEmotion === 'number' ? prev.techEmotion : null,
+          };
+        }
+      } catch (e) {
+        console.error('预判拉取当日板块/情绪数据失败，降级为指数模型:', e.message);
+      }
+    }
+
+    const result = predictToday({
+      now,
+      intraday,
+      todayEmoIntraday,
+      live,
+      // 非交易日强制次日预判模式（盘中模式拿不到当日分时，语义也不对）
+      forceMode: isTradingDay(now) ? undefined : 'afterClose',
+    });
+    res.json(result);
+  } catch (error) {
+    console.error('科技情绪预判失败:', error);
+    res.status(500).json({ message: error.message || '预判失败' });
+  }
+});
+
 // 标记最新科技情绪指数为冰点（分时轮询发现 <= -39 时调用）
 app.post('/mark_tech_index_ice', (req, res) => {
   try {
