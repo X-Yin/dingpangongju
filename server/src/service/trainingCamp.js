@@ -446,6 +446,10 @@ const loadTrainingCampData = async (dateStr, opts = {}) => {
   // allowMissingFund: 无资金快照日期（如 20260730）也可构建回放数据 —— 用创业板指分时的时间序列作为桶骨架，
   // 仅缺 fundFlow/成交量展示字段（成交量缺失时量能条件自然判不通过），供不依赖资金快照的策略回测使用
   const allowMissingFund = opts.allowMissingFund === true;
+  // noCache（2026-12-26 用户新增「模式诊断」手动即时重算）：无缓存纯实时——
+  // 过去日期不再读已构建缓存文件，全部个股/板块分时重新在线拉取（拉取结果与缓存口径一致，
+  // 但保证不吃到任何陈旧缓存；日K MA / 三日抗分歧等卖点字段仍走缓存，与买点判定无关）
+  const noCache = opts.noCache === true;
 
   const isPastDate = dateStr < beijingToday();
   const builtFile = path.join(CAMP_BUILT_DIR, `${dateStr}.json`);
@@ -453,7 +457,7 @@ const loadTrainingCampData = async (dateStr, opts = {}) => {
   // 日后资金快照补齐时常规文件优先命中，兜底旧缓存自然失效）
   const noFundFile = path.join(CAMP_BUILT_DIR, `${dateStr}.nomfund.json`);
   const noFundFailFile = path.join(CAMP_BUILT_DIR, `${dateStr}.nomfund.fail.json`);
-  if (isPastDate) {
+  if (isPastDate && !noCache) {
     try {
       if (fs.existsSync(builtFile)) {
         const cached = JSON.parse(fs.readFileSync(builtFile, 'utf-8'));
@@ -484,13 +488,16 @@ const loadTrainingCampData = async (dateStr, opts = {}) => {
   }
 
   // 并发预取全部自选股当日分时（runBacktest 内部为逐只串行拉取，先并发拉好可让后续全部命中缓存）
+  // noCache 模式跳过预取：所有拉取都绕过缓存层，预取无意义
   const monitorStocksAll = getMonitorStocks() || [];
   // 过滤掉北交所 / B股 / 老三板等非主板 / 创业板 / 科创板的代码（如 sz920249 北交所映射），
   // 避免每只都走 K 线 3 源兜底重试拖慢回测
   const monitorStocks = monitorStocksAll.filter(s => s && isBacktestEligibleCode(s.code));
-  await batchParallel(monitorStocks, async (stock) => {
-    try { await getSingleStockTlineDataByDate(stock.code, parseInt(dateStr)); } catch (e) { /* 单只失败忽略 */ }
-  }, 10);
+  if (!noCache) {
+    await batchParallel(monitorStocks, async (stock) => {
+      try { await getSingleStockTlineDataByDate(stock.code, parseInt(dateStr)); } catch (e) { /* 单只失败忽略 */ }
+    }, 10);
+  }
 
   const backtestResult = await runBacktest(dateStr, null, { allowMissingSnapshot: allowMissingFund }).catch(err => {
     console.error(`runBacktest ${dateStr} 失败:`, err.message);
@@ -521,13 +528,17 @@ const loadTrainingCampData = async (dateStr, opts = {}) => {
   const cybMap = buildIndexLineMap(indexTlines?.chuangyeban);
   const kcbMap = buildIndexLineMap(indexTlines?.kechuangban);
 
-  const stockTlines = [];
-  for (const stock of monitorStocks) {
+  // noCache 模式：个股 / 板块分时拉取绕过全部缓存层并忽略失败负缓存
+  //（这两类分时是候选池、板块高潮、买点判定的直接输入；日K MA / 三日抗分歧仅供卖点字段，仍走缓存）
+  const tlineOpts = noCache ? { noCache: true, ignoreFailCache: true } : {};
+
+  // 单只自选股分时装配（串行 / 并发两种模式共用；结果按 monitorStocks 原顺序，保持候选池口径一致）
+  const buildStockTline = async (stock) => {
     try {
-      const tlineData = await getSingleStockTlineDataByDate(stock.code, parseInt(dateStr));
-      if (!tlineData || !tlineData.line || tlineData.line.length === 0) continue;
+      const tlineData = await getSingleStockTlineDataByDate(stock.code, parseInt(dateStr), tlineOpts);
+      if (!tlineData || !tlineData.line || tlineData.line.length === 0) return null;
       const preclose = parseFloat(tlineData.preclose_px);
-      if (!preclose || preclose <= 0) continue;
+      if (!preclose || preclose <= 0) return null;
       const sortedLine = tlineData.line
         .filter(p => p.minute && p.last_px != null)
         .map(p => ({
@@ -536,17 +547,29 @@ const loadTrainingCampData = async (dateStr, opts = {}) => {
           changePct: parseFloat((((parseFloat(p.last_px) - preclose) / preclose) * 100).toFixed(2)),
         }))
         .sort((a, b) => a.minute - b.minute);
-      stockTlines.push({
+      return {
         code: stock.code,
         name: stock.name || stock.code,
         isTech: stock.isTech !== false,
         preclose,
         sortedLine,
-      });
+      };
     } catch (e) {
       // skip individual stock errors
+      return null;
     }
-  }
+  };
+  // noCache 模式改并发拉取（全部缓存层被绕过，串行逐只会拖到分钟级）；缓存模式保持原串行（命中缓存瞬时完成）
+  const stockTlines = noCache
+    ? (await batchParallel(monitorStocks, buildStockTline, 10)).filter(Boolean)
+    : await (async () => {
+      const arr = [];
+      for (const stock of monitorStocks) {
+        const item = await buildStockTline(stock);
+        if (item) arr.push(item);
+      }
+      return arr;
+    })();
 
   // 拉取自选股日K线，计算截至回放日期的真实 MA5/MA10（与K线图10日线一致）
   const dailyMaMap = new Map();
@@ -620,7 +643,7 @@ const loadTrainingCampData = async (dateStr, opts = {}) => {
         blockStockTlines.push({ code: stock.code, name: stock.name, blockName: stock.blockName, sortedLine: own.sortedLine });
         return;
       }
-      const tlineData = await getSingleStockTlineDataByDate(stock.code, parseInt(dateStr));
+      const tlineData = await getSingleStockTlineDataByDate(stock.code, parseInt(dateStr), tlineOpts);
       if (!tlineData || !tlineData.line || tlineData.line.length === 0) return;
       const preclose = parseFloat(tlineData.preclose_px);
       if (!preclose || preclose <= 0) return;

@@ -1157,6 +1157,9 @@ const getSingleStockTlineDataByDateFromXQ = async (code, tradeDate, timeoutMs) =
 //   ignoreFailCache：批量实时榜单重试时使用，跳过历史分时 10 分钟失败负缓存，避免一次超时导致个股被稳定剔除
 const getSingleStockTlineDataByDate = async (code, tradeDate, opts = {}) => {
     const ignoreFailCache = opts && opts.ignoreFailCache === true;
+    // noCache（2026-12-26 用户新增「模式诊断」手动即时重算）：无缓存纯实时——跳过内存缓存 / 按日捆绑缓存 /
+    // 磁盘文件缓存全部读取层，直接发起在线拉取（历史日期在线源仍可服务 5 日窗口内的日期）
+    const noCache = opts && opts.noCache === true;
     const reqTimeoutMs = Math.min(
         opts && Number(opts.timeoutMs) > 0 ? Number(opts.timeoutMs) : tlineReqTimeout(tradeDate),
         PER_SOURCE_TIMEOUT_MS
@@ -1169,7 +1172,7 @@ const getSingleStockTlineDataByDate = async (code, tradeDate, opts = {}) => {
     const now = new Date();
     const todayStr = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
     const isToday = String(tradeDate) === todayStr;
-    const skipCache = isToday && isTradingHours();
+    const skipCache = noCache || (isToday && isTradingHours());
     const memKey = `${code}|${tradeDate}`;
 
     if (!skipCache) {
@@ -1227,7 +1230,7 @@ const getSingleStockTlineDataByDate = async (code, tradeDate, opts = {}) => {
     // 当日（live）数据随时会出现（竞价→开盘后逐分钟生成），失败不可负缓存，否则盘中负缓存期内涨幅/强度分全部为 '--'
     // 历史日期失败持久化到磁盘（7 天 TTL），跨进程/跨次回测不再重复在线重试注定失败的组合
     const failKey = `${code}|${tradeDate}`;
-    if (!isToday && !ignoreFailCache) {
+    if (!isToday && !ignoreFailCache && !noCache) {
         loadTlineFailMemo();
         const failMemo = tlineFailMemo.get(failKey) || tlineFailMemoTransient.get(failKey);
         if (failMemo && Date.now() < failMemo) {

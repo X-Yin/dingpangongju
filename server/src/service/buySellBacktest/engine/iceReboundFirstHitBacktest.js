@@ -710,7 +710,7 @@ const getDayTlineStrict = async (cache, code, dateNum) => {
 //   且个股总市值 ≥ 300 亿的全部个股。
 // 无并发保护（调用方负责）；不做任何通知/推送，仅返回判定结果
 // ============================================================
-const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first_hit_5', excludeCodes = [], strict = true } = {}) => {
+const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first_hit_5', excludeCodes = [], strict = true, noCache = false } = {}) => {
   const strategy = STRATEGIES[strategyId];
   if (!strategy || strategy.iceReboundFirstHitMode !== true) {
     return { success: false, message: `未知「冰点反弹-率先冲击」策略: ${strategyId}` };
@@ -724,9 +724,12 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
   const excludeSet = new Set((Array.isArray(excludeCodes) ? excludeCodes : []).map((c) => String(c)));
 
   const dateNum = parseInt(String(dateStr), 10);
+  // noCache（2026-12-26 用户新增「模式诊断」手动即时重算）：无缓存纯实时——
+  // 回放数据（候选池/分时桶）全部重新在线拉取；个股 1 分钟分时强制走 strict 无缓存路径
+  const effectiveStrict = strict === true || noCache === true;
   let campData;
   try {
-    campData = await loadTrainingCampData(String(dateStr), { allowMissingFund: true });
+    campData = await loadTrainingCampData(String(dateStr), { allowMissingFund: true, noCache });
   } catch (e) {
     return { success: false, message: e.message || '加载当日回放数据失败' };
   }
@@ -795,12 +798,13 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
     potentialCount = potential.length;
     if (potential.length > 0) {
       // 候选估值/日K预拉取（个股总市值门槛用，与回测一致；拉取失败按缺失处理、严格顺延）
-      try { await ensureBacktestValuation(potential.map((c) => c.code)); } catch (e) { /* 拉取失败按缺失处理 */ }
-      try { await ensureBarsForCodes(potential.map((c) => c.code)); } catch (e) { /* 拉取失败按缺失处理 */ }
+      // noCache 时强制重新在线拉取估值与日K（无视已有缓存）
+      try { await ensureBacktestValuation(potential.map((c) => c.code), { force: noCache }); } catch (e) { /* 拉取失败按缺失处理 */ }
+      try { await ensureBarsForCodes(potential.map((c) => c.code), { force: noCache }); } catch (e) { /* 拉取失败按缺失处理 */ }
       // 仅对潜在候选加载 1 分钟分时（strict=true 走线上实时无缓存路径）并计算首个达标分钟
       const dayTline = buildDayTlineCache();
       await batchParallel(potential, async (c) => {
-        c.pts = strict === false
+        c.pts = !effectiveStrict
           ? await getDayTline(dayTline, c.code, dateNum)
           : await getDayTlineStrict(dayTline, c.code, dateNum);
       }, 8);

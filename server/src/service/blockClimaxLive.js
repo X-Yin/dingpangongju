@@ -161,10 +161,11 @@ const flushPendingPush = async (dateStr) => {
 // ============================================================
 // 单次诊断（供 tick 调用；验证脚本也可直接调用，不做时间窗 / 交易日 / 桶粒度门控）
 // ============================================================
-const runDiagnosis = async (dateStr, minuteKey, { notify = true, fallback = false, strict = true } = {}) => {
+const runDiagnosis = async (dateStr, minuteKey, { notify = true, fallback = false, strict = true, noCache = false } = {}) => {
   // 买点候选排除：仅排除当日已推送过的候选（已推送的剔除避免旧事件占用 dayEvent）
   const excludeCodes = fallback ? [] : [...firedCodes];
-  const signal = await getBlockClimax5BuySignal({ dateStr, minute: minuteKey, excludeCodes, strict });
+  // noCache（2026-12-26 用户新增「模式诊断」手动即时重算）：无缓存纯实时，强制 strict 无缓存分时路径
+  const signal = await getBlockClimax5BuySignal({ dateStr, minute: minuteKey, excludeCodes, strict: noCache ? true : strict, noCache });
 
   if (!signal || signal.success === false) {
     // 加载失败也更新快照（带 error 信息），前端可看到诊断时间与失败原因
@@ -329,7 +330,8 @@ const tick = async () => {
 // ============================================================
 // 手动即时诊断（2026-12-26 用户新增：前端「模式诊断」悬浮窗点击后立即重算，不等 30s tick）
 //   盘中：绕过「同一 5 分钟桶只诊断一次」门控立即 runDiagnosis（推送仍走冷却队列，不会重复发卡）；
-//   非交易日/非盘中：绕过 5 分钟节流与「已有快照直接复用」守卫，用最近交易日强制重算展示快照
+//   非交易日/非盘中：绕过 5 分钟节流与「已有快照直接复用」守卫，用最近交易日强制重算展示快照；
+//   两种分支均 noCache 无缓存纯实时（2026-12-26 用户要求）：候选池/板块分时/个股分时全部重新在线拉取
 // ============================================================
 const refreshNow = async () => {
   if (running) return getDisplayData(); // 上一轮 tick 诊断进行中：直接返回当前快照，避免并发双算
@@ -344,16 +346,21 @@ const refreshNow = async () => {
       ensureDayState(dateStr);
       const bucketMinuteOfDay = minuteOfDay - (minuteOfDay % 5);
       const minuteKey = Math.floor(bucketMinuteOfDay / 60) * 100 + (bucketMinuteOfDay % 60);
-      // 强制诊断：不检查 lastDiagBucket（同一桶也重算），推送仍由 pendingPush/冷却统一约束
-      await runDiagnosis(dateStr, minuteKey);
+      // 强制诊断：不检查 lastDiagBucket（同一桶也重算）；noCache 无缓存纯实时重新拉取全量数据
+      await runDiagnosis(dateStr, minuteKey, { noCache: true });
       if (lastDiagBucket == null) lastDiagBucket = minuteKey;
     } else {
       const todayStr = dayjs().format('YYYYMMDD');
       const dates = (getTrainingCampDates() || []).filter((d) => d <= todayStr);
       for (const d of dates.slice(0, FALLBACK_LOOKBACK_DAYS)) {
+        // 无缓存纯实时重建（2026-12-26 用户要求：不管什么时候都重新拉取数据计算）
         // eslint-disable-next-line no-await-in-loop
-        const ok = await runDiagnosis(d, null, { notify: false, fallback: true, strict: false });
+        const ok = await runDiagnosis(d, null, { notify: false, fallback: true, noCache: true });
         if (ok) break;
+        // 无缓存重建失败（如行情源不再服务该历史日期 / 全量拉取超时）→ 退回缓存路径，保证展示快照不中断
+        // eslint-disable-next-line no-await-in-loop
+        const okCached = await runDiagnosis(d, null, { notify: false, fallback: true, strict: false });
+        if (okCached) break;
       }
     }
     return getDisplayData();

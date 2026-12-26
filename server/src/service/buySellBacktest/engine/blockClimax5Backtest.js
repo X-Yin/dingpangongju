@@ -574,7 +574,7 @@ const loadDaySeriesStrict = async (codes, dateNum) => {
 // 与冰点反弹「候选列表与门禁解耦」同思路。minute（HHMM）缺省时取最后一个回放桶。
 // 无并发保护（调用方负责）；不做任何通知/推送，仅返回判定结果。
 // ============================================================
-const getBlockClimax5BuySignal = async ({ dateStr, minute = null, excludeCodes = [], strict = true } = {}) => {
+const getBlockClimax5BuySignal = async ({ dateStr, minute = null, excludeCodes = [], strict = true, noCache = false } = {}) => {
   const strategy = STRATEGIES['block_climax_5'];
   if (!strategy || strategy.blockClimax5Mode !== true) {
     return { success: false, message: '未知「板块集体高潮5%」策略' };
@@ -586,9 +586,12 @@ const getBlockClimax5BuySignal = async ({ dateStr, minute = null, excludeCodes =
   const excludeSet = new Set((Array.isArray(excludeCodes) ? excludeCodes : []).map((c) => String(c)));
   const dateNum = parseInt(String(dateStr), 10);
 
+  // noCache（2026-12-26 用户新增「模式诊断」手动即时重算）：无缓存纯实时——
+  // 回放数据（候选池/分时桶）全部重新在线拉取；重点板块 1 分钟分时强制走 strict 无缓存实时路径
+  const effectiveStrict = strict === true || noCache === true;
   let campData;
   try {
-    campData = await loadTrainingCampData(String(dateStr), { allowMissingFund: true });
+    campData = await loadTrainingCampData(String(dateStr), { allowMissingFund: true, noCache });
   } catch (e) {
     return { success: false, message: e.message || '加载当日回放数据失败' };
   }
@@ -629,7 +632,7 @@ const getBlockClimax5BuySignal = async ({ dateStr, minute = null, excludeCodes =
   // 当前时点各重点板块高潮判定（strict=true 实时拉 1 分钟分时，板块平均涨幅按分时现算）
   let climaxBlocks = [];
   try {
-    const series = strict === false
+    const series = !effectiveStrict
       ? await loadDaySeries(keyBlockCodes, dateNum)
       : await loadDaySeriesStrict(keyBlockCodes, dateNum);
     if (evalMinute != null) climaxBlocks = evaluateDayClimaxAt(defs, series, evalMinute);

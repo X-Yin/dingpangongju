@@ -155,14 +155,15 @@ const FloatingModeDiagnosis = () => {
     document.body.style.userSelect = 'none';
   };
 
-  // 即时诊断：携带 refresh=1，后端立即重新拉取全量数据并重算（板块平均涨幅 / 个股分时 / 科技情绪等现算）
+  // 即时诊断：携带 refresh=1，后端无缓存纯实时重算——重新在线拉取候选池/个股分时/板块分时/估值等
+  // 全量数据后现算（无缓存，历史日期也会重新拉取，耗时可能 1-3 分钟，视行情源响应而定）
   const runDiagnose = async (m) => {
     setMode(m);
     setModalOpen(true);
     setLoading(true);
     try {
       const api = m === 'ice_rebound' ? '/ice_rebound_snapshot' : '/block_climax_snapshot';
-      const res = await axios.get(api, { params: { refresh: 1 }, timeout: 180000 });
+      const res = await axios.get(api, { params: { refresh: 1 }, timeout: 600000 });
       setSnap(res.data?.data || null);
     } catch (e) {
       console.error('模式诊断即时诊断失败:', e);
@@ -240,7 +241,7 @@ const FloatingModeDiagnosis = () => {
         {loading ? (
           <div className="fmd-loading">
             <Spin />
-            <div>即时诊断中：重新拉取板块涨幅 / 个股分时 / 科技情绪等全量数据并现算…</div>
+            <div>无缓存纯实时诊断中：全部个股/板块分时、估值数据重新在线拉取后现算（不吃任何缓存，约需 1-3 分钟）…</div>
           </div>
         ) : !snap ? (
           <Empty description="暂无诊断数据" image={Empty.PRESENTED_IMAGE_SIMPLE} />

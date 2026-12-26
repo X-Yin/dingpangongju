@@ -7109,6 +7109,11 @@ const server = app.listen(port, () => {
   checkAndBackfillLastMonthReport();
 });
 
+// 关闭 HTTP 请求超时（Node 18+ 默认 300s）：模式诊断手动即时重算为无缓存纯实时，
+// 全量重新在线拉取个股/板块分时可能超过 5 分钟，不能被服务器主动掐断
+server.requestTimeout = 0;
+server.headersTimeout = 0;
+
 // 优雅关闭：Ctrl+C（SIGINT）/ kill（SIGTERM）时一并停止买点/卖点推送、关闭 WebSocket 与 HTTP 服务
 let shuttingDown = false;
 const shutdown = (signal) => {

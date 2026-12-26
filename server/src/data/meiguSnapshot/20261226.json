@@ -1,0 +1,248 @@
+{
+  "date": "20261226",
+  "fetchTime": "2026-12-26 12:21:06",
+  "data": [
+    {
+      "name": "CoreWeave",
+      "code": "gb_crwv",
+      "price": 57.05,
+      "changePercent": 2.35,
+      "datetime": "2026-12-25 09:11:22",
+      "changeAmount": 1.31,
+      "open": 55.67,
+      "high": 58.08,
+      "low": 54.9
+    },
+    {
+      "name": "微软",
+      "code": "gb_msft",
+      "price": 466.63,
+      "changePercent": 1.4,
+      "datetime": "2026-12-25 06:14:33",
+      "changeAmount": 6.42,
+      "open": 465.28,
+      "high": 466.88,
+      "low": 462.58
+    },
+    {
+      "name": "谷歌",
+      "code": "gb_googl",
+      "price": 292.91,
+      "changePercent": 1.21,
+      "datetime": "2026-12-25 05:59:59",
+      "changeAmount": 3.49,
+      "open": 291.5,
+      "high": 293.52,
+      "low": 290.9
+    },
+    {
+      "name": "苹果",
+      "code": "gb_aapl",
+      "price": 345.67,
+      "changePercent": 0.95,
+      "datetime": "2026-12-25 09:08:01",
+      "changeAmount": 3.24,
+      "open": 343.575,
+      "high": 345.83,
+      "low": 342.6005
+    },
+    {
+      "name": "Meta",
+      "code": "gb_meta",
+      "price": 736.89,
+      "changePercent": 0.91,
+      "datetime": "2026-12-25 09:16:20",
+      "changeAmount": 6.67,
+      "open": 731.765,
+      "high": 744.64,
+      "low": 729.51
+    },
+    {
+      "name": "英伟达",
+      "code": "gb_nvda",
+      "price": 141.83,
+      "changePercent": 0.72,
+      "datetime": "2026-12-25 09:17:27",
+      "changeAmount": 1.02,
+      "open": 140.02,
+      "high": 143.5684,
+      "low": 139.88
+    },
+    {
+      "name": "高通",
+      "code": "gb_qcom",
+      "price": 164.86,
+      "changePercent": 0.41,
+      "datetime": "2026-12-25 09:18:53",
+      "changeAmount": 0.67,
+      "open": 163.62,
+      "high": 166.2,
+      "low": 163
+    },
+    {
+      "name": "亚马逊",
+      "code": "gb_amzn",
+      "price": 274.21,
+      "changePercent": 0.35,
+      "datetime": "2026-12-25 06:14:26",
+      "changeAmount": 0.97,
+      "open": 274.66,
+      "high": 275.6,
+      "low": 273.15
+    },
+    {
+      "name": "闪迪",
+      "code": "gb_sndk",
+      "price": 87.46,
+      "changePercent": 0.17,
+      "datetime": "2026-12-25 09:05:17",
+      "changeAmount": 0.145,
+      "open": 86.46,
+      "high": 91.51,
+      "low": 86.44
+    },
+    {
+      "name": "特斯拉",
+      "code": "gb_tsla",
+      "price": 393.52,
+      "changePercent": -0.13,
+      "datetime": "2026-12-25 09:12:52",
+      "changeAmount": -0.5,
+      "open": 399.25,
+      "high": 399.5,
+      "low": 393
+    },
+    {
+      "name": "博通",
+      "code": "gb_avgo",
+      "price": 398.38,
+      "changePercent": -0.32,
+      "datetime": "2026-12-25 06:13:25",
+      "changeAmount": -1.27,
+      "open": 400.01,
+      "high": 401.18,
+      "low": 396.3201
+    },
+    {
+      "name": "AAOI",
+      "code": "gb_aaoi",
+      "price": 32.19,
+      "changePercent": -0.46,
+      "datetime": "2026-12-25 09:08:00",
+      "changeAmount": -0.15,
+      "open": 31.81,
+      "high": 33.12,
+      "low": 31.5725
+    },
+    {
+      "name": "台积电",
+      "code": "gb_tsm",
+      "price": 348.11,
+      "changePercent": -0.5,
+      "datetime": "2026-12-25 09:12:55",
+      "changeAmount": -1.74,
+      "open": 349.85,
+      "high": 352.81,
+      "low": 346.88
+    },
+    {
+      "name": "AMD",
+      "code": "gb_amd",
+      "price": 481.1,
+      "changePercent": -1.34,
+      "datetime": "2026-12-25 09:08:45",
+      "changeAmount": -6.52,
+      "open": 484.7,
+      "high": 492.1695,
+      "low": 478.03
+    },
+    {
+      "name": "美光",
+      "code": "gb_mu",
+      "price": 760.19,
+      "changePercent": -1.41,
+      "datetime": "2026-12-25 06:14:51",
+      "changeAmount": -10.84,
+      "open": 765.02,
+      "high": 783.35,
+      "low": 755.28
+    },
+    {
+      "name": "ASML",
+      "code": "gb_asml",
+      "price": 1344.54,
+      "changePercent": -1.5,
+      "datetime": "2026-12-25 06:12:12",
+      "changeAmount": -20.47,
+      "open": 1358.46,
+      "high": 1363.46,
+      "low": 1334.28
+    },
+    {
+      "name": "英特尔",
+      "code": "gb_intc",
+      "price": 57.07,
+      "changePercent": -1.6,
+      "datetime": "2026-12-25 06:14:46",
+      "changeAmount": -0.93,
+      "open": 57.61,
+      "high": 58.18,
+      "low": 56.53
+    },
+    {
+      "name": "Coherent",
+      "code": "gb_cohr",
+      "price": 257.4,
+      "changePercent": -1.65,
+      "datetime": "2026-12-25 09:11:39",
+      "changeAmount": -4.33,
+      "open": 257.05,
+      "high": 262.27,
+      "low": 254.0601
+    },
+    {
+      "name": "Lumentum",
+      "code": "gb_lite",
+      "price": 632.33,
+      "changePercent": -1.81,
+      "datetime": "2026-12-25 06:10:01",
+      "changeAmount": -11.66,
+      "open": 636,
+      "high": 646.01,
+      "low": 628.6
+    },
+    {
+      "name": "康宁",
+      "code": "gb_glw",
+      "price": 107.11,
+      "changePercent": -1.82,
+      "datetime": "2026-12-25 09:14:18",
+      "changeAmount": -1.99,
+      "open": 108.14,
+      "high": 108.54,
+      "low": 106.75
+    },
+    {
+      "name": "SK海力士",
+      "code": "gb_skhy",
+      "price": 124.43,
+      "changePercent": -2.4,
+      "datetime": "2026-12-25 09:11:34",
+      "changeAmount": -3.06,
+      "open": 125.585,
+      "high": 127.5999,
+      "low": 123.4
+    },
+    {
+      "name": "迈威尔科技",
+      "code": "gb_mrvl",
+      "price": 160.61,
+      "changePercent": -2.41,
+      "datetime": "2026-12-25 06:14:51",
+      "changeAmount": -3.97,
+      "open": 162.615,
+      "high": 164.0101,
+      "low": 159.33
+    }
+  ]
+}
