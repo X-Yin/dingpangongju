@@ -913,17 +913,6 @@
     "watchPE": true
   },
   {
-    "code": "sh688469",
-    "name": "芯联集成-U",
-    "isImportant": false,
-    "blockName": "光通信",
-    "riskScore": " 8",
-    "isTech": true,
-    "addedAt": "2026-10-21 08:59:05",
-    "watchMarketCap": true,
-    "watchPE": true
-  },
-  {
     "code": "sz002913",
     "name": "奥士康",
     "isImportant": false,
@@ -1166,17 +1155,6 @@
     "addedAt": "2026-11-15 16:35:31"
   },
   {
-    "code": "sh688135",
-    "name": "利扬芯片",
-    "isImportant": false,
-    "blockName": "半导体",
-    "riskScore": null,
-    "isTech": true,
-    "watchMarketCap": true,
-    "watchPE": true,
-    "addedAt": "2026-11-15 21:20:56"
-  },
-  {
     "code": "sz300017",
     "name": "网宿科技",
     "isImportant": true,
@@ -1342,17 +1320,6 @@
     "addedAt": "2026-12-03 21:50:36"
   },
   {
-    "code": "sz002179",
-    "name": "中航光电",
-    "isImportant": false,
-    "blockName": "华为昇腾",
-    "riskScore": null,
-    "isTech": true,
-    "watchMarketCap": true,
-    "watchPE": true,
-    "addedAt": "2026-12-05 16:33:25"
-  },
-  {
     "code": "sz000066",
     "name": "中国长城",
     "isImportant": false,
@@ -1362,28 +1329,6 @@
     "watchMarketCap": true,
     "watchPE": true,
     "addedAt": "2026-12-07 09:09:23"
-  },
-  {
-    "code": "sz300634",
-    "name": "彩讯股份",
-    "isImportant": false,
-    "blockName": "华为",
-    "riskScore": null,
-    "isTech": true,
-    "watchMarketCap": true,
-    "watchPE": true,
-    "addedAt": "2026-12-08 22:02:32"
-  },
-  {
-    "code": "sz002123",
-    "name": "梦网科技",
-    "isImportant": false,
-    "blockName": "华为",
-    "riskScore": null,
-    "isTech": true,
-    "watchMarketCap": true,
-    "watchPE": true,
-    "addedAt": "2026-12-08 22:02:42"
   },
   {
     "code": "sh688787",

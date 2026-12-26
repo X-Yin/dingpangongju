@@ -2943,5 +2943,125 @@ exports.default = [
         "blockName": "灵巧手",
         "code": "sz002979",
         "name": "雷赛智能"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sz002475",
+        "name": "立讯精密",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sz002241",
+        "name": "歌尔股份",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sz002600",
+        "name": "领益智造",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sh603893",
+        "name": "瑞芯微",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sh688608",
+        "name": "恒玄科技",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sz300433",
+        "name": "蓝思科技",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sh603160",
+        "name": "汇顶科技",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sz002273",
+        "name": "水晶光电",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sh688772",
+        "name": "珠海冠宇",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sh688099",
+        "name": "晶晨股份",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sh603501",
+        "name": "豪威集团",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sh603341",
+        "name": "龙旗科技",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sz300115",
+        "name": "长盈精密",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sz300136",
+        "name": "信维通信",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sh688018",
+        "name": "乐鑫科技",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sz300458",
+        "name": "全志科技",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sh688127",
+        "name": "蓝特光学",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sz002045",
+        "name": "国光电器",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sh688049",
+        "name": "炬芯科技",
+        "tag": "进攻"
+    },
+    {
+        "blockName": "端侧AI",
+        "code": "sh688322",
+        "name": "奥比中光",
+        "tag": "进攻"
     }
 ]

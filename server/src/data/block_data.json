@@ -3322,5 +3322,127 @@
       "code": "sz002230",
       "change": -1.06
     }
+  ],
+  "端侧AI": [
+    {
+      "name": "立讯精密",
+      "blockName": "端侧AI",
+      "code": "sz002475",
+      "change": -3.03
+    },
+    {
+      "name": "歌尔股份",
+      "blockName": "端侧AI",
+      "code": "sz002241",
+      "change": -4.09
+    },
+    {
+      "name": "领益智造",
+      "blockName": "端侧AI",
+      "code": "sz002600",
+      "change": -4.81
+    },
+    {
+      "name": "瑞芯微",
+      "blockName": "端侧AI",
+      "code": "sh603893",
+      "change": -10
+    },
+    {
+      "name": "恒玄科技",
+      "blockName": "端侧AI",
+      "code": "sh688608",
+      "change": -6.32
+    },
+    {
+      "name": "蓝思科技",
+      "blockName": "端侧AI",
+      "code": "sz300433",
+      "change": -4.44
+    },
+    {
+      "name": "汇顶科技",
+      "blockName": "端侧AI",
+      "code": "sh603160",
+      "change": -7.63
+    },
+    {
+      "name": "水晶光电",
+      "blockName": "端侧AI",
+      "code": "sz002273",
+      "change": -4.74
+    },
+    {
+      "name": "珠海冠宇",
+      "blockName": "端侧AI",
+      "code": "sh688772",
+      "change": -2.87
+    },
+    {
+      "name": "晶晨股份",
+      "blockName": "端侧AI",
+      "code": "sh688099",
+      "change": -3.17
+    },
+    {
+      "name": "豪威集团",
+      "blockName": "端侧AI",
+      "code": "sh603501",
+      "change": -4.98
+    },
+    {
+      "name": "龙旗科技",
+      "blockName": "端侧AI",
+      "code": "sh603341",
+      "change": -6.08
+    },
+    {
+      "name": "长盈精密",
+      "blockName": "端侧AI",
+      "code": "sz300115",
+      "change": -8.88
+    },
+    {
+      "name": "信维通信",
+      "blockName": "端侧AI",
+      "code": "sz300136",
+      "change": -5.08
+    },
+    {
+      "name": "乐鑫科技",
+      "blockName": "端侧AI",
+      "code": "sh688018",
+      "change": -6.79
+    },
+    {
+      "name": "全志科技",
+      "blockName": "端侧AI",
+      "code": "sz300458",
+      "change": -8.39
+    },
+    {
+      "name": "蓝特光学",
+      "blockName": "端侧AI",
+      "code": "sh688127",
+      "change": -5.37
+    },
+    {
+      "name": "国光电器",
+      "blockName": "端侧AI",
+      "code": "sz002045",
+      "change": 0.87
+    },
+    {
+      "name": "炬芯科技",
+      "blockName": "端侧AI",
+      "code": "sh688049",
+      "change": -8.37
+    },
+    {
+      "name": "奥比中光",
+      "blockName": "端侧AI",
+      "code": "sh688322",
+      "change": -4.12
+    }
   ]
 }

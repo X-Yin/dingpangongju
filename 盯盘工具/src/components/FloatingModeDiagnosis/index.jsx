@@ -1,15 +1,26 @@
 // 右侧「模式诊断」悬浮窗（2026-12-26 用户新增，替代已隐藏的主升诊断悬浮窗）：
 //   包含「板块高潮」「冰点反弹」两个入口，对应开盘实战页的两个模式：
-//     1. 板块集体高潮5%（block_climax_snapshot）：重点板块高潮判定 + 5%-8% 区间选股
-//     2. 冰点反弹-率先冲击5%（ice_rebound_snapshot）：情绪冰点门禁 + 率先冲击 5% 买入
-//   点击后携带 refresh=1 请求后端：重新拉取全量数据并即时重算一次诊断（板块平均涨幅、
-//   个股分时数据、科技情绪等全部现算，不等后台 15s/30s 定时 tick），然后打开弹窗展示
-//   不满足的条件；若全部满足（当日已命中买点）则直接展示命中的个股。
+//     1. 板块集体高潮5%（回测策略 block_climax_5）
+//     2. 冰点反弹-率先冲击5%（回测策略 ice_rebound_first_hit_5）
+//   2026-12-26 用户改：点击后不再走独立的实时快照重算接口，而是直接复用训练营买卖点回测引擎——
+//   POST /training_camp/backtest（startDate = endDate = 最近一个有数据的交易日，force + noCache）做
+//   「当日实时回测」：周末/节假日自动回退到最近交易日（/training_camp/dates 最新日期）；交易日盘中按
+//   当日实时分时数据现算（今天已在可用日期内，分时盘中不走缓存），
+//   保证悬浮窗给出的买入股票与训练营回测完全对齐（同引擎、同代码路径、同口径）。
+//   noCache：盘中半日快照不读写回测缓存，避免污染 BacktestDrawer 的常规缓存结果。
+//   展示：当日买入（已卖出交易 + 持仓中）→ 命中；否则展示引擎结果信息（无回测数据 / 未触发买入）。
 import { useState, useEffect, useRef, memo } from 'react';
 import { Modal, Button, Spin, Empty, Table, Tag } from 'antd';
-import { ExperimentOutlined, ReloadOutlined } from '@ant-design/icons';
+import { ReloadOutlined } from '@ant-design/icons';
 import axios from 'axios';
+import dayjs from 'dayjs';
 import './index.scss';
+
+// 诊断模式 → 回测策略 id（与训练营买卖点回测完全同一个策略）
+const STRATEGY_BY_MODE = {
+  ice_rebound: 'ice_rebound_first_hit_5',
+  block_climax: 'block_climax_5',
+};
 
 const fmtPct = (v, digits = 2) => {
   const num = Number(v);
@@ -17,95 +28,7 @@ const fmtPct = (v, digits = 2) => {
   return `${num >= 0 ? '+' : ''}${num.toFixed(digits)}%`;
 };
 const changeColor = (v) => (Number(v) >= 0 ? '#dc2626' : '#16a34a');
-// HHMM（如 950）→ '09:50'
-const fmtMinute = (m) => {
-  const n = Number(m);
-  if (m == null || !Number.isFinite(n)) return '--';
-  return `${String(Math.floor(n / 100)).padStart(2, '0')}:${String(n % 100).padStart(2, '0')}`;
-};
-
-// 冰点反弹：根据快照逐条推导「满足 / 未满足」条件（与开盘实战页汇总口径一致）
-const buildIceConditions = (snap) => {
-  if (!snap) return [];
-  const list = [];
-  if (snap.error) {
-    list.push({ title: '诊断数据加载', passed: false, value: '--', reason: snap.error });
-    return list;
-  }
-  const gates = snap.gates || {};
-  const iceSeq = gates.iceSeq || {};
-  list.push({
-    title: '情绪门禁（满足其一：昨日情绪 ≤ -20 且近两日 < 20；近三日依次递减且昨日 < -20）',
-    passed: snap.gateOpen === true,
-    value: gates.prevTechEmotion != null ? `昨日科技情绪 ${Number(gates.prevTechEmotion).toFixed(2)}` : '--',
-    reason: snap.gateOpen === true
-      ? '情绪门禁已通过'
-      : `${iceSeq.reason || '近三日情绪不满足冰点路径'}；近三日科技情绪 ${(iceSeq.seq || []).map((x) => `${x.date?.slice(4)} ${x.value != null ? Number(x.value).toFixed(2) : '--'}`).join(' / ')}`,
-  });
-  list.push({
-    title: '候选池非空（置顶板块成分股 ∩ 当日自选股，剔除黑名单）',
-    passed: (snap.poolSize ?? 0) > 0,
-    value: `候选池 ${snap.poolSize ?? 0} 只`,
-    reason: (snap.poolSize ?? 0) > 0 ? '' : '候选池为空（板块成分股与自选股无交集）',
-  });
-  const dayEvt = snap.dayEvent;
-  const inBand = (snap.candidates || []).filter((c) => c.pct != null && c.pct >= 5 && c.pct <= 8);
-  list.push({
-    title: '个股率先冲击 +5%（触发涨幅 ≤ +8%、未涨停、总市值 ≥ 300 亿、触发时情绪 < 30、板块门禁）',
-    passed: dayEvt != null,
-    value: dayEvt
-      ? `${dayEvt.name}（${dayEvt.code}）于 ${fmtMinute(dayEvt.event?.minute)} 冲击 ${fmtPct(dayEvt.event?.pct)}`
-      : `当前涨幅 5%-8% 候选 ${inBand.length} 只`,
-    reason: dayEvt ? '' : '等待候选池中个股盘中涨幅率先达到 +5%（命中即推送）',
-  });
-  return list;
-};
-
-// 板块集体高潮：根据快照逐条推导「满足 / 未满足」条件（与开盘实战页汇总口径一致）
-const buildBcConditions = (snap) => {
-  if (!snap) return [];
-  const list = [];
-  if (snap.error) {
-    list.push({ title: '诊断数据加载', passed: false, value: '--', reason: snap.error });
-    return list;
-  }
-  list.push({
-    title: '竞价开盘门禁（9:30 科技情绪指数 < 30，≥ 30 当日不买）',
-    passed: snap.techEmoGateBlocked !== true,
-    value: snap.openTechEmotion != null ? `9:30 科技情绪 ${Number(snap.openTechEmotion).toFixed(2)}` : '--',
-    reason: snap.techEmoGateBlocked === true ? `9:30 科技情绪指数 ${snap.openTechEmotion != null ? Number(snap.openTechEmotion).toFixed(2) : '--'} ≥ 30，当日跳过不买` : '',
-  });
-  list.push({
-    title: '买点时段 10:30-14:30',
-    passed: snap.inBuyWindow === true,
-    value: snap.minute != null ? `当前诊断桶 ${fmtMinute(snap.minute)}` : '--',
-    reason: snap.inBuyWindow === true ? '' : '当前不在买点时段（10:30-14:30），仅展示候选',
-  });
-  const blocks = snap.climaxBlocks || [];
-  list.push({
-    title: '重点板块达到集体高潮（有效个股 ≥5、涨幅>8% ≥2、涨幅>5% ≥4、涨幅>11% ≥1、板块均涨 ≥3%）',
-    passed: blocks.length > 0,
-    value: blocks.length > 0 ? blocks.map((b) => `${b.blockName} ${fmtPct(b.avgChange)}`).join('、') : '暂无',
-    reason: blocks.length > 0 ? `${blocks.length} 个重点板块处于高潮` : '暂无重点板块达到高潮（判定与盯盘页重点板块一致）',
-  });
-  const bandCands = (snap.candidates || []).filter((c) => c.inClimax && !c.skipReason);
-  list.push({
-    title: '高潮板块内存在 5%-8% 区间候选（买板块内涨幅最大的中段个股）',
-    passed: bandCands.length > 0,
-    value: `区间候选 ${bandCands.length} 只`,
-    reason: bandCands.length > 0 ? '' : '高潮板块内暂无 5%-8% 候选（或均已推送过）',
-  });
-  const dayEvt = snap.dayEvent;
-  list.push({
-    title: '个股命中买入（按 5 分钟桶分时价买入区间内涨幅最大个股，涨停买不进顺延下一档）',
-    passed: dayEvt != null,
-    value: dayEvt
-      ? `${dayEvt.name}（${dayEvt.code}）${fmtMinute(dayEvt.event?.minute)} ${fmtPct(dayEvt.event?.pct)} · ${dayEvt.blockName || '--'}`
-      : '等待高潮板块出现区间候选',
-    reason: dayEvt ? '' : '尚未选出可买个股（5 分钟桶粒度判定）',
-  });
-  return list;
-};
+const stripCode = (code) => String(code || '').replace(/^(sh|sz|bj)/i, '');
 
 const FloatingModeDiagnosis = () => {
   const [pos, setPos] = useState({ x: window.innerWidth - 76, y: Math.round(window.innerHeight / 2 - 28 - 112) });
@@ -116,7 +39,12 @@ const FloatingModeDiagnosis = () => {
   const [loading, setLoading] = useState(false);
   // 当前诊断模式：'ice_rebound'（冰点反弹-率先冲击5%）| 'block_climax'（板块集体高潮5%）
   const [mode, setMode] = useState('ice_rebound');
-  const [snap, setSnap] = useState(null);
+  const [result, setResult] = useState(null);      // 回测引擎返回的当日回测结果
+  const [error, setError] = useState(null);
+  const [progress, setProgress] = useState(null);  // { current, total, date, status }
+  const [elapsedSec, setElapsedSec] = useState(null);
+  const [runDate, setRunDate] = useState(null);    // 实际回测的日期（周末/节假日自动回退到最近交易日）
+  const pollRef = useRef(null);
 
   // 拖拽：仅标题区域可拖动，避免影响按钮点击
   useEffect(() => {
@@ -155,56 +83,127 @@ const FloatingModeDiagnosis = () => {
     document.body.style.userSelect = 'none';
   };
 
-  // 即时诊断：携带 refresh=1，后端即时重算——情绪指数与个股/板块涨幅分时全部实时重新拉取现算，
-  // 估值（总市值/历史日K）走缓存不重拉（2026-12-26 用户要求：估值可用缓存，涨幅/情绪必须实时）
+  const stopPolling = () => {
+    if (pollRef.current) {
+      clearInterval(pollRef.current);
+      pollRef.current = null;
+    }
+  };
+  // 组件卸载时停止轮询
+  useEffect(() => () => stopPolling(), []);
+
+  const startPolling = (taskId) => {
+    stopPolling();
+    pollRef.current = setInterval(async () => {
+      try {
+        const r = await axios.get(`/training_camp/backtest/status/${taskId}`);
+        const s = r.data;
+        if (s.elapsedSec != null) setElapsedSec(s.elapsedSec);
+        if (s.status === 'running') {
+          setProgress(s.progress || null);
+        } else {
+          stopPolling();
+          setLoading(false);
+          if (s.status === 'done' && s.result) {
+            setResult(s.result);
+          } else if (s.status === 'error') {
+            setError(s.error || '当日回测失败');
+          } else {
+            setError('任务状态异常');
+          }
+        }
+      } catch {
+        // 忽略单次轮询失败，继续等待
+      }
+    }, 2000);
+  };
+
+  // 当日实时回测：直接复用训练营买卖点回测引擎；
+  // 回测日期取「最近一个有数据的交易日」——周末/节假日 /training_camp/dates 的最新日期即上一交易日，
+  // 拉取失败时退回今天（2026-12-26 用户要求：节假日/周末改为最近交易日实时回测）；
+  // noCache=1（2026-12-26 新增）：盘中半日快照不读写回测缓存，避免污染常规回测结果
   const runDiagnose = async (m) => {
+    stopPolling();
     setMode(m);
     setModalOpen(true);
     setLoading(true);
+    setResult(null);
+    setError(null);
+    setProgress(null);
+    setElapsedSec(null);
+    setRunDate(null);
+    let startDate = dayjs().format('YYYYMMDD');
     try {
-      const api = m === 'ice_rebound' ? '/ice_rebound_snapshot' : '/block_climax_snapshot';
-      const res = await axios.get(api, { params: { refresh: 1 }, timeout: 600000 });
-      setSnap(res.data?.data || null);
+      const dr = await axios.get('/training_camp/dates');
+      const list = Array.isArray(dr.data) ? dr.data : [];
+      if (list.length > 0 && /^\d{8}$/.test(String(list[0]))) startDate = String(list[0]);
+    } catch { /* 可用日期拉取失败时退回今天 */ }
+    setRunDate(startDate);
+    try {
+      const r = await axios.post('/training_camp/backtest', {
+        startDate,
+        endDate: startDate,
+        strategy: STRATEGY_BY_MODE[m],
+        force: true,
+        noCache: true,
+      });
+      if (r.data?.success && r.data.taskId) {
+        startPolling(r.data.taskId);
+      } else if (r.data?.success && r.data.result) {
+        setResult(r.data.result);
+        setLoading(false);
+      } else {
+        setError(r.data?.message || '创建当日回测任务失败');
+        setLoading(false);
+      }
     } catch (e) {
-      console.error('模式诊断即时诊断失败:', e);
-      setSnap({ error: e.message || '即时诊断请求失败' });
-    } finally {
+      console.error('模式诊断当日回测失败:', e);
+      setError(e.message || '当日回测请求失败，请检查后端服务');
       setLoading(false);
     }
   };
 
   const isIce = mode === 'ice_rebound';
-  const conditions = isIce ? buildIceConditions(snap) : buildBcConditions(snap);
-  // 命中口径与开盘实战页一致：当日已选出买点个股（dayEvent）或当日已有推送记录（fired）
-  const hit = !!(snap && !snap.error && ((snap.dayEvent != null) || (snap.fired || []).length > 0));
-  const modalTitle = isIce ? '冰点反弹-率先冲击5% · 即时买点诊断' : '板块集体高潮5% · 即时买点诊断';
-  const updatedAt = snap?.updatedAt;
-  const dataDate = snap?.dataDate || snap?.date;
+  const runDateNum = runDate || dayjs().format('YYYYMMDD');
+  const runDateDisplay = `${runDateNum.slice(0, 4)}-${runDateNum.slice(4, 6)}-${runDateNum.slice(6, 8)}`;
 
-  const candidateColumns = isIce
-    ? [
-      { title: '股票', dataIndex: 'name', render: (name, row) => (
-        <span>{name}<span style={{ marginLeft: 6, fontSize: 11, color: '#94a3b8' }}>{String(row.code || '').replace(/^(sh|sz|bj)/i, '')}</span></span>
-      ) },
-      { title: '当前涨幅', dataIndex: 'pct', width: 90, align: 'right', render: (v) => <span style={{ color: changeColor(v), fontWeight: 600 }}>{fmtPct(v)}</span> },
-      { title: '触发时间', dataIndex: 'event', width: 90, align: 'center', render: (e) => fmtMinute(e?.minute) },
-      { title: '触发涨幅', dataIndex: 'event', width: 90, align: 'right', render: (e) => (e?.pct != null ? <span style={{ color: changeColor(e.pct) }}>{fmtPct(e.pct)}</span> : '--') },
-      { title: '总市值(亿)', dataIndex: 'stockCapYi', width: 96, align: 'right', render: (v) => (v != null ? Number(v).toFixed(0) : '--') },
-      { title: '状态', dataIndex: 'isBuy', width: 92, render: (isBuy, row) => (isBuy
-        ? <Tag color="red">命中买入</Tag>
-        : (row.skipReason ? <Tag>{row.skipReason}</Tag> : <Tag>监控中</Tag>)) },
-    ]
-    : [
-      { title: '股票', dataIndex: 'name', render: (name, row) => (
-        <span>{name}<span style={{ marginLeft: 6, fontSize: 11, color: '#94a3b8' }}>{String(row.code || '').replace(/^(sh|sz|bj)/i, '')}</span></span>
-      ) },
-      { title: '所属板块', dataIndex: 'blockName', width: 110 },
-      { title: '当前涨幅', dataIndex: 'pct', width: 90, align: 'right', render: (v) => <span style={{ color: changeColor(v), fontWeight: 600 }}>{fmtPct(v)}</span> },
-      { title: '高潮中', dataIndex: 'inClimax', width: 80, align: 'center', render: (v) => (v ? <Tag color="red">高潮</Tag> : <Tag>否</Tag>) },
-      { title: '状态', dataIndex: 'isBuy', width: 92, render: (isBuy, row) => (isBuy
-        ? <Tag color="red">命中买入</Tag>
-        : (row.skipReason ? <Tag>{row.skipReason}</Tag> : <Tag>监控中</Tag>)) },
-    ];
+  // 当日买入 = 已完结交易（回测日期买入且已卖出）+ 持仓中（回测日期买入尚未卖出）
+  const resultFailed = result && result.success === false;
+  const todayTrades = (result?.trades || []).filter((t) => String(t.buyDate) === runDateNum);
+  const holdingToday = (result?.currentHoldings || []).find((h) => String(h.buyDate) === runDateNum) || null;
+  const hit = result?.success === true && (todayTrades.length > 0 || holdingToday != null);
+  // 命中时展示引擎的逐条买点判定明细（buyChecks，与训练营回测「买入条件明细」同源）
+  const buyChecks = (todayTrades[0] || holdingToday)?.buyChecks || [];
+  const buyReason = (todayTrades[0] || holdingToday)?.buyReason || '';
+  const skippedMsgs = (result?.skippedDates || []).map((s) => `${s.date || runDateDisplay}：${s.message || ''}`).filter(Boolean);
+
+  // 交易表数据：已完结交易 + 当日持仓
+  const tradeRows = [
+    ...todayTrades.map((t) => ({ ...t, key: `t${t.seq ?? t.code}`, _holding: false })),
+    ...(holdingToday ? [{ ...holdingToday, key: `h${holdingToday.code}`, _holding: true }] : []),
+  ];
+
+  const tradeColumns = [
+    { title: '股票', dataIndex: 'stockName', render: (name, row) => (
+      <span>{name}<span style={{ marginLeft: 6, fontSize: 11, color: '#94a3b8' }}>{stripCode(row.code)}</span></span>
+    ) },
+    { title: '买入时间', dataIndex: 'buyTime', width: 84, align: 'center' },
+    { title: '买入价', dataIndex: 'buyPrice', width: 84, align: 'right', render: (v) => (v != null ? Number(v).toFixed(2) : '--') },
+    { title: '买入涨幅', dataIndex: 'buyChange', width: 90, align: 'right', render: (v) => <span style={{ color: changeColor(v), fontWeight: 600 }}>{fmtPct(v)}</span> },
+    { title: '卖出时间', dataIndex: 'sellTime', width: 84, align: 'center', render: (v, row) => (row._holding ? '--' : (v || '--')) },
+    { title: '卖出价', dataIndex: 'sellPrice', width: 84, align: 'right', render: (v, row) => (row._holding ? '--' : (v != null ? Number(v).toFixed(2) : '--')) },
+    { title: '收益率', dataIndex: 'returnRate', width: 90, align: 'right', render: (v, row) => (
+      row._holding
+        ? (row.buyReturn != null ? <span style={{ color: changeColor(row.buyReturn), fontWeight: 600 }}>{fmtPct(row.buyReturn)}<span style={{ fontSize: 11, color: '#94a3b8' }}>(浮动)</span></span> : '--')
+        : (v != null ? <span style={{ color: changeColor(v), fontWeight: 600 }}>{fmtPct(v)}</span> : '--')
+    ) },
+    { title: '状态', dataIndex: '_holding', width: 84, render: (_holding, row) => (_holding
+      ? <Tag color="red">持仓中</Tag>
+      : <Tag color="green">已卖出</Tag>) },
+  ];
+
+  const modalTitle = isIce ? '冰点反弹-率先冲击5% · 当日实时回测' : '板块集体高潮5% · 当日实时回测';
+  const strategyName = result?.strategy?.name || (isIce ? '冰点反弹-率先冲击5%' : '板块集体高潮5%');
 
   return (
     <>
@@ -223,7 +222,7 @@ const FloatingModeDiagnosis = () => {
       <Modal
         title={modalTitle}
         open={modalOpen}
-        onCancel={() => setModalOpen(false)}
+        onCancel={() => { setModalOpen(false); stopPolling(); }}
         width={680}
         centered
         footer={[
@@ -233,70 +232,65 @@ const FloatingModeDiagnosis = () => {
             loading={loading}
             onClick={() => runDiagnose(mode)}
           >
-            重新即时诊断
+            重新回测
           </Button>,
-          <Button key="close" type="primary" onClick={() => setModalOpen(false)}>关闭</Button>,
+          <Button key="close" type="primary" onClick={() => { setModalOpen(false); stopPolling(); }}>关闭</Button>,
         ]}
       >
         {loading ? (
           <div className="fmd-loading">
             <Spin />
-            <div>实时诊断中：情绪指数与个股/板块涨幅分时全部重新在线拉取后现算；估值（总市值/历史日K）走缓存不重拉（约需 1-3 分钟）…</div>
+            <div>
+              当日实时回测中：复用训练营买卖点回测引擎（{strategyName}），按当日实时分时数据现算，
+              保证与回测买入完全对齐（约需 1-3 分钟）…
+              {progress && progress.total > 0 && (
+                <div style={{ marginTop: 6, color: '#64748b' }}>
+                  进度 {progress.current}/{progress.total} {progress.date || ''} {progress.status || ''}
+                </div>
+              )}
+            </div>
           </div>
-        ) : !snap ? (
-          <Empty description="暂无诊断数据" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+        ) : !result ? (
+          <Empty description={error || '暂无诊断数据'} image={Empty.PRESENTED_IMAGE_SIMPLE} />
         ) : (
           <div className="fmd-body">
             <div className="fmd-meta">
-              <span>数据日期 {dataDate || '--'}</span>
-              <span>诊断时间 {updatedAt || '--'}</span>
-              {snap.fallback === true && <Tag color="orange">非盘中 · 最近交易日展示数据</Tag>}
+              <span>策略 {strategyName}</span>
+              <span>数据日期 {runDateDisplay}{runDateNum !== dayjs().format('YYYYMMDD') ? '（最近交易日）' : ''}</span>
+              {elapsedSec != null && <span>耗时 {elapsedSec}s</span>}
             </div>
 
-            {/* 结论横幅：全部满足 → 命中个股；否则展示不满足的条件 */}
-            {hit ? (
+            {resultFailed ? (
+              <div className="fmd-verdict miss">❌ 当日回测未执行：{result.message || '未知错误'}</div>
+            ) : hit ? (
               <div className="fmd-verdict hit">
-                ✅ 买点条件全部满足，命中个股：
-                {snap.dayEvent && (
-                  <span className="fmd-hit-stock">
-                    {snap.dayEvent.name}（{snap.dayEvent.code}）
-                    {' '}于 {fmtMinute(snap.dayEvent.event?.minute)} 按分时价
-                    {' '}{snap.dayEvent.event?.px != null ? Number(snap.dayEvent.event.px).toFixed(2) : '--'} 元
-                    {' '}（{fmtPct(snap.dayEvent.event?.pct)}）买入
-                    {!isIce && snap.dayEvent.blockName ? ` · 所属高潮板块 ${snap.dayEvent.blockName}` : ''}
-                    {isIce && snap.dayEvent.stockCapYi != null ? ` · 总市值 ${Number(snap.dayEvent.stockCapYi).toFixed(0)} 亿` : ''}
+                ✅ 回测引擎当日已买入：
+                {[
+                  ...todayTrades,
+                  ...(holdingToday ? [holdingToday] : []),
+                ].map((t, i) => (
+                  <span key={`${t.code}-${i}`} className="fmd-hit-stock">
+                    {t.stockName}（{t.code}）于 {t.buyTime || '--'} 按分时价
+                    {' '}{t.buyPrice != null ? Number(t.buyPrice).toFixed(2) : '--'} 元
+                    {' '}（{fmtPct(t.buyChange)}）买入
+                    {t._holding || t.sellDate == null ? '' : ` · 已于 ${t.sellTime || '--'} 卖出（${fmtPct(t.returnRate)}）`}
+                    {!t.sellDate && '; 持仓中'}
                   </span>
-                )}
-                {!snap.dayEvent && (snap.fired || []).length > 0 && (
-                  <span className="fmd-hit-stock">今日已触发并推送（{(snap.fired || []).join('、')}），继续监控后续候选</span>
-                )}
+                ))}
               </div>
             ) : (
-              <div className="fmd-verdict miss">❌ 买点条件未全部满足，未满足项如下：</div>
+              <div className="fmd-verdict miss">
+                ❌ 回测引擎当日未触发买入
+                {skippedMsgs.length > 0 ? `：${skippedMsgs.join('；')}` : '（买点条件未满足，或候选均被门禁/顺延过滤）'}
+              </div>
             )}
 
-            {/* 逐条条件：通过 / 未通过 + 数值与原因 */}
-            {conditions.map((c, i) => (
-              <div key={i} className={`fmd-check ${c.passed ? 'passed' : 'failed'}`}>
-                <div className="fmd-check-head">
-                  <span className="fmd-check-title">{c.title}</span>
-                  <span className={`fmd-check-badge ${c.passed ? 'passed' : 'failed'}`}>{c.passed ? '已满足' : '未满足'}</span>
-                </div>
-                {(c.value || c.reason) && (
-                  <div className="fmd-check-detail">
-                    {c.value ? <b>{c.value}</b> : null}
-                    {c.reason ? <span>{c.reason}</span> : null}
-                  </div>
-                )}
-              </div>
-            ))}
-
-            {/* 命中时展示后端逐条判定明细（checks） */}
-            {hit && (snap.checks || []).length > 0 && (
+            {/* 命中时展示引擎逐条买点判定明细（与训练营回测「买入条件明细」同源） */}
+            {hit && buyChecks.length > 0 && (
               <>
-                <div className="fmd-section-title">后端逐条判定明细</div>
-                {snap.checks.map((c) => (
-                  <div key={c.id} className={`fmd-check ${c.passed ? 'passed' : 'failed'}`}>
+                <div className="fmd-section-title">引擎逐条判定明细（与训练营回测同源）</div>
+                {buyChecks.map((c) => (
+                  <div key={c.id || c.title} className={`fmd-check ${c.passed ? 'passed' : 'failed'}`}>
                     <div className="fmd-check-head">
                       <span className="fmd-check-title">{c.title}</span>
                       <span className={`fmd-check-badge ${c.passed ? 'passed' : 'failed'}`}>{c.passed ? '通过' : '未通过'}</span>
@@ -309,20 +303,23 @@ const FloatingModeDiagnosis = () => {
                     )}
                   </div>
                 ))}
+                {buyReason && (
+                  <div className="fmd-check-detail" style={{ marginTop: 8 }}>
+                    <b>买入说明：</b>
+                    <span>{buyReason}</span>
+                  </div>
+                )}
               </>
             )}
 
-            {/* 区间候选池（个股分时数据上下文） */}
-            {(snap.candidates || []).length > 0 && (
+            {/* 当日交易明细（已完结 + 持仓中） */}
+            {tradeRows.length > 0 && (
               <>
-                <div className="fmd-section-title">
-                  {isIce ? '候选池（率先冲击 +5% 记录 / 当前 5%-8% 区间）' : '高潮板块 5%-8% 区间候选'}
-                </div>
+                <div className="fmd-section-title">当日交易明细</div>
                 <Table
                   size="small"
-                  rowKey="code"
-                  columns={candidateColumns}
-                  dataSource={snap.candidates}
+                  columns={tradeColumns}
+                  dataSource={tradeRows}
                   pagination={false}
                   scroll={{ y: 240 }}
                 />

@@ -140,7 +140,7 @@ const ThemeColorModal = ({ open, onCancel, onOk, onPreview, value, packs, onAddP
         if (id) {
             setTimeout(() => {
                 const el = document.querySelector(`div.theme-pack-option.selected`);
-                el && el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                el && el.scrollIntoView({ behavior: 'auto', block: 'start' });
             }, 20);
         }
     }, [draft]);

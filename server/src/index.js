@@ -5286,7 +5286,7 @@ app.post('/training_camp/backtest/daily_strategies', (req, res) => {
 const buySellBacktestTasks = new Map(); // taskId -> { status, progress, result, error }
 app.post('/training_camp/backtest', async (req, res) => {
   try {
-    const { startDate, endDate, strategy, force, excludeCodes, unlimited } = req.body || {};
+    const { startDate, endDate, strategy, force, excludeCodes, unlimited, noCache } = req.body || {};
     if (!startDate || !endDate || !/^\d{8}$/.test(startDate) || !/^\d{8}$/.test(endDate)) {
       return res.status(400).json({ success: false, message: '参数错误：startDate/endDate 需为 YYYYMMDD' });
     }
@@ -5303,8 +5303,11 @@ app.post('/training_camp/backtest', async (req, res) => {
       ? excludeCodes.filter(c => typeof c === 'string' && c.trim()).map(c => c.trim())
       : [];
     const isOscTest = excludeList.length > 0;
+    // noCache（2026-12-26 用户新增「模式诊断」当日实时回测）：跳过缓存读取与写入——
+    // 盘中跑「今天」的回测是半日快照，落缓存会让后续 BacktestDrawer 无 force 重跑读到盘中残缺结果
+    const isNoCache = noCache === true || noCache === '1';
     // 命中缓存则直接返回，不再重复回测（force=true 时忽略缓存强制重跑）
-    const cached = (force || isOscTest) ? null : readCachedBacktest(cacheStrategyId, startDate, endDate);
+    const cached = (force || isOscTest || isNoCache) ? null : readCachedBacktest(cacheStrategyId, startDate, endDate);
     if (cached) {
       // 旧缓存无「买入当日收益」字段：读取时补写（缓存文件本身不落盘该字段，兼容旧缓存）
       await attachBuyDayReturn(cached.trades);
@@ -5326,7 +5329,7 @@ app.post('/training_camp/backtest', async (req, res) => {
     }, { excludeCodes: excludeList, unlimited: isUnlimited }).then(result => {
       const task = buySellBacktestTasks.get(taskId);
       if (task) { task.status = 'done'; task.result = result; task.doneAt = Date.now(); }
-      if (result?.success && !isOscTest) writeCachedBacktest(cacheStrategyId, startDate, endDate, result);
+      if (result?.success && !isOscTest && !isNoCache) writeCachedBacktest(cacheStrategyId, startDate, endDate, result);
     }).catch(err => {
       const task = buySellBacktestTasks.get(taskId);
       if (task) { task.status = 'error'; task.error = err.message || String(err); task.doneAt = Date.now(); }
