@@ -9,11 +9,16 @@
 //   保证悬浮窗给出的买入股票与训练营回测完全对齐（同引擎、同代码路径、同口径）。
 //   noCache：盘中半日快照不读写回测缓存，避免污染 BacktestDrawer 的常规缓存结果。
 //   展示：当日买入（已卖出交易 + 持仓中）→ 命中；否则展示引擎结果信息（无回测数据 / 未触发买入）。
+//   自动调度（2026-12-26 用户要求）：交易日盘中自动执行当日实时回测——
+//     冰点反弹 9:30–11:30 每 1 分钟一次（1 分钟买点粒度）；
+//     板块高潮 10:30–14:30 自 10:30 起每 5 分钟一次（5 分钟桶口径）；
+//     命中买点 → 立刻自动打开弹窗提示；未命中 → 静默更新结果、不弹窗。
 import { useState, useEffect, useRef, memo } from 'react';
 import { Modal, Button, Spin, Empty, Table, Tag } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import dayjs from 'dayjs';
+import { isTradingDay } from '../../utils/tradingDay';
 import './index.scss';
 
 // 诊断模式 → 回测策略 id（与训练营买卖点回测完全同一个策略）
@@ -22,6 +27,17 @@ const STRATEGY_BY_MODE = {
   block_climax: 'block_climax_5',
 };
 
+// ===== 自动回测调度（2026-12-26 用户要求：交易日盘中自动跑当日实时回测，命中买点自动弹窗）=====
+// 冰点反弹-率先冲击5%：买点时段 9:30–11:30，每 1 分钟跑一次（与策略 1 分钟买点粒度一致）
+// 板块集体高潮5%：买点时段 10:30–14:30，自 10:30 起每 5 分钟跑一次（与策略 5 分钟桶口径一致）
+// 调度 tick 30s；上一轮回测未结束时跳过本次触发（回测单次耗时 1-3 分钟，不叠加并发任务）；
+// 命中买点 → 自动打开弹窗提示；未命中 → 静默更新结果、不弹窗
+const AUTO_TICK_MS = 30 * 1000;
+const ICE_AUTO_START_MIN = 9 * 60 + 30;   // 9:30
+const ICE_AUTO_END_MIN = 11 * 60 + 30;    // 11:30
+const BC_AUTO_START_MIN = 10 * 60 + 30;   // 10:30
+const BC_AUTO_END_MIN = 14 * 60 + 30;     // 14:30
+
 const fmtPct = (v, digits = 2) => {
   const num = Number(v);
   if (v == null || !Number.isFinite(num)) return '--';
@@ -29,6 +45,14 @@ const fmtPct = (v, digits = 2) => {
 };
 const changeColor = (v) => (Number(v) >= 0 ? '#dc2626' : '#16a34a');
 const stripCode = (code) => String(code || '').replace(/^(sh|sz|bj)/i, '');
+
+// 回测结果是否命中买点：回测日期当日有买入（已完结交易或持仓中）
+const isHitResult = (result, dateNum) => {
+  if (!result || result.success === false || !dateNum) return false;
+  const d = String(dateNum);
+  return (result.trades || []).some((t) => String(t.buyDate) === d)
+    || (result.currentHoldings || []).some((h) => String(h.buyDate) === d);
+};
 
 const FloatingModeDiagnosis = () => {
   const [pos, setPos] = useState({ x: window.innerWidth - 76, y: Math.round(window.innerHeight / 2 - 28 - 112) });
@@ -45,6 +69,9 @@ const FloatingModeDiagnosis = () => {
   const [elapsedSec, setElapsedSec] = useState(null);
   const [runDate, setRunDate] = useState(null);    // 实际回测的日期（周末/节假日自动回退到最近交易日）
   const pollRef = useRef(null);
+  const runningRef = useRef(false);                // 是否有回测任务在跑（自动调度用，防任务叠加）
+  const autoRunAtRef = useRef({ ice_rebound: 0, block_climax: 0 }); // 各模式上次自动触发时间戳
+  const autoRunDateRef = useRef(null);             // 当前轮询任务对应的回测日期（命中判定用）
 
   // 拖拽：仅标题区域可拖动，避免影响按钮点击
   useEffect(() => {
@@ -92,7 +119,8 @@ const FloatingModeDiagnosis = () => {
   // 组件卸载时停止轮询
   useEffect(() => () => stopPolling(), []);
 
-  const startPolling = (taskId) => {
+  const startPolling = (taskId, opts = {}) => {
+    const auto = opts.auto === true;
     stopPolling();
     pollRef.current = setInterval(async () => {
       try {
@@ -103,9 +131,14 @@ const FloatingModeDiagnosis = () => {
           setProgress(s.progress || null);
         } else {
           stopPolling();
+          runningRef.current = false;
           setLoading(false);
           if (s.status === 'done' && s.result) {
             setResult(s.result);
+            // 自动调度：命中买点 → 立刻打开弹窗提示；未命中 → 仅更新结果、不弹窗
+            if (auto && isHitResult(s.result, autoRunDateRef.current)) {
+              setModalOpen(true);
+            }
           } else if (s.status === 'error') {
             setError(s.error || '当日回测失败');
           } else {
@@ -121,11 +154,14 @@ const FloatingModeDiagnosis = () => {
   // 当日实时回测：直接复用训练营买卖点回测引擎；
   // 回测日期取「最近一个有数据的交易日」——周末/节假日 /training_camp/dates 的最新日期即上一交易日，
   // 拉取失败时退回今天（2026-12-26 用户要求：节假日/周末改为最近交易日实时回测）；
-  // noCache=1（2026-12-26 新增）：盘中半日快照不读写回测缓存，避免污染常规回测结果
-  const runDiagnose = async (m) => {
+  // auto=true（自动调度）：不主动打开弹窗，回测完成后命中才弹窗；noCache=1：盘中半日快照不读写回测缓存
+  const runDiagnose = async (m, opts = {}) => {
+    const auto = opts.auto === true;
+    if (auto && runningRef.current) return; // 上一轮回测未结束：跳过本次自动触发，不叠加任务
+    runningRef.current = true;
     stopPolling();
     setMode(m);
-    setModalOpen(true);
+    if (!auto) setModalOpen(true);
     setLoading(true);
     setResult(null);
     setError(null);
@@ -139,6 +175,7 @@ const FloatingModeDiagnosis = () => {
       if (list.length > 0 && /^\d{8}$/.test(String(list[0]))) startDate = String(list[0]);
     } catch { /* 可用日期拉取失败时退回今天 */ }
     setRunDate(startDate);
+    autoRunDateRef.current = startDate;
     try {
       const r = await axios.post('/training_camp/backtest', {
         startDate,
@@ -148,20 +185,51 @@ const FloatingModeDiagnosis = () => {
         noCache: true,
       });
       if (r.data?.success && r.data.taskId) {
-        startPolling(r.data.taskId);
+        startPolling(r.data.taskId, { auto });
       } else if (r.data?.success && r.data.result) {
         setResult(r.data.result);
+        if (auto && isHitResult(r.data.result, startDate)) setModalOpen(true);
+        runningRef.current = false;
         setLoading(false);
       } else {
         setError(r.data?.message || '创建当日回测任务失败');
+        runningRef.current = false;
         setLoading(false);
       }
     } catch (e) {
       console.error('模式诊断当日回测失败:', e);
       setError(e.message || '当日回测请求失败，请检查后端服务');
+      runningRef.current = false;
       setLoading(false);
     }
   };
+
+  // 自动回测调度（交易日盘中）：冰点反弹 9:30–11:30 每 1 分钟；板块高潮 10:30–14:30 自 10:30 起每 5 分钟。
+  // 交易日历以 utils/tradingDay 为准；命中买点自动弹窗，未命中静默（详见顶部常量说明）
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const now = new Date();
+      if (!isTradingDay(now)) return;
+      const minuteOfDay = now.getHours() * 60 + now.getMinutes();
+      if (runningRef.current) return; // 上一轮回测未结束：本次跳过
+      // 冰点反弹：每 1 分钟
+      if (minuteOfDay >= ICE_AUTO_START_MIN && minuteOfDay <= ICE_AUTO_END_MIN
+        && Date.now() - autoRunAtRef.current.ice_rebound >= 60 * 1000) {
+        autoRunAtRef.current.ice_rebound = Date.now();
+        runDiagnose('ice_rebound', { auto: true });
+        return;
+      }
+      // 板块高潮：自 10:30 起每 5 分钟（10:30 / 10:35 / …）；午休（11:30–13:00）数据静止，跳过调度
+      const inLunchBreak = minuteOfDay > 11 * 60 + 30 && minuteOfDay < 13 * 60;
+      if (minuteOfDay >= BC_AUTO_START_MIN && minuteOfDay <= BC_AUTO_END_MIN && !inLunchBreak
+        && (minuteOfDay - BC_AUTO_START_MIN) % 5 === 0
+        && Date.now() - autoRunAtRef.current.block_climax >= 5 * 60 * 1000) {
+        autoRunAtRef.current.block_climax = Date.now();
+        runDiagnose('block_climax', { auto: true });
+      }
+    }, AUTO_TICK_MS);
+    return () => clearInterval(timer);
+  }, []);
 
   const isIce = mode === 'ice_rebound';
   const runDateNum = runDate || dayjs().format('YYYYMMDD');
@@ -222,7 +290,9 @@ const FloatingModeDiagnosis = () => {
       <Modal
         title={modalTitle}
         open={modalOpen}
-        onCancel={() => { setModalOpen(false); stopPolling(); }}
+        // 关闭弹窗只隐藏不停止轮询：后台回测继续，自动调度命中时仍会重新弹窗提示
+        //（轮询若在此处停止，runningRef 不复位会卡死后续自动调度）
+        onCancel={() => setModalOpen(false)}
         width={680}
         centered
         footer={[
@@ -234,7 +304,7 @@ const FloatingModeDiagnosis = () => {
           >
             重新回测
           </Button>,
-          <Button key="close" type="primary" onClick={() => { setModalOpen(false); stopPolling(); }}>关闭</Button>,
+          <Button key="close" type="primary" onClick={() => setModalOpen(false)}>关闭</Button>,
         ]}
       >
         {loading ? (
