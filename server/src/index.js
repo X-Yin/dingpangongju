@@ -2615,6 +2615,35 @@ app.get('/ice_rebound_snapshot', async (req, res) => {
   }
 });
 
+// 冰点反弹 9:26 竞价命中检查（2026-12-26 用户新增）：竞价 9:25 结束后按当日竞价结果判定
+// 是否有个股会在 9:30 一开盘就命中「冰点反弹-率先冲击5%」买点，不管有没有命中都返回数据（前端弹窗展示）
+// GET：当日缓存优先（9:26 tick 已算过则直接返回），无缓存时现算并广播 WS；
+//      force=1 强制重算（前端轮询兜底在页面 9:26 后才打开时使用）
+app.get('/ice_rebound_auction_check', async (req, res) => {
+  try {
+    const force = String(req.query.force || '') === '1' || String(req.query.force || '') === 'true';
+    // 缓存优先（当日 9:26 tick 已算过则直接返回缓存），无缓存/缓存过期时现算；轮询不重复广播 WS
+    const data = await iceReboundLive.runAuctionCheck({ force, broadcast: false });
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('冰点反弹竞价命中检查失败:', error);
+    res.status(500).json({ success: false, message: error.message || '竞价命中检查失败' });
+  }
+});
+
+// POST：调试面板「9:26 竞价命中检查」按钮 —— 绕过时间窗强制按当前实时竞价行情重算，
+//       并经与实盘一致的 WS（type:'ice_rebound_auction'）广播，前端弹出竞价命中弹窗（带 mock 标记）
+app.post('/ice_rebound_auction_check', async (req, res) => {
+  try {
+    const mock = req.body?.mock === true;
+    const data = await iceReboundLive.runAuctionCheck({ force: true, broadcast: true, mock });
+    res.json({ success: true, data, buyCount: (data.buyNow || []).length });
+  } catch (error) {
+    console.error('冰点反弹竞价命中检查（调试）失败:', error);
+    res.json({ success: false, error: error.message || '竞价命中检查失败' });
+  }
+});
+
 // 板块集体高潮5% 实时快照（2026-12-25 用户要求）：返回最近一次诊断的内存快照
 // refresh=1（2026-12-26 用户新增「模式诊断」悬浮窗）：立即重新拉取全量数据并即时重算一次诊断
 // （重点板块高潮 / 板块平均涨幅 / 个股分时 / 竞价科技情绪等全部现算），返回重算后的最新快照

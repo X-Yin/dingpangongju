@@ -960,4 +960,56 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
   };
 };
 
-module.exports = { runIceReboundFirstHitBacktest, getIceReboundBuySignal };
+// ============================================================
+// 盘前竞价命中检查辅助函数（2026-12-26 用户新增，供 iceReboundLive 9:26 竞价弹窗使用）：
+//   9:25 竞价结束后、9:30 开盘前，「竞价涨幅」即当日 9:30 分时首点涨幅——此时无需分时数据，
+//   仅凭竞价结果 + 情绪门禁即可判定「是否有个股会在 9:30 一开盘就命中率先冲击 +5% 买点」。
+//   两个不可预知的过滤（触发时盘中情绪 ≥30、板块门禁半导体/光通信 < -1%）需开盘后由
+//   getIceReboundBuySignal 盘中扫描最终确认，此处仅做提示不做拦截。
+// ============================================================
+
+// 情绪门禁（不加载回放数据，直接用科技情绪指数历史计算，与 getIceReboundBuySignal 门禁完全同口径）：
+//   路径A 经典冰点 = 前一交易日科技情绪 ≤ -20 且近两日无 ≥20 过热；
+//   路径B 冰点递减 = 近三日依次递减且昨日 < -20；满足其一即 gateOpen
+const getIceReboundGateInfo = (dateStr) => {
+  const iceSeq = getIceDeclineSequence(dateStr);
+  const recentOver = hasRecentEmotionOverheated(dateStr);
+  if (recentOver && !Array.isArray(recentOver.recent)) {
+    recentOver.recent = getTechIndexDates().filter((d) => d < String(dateStr)).sort().slice(-RECENT_EMO_OVER_LOOKBACK);
+  }
+  // 前一交易日科技情绪（与 campData.prevDayTechEmotion 同源：tech_index.json 的最近一个历史日）
+  const raw = getTechEmotionRawMap();
+  const prevDate = getTechIndexDates().filter((d) => d < String(dateStr)).sort().pop() || null;
+  const prevVal = prevDate != null ? raw.get(prevDate) : null;
+  const prevTechEmotion = prevVal != null && Number.isFinite(Number(prevVal)) ? Number(prevVal) : null;
+  const classicGateOpen = prevTechEmotion != null && prevTechEmotion <= PREV_EMO_ICE_MAX
+    && !(recentOver && recentOver.overheated === true);
+  return {
+    prevDate,
+    prevTechEmotion,
+    recentOver,
+    iceSeq,
+    classicGateOpen,
+    iceSeqOk: iceSeq.ok === true,
+    gateOpen: classicGateOpen || iceSeq.ok === true,
+  };
+};
+
+// 竞价候选池（不含涨幅条件）：置顶板块成分 ∩ 自选股门禁 − 代码黑名单，与买点事件候选池同口径
+//   返回 [{ code, blocks:[原始板块名] }]；name 由调用方从自选股快照补齐
+const getIceReboundAuctionPool = (dateStr) => {
+  const now = new Date();
+  const minute = now.getHours() * 100 + now.getMinutes();
+  const pool = [];
+  for (const [code, blocks] of codePinnedBlocks) {
+    if (EXCLUDED_CODES.has(code)) continue;
+    if (!passWatchlistGate(code, dateStr, minute)) continue;
+    pool.push({ code, blocks: [...blocks] });
+  }
+  return pool;
+};
+
+// 个股总市值（亿元，按目标日股价折算）——暴露给线上竞价检查复用（与买点事件市值过滤同口径）
+const iceReboundStockCapYi = stockTotalMvYiAt;
+
+module.exports = { runIceReboundFirstHitBacktest, getIceReboundBuySignal, getIceReboundGateInfo, getIceReboundAuctionPool, iceReboundStockCapYi };

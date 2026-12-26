@@ -23,8 +23,13 @@
 // ============================================================
 const dayjs = require('dayjs');
 const { isTradingDay } = require('../utils/tradingDay');
-const { getIceReboundBuySignal } = require('./buySellBacktest/engine/iceReboundFirstHitBacktest');
+const {
+  getIceReboundBuySignal, getIceReboundGateInfo, getIceReboundAuctionPool, iceReboundStockCapYi,
+} = require('./buySellBacktest/engine/iceReboundFirstHitBacktest');
+const { isLimitUpAtBuy } = require('./buySellBacktest/engine/replayData');
 const { getTrainingCampDates } = require('./trainingCamp');
+const { getRealtimeQuotes, getAllStockData } = require('./stock');
+const { ensureBacktestValuation } = require('./watchlistValuation');
 const wsServer = require('../wsServer');
 const feishuNotify = require('./feishuNotify');
 const { logIceRebound } = require('./diagnosisLog');
@@ -43,6 +48,8 @@ const FALLBACK_REFRESH_MS = 5 * 60 * 1000; // 非交易日/非盘中：最近交
 const FALLBACK_LOOKBACK_DAYS = 5;        // 最近交易日快照最多向前回看 5 个可用日期
 const BUY_WINDOW_TEXT = '9:30-11:30';
 const RULES = { hitPct: HIT_PCT, floatCapPct: FLOAT_CAP_PCT, buyWindow: BUY_WINDOW_TEXT };
+const STOCK_MIN_TOTAL_MV_YI = 300;       // 个股总市值下限（亿元，与买点事件市值过滤同口径）
+const AUCTION_CHECK_MINUTE = 9 * 60 + 26; // 每交易日 9:26 竞价命中检查（竞价 9:25 结束后即可判定当日是否有 9:30 开盘买入）
 
 const fmtMinute = (m) => (m != null
   ? `${String(Math.floor(Number(m) / 100)).padStart(2, '0')}:${String(Number(m) % 100).padStart(2, '0')}`
@@ -63,6 +70,7 @@ let pendingPush = null;        // 冷却期内待补推的买点（{ dayEvent, c
                                // 新鲜度只在新发现事件的当轮校验，进入本队列后不再按分钟过期（2026-12-25 修复）
 let snapshot = null;           // 最近一次诊断快照（无论是否触发都更新）
 let fallbackAt = 0;            // 最近交易日展示快照的上次刷新时间（节流用）
+let auctionCheckState = null;  // 最近一次 9:26 竞价命中检查结果 { date, minute, data }（当日复用，跨日重算）
 
 // 跨日重置：date 变化时清空推送状态与快照
 const ensureDayState = (dateStr) => {
@@ -263,6 +271,128 @@ const runDiagnosis = async (dateStr, minuteKey, { notify = true, fallback = fals
 };
 
 // ============================================================
+// 9:26 竞价命中检查（2026-12-26 用户新增）：
+//   竞价 9:25 结束后，个股竞价涨幅即当日 9:30 分时首点涨幅——此时无需分时数据即可判定
+//   「是否有个股会在 9:30 一开盘就命中率先冲击 +5% 买点」（9:30 需执行买入的场景）。
+//   判定口径（与买点事件过滤同口径，仅取竞价时点即可知的部分）：
+//     ① 情绪门禁（路径A 经典冰点 / 路径B 冰点递减，满足其一）未开 → 当日不出手，无命中；
+//     ② 竞价涨幅 ∈ [+5%, +8%]（涨幅 > +8% 整日不买）；
+//     ③ 竞价涨幅未达涨停阈值（一字板买不进）；
+//     ④ 个股总市值 ≥ 300 亿。
+//   触发时盘中情绪 ≥30、板块门禁（半导体/光通信 < -1%）需开盘后由盘中扫描最终确认，
+//   弹窗仅作提示，不在此拦截；最终买点仍以 9:30 后 getIceReboundBuySignal 盘中推送为准。
+//   不管有没有命中都广播 WS（type:'ice_rebound_auction'）供前端弹窗（每日一次）。
+// ============================================================
+const runAuctionCheck = async ({ force = false, broadcast = true, mock = false } = {}) => {
+  const now = new Date();
+  const dateStr = dayjs().format('YYYYMMDD');
+  const minuteOfDay = now.getHours() * 60 + now.getMinutes();
+  // 当日缓存：竞价结束（≥9:25）后算过的直接复用；盘中早于 9:25 的旧缓存也复用（竞价未定，弹窗仅参考）
+  if (!force && !mock && auctionCheckState && auctionCheckState.date === dateStr) {
+    if (auctionCheckState.minute >= 9 * 60 + 25 || minuteOfDay < 9 * 60 + 25) {
+      return auctionCheckState.data;
+    }
+  }
+  // ① 情绪门禁（不加载回放数据，直接用科技情绪指数历史，与 getIceReboundBuySignal 门禁同口径）
+  const gate = getIceReboundGateInfo(dateStr);
+  // ② 候选池：置顶板块成分 ∩ 自选股门禁 − 代码黑名单（与买点事件候选池同口径）
+  const pool = getIceReboundAuctionPool(dateStr);
+  // 自选股快照补个股名称（候选池 ⊂ 自选股，快照必有；失败时回退用代码展示）
+  const nameMap = new Map();
+  try {
+    for (const s of getAllStockData() || []) {
+      if (s && s.code) nameMap.set(String(s.code), s.name || s.stockName || s.code);
+    }
+  } catch (e) { /* 名称缺失时回退用代码 */ }
+  // ③ 竞价行情（9:15-9:25 竞价时段/9:26 后实时快照的涨跌幅即竞价涨幅）
+  let quotes = {};
+  try {
+    quotes = (await getRealtimeQuotes(pool.map((c) => c.code))) || {};
+  } catch (e) {
+    console.error(`[冰点反弹] ${dateStr} 竞价命中检查拉取实时快照失败: ${e.message}`);
+  }
+  // 竞价涨幅 ≥ +5% 的候选才需要市值/涨停过滤（市值估值按需补拉，走缓存不重拉）
+  const highRows = [];
+  for (const c of pool) {
+    const q = quotes[c.code];
+    const gap = q && q.change != null && Number.isFinite(Number(q.change)) ? Number(q.change) : null;
+    highRows.push({ ...c, name: nameMap.get(String(c.code)) || c.code, gap, price: q && q.price != null ? Number(q.price) : null });
+  }
+  try {
+    await ensureBacktestValuation(highRows.filter((r) => r.gap != null && r.gap >= HIT_PCT).map((r) => r.code));
+  } catch (e) { /* 拉取失败按缺失处理（与买点事件口径一致） */ }
+
+  const buyNow = [];
+  const excluded = [];
+  let watchCount = 0;
+  let quoteMissing = 0;
+  for (const r of highRows) {
+    if (r.gap == null) { quoteMissing += 1; continue; }
+    // 竞价涨幅 < +5%：不会在 9:30 开盘命中，归入「盘中观察」（可能盘中率先冲击，由盘中扫描判定）
+    if (r.gap < HIT_PCT) { watchCount += 1; continue; }
+    // ② 涨幅窗口：竞价 > +8% → 触发涨幅超出窗口，整日不买
+    if (r.gap > FLOAT_CAP_PCT) {
+      excluded.push({ ...r, capYi: null, reason: `竞价 ${r.gap.toFixed(2)}% > +${FLOAT_CAP_PCT}% 触发涨幅超窗，整日不买` });
+      continue;
+    }
+    // ③ 涨停过滤：竞价已涨停（一字板买不进）
+    if (isLimitUpAtBuy(r.code, r.gap)) {
+      excluded.push({ ...r, capYi: null, reason: '竞价已涨停（一字板买不进）' });
+      continue;
+    }
+    // ④ 个股总市值 ≥ 300 亿（市值不足或数据不足均不买，与买点事件严格口径一致）
+    const capYi = iceReboundStockCapYi(r.code, dateStr);
+    if (capYi == null || capYi < STOCK_MIN_TOTAL_MV_YI) {
+      excluded.push({ ...r, capYi, reason: capYi != null ? `总市值 ${capYi}亿 < ${STOCK_MIN_TOTAL_MV_YI}亿` : '市值数据不足' });
+      continue;
+    }
+    // 情绪门禁未开：条件虽满足但当日不能出手（2026-12-02 双路径门禁，满足其一才可买）
+    if (!gate.gateOpen) {
+      excluded.push({ ...r, capYi, reason: '情绪门禁未开，当日不出手' });
+      continue;
+    }
+    buyNow.push({ ...r, capYi });
+  }
+  // 按竞价涨幅降序（9:30 买入优先级）
+  buyNow.sort((a, b) => b.gap - a.gap);
+  excluded.sort((a, b) => b.gap - a.gap);
+
+  const data = {
+    date: dateStr,
+    updatedAt: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+    minute: dayjs().format('HH:mm'),
+    mock: mock === true,
+    // 竞价是否已结束（非交易日视为已结束，避免弹窗误提示「竞价尚未结束」）
+    auctionDone: !isTradingDay(now) || minuteOfDay >= 9 * 60 + 25,
+    gate: {
+      gateOpen: gate.gateOpen,
+      prevDate: gate.prevDate,
+      prevTechEmotion: gate.prevTechEmotion,
+      classicGateOpen: gate.classicGateOpen,
+      iceSeqOk: gate.iceSeqOk,
+      iceSeq: gate.iceSeq,
+      recentOver: gate.recentOver,
+    },
+    rules: { ...RULES, stockMinCapYi: STOCK_MIN_TOTAL_MV_YI },
+    poolSize: pool.length,
+    buyNow,
+    excluded,
+    watchCount,
+    quoteMissing,
+    note: '竞价命中 = 9:30 开盘即买入的候选；触发时盘中情绪（≥30 不买）与板块门禁（半导体/光通信同时 < -1% 暂不买）需开盘后确认，最终买点以盘中扫描推送为准',
+  };
+  auctionCheckState = { date: dateStr, minute: minuteOfDay, data };
+  console.log(`[冰点反弹] ${dateStr} 9:26 竞价命中检查：候选池 ${pool.length} 只，竞价 ≥ +${HIT_PCT}% 共 ${buyNow.length + excluded.length} 只，命中（9:30 买入）${buyNow.length} 只，情绪门禁${gate.gateOpen ? '已开' : '未开'}`);
+  if (broadcast) {
+    wsServer.broadcast({ type: 'ice_rebound_auction', ts: Date.now(), open: true, data });
+  }
+  return data;
+};
+
+// 最近一次竞价命中检查结果（前端轮询兜底用；当日无缓存返回 null）
+const getAuctionCheckData = () => auctionCheckState;
+
+// ============================================================
 // 非交易日/非盘中：用最近交易日数据生成展示快照（不产生买点、不推送通知）
 // 目的（2026-11-29 用户要求）：候选列表「一直都有展示」——周末/节假日/早盘前也能看到最近交易日的候选
 // ============================================================
@@ -307,6 +437,13 @@ const tick = async () => {
 
     const dateStr = dayjs().format('YYYYMMDD');
     ensureDayState(dateStr);
+    // 9:26 竞价命中检查（2026-12-26 用户新增）：竞价 9:25 结束后判定当日是否有 9:30 开盘买入的个股，
+    // 每日一次（已有竞价结束后的当日缓存则跳过）；不管有没有命中都广播 WS 供前端弹窗
+    if (minuteOfDay >= AUCTION_CHECK_MINUTE) {
+      const cached = auctionCheckState;
+      const cachedValid = cached && cached.date === dateStr && cached.minute >= 9 * 60 + 25;
+      if (!cachedValid) await runAuctionCheck();
+    }
     // 冷却期内排队等推送的买点：每个 tick 先尝试补推（不必等到下一分钟诊断）
     await flushPendingPush(dateStr);
     const minuteKey = now.getHours() * 100 + now.getMinutes();
@@ -394,4 +531,6 @@ module.exports = {
   refreshNow,
   getDisplayData,
   ensureDayState,
+  runAuctionCheck,
+  getAuctionCheckData,
 };

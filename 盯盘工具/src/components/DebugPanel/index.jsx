@@ -43,6 +43,7 @@ const DebugPanel = () => {
   const [monitorSnapshotMocking, setMonitorSnapshotMocking] = useState(false);
   // 冰点反弹 MOCK：buy | sell（2026-11-28）
   const [irMocking, setIrMocking] = useState(null);
+  const [irAuctionMocking, setIrAuctionMocking] = useState(false);
   // 板块高潮 MOCK
   const [blockClimaxMocking, setBlockClimaxMocking] = useState(false);
   // 板块预高潮 MOCK
@@ -350,6 +351,27 @@ const DebugPanel = () => {
       toast.error(`mock 请求失败：${e.message}`);
     } finally {
       setIrMocking(null);
+    }
+  };
+
+  // 冰点反弹 9:26 竞价命中检查（2026-12-26 用户新增）：绕过时间窗按当前实时竞价行情重算，
+  // 经线上同一 WS（type:'ice_rebound_auction'）广播，前端弹出「竞价命中检查」全局弹窗（带 mock 标记）
+  const triggerIceAuctionCheck = async () => {
+    if (irAuctionMocking) return;
+    setIrAuctionMocking(true);
+    try {
+      const res = await axios.post(`/ice_rebound_auction_check`, { mock: true });
+      const d = res.data;
+      if (d?.success) {
+        const buyCount = d.buyCount || 0;
+        toast.success(`已触发 9:26 竞价命中检查：命中（9:30 买入）${buyCount} 只，弹窗已推送`, 4);
+      } else {
+        toast.error(d?.error || '竞价命中检查触发失败');
+      }
+    } catch (e) {
+      toast.error(`竞价命中检查请求失败：${e.message}`);
+    } finally {
+      setIrAuctionMocking(false);
     }
   };
 
@@ -728,6 +750,9 @@ const DebugPanel = () => {
               卖点模拟通用卖点 + 低于成本价即卖（不等 -2%、9:30 开盘低于成本线直接卖，无竞价自救窗口），
               命中「均线破位」+「跌破成本线」，经 type:'sell_point' 推送并发飞书。
               买点线上为 1 分钟维度诊断、卖点为 5 分钟桶维度诊断。
+              「9:26 竞价命中检查」：线上每个交易日 9:26（竞价 9:25 结束后）按当日竞价结果判定是否有
+              个股会在 9:30 一开盘就命中率先冲击 +5% 买点（不管有没有命中都弹窗），
+              此按钮绕过时间窗按当前实时竞价行情重算并弹出同一弹窗（带 MOCK 标记）。
             </Paragraph>
             <Space wrap>
               <Button
@@ -746,6 +771,14 @@ const DebugPanel = () => {
                 onClick={() => triggerIceReboundMock('sell')}
               >
                 卖点诊断
+              </Button>
+              <Button
+                icon={<ClockCircleOutlined />}
+                loading={irAuctionMocking}
+                onClick={triggerIceAuctionCheck}
+                style={{ background: '#0f766e', borderColor: '#0f766e', color: '#fff' }}
+              >
+                9:26 竞价命中检查
               </Button>
             </Space>
           </Card>

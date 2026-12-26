@@ -26,7 +26,7 @@ import {
 import { local_ip } from '../../constant';
 import { getStrategyMode, MODE_TECH_ATTACK, MODE_HIGHEST_3D_GAIN, MODE_EXTREME_WIN, MODE_ATTACK_DEFENSE, MODE_WASH_FUSION, MODE_ICE_REBOUND, MODE_BLOCK_CLIMAX } from '../../utils/strategyMode';
 import { createChart, ColorType, LineStyle, CrosshairMode } from 'lightweight-charts';
-import { subscribeBuyPointPush, subscribeSellPointPush, subscribeIceDelayWaitPush, subscribeWashFusionBuyPush, subscribeIceReboundBuyPush, subscribeBlockClimaxBuyPush, subscribeStrategySignalPush, subscribeEmotionResonancePush, subscribeBuyPointPreheatPush } from '../../utils/buyPointWs';
+import { subscribeBuyPointPush, subscribeSellPointPush, subscribeIceDelayWaitPush, subscribeWashFusionBuyPush, subscribeIceReboundBuyPush, subscribeIceReboundAuctionPush, subscribeBlockClimaxBuyPush, subscribeStrategySignalPush, subscribeEmotionResonancePush, subscribeBuyPointPreheatPush } from '../../utils/buyPointWs';
 import { isTradingDay } from '../../utils/tradingDay';
 import { subscribeReplayDiagnosis, getReplaySimPositionHandler } from './replayBridge';
 import './index.scss';
@@ -55,6 +55,18 @@ const fmtMinute = (m) => {
   const n = Number(m);
   if (m == null || !Number.isFinite(n) || n <= 0) return '--';
   return `${String(Math.floor(n / 100)).padStart(2, '0')}:${String(Math.round(n % 100)).padStart(2, '0')}`;
+};
+
+// 每交易日 9:26 冰点反弹竞价命中弹窗的当日去重（localStorage 按日标记）
+const iceAuctionTodayKey = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const iceAuctionShownToday = () => {
+  try { return localStorage.getItem(`ice_auction_modal_shown_${iceAuctionTodayKey()}`) === '1'; } catch { return false; }
+};
+const markIceAuctionShown = () => {
+  try { localStorage.setItem(`ice_auction_modal_shown_${iceAuctionTodayKey()}`, '1'); } catch { /* 忽略 */ }
 };
 
 // 卡片展示期间：按下任意方向键即关闭（与点击右上角 × 效果一致）
@@ -227,8 +239,8 @@ const GlobalDiagnosisAlert = () => {
   const [irAlert, setIrAlert] = useState(null);
   // 板块集体高潮买点卡片：{ mode:'block_climax', data, stocks, loading:false, ts }
   const [bcAlert, setBcAlert] = useState(null);
-  // 每交易日 9:05 候选池全局弹窗：{ firstBoard, secondBoard, rules, ... }
-  const [wfCandidates, setWfCandidates] = useState(null);
+  // 每交易日 9:26 冰点反弹竞价命中弹窗（2026-12-26 用户新增）：{ date, gate, buyNow, excluded, ... }
+  const [iceAuctionModal, setIceAuctionModal] = useState(null);
   // 策略中心命中提醒卡片（2026-11-06 用户新增）：{ signals:[{ id, time, title, description, isBullish }], ts, mock }
   const [strategyAlert, setStrategyAlert] = useState(null);
   // 大盘 × 板块情绪共振弹窗（2026-11-07 用户新增）：{ data:{ date, marketTemperature, blocks:[...] }, ts, mock }
@@ -237,43 +249,46 @@ const GlobalDiagnosisAlert = () => {
   const [preheatAlert, setPreheatAlert] = useState(null);
   const seqRef = useRef(0); // 旧请求返回晚于新触发时丢弃过期结果
 
-  // 每个交易日 9:05 自动弹出「情绪游资-极致赔率候选池」全局弹窗（不依赖当前策略模式，2026-11-04 用户新增）
-  //   9:05-9:30 每 30s 检查一次：候选列表非空且当日未弹过 → 弹出并按日标记（localStorage）；
-  //   首板 + 二板列表均为空（含数据未就绪）则不弹；超过 9:30 不再检查
+  // 每交易日 9:26 自动弹出「冰点反弹 · 竞价命中」全局弹窗（2026-12-26 用户新增，替代原 9:05 极致赔率候选池弹窗）
+  //   竞价 9:25 结束后，个股竞价涨幅即 9:30 分时首点涨幅——后端按当日竞价结果判定是否有
+  //   个股会在 9:30 一开盘就命中「冰点反弹-率先冲击5%」买点（9:30 需执行买入）；
+  //   不管有没有命中都弹窗展示门禁状态与命中/未命中明细。
+  //   两条触发路径：① 后端 9:26 tick 经 WS（type:'ice_rebound_auction'）广播；
+  //   ② 前端 9:25-9:30 每 20s 轮询 /ice_rebound_auction_check 兜底（页面后打开 / WS 丢失时补弹）。
+  //   当日只弹一次（localStorage 按日标记）；调试面板按钮触发的消息带 mock 标记，绕过去重直接弹。
   useEffect(() => {
-    const todayKey = () => {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    };
-    const shownToday = () => {
-      try { return localStorage.getItem(`wf_candidates_modal_shown_${todayKey()}`) === '1'; } catch { return false; }
-    };
-    const markShown = () => {
-      try { localStorage.setItem(`wf_candidates_modal_shown_${todayKey()}`, '1'); } catch { /* 忽略 */ }
-    };
+    const unsub = subscribeIceReboundAuctionPush((msg) => {
+      if (msg?.open !== true || !msg?.data) return;
+      const d = msg.data;
+      const mock = d.mock === true;
+      if (!mock && iceAuctionShownToday()) return;
+      markIceAuctionShown();
+      setIceAuctionModal(d);
+    });
+    return unsub;
+  }, []);
+
+  // 9:25-9:30 轮询兜底：页面在 9:26 之后才打开 / WS 推送丢失时仍能弹出当日弹窗
+  useEffect(() => {
     let stopped = false;
     const check = async () => {
       if (stopped) return;
       const now = new Date();
       const minuteOfDay = now.getHours() * 60 + now.getMinutes();
-      if (!isTradingDay(now) || shownToday()) return;
-      if (minuteOfDay < 9 * 60 + 5 || minuteOfDay >= 9 * 60 + 30) return;
+      if (!isTradingDay(now) || iceAuctionShownToday()) return;
+      if (minuteOfDay < 9 * 60 + 25 || minuteOfDay >= 9 * 60 + 30) return;
       try {
-        const res = await axios.get(`/wash_fusion_extreme_odds_snapshot`);
+        const res = await axios.get(`/ice_rebound_auction_check`);
         const d = res.data?.data || null;
-        const first = Array.isArray(d?.firstBoard) ? d.firstBoard : [];
-        const second = Array.isArray(d?.secondBoard) ? d.secondBoard : [];
-        // 首板 + 二板均为空 → 不弹（数据未就绪时由下一个 30s 周期重试，9:30 后放弃）
-        if (first.length + second.length === 0) return;
-        markShown();
-        setWfCandidates(d);
-        stopped = true;
+        if (!d) return;
+        markIceAuctionShown();
+        setIceAuctionModal(d);
       } catch (e) {
-        console.error('9:05 候选池弹窗获取极致赔率快照失败:', e);
+        console.error('9:26 竞价命中弹窗兜底检查失败:', e);
       }
     };
     check();
-    const timer = setInterval(check, 30000);
+    const timer = setInterval(check, 20000);
     return () => { stopped = true; clearInterval(timer); };
   }, []);
 
@@ -627,8 +642,8 @@ const GlobalDiagnosisAlert = () => {
       {resonanceAlert && (
         <EmotionResonanceModal alert={resonanceAlert} onClose={() => setResonanceAlert(null)} />
       )}
-      {/* 每交易日 9:05 候选池全局弹窗 */}
-      {wfCandidates && <WfCandidatesModal data={wfCandidates} onClose={() => setWfCandidates(null)} />}
+      {/* 每交易日 9:26 冰点反弹竞价命中全局弹窗 */}
+      {iceAuctionModal && <IceAuctionModal data={iceAuctionModal} onClose={() => setIceAuctionModal(null)} />}
     </div>
   );
 };
@@ -696,70 +711,81 @@ const IceWaitCard = ({ alert, onClose }) => {
   );
 };
 
-// ==================== 每交易日 9:05 候选池全局弹窗 ====================
-// 展示情绪游资-极致赔率当日候选：左列首板起爆、右列二板起爆；
-// 首板 + 二板均为空时外层已保证不会打开本弹窗
-const WfCandidatesModal = ({ data, onClose }) => {
-  const first = data?.firstBoard || [];
-  const second = data?.secondBoard || [];
+// ==================== 每交易日 9:26 冰点反弹竞价命中全局弹窗 ====================
+// 竞价 9:25 结束后按当日竞价结果判定「9:30 一开盘就要执行买入」的个股（率先冲击 +5% 在开盘首分钟即命中）：
+//   顶部情绪门禁横幅（已开/未开）→ 命中列表（9:30 开盘买入）→ 竞价 ≥ +5% 但被过滤的明细 → 汇总说明；
+//   不管有没有命中都弹出（无命中时展示空态与候选池概况）
+const IceAuctionModal = ({ data, onClose }) => {
+  const gate = data?.gate || {};
   const rules = data?.rules || {};
-  const basisDate = data?.basisDate || data?.date || '';
-  const updatedAt = data?.updatedAt || '';
+  const buyNow = Array.isArray(data?.buyNow) ? data.buyNow : [];
+  const excluded = Array.isArray(data?.excluded) ? data.excluded : [];
   const pct = (v) => {
     const num = Number(v);
     if (v == null || !Number.isFinite(num)) return '--';
     return `${num > 0 ? '+' : ''}${num.toFixed(2)}%`;
   };
 
-  const renderCol = (title, list) => (
+  const renderTable = (title, tagText, list, withReason) => (
     <div className="gda-wf-col">
       <div className="gda-wf-col-head">
         <span className="gda-wf-col-title">{title}</span>
-        <span className="gda-wf-col-tag">{list.length} 只</span>
+        <span className="gda-wf-col-tag">{tagText}</span>
       </div>
-      <div className="gda-wf-head">
+      <div className="gda-ia-head">
         <span>#</span>
         <span>股票</span>
-        <span>状态</span>
-        <span>当日</span>
         <span>竞价</span>
         <span>总市值</span>
+        <span>判定</span>
       </div>
       {list.length === 0 ? (
         <div className="gda-wf-empty">暂无候选</div>
       ) : list.map((s, i) => (
-        <div key={`${s.code}-${i}`} className="gda-wf-row">
+        <div key={`${s.code}-${i}`} className="gda-ia-row">
           <span className="gda-wf-rank">{i + 1}</span>
-          <span className="gda-wf-name" title={`${s.name}（${s.board || s.code || ''}）`}>{s.name}</span>
-          <span className={`gda-wf-status ${s.status === 'limit_open' ? 'is-limit' : 'is-buy'}`}>
-            {s.status === 'limit_open' ? '涨停' : s.statusText || '买点触发'}
-          </span>
-          <span className={`gda-wf-pct ${Number(s.change) >= 0 ? 'up' : 'down'}`}>{pct(s.change)}</span>
-          <span className={`gda-wf-pct ${Number(s.auctionGap) >= 0 ? 'up' : 'down'}`}>{pct(s.auctionGap)}</span>
-          <span className="gda-wf-mv">{s.totalMvYi != null ? `${Number(s.totalMvYi).toFixed(2)}亿` : '--'}</span>
+          <span className="gda-wf-name" title={`${s.name}（${(s.blocks || []).join('、') || s.code}）`}>{s.name}</span>
+          <span className={`gda-wf-pct ${Number(s.gap) >= 0 ? 'up' : 'down'}`}>{pct(s.gap)}</span>
+          <span className="gda-wf-mv">{s.capYi != null ? `${Number(s.capYi).toFixed(0)}亿` : '--'}</span>
+          {withReason ? (
+            <span className="gda-ia-reason" title={s.reason}>{s.reason}</span>
+          ) : (
+            <span className="gda-wf-status is-buy">9:30 开盘买入</span>
+          )}
         </div>
       ))}
     </div>
   );
 
+  const emoText = gate.prevTechEmotion != null ? `${Number(gate.prevTechEmotion).toFixed(2)}` : '--';
   return (
     <Modal
       open
       onCancel={onClose}
       footer={null}
-      width={1160}
+      width={880}
       centered
       zIndex={2200}
-      title={`情绪游资-极致赔率 · 今日候选池（9:05 提醒）`}
+      title={`冰点反弹-率先冲击${rules.hitPct ?? 5}% · 竞价命中检查（9:26）`}
     >
       <div className="gda-wf-modal-note">
-        {basisDate ? `基准日 ${basisDate}` : ''}{updatedAt ? ` · 更新于 ${updatedAt}` : ''}
-        ：竞价涨幅 ≥ {rules.auctionBuyPct ?? 5}% → 9:30 直接买入；否则盘中分时涨幅首次 ≥ {rules.buyTriggerPct ?? 8}% 触发买入
+        {data?.date || ''}{data?.minute ? ` · 数据时点 ${data.minute}` : ''}{data?.mock ? ' · MOCK 调试' : ''}
+        ：竞价 ∈ [+{rules.hitPct ?? 5}%, +{rules.floatCapPct ?? 8}%]、未涨停、个股总市值 ≥ {rules.stockMinCapYi ?? 300} 亿 → 9:30 开盘直接买入（买点时段 {rules.buyWindow || '9:30-11:30'}）
       </div>
-      <div className="gda-wf-grid">
-        {renderCol('首板起爆', first)}
-        {renderCol('二板起爆', second)}
+      <div className={`gda-ia-gate ${gate.gateOpen ? 'is-open' : 'is-closed'}`}>
+        {gate.gateOpen
+          ? <span>情绪门禁：已开（前一交易日科技情绪 {emoText}；{gate.iceSeqOk ? '近三日递减路径亦通过' : '近三日非依次递减，走经典冰点路径'}）</span>
+          : <span>情绪门禁：未开（前一交易日科技情绪 {emoText}）——当日不能出手买入，以下命中仅为条件参考</span>}
       </div>
+      {renderTable('竞价命中 · 9:30 开盘买入', `${buyNow.length} 只`, buyNow, false)}
+      <div style={{ height: 12 }} />
+      {renderTable('竞价 ≥ 指标但未命中', `${excluded.length} 只`, excluded, true)}
+      <div className="gda-ia-summary">
+        候选池 {data?.poolSize ?? 0} 只 · 竞价 &lt; +{rules.hitPct ?? 5}%（盘中观察）{data?.watchCount ?? 0} 只
+        {data?.quoteMissing ? ` · 竞价行情缺失 ${data.quoteMissing} 只` : ''}
+        {data?.auctionDone === false ? ' · 注意：当前竞价尚未结束，竞价涨幅以最终成交为准' : ''}
+      </div>
+      <div className="gda-ia-note">{data?.note}</div>
     </Modal>
   );
 };

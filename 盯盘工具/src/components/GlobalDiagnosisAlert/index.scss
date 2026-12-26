@@ -1128,6 +1128,82 @@ $gda-mono: 'SF Mono', 'JetBrains Mono', Monaco, Consolas, monospace;
   border-top: 1px solid rgba(15, 23, 42, 0.06);
 }
 
+// ==================== 每交易日 9:26 冰点反弹竞价命中全局弹窗 ====================
+// 复用 gda-wf-col / gda-wf-col-head / gda-wf-rank / gda-wf-name / gda-wf-pct / gda-wf-mv /
+//      gda-wf-status / gda-wf-empty 的既有样式，仅补充门禁横幅、5 列表格与汇总说明
+.gda-ia-gate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 12px;
+
+  &.is-open {
+    color: #166534;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+  }
+
+  &.is-closed {
+    color: #9f1239;
+    background: rgba(244, 63, 94, 0.1);
+    border: 1px solid rgba(244, 63, 94, 0.35);
+  }
+}
+
+.gda-ia-head,
+.gda-ia-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 62px 62px minmax(120px, 1.2fr);
+  align-items: center;
+  justify-items: center;
+  text-align: center;
+  column-gap: 10px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+}
+
+.gda-ia-head {
+  color: rgba(15, 23, 42, 0.45);
+  font-size: 11px;
+  padding-top: 7px;
+  padding-bottom: 4px;
+}
+
+.gda-ia-row {
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+  font-variant-numeric: tabular-nums;
+
+  &:hover {
+    background: rgba(56, 132, 255, 0.05);
+  }
+}
+
+.gda-ia-reason {
+  font-size: 11px;
+  color: #92400e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.gda-ia-summary {
+  margin-top: 12px;
+  font-size: 12px;
+  color: rgba(15, 23, 42, 0.55);
+}
+
+.gda-ia-note {
+  margin-top: 6px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: rgba(15, 23, 42, 0.4);
+}
+
 // ==================== 策略中心命中提醒卡（2026-11-06 用户新增） ====================
 // 琥珀金 → 琥珀紫「策略灯泡」渐变，与买点（蓝紫）/ 卖点（绯红）/ 冰点（金橙）区分
 .gda-card.gda-strategy {

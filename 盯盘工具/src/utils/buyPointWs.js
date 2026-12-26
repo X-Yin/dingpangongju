@@ -269,6 +269,17 @@ export const subscribeWashFusionBuyPush = (handler) => subscribePush('wash_fusio
 export const subscribeIceReboundCandidatesPush = (handler) => subscribePush('ice_rebound_candidates', handler);
 export const subscribeIceReboundBuyPush = (handler) => subscribePush('ice_rebound_buy', handler);
 
+// 冰点反弹 9:26 竞价命中检查（2026-12-26 用户新增）：每交易日 9:26（竞价 9:25 结束后）按当日竞价结果
+//   判定是否有个股会在 9:30 一开盘就命中「率先冲击 +5%」买点，不管有没有命中都广播一次供前端弹窗：
+//   { type:'ice_rebound_auction', open:true, ts, data:{ date, updatedAt, auctionDone, mock,
+//     gate:{ gateOpen, prevTechEmotion, prevDate, classicGateOpen, iceSeqOk, iceSeq, recentOver },
+//     rules:{ hitPct, floatCapPct, buyWindow, stockMinCapYi }, poolSize,
+//     buyNow:[{ code, name, gap, price, capYi, blocks }],      // 竞价命中 → 9:30 开盘买入
+//     excluded:[{ code, name, gap, capYi, reason }],           // 竞价 ≥ +5% 但被过滤（超窗/涨停/市值/门禁）
+//     watchCount, quoteMissing, note } }
+//   调试面板手动触发的消息额外带 mock:true 标记（前端绕过当日已弹去重直接弹窗）
+export const subscribeIceReboundAuctionPush = (handler) => subscribePush('ice_rebound_auction', handler);
+
 // 板块集体高潮5%（2026-12-25 用户新增）：
 //   候选快照 { type:'block_climax_candidates', open, ts, data:{ date, updatedAt, minute, inBuyWindow, pushing,
 //     climaxBlocks:[{ blockName, avgChange, stockCount, over8Count, over5Count, over11Count }],
