@@ -76,10 +76,11 @@ const evaluate = (label, run, shift = 0) => {
 
 console.log('=== 逐日前向验证（历史 100 个交易日，第 30 个交易日起预测）===');
 evaluate('收盘后预测次日', (i) => {
+    // sliceData(i) 截止到第 i-1 个交易日（已收盘），预测对象即第 i 个交易日
     const r = predictNextDay({ data: sliceData(i), scenarioGaps: [0] });
     const point = r.nextDay.prediction.point;
-    return { prediction: r.nextDay.prediction, cycle: { deterministic: actualCycle(i + 1, point) }, pattern: r.nextDay.pattern };
-}, 1);
+    return { prediction: r.nextDay.prediction, cycle: { deterministic: actualCycle(i, point) }, pattern: r.nextDay.pattern };
+}, 0);
 evaluate('竞价 9:25', (i) => {
     const { intraday, live } = liveAt(dates[i], '0930');
     return predictToday({ now: '2026-01-01T09:26:00', intraday, live, data: sliceData(i) });
@@ -96,6 +97,36 @@ for (const t of ['0935', '0940', '1000', '1030', '1100', '1130', '1330', '1400',
 const models = _internal.fitAll(data);
 console.log('\n各时点盘中模型前向验证 MAE：', Object.keys(models).filter((k) => k.startsWith('intraday')).map((k) => `${k.slice(9)}=${models[k] ? models[k].mae.toFixed(1) : '-'}`).join(' '), ` | 竞价模型=${models.auction.mae.toFixed(1)}`);
 
+// 相似情绪段：单独使用时的次日误差（「收盘后预测次日」一行已包含它与模型 50% 融合后的结果）
+{
+    const errs = [];
+    for (let i = 30; i < dates.length; i++) {
+        const sd = { ...sliceData(i), tline: {} };
+        const a = _internal.buildEmotionAnalog(sd, _internal.fitPatternTables(sd));
+        if (a) errs.push(Math.abs(a.mean - emo[dates[i]]));
+    }
+    if (errs.length) console.log(`相似情绪段单独使用：n=${errs.length} 次日情绪 MAE=${mean(errs).toFixed(1)}（次日模型自身 MAE≈21，融合权重见 ANALOG_BLEND）`);
+}
+
+// 情绪拐点：冰点 / 高潮拐点之后次日情绪方向（前向，n=70）
+{
+    const tp = { trough: { n: 0, hit: 0, chg: [] }, peak: { n: 0, hit: 0, chg: [] } };
+    for (let i = 30; i < dates.length; i++) {
+        const sd = { ...sliceData(i), tline: {} };
+        const cur = _internal.buildTurningPoint(sd, _internal.fitPatternTables(sd));
+        if (!cur || !cur.stats) continue;
+        const prev = emo[dates[i - 1]];
+        const next = emo[dates[i]];
+        const s = tp[cur.state];
+        s.n += 1;
+        s.chg.push(next - prev);
+        if (cur.state === 'trough' && next > prev) s.hit += 1;
+        if (cur.state === 'peak' && next < prev) s.hit += 1;
+    }
+    const fmt = (name, s, word) => (s.n ? `${name} ${s.n} 次，次日${word} ${s.hit}/${s.n}，平均变化 ${mean(s.chg).toFixed(1)}` : `${name} 无样本`);
+    console.log(`情绪拐点：${fmt('冰点', tp.trough, '高于当日')} | ${fmt('高潮', tp.peak, '低于当日')}`);
+}
+
 console.log('\n=== 最新输出示例 ===');
 const d = dates[dates.length - 1];
 console.log(`基准日 ${d}，当日情绪 ${emo[d]}`);
@@ -106,4 +137,8 @@ for (const t of ['0930', '1030', '1330', '1400']) {
 }
 const n = predictNextDay({});
 console.log(`[次日] 中枢 ${n.nextDay.prediction.point}（${n.nextDay.prediction.interval.p10} ~ ${n.nextDay.prediction.interval.p90}，可信度 ${n.nextDay.prediction.confidence.label}） ${n.nextDay.cycle.primary.name} ${(n.nextDay.cycle.primary.probability * 100).toFixed(0)}%`);
+if (n.turningPoint && n.turningPoint.state && n.turningPoint.stats) {
+    const tp = n.turningPoint; const s = tp.stats;
+    console.log(`  情绪拐点：${tp.label}（历史同类 ${s.n} 次，次日高于今日 ${s.higherCount}/${s.n}，平均反弹 ${s.meanChange}，收正 ${s.upCount}/${s.n}，爆发 ${s.burstCount}/${s.n}，继续退潮 ${s.ebbCount}/${s.n}）| 走势预演口径：${n.trend.source === 'turningPoint' ? '拐点情景' : '主判形态'}`);
+}
 n.techOpenScenarios.forEach((s) => console.log(`  次日科技板块${s.techOpenPct > 0 ? '高开' : s.techOpenPct < 0 ? '低开' : '平开'}${Math.abs(s.techOpenPct)}%: 历史同类 n=${s.n} 收盘情绪均值 ${s.mean}，退潮区占比 ${(s.belowMinus20 * 100).toFixed(0)}%，最大概率 ${s.cycle.primary.name}（${(s.cycle.primary.probability * 100).toFixed(0)}%）`));

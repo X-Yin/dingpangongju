@@ -12,9 +12,11 @@
 //   自动调度（2026-12-26 用户要求）：交易日盘中自动执行当日实时回测——
 //     冰点反弹 9:30–11:30 每 1 分钟一次（1 分钟买点粒度）；
 //     板块高潮 10:30–14:30 自 10:30 起每 5 分钟一次（5 分钟桶口径）；
-//     命中买点 → 立刻自动打开弹窗提示；未命中 → 静默更新结果、不弹窗。
+//     命中买点 → 立刻自动打开右下角卡片提示；未命中 → 静默更新结果、不打开卡片。
+//   2026-12-27 用户改：点击板块高潮 / 冰点反弹不再打开居中弹窗，改为右下角非阻塞卡片展示 loading 与结果，
+//   避免 loading 期间阻挡页面其他交互。
 import { useState, useEffect, useRef, memo } from 'react';
-import { Modal, Button, Spin, Empty, Table, Tag } from 'antd';
+import { Button, Spin, Empty, Table, Tag } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import dayjs from 'dayjs';
@@ -31,7 +33,7 @@ const STRATEGY_BY_MODE = {
 // 冰点反弹-率先冲击5%：买点时段 9:30–11:30，每 1 分钟跑一次（与策略 1 分钟买点粒度一致）
 // 板块集体高潮5%：买点时段 10:30–14:30，自 10:30 起每 5 分钟跑一次（与策略 5 分钟桶口径一致）
 // 调度 tick 30s；上一轮回测未结束时跳过本次触发（回测单次耗时 1-3 分钟，不叠加并发任务）；
-// 命中买点 → 自动打开弹窗提示；未命中 → 静默更新结果、不弹窗
+// 命中买点 → 自动打开右下角卡片提示；未命中 → 静默更新结果、不打开卡片
 const AUTO_TICK_MS = 30 * 1000;
 const ICE_AUTO_START_MIN = 9 * 60 + 30;   // 9:30
 const ICE_AUTO_END_MIN = 11 * 60 + 30;    // 11:30
@@ -59,7 +61,8 @@ const FloatingModeDiagnosis = () => {
   const dragRef = useRef({ dragging: false, offsetX: 0, offsetY: 0 });
   const containerRef = useRef(null);
 
-  const [modalOpen, setModalOpen] = useState(false);
+  // 右下角非阻塞结果卡片（替代原居中弹窗，避免 loading 期间遮挡页面其他交互）
+  const [cardOpen, setCardOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   // 当前诊断模式：'ice_rebound'（冰点反弹-率先冲击5%）| 'block_climax'（板块集体高潮5%）
   const [mode, setMode] = useState('ice_rebound');
@@ -135,9 +138,9 @@ const FloatingModeDiagnosis = () => {
           setLoading(false);
           if (s.status === 'done' && s.result) {
             setResult(s.result);
-            // 自动调度：命中买点 → 立刻打开弹窗提示；未命中 → 仅更新结果、不弹窗
+            // 自动调度：命中买点 → 立刻打开右下角卡片提示；未命中 → 仅更新结果、不打开卡片
             if (auto && isHitResult(s.result, autoRunDateRef.current)) {
-              setModalOpen(true);
+              setCardOpen(true);
             }
           } else if (s.status === 'error') {
             setError(s.error || '当日回测失败');
@@ -161,7 +164,7 @@ const FloatingModeDiagnosis = () => {
     runningRef.current = true;
     stopPolling();
     setMode(m);
-    if (!auto) setModalOpen(true);
+    if (!auto) setCardOpen(true);
     setLoading(true);
     setResult(null);
     setError(null);
@@ -188,7 +191,7 @@ const FloatingModeDiagnosis = () => {
         startPolling(r.data.taskId, { auto });
       } else if (r.data?.success && r.data.result) {
         setResult(r.data.result);
-        if (auto && isHitResult(r.data.result, startDate)) setModalOpen(true);
+        if (auto && isHitResult(r.data.result, startDate)) setCardOpen(true);
         runningRef.current = false;
         setLoading(false);
       } else {
@@ -287,26 +290,24 @@ const FloatingModeDiagnosis = () => {
         <div className="fmd-action fmd-action--ice" onClick={() => runDiagnose('ice_rebound')}>冰点反弹</div>
       </div>
 
-      <Modal
-        title={modalTitle}
-        open={modalOpen}
-        // 关闭弹窗只隐藏不停止轮询：后台回测继续，自动调度命中时仍会重新弹窗提示
-        //（轮询若在此处停止，runningRef 不复位会卡死后续自动调度）
-        onCancel={() => setModalOpen(false)}
-        width={680}
-        centered
-        footer={[
-          <Button
-            key="refresh"
-            icon={<ReloadOutlined />}
-            loading={loading}
-            onClick={() => runDiagnose(mode)}
-          >
-            重新回测
-          </Button>,
-          <Button key="close" type="primary" onClick={() => setModalOpen(false)}>关闭</Button>,
-        ]}
-      >
+      {/* 右下角非阻塞卡片：点击入口后在此展示 loading 与结果，不遮挡页面其他交互 */}
+      {cardOpen && (
+      <div className="fmd-card">
+        <div className="fmd-card-head">
+          <span className="fmd-card-title">{modalTitle}</span>
+          <div className="fmd-card-actions">
+            <Button
+              size="small"
+              icon={<ReloadOutlined />}
+              loading={loading}
+              onClick={() => runDiagnose(mode)}
+            >
+              重新回测
+            </Button>
+            <Button size="small" onClick={() => setCardOpen(false)}>关闭</Button>
+          </div>
+        </div>
+        <div className="fmd-card-body">
         {loading ? (
           <div className="fmd-loading">
             <Spin />
@@ -317,6 +318,9 @@ const FloatingModeDiagnosis = () => {
                 <div style={{ marginTop: 6, color: '#64748b' }}>
                   进度 {progress.current}/{progress.total} {progress.date || ''} {progress.status || ''}
                 </div>
+              )}
+              {elapsedSec != null && (
+                <div style={{ marginTop: 4, color: '#64748b' }}>已耗时 {elapsedSec}s</div>
               )}
             </div>
           </div>
@@ -391,13 +395,15 @@ const FloatingModeDiagnosis = () => {
                   columns={tradeColumns}
                   dataSource={tradeRows}
                   pagination={false}
-                  scroll={{ y: 240 }}
+                  scroll={{ x: 660, y: 240 }}
                 />
               </>
             )}
           </div>
         )}
-      </Modal>
+        </div>
+      </div>
+      )}
     </>
   );
 };

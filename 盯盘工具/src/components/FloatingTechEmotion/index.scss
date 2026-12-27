@@ -604,3 +604,483 @@
     }
   }
 }
+
+// ==================== 弹窗左右两列布局（情绪指数 + 情绪预判） ====================
+
+.fte-chart-modal {
+  .fte-chart-modal-body {
+    position: relative;
+  }
+
+  // 弹窗本身作为预判容器时去掉卡片化的外边距/边框
+  .fte-predict--dash {
+    margin-top: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+
+    .fte-predict-header {
+      padding: 0 2px 10px;
+      border-bottom: 1px solid #eef1f6;
+      margin-bottom: 12px;
+    }
+  }
+
+  .fte-modal-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .fte-modal-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .fte-block {
+    padding: 12px 14px 13px;
+    border-radius: 12px;
+    border: 1px solid #e8ecf3;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(18, 33, 58, 0.04);
+    min-width: 0;
+  }
+
+  .fte-block-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .fte-block-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #12213a;
+    letter-spacing: 0.2px;
+  }
+
+  .fte-block-sub {
+    font-size: 11px;
+    color: #8a94a6;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // 预判核心数值
+  .fte-core {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .fte-core-value {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.5px;
+
+    &.positive { color: #f5222d; }
+    &.negative { color: #52c41a; }
+  }
+
+  .fte-core-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+
+  .fte-core-interval {
+    font-size: 12px;
+    color: #4b5563;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // 最可能走势图
+  .fte-trend-chart {
+    position: relative;
+    width: 100%;
+    height: 220px;
+  }
+
+  .fte-trend-caption {
+    margin-top: 6px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: #8a94a6;
+  }
+
+  // 走势预演口径切换（拐点情景 / 主判形态）
+  .fte-trend-tabs {
+    display: inline-flex;
+    gap: 4px;
+    padding: 2px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    background: #f3f5f9;
+  }
+
+  .fte-trend-tab {
+    padding: 2px 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    font-size: 11px;
+    color: #6b7280;
+    cursor: pointer;
+    line-height: 18px;
+    transition: background 0.15s ease, color 0.15s ease;
+
+    &.is-active {
+      background: #fff;
+      color: #722ed1;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(18, 33, 58, 0.08);
+    }
+  }
+
+  // 情绪拐点卡片
+  .fte-turning-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    padding: 7px 10px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #4b5563;
+    background: rgba(114, 46, 209, 0.06);
+    font-variant-numeric: tabular-nums;
+
+    strong {
+      color: #12213a;
+      font-size: 13px;
+    }
+  }
+
+  .fte-turning-chip {
+    display: inline-block;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 18px;
+
+    &.fte-turning-trough {
+      color: #cf1322;
+      background: rgba(245, 34, 45, 0.1);
+    }
+
+    &.fte-turning-peak {
+      color: #389e0d;
+      background: rgba(82, 196, 26, 0.12);
+    }
+  }
+
+  .fte-turning-flag {
+    display: inline-block;
+    padding: 0 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    line-height: 17px;
+    color: #722ed1;
+    background: rgba(114, 46, 209, 0.1);
+  }
+
+  .fte-turning-up {
+    color: #cf1322;
+    font-weight: 600;
+  }
+
+  .fte-turning-down {
+    color: #389e0d;
+    font-weight: 600;
+  }
+
+  .fte-turning-note {
+    font-size: 11px;
+    line-height: 1.55;
+    color: #6b7280;
+    margin-bottom: 8px;
+  }
+
+  .fte-turning-patterns {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding-top: 8px;
+    border-top: 1px dashed #e5e7eb;
+    font-size: 11px;
+    color: #6b7280;
+    font-variant-numeric: tabular-nums;
+
+    strong {
+      color: #374151;
+    }
+  }
+
+  .fte-turning-patterns-label {
+    color: #8a94a6;
+  }
+
+  .fte-trend-refs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #e5e7eb;
+  }
+
+  .fte-trend-refs-label {
+    font-size: 11px;
+    color: #6b7280;
+    margin-right: 2px;
+  }
+
+  .fte-trend-ref-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(114, 46, 209, 0.22);
+    background: rgba(114, 46, 209, 0.06);
+    cursor: pointer;
+    font-size: 11px;
+    line-height: 1.4;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+
+    &:hover {
+      background: rgba(114, 46, 209, 0.14);
+      border-color: rgba(114, 46, 209, 0.45);
+      transform: translateY(-1px);
+    }
+  }
+
+  .fte-trend-ref-date {
+    color: #4b5563;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .fte-trend-ref-pct {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+
+    &.positive { color: #f5222d; }
+    &.negative { color: #52c41a; }
+  }
+
+  // 历史相似情绪段
+  .fte-analog-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    padding: 7px 10px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #4b5563;
+    background: rgba(114, 46, 209, 0.06);
+    font-variant-numeric: tabular-nums;
+
+    strong {
+      color: #12213a;
+      font-size: 13px;
+    }
+  }
+
+  .fte-analog-up {
+    color: #cf1322;
+    font-weight: 600;
+  }
+
+  .fte-analog-down {
+    color: #389e0d;
+    font-weight: 600;
+  }
+
+  .fte-analog-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  // 一行 = 历史情绪段 + 序列 → 之后一天；空间不足时自动折成两行
+  .fte-analog-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+
+    &.is-top {
+      background: rgba(250, 84, 28, 0.08);
+    }
+  }
+
+  .fte-analog-seg {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    min-width: 0;
+  }
+
+  .fte-analog-range {
+    color: #374151;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .fte-analog-seq {
+    color: #6b7280;
+    white-space: nowrap;
+  }
+
+  .fte-analog-next {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  .fte-analog-arrow {
+    color: #9ca3af;
+  }
+
+  .fte-analog-rank {
+    display: inline-block;
+    padding: 0 5px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 16px;
+    color: #fa541c;
+    background: rgba(250, 84, 28, 0.14);
+  }
+
+  .fte-analog-date {
+    padding: 2px 8px;
+    font-weight: 600;
+  }
+
+  .fte-analog-emo {
+    width: 44px;
+    text-align: right;
+    font-weight: 700;
+
+    &.positive { color: #f5222d; }
+    &.negative { color: #52c41a; }
+  }
+
+  .fte-analog-pattern {
+    color: #4b5563;
+  }
+
+  // 预判模块在左列时的间距收窄
+  .fte-modal-col .fte-predict-conditional {
+    font-size: 11px;
+  }
+}
+
+// ==================== 参考日详情弹窗（分时 + K 线） ====================
+
+.ftd-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .ftd-title-sub {
+    font-size: 12px;
+    font-weight: 500;
+    color: #722ed1;
+    background: rgba(114, 46, 209, 0.1);
+    border-radius: 6px;
+    padding: 1px 7px;
+  }
+}
+
+.ftd-loading {
+  height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ftd-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+
+  & + .ftd-row {
+    margin-top: 14px;
+  }
+}
+
+.ftd-card {
+  padding: 10px 12px 12px;
+  border-radius: 12px;
+  border: 1px solid #e8ecf3;
+  background: #fff;
+  min-width: 0;
+}
+
+.ftd-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ftd-card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #12213a;
+}
+
+.ftd-card-sub {
+  font-size: 11px;
+  color: #8a94a6;
+}
+
+.ftd-card-change {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+
+  &.positive { color: #f5222d; }
+  &.negative { color: #52c41a; }
+}
+
+.ftd-card-mark {
+  margin-left: auto;
+  font-size: 11px;
+  color: #fa541c;
+}
+
+.ftd-empty {
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

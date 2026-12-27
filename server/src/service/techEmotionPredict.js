@@ -24,6 +24,23 @@
  * 周期口径与页面左下角 FloatingTechEmotion getCycle 一致：
  *   >20 全面高潮期(B)；<-20 全面退潮期(D)；区间内回溯最近一次 >20 → 分化上涨期(C)，
  *   最近一次 <-20 → 震荡修复期(A)。
+ *
+ * 历史情绪周期匹配（相似情绪段，2026-12-27 加入）：
+ *   把最近 4 天的情绪序列与历史上每一段同长度序列比较，取最相似的 8 段，统计它们之后一天的
+ *   情绪与走势形态。前向验证（70 天）的结论：
+ *     - 单独使用 MAE 21.6；与次日模型各 50% 融合 21.1（原模型 21.4）——噪声级，次日情绪主要由
+ *       次日自身的消息与竞价决定，与之前几天序列的自相关接近 0；
+ *     - 用于走势形态概率反而更差（top1 50% → 39%），因此不参与形态概率；
+ *     - 收盘后阶段的形态 top1 稳定在约 50%（≈ 冲高回落的基础占比），调整查表权重无法改善。
+ *   所以相似情绪段只做两件事：次日模型的数值融合，以及作为「历史相似情形」证据展示。
+ *
+ * 情绪拐点（冰点 / 高潮，2026-12-27 加入）：
+ *   情绪 < -30（冰点拐点区）或 > 30（高潮拐点区）时，统计历史同类拐点日之后一天的表现：
+ *     - 冰点后次日情绪 24/26 高于当日、平均反弹 +36.6（>40 冰点 19/19 高于当日），情绪水平上反弹是大概率；
+ *     - 但单日走势形态仍以「冲高回落」最多（冰点后约 46%），反弹形态（高举高打+探底回升）约 22%；
+ *     - 拐点状态混入形态概率的贝叶斯平滑没有改善对数损失（1.303 → 1.30+），形态概率保持原模型；
+ *     - 冰点次日平均分时曲线为早盘下探、午后回升（探底回升型），因此拐点状态下「最可能走势预演」
+ *       默认改用拐点条件曲线，同时保留主判形态曲线供切换。
  */
 
 const fs = require('fs');
@@ -43,6 +60,14 @@ const RIDGE_LAMBDA = 1.5;
 const WALK_START = 20; // 前向验证起始下标（之前的数据用于训练）
 const MIN_TRAIN = 15;
 const PULLBACK_WEIGHT = 0.2;
+// 相似情绪段：窗口天数 / 取最相似的段数 / 与次日模型融合的权重
+const ANALOG_DAYS = 4;
+const ANALOG_K = 8;
+const ANALOG_BLEND = 0.5;
+// 情绪拐点：冰点（深度压抑）/ 高潮（高位）阈值，以及返回的历史参考日数量
+const TURNING_DEEP = -30;
+const TURNING_HIGH = 30;
+const TURNING_REF_LIMIT = 6;
 
 // ==================== 数学工具 ====================
 
@@ -60,6 +85,7 @@ const quantile = (arr, q) => {
     return i + 1 < s.length ? s[i] + (pos - i) * (s[i + 1] - s[i]) : s[i];
 };
 const round1 = (v) => Math.round(v * 10) / 10;
+const round2 = (v) => Math.round(v * 100) / 100;
 
 const solveLinear = (A, b) => {
     const n = b.length;
@@ -148,7 +174,16 @@ const loadMarketData = (dataPath) => {
         const kc = Object.fromEntries(idx[d].kc);
         synth[d] = idx[d].cb.map(([m, v]) => (kc[m] === undefined ? null : [m, (v + kc[m]) / 2])).filter(Boolean);
     }
-    dataCache = { filePath, dates, emo, kline, synth, idx };
+    // tline: 原始分时点位（含绝对价格与成交量），供参考日详情弹窗复现当日分时
+    const tline = {};
+    for (const [key, name] of [['sz399006', 'cb'], ['sh000688', 'kc']]) {
+        for (const day of (raw.index_intraday[key].days || [])) {
+            if (!day.preclose_px || !Array.isArray(day.points)) continue;
+            tline[day.date] = tline[day.date] || {};
+            tline[day.date][name] = { preclose: day.preclose_px, points: day.points };
+        }
+    }
+    dataCache = { filePath, dates, emo, kline, synth, idx, tline };
     return dataCache;
 };
 
@@ -554,6 +589,114 @@ const topPattern = (dist) => {
     return { primary: { name: s[0][0], probability: s[0][1] }, second: { name: s[1][0], probability: s[1][1] }, probabilities: dist };
 };
 
+// ==================== 最可能走势（形态参考日） ====================
+
+/**
+ * 从历史里挑出与主判形态相同的交易日作为参考日，并把这些参考日的双创合成涨幅
+ * 逐分钟平均成一条「最可能走势」曲线（形态分类本身就是按这条合成曲线定义的）。
+ * 排序：竞价档接近（已知时）> 前一日情绪档接近 > 越近越优先。
+ */
+const buildPatternTrend = (data, tables, { patternName, gap = null, prevEmo = null, limit = 5 } = {}) => {
+    if (!patternName) return null;
+    const last = data.dates.length - 1;
+    const rows = [];
+    data.dates.forEach((d, i) => {
+        if (tables.labels[d] !== patternName) return;
+        const pts = data.synth[d];
+        if (!pts || pts.length < 200) return;
+        const rowGap = gapSynthOf(data.kline[d]);
+        const rowPrev = i > 0 ? data.emo[data.dates[i - 1]] : null;
+        const gapMatch = gap === null || rowGap === null ? null : gapBucketOf(rowGap) === gapBucketOf(gap);
+        const prevMatch = prevEmo === null || rowPrev === null ? null : prevBucketOf(rowPrev) === prevBucketOf(prevEmo);
+        rows.push({
+            date: d, idx: i, gap: rowGap, prevEmo: rowPrev,
+            emotion: data.emo[d], closePct: pts[pts.length - 1][1],
+            score: (gapMatch === null ? 0.5 : gapMatch ? 1 : 0) * 0.4
+                + (prevMatch === null ? 0.5 : prevMatch ? 1 : 0) * 0.3
+                + (1 - (last - i) / Math.max(1, last)) * 0.3,
+        });
+    });
+    if (!rows.length) return null;
+
+    const picked = [...rows].sort((a, b) => b.score - a.score).slice(0, limit);
+    // 逐分钟平均（缺失点位跳过，不影响其它参考日）
+    const sums = new Map();
+    for (const r of picked) {
+        for (const [m, v] of data.synth[r.date]) {
+            if (typeof v !== 'number' || Number.isNaN(v)) continue;
+            const cur = sums.get(m) || { sum: 0, n: 0 };
+            cur.sum += v;
+            cur.n += 1;
+            sums.set(m, cur);
+        }
+    }
+    const curve = [...sums.entries()]
+        .map(([m, { sum, n }]) => [Number(m), round2(sum / n)])
+        .sort((a, b) => a[0] - b[0]);
+    return {
+        source: 'pattern',
+        pattern: patternName,
+        sampleSize: rows.length,
+        curve,
+        refs: picked.map((r) => ({
+            date: Number(r.date),
+            emotion: round1(r.emotion),
+            gap: r.gap === null ? null : round2(r.gap),
+            closePct: round2(r.closePct),
+        })),
+    };
+};
+
+// ==================== 参考日详情（分时 + K 线） ====================
+
+const DAY_INDICES = {
+    cb: { code: 'sz399006', name: '创业板指' },
+    kc: { code: 'sh000688', name: '科创50' },
+};
+const DAY_KLINE_WINDOW = 60;
+
+/**
+ * 单个历史交易日的双创分时 + 日 K（供「参考日」弹窗：分时图与标注该日的 K 线图）
+ */
+const getDayDetail = (dateInput, options = {}) => {
+    const data = options.data || loadMarketData(options.dataPath);
+    const date = String(dateInput || '').replace(/[^0-9]/g, '');
+    const idx = data.dates.findIndex((d) => String(d) === date);
+    if (idx < 0 || data.emo[date] === undefined) throw new Error(`无 ${date || '该'} 交易日的行情数据`);
+
+    const indices = {};
+    for (const key of Object.keys(DAY_INDICES)) {
+        const meta = DAY_INDICES[key];
+        const raw = data.tline[date] && data.tline[date][key];
+        const preclose = raw ? raw.preclose : 0;
+        const intraday = raw
+            ? raw.points
+                .filter((p) => typeof p[1] === 'number')
+                .map((p) => ({
+                    date: Number(date),
+                    minute: Number(p[0]),
+                    last_px: p[1],
+                    change: round2((p[1] / preclose - 1) * 100),
+                    business_amount: p[2] || 0,
+                }))
+            : [];
+        const kline = data.dates
+            .slice(0, idx + 1)
+            .map((d) => data.kline[d] && data.kline[d][key])
+            .filter(Boolean)
+            .slice(-DAY_KLINE_WINDOW);
+        indices[key] = { ...meta, preclose, intraday, kline };
+    }
+
+    return {
+        date: Number(date),
+        emotion: round1(data.emo[date]),
+        pattern: classifyPattern(data.synth[date]),
+        indices,
+    };
+};
+
+
 // ==================== 输入解析 ====================
 
 const parseNow = (now) => {
@@ -607,8 +750,9 @@ const extractLive = (live, base) => {
 
 // ==================== 核心：用指定模型生成完整预判 ====================
 
-const predictWithModel = ({ data, tables, model, features, gap, prevEmo, prevPattern }) => {
-    const point = model.predict(features);
+// point：可选的融合中枢（不传则直接用模型输出）；区间与周期概率都基于该中枢叠加历史残差
+const predictWithModel = ({ data, tables, model, features, gap, prevEmo, prevPattern, point: blendedPoint }) => {
+    const point = typeof blendedPoint === 'number' ? blendedPoint : model.predict(features);
     const series = data.dates.map((d) => ({ value: data.emo[d] }));
     const cal = calibrate(model, point, series);
     const patternDist = predictPatternDist(tables, { gap: gap === undefined ? null : gap, prevEmo, prevPattern });
@@ -619,6 +763,213 @@ const predictWithModel = ({ data, tables, model, features, gap, prevEmo, prevPat
         modelMae: round1(model.mae),
         cycle: { ...cal, deterministic: det || null },
         pattern: topPattern(patternDist),
+    };
+};
+
+// ==================== 相似情绪段（历史情绪周期匹配） ====================
+
+// 距离 = 水平差（原值 / 50）与形状差（z 标准化后的曲线）各占一半：既要跌得一样深，也要走势形状一样
+const analogDist = (a, b) => {
+    const euc = (x, y) => Math.sqrt(mean(x.map((v, i) => (v - y[i]) ** 2)));
+    const mu = mean(a), s = stdev(a);
+    const muB = mean(b), sB = stdev(b);
+    const za = s < 1e-6 ? a.map(() => 0) : a.map((v) => (v - mu) / s);
+    const zb = sB < 1e-6 ? b.map(() => 0) : b.map((v) => (v - muB) / sB);
+    return 0.5 * euc(a.map((v) => v / 50), b.map((v) => v / 50)) + 0.5 * euc(za, zb);
+};
+
+/**
+ * 最近 N 天情绪序列 vs 历史每一段同长度序列，取最相似的 K 段，统计它们之后一个交易日的情绪与形态
+ * 历史段 [end-N, end) 之后的一天是 dates[end]，只用已收盘的数据，不含未来信息
+ */
+const buildEmotionAnalog = (data, tables, { days = ANALOG_DAYS, k = ANALOG_K } = {}) => {
+    const n = data.dates.length;
+    if (n < days + 3) return null;
+    const seqOf = (end) => data.dates.slice(end - days, end).map((d) => data.emo[d]);
+    const target = seqOf(n);
+    if (target.some((v) => typeof v !== 'number')) return null;
+
+    const cands = [];
+    for (let end = days; end < n; end++) {
+        const seq = seqOf(end);
+        if (seq.some((v) => typeof v !== 'number')) continue;
+        cands.push({ end, dist: analogDist(target, seq) });
+    }
+    if (!cands.length) return null;
+    cands.sort((a, b) => a.dist - b.dist);
+
+    const refs = cands.slice(0, k).map(({ end, dist }) => ({
+        fromDate: Number(data.dates[end - days]),
+        toDate: Number(data.dates[end - 1]),
+        sequence: seqOf(end).map(round1),
+        nextDate: Number(data.dates[end]),
+        nextEmotion: round1(data.emo[data.dates[end]]),
+        nextPattern: tables.labels[data.dates[end]] || null,
+        distance: round2(dist),
+    }));
+    const ys = refs.map((r) => r.nextEmotion);
+    const patternDist = Object.fromEntries(PATTERNS.map((p) => [p, 0]));
+    refs.forEach((r) => { if (r.nextPattern) patternDist[r.nextPattern] += 1 / refs.length; });
+    return {
+        days,
+        targetSequence: target.map(round1),
+        mean: round1(mean(ys)),
+        median: round1(quantile(ys, 0.5)),
+        min: round1(Math.min(...ys)),
+        max: round1(Math.max(...ys)),
+        upCount: ys.filter((v) => v > 0).length,
+        burstCount: ys.filter((v) => v > CYCLE_HI).length,
+        ebbCount: ys.filter((v) => v < CYCLE_LO).length,
+        patternDist,
+        refs,
+    };
+};
+
+// ==================== 情绪拐点（冰点 / 高潮） ====================
+
+/**
+ * 情绪拐点：情绪压抑到极致（冰点 < -30）或高涨到极致（高潮 > 30）时，统计历史上同类拐点日
+ * 之后一个交易日的情绪反弹概率与幅度、走势形态，以及逐分钟平均分时曲线。
+ *
+ * 逐日前向验证（70 天）的结论：
+ *   - 冰点之后次日情绪 24/26 高于当日，平均反弹 +36.6——情绪水平上的反弹是大概率；
+ *   - 但单日走势形态仍以「冲高回落」最多（冰点后约 46%），反弹形态（高举高打+探底回升）约 22%；
+ *   - 把拐点状态混入形态概率（贝叶斯平滑）没有改善对数损失（1.303 → 1.30+），因此形态概率
+ *     仍用原模型；拐点只用于次日情绪中枢的参考、走势预演曲线与界面展示；
+ *   - 冰点次日平均分时曲线是早盘下探、午后回升（探底回升型），与「冲高回落」主判形态的
+ *     参考日曲线形状不同，因此拐点状态下的走势预演优先使用拐点条件曲线。
+ * 全部只用当前及之前的数据，不含未来信息。
+ */
+const buildTurningPoint = (data, tables) => {
+    const n = data.dates.length;
+    if (n < 6) return null;
+    const last = n - 1;
+    const todayEmo = data.emo[data.dates[last]];
+    if (typeof todayEmo !== 'number') return null;
+
+    const state = todayEmo < TURNING_DEEP ? 'trough' : todayEmo > TURNING_HIGH ? 'peak' : null;
+    const ma5 = emoMa(data, last + 1, 5);
+    const prevEmo = last >= 1 ? data.emo[data.dates[last - 1]] : null;
+    const prev2Emo = last >= 2 ? data.emo[data.dates[last - 2]] : null;
+    const flags = {
+        deep: todayEmo < -40,
+        extreme: todayEmo < -50,
+        secondDip: state === 'trough' && prevEmo !== null && prevEmo > -20 && prev2Emo !== null && prev2Emo < TURNING_DEEP,
+        sustained: state === 'trough' && ma5 !== null && ma5 < TURNING_DEEP,
+        highPeak: state === 'peak' && prevEmo !== null && prevEmo > TURNING_HIGH,
+    };
+    if (!state) return { state: null, label: null, todayEmotion: round1(todayEmo), flags };
+
+    const isState = (v) => (state === 'trough' ? v < TURNING_DEEP : v > TURNING_HIGH);
+    const rows = [];
+    for (let t = 0; t < last; t++) {
+        const e = data.emo[data.dates[t]];
+        if (!isState(e)) continue;
+        const nextDateStr = data.dates[t + 1];
+        const nextEmo = data.emo[nextDateStr];
+        if (typeof nextEmo !== 'number') continue;
+        const pts = data.synth[nextDateStr];
+        rows.push({
+            idx: t,
+            fromDate: Number(data.dates[t]),
+            date: Number(nextDateStr),
+            nextDateStr,
+            todayEmotion: e,
+            emotion: nextEmo,
+            change: nextEmo - e,
+            pattern: tables.labels[nextDateStr] || null,
+            closePct: pts && pts.length ? pts[pts.length - 1][1] : null,
+        });
+    }
+    const label = state === 'trough' ? '冰点拐点区' : '高潮拐点区';
+    if (!rows.length) return { state, label, todayEmotion: round1(todayEmo), flags, stats: null, patternDist: null, curve: [], refs: [] };
+
+    const ys = rows.map((r) => r.emotion);
+    const changes = rows.map((r) => r.change);
+    const patternCount = {};
+    rows.forEach((r) => { if (r.pattern) patternCount[r.pattern] = (patternCount[r.pattern] || 0) + 1; });
+    const patternDist = {};
+    PATTERNS.forEach((p) => { patternDist[p] = (patternCount[p] || 0) / rows.length; });
+
+    // 同类拐点日次日的平均分时曲线（双创等权合成涨幅）
+    const sums = new Map();
+    rows.forEach((r) => {
+        const pts = data.synth[r.nextDateStr];
+        if (!pts) return;
+        for (const [m, v] of pts) {
+            if (typeof v !== 'number' || Number.isNaN(v)) continue;
+            const cur = sums.get(m) || { sum: 0, n: 0 };
+            cur.sum += v;
+            cur.n += 1;
+            sums.set(m, cur);
+        }
+    });
+    const curve = [...sums.entries()]
+        .map(([m, { sum, n: cnt }]) => [Number(m), round2(sum / cnt)])
+        .sort((a, b) => a[0] - b[0]);
+
+    // 参考日：今日情绪越接近 + 越近优先
+    const refs = [...rows]
+        .map((r) => ({
+            ...r,
+            score: (1 - Math.min(1, Math.abs(r.todayEmotion - todayEmo) / 60)) * 0.5
+                + (1 - (last - r.idx) / Math.max(1, last)) * 0.5,
+        }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, TURNING_REF_LIMIT)
+        .map((r) => ({
+            fromDate: r.fromDate,
+            date: r.date,
+            todayEmotion: round1(r.todayEmotion),
+            emotion: round1(r.emotion),
+            change: round1(r.change),
+            pattern: r.pattern,
+            closePct: r.closePct === null ? null : round2(r.closePct),
+        }));
+
+    const higherCount = changes.filter((c) => c > 0).length;
+    return {
+        state,
+        label,
+        todayEmotion: round1(todayEmo),
+        flags,
+        stats: {
+            n: rows.length,
+            higherCount,
+            lowerCount: changes.filter((c) => c < 0).length,
+            higherRate: higherCount / rows.length,
+            meanChange: round1(mean(changes)),
+            // 相对今日情绪水平的预期变化（历史同类次日均值 - 今日情绪）
+            expectedChange: round1(mean(ys) - todayEmo),
+            mean: round1(mean(ys)),
+            median: round1(quantile(ys, 0.5)),
+            upCount: ys.filter((v) => v > 0).length,
+            burstCount: ys.filter((v) => v > CYCLE_HI).length,
+            ebbCount: ys.filter((v) => v < CYCLE_LO).length,
+            reboundPatternProb: (patternDist['高举高打'] || 0) + (patternDist['探底回升'] || 0),
+        },
+        patternDist,
+        curve,
+        refs,
+    };
+};
+
+// 拐点情景走势：历史同类拐点日次日的平均曲线（作为「最可能走势预演」的拐点口径）
+const buildTurningPointTrend = (turningPoint) => {
+    if (!turningPoint || !turningPoint.state || !Array.isArray(turningPoint.curve) || turningPoint.curve.length < 2) return null;
+    return {
+        source: 'turningPoint',
+        label: turningPoint.label,
+        pattern: null,
+        sampleSize: turningPoint.stats ? turningPoint.stats.n : 0,
+        curve: turningPoint.curve,
+        refs: (turningPoint.refs || []).map((r) => ({
+            date: r.date,
+            emotion: r.emotion,
+            gap: null,
+            closePct: r.closePct,
+            pattern: r.pattern,
+        })),
     };
 };
 
@@ -683,6 +1034,9 @@ const predictToday = (options = {}) => {
     if (!model) throw new Error('历史数据不足，无法拟合预判模型');
 
     const res = predictWithModel({ data, tables, model, features, gap, prevEmo, prevPattern });
+    const turningPoint = buildTurningPoint(data, tables);
+    const patternTrend = buildPatternTrend(data, tables, { patternName: res.pattern.primary.name, gap, prevEmo });
+    const turningTrend = buildTurningPointTrend(turningPoint);
     const modelLabel = model.kind === 'intraday' ? `盘中模型（${bucket} 时点：实时情绪 ${round1(live.emoT)} + 重点板块涨幅 + 双创状态）`
         : model.kind === 'auction' ? (mode === 'intraday' ? `${bucket || '早盘'} 时点：此阶段历史验证竞价模型更稳，采用竞价模型` : '竞价模型')
             : '情绪先验模型（无竞价数据）';
@@ -710,6 +1064,12 @@ const predictToday = (options = {}) => {
         },
         cycle: res.cycle,
         pattern: res.pattern,
+        // 拐点状态优先用拐点情景曲线，否则用主判形态参考日曲线
+        trend: turningTrend || patternTrend,
+        patternTrend,
+        turningPoint,
+        // 盘中/竞价阶段当日走势已有实时信息，相似情绪段只作参考展示，不参与数值融合
+        analog: buildEmotionAnalog(data, tables),
         conditional,
         drivers: [
             ...drivers,
@@ -736,7 +1096,14 @@ const predictNextDay = (options = {}) => {
 
     const m = models.next;
     if (!m) throw new Error('历史数据不足，无法拟合次日模型');
-    const res = predictWithModel({ data, tables, model: m, features: [todayEmo, ma5], prevEmo: todayEmo, prevPattern: todayPattern });
+    // 相似情绪段：历史最相似的几段情绪走势之后一天的情绪均值，与模型中枢按 ANALOG_BLEND 融合
+    const analog = buildEmotionAnalog(data, tables);
+    const modelPoint = m.predict([todayEmo, ma5]);
+    const point = analog ? (1 - ANALOG_BLEND) * modelPoint + ANALOG_BLEND * analog.mean : modelPoint;
+    const res = predictWithModel({ data, tables, model: m, features: [todayEmo, ma5], prevEmo: todayEmo, prevPattern: todayPattern, point });
+    const turningPoint = buildTurningPoint(data, tables);
+    const patternTrend = buildPatternTrend(data, tables, { patternName: res.pattern.primary.name, prevEmo: todayEmo });
+    const turningTrend = buildTurningPointTrend(turningPoint);
     const conf = confidenceOf(m, 'next');
     const drivers = [
         `次日中枢 ${res.point}，但此阶段历史验证情绪平均误差约 ${res.modelMae}（双创次日涨跌与今日几乎无关），单一数值不可采信，请看周期概率与下方竞价情景表`,
@@ -744,8 +1111,23 @@ const predictNextDay = (options = {}) => {
         `可信度：${conf.label}。${conf.advice}`,
         `次日走势形态主判「${res.pattern.primary.name}」（${(res.pattern.primary.probability * 100).toFixed(0)}%），次选「${res.pattern.second.name}」（${(res.pattern.second.probability * 100).toFixed(0)}%）；竞价落地后以当日竞价模式复核`,
     ];
-    if (todayEmo < -30) drivers.push(`今日情绪 ${round1(todayEmo)} 处于深度冰点（<-30）：历史样本中之后次日平均修复约 +36，反弹修复概率偏高；若次日竞价不弱，修复概率进一步上升`);
-    else if (todayEmo > 30) drivers.push(`今日情绪 ${round1(todayEmo)} 处于高位（>30）：历史样本中之后次日平均回落约 -55，退潮风险大`);
+    // 情绪拐点（冰点 / 高潮）：按历史数据实时统计次日反弹概率、幅度、形态与平均走势
+    if (turningPoint && turningPoint.state && turningPoint.stats) {
+        const s = turningPoint.stats;
+        const pct = (v) => `${Math.round(v * 100)}%`;
+        const signed = (v) => (v > 0 ? `+${v}` : `${v}`);
+        const flagNames = [];
+        if (turningPoint.flags.deep) flagNames.push('深度冰点<-40');
+        if (turningPoint.flags.extreme) flagNames.push('极端冰点<-50');
+        if (turningPoint.flags.secondDip) flagNames.push('二次探底');
+        if (turningPoint.flags.sustained) flagNames.push('持续压抑(5日均值<-30)');
+        const flagText = flagNames.length ? `（${flagNames.join('、')}）` : '';
+        if (turningPoint.state === 'trough') {
+            drivers.push(`情绪拐点：今日 ${round1(todayEmo)} 处于${turningPoint.label}${flagText}——历史同类 ${s.n} 次，次日情绪高于今日 ${s.higherCount}/${s.n}（历史同类平均变化 ${signed(s.meanChange)}），次日情绪均值 ${s.mean}（较今日 ${signed(s.expectedChange)}），收在 0 上方 ${s.upCount}/${s.n}，爆发(>20) ${s.burstCount}/${s.n}，继续退潮(<-20) ${s.ebbCount}/${s.n}；次日平均走势为早盘下探后回升（探底回升型），反弹形态（高举高打/探底回升）历史占比 ${pct(s.reboundPatternProb)}`);
+        } else {
+            drivers.push(`情绪拐点：今日 ${round1(todayEmo)} 处于${turningPoint.label}${flagText}——历史同类 ${s.n} 次，次日情绪低于今日 ${s.lowerCount}/${s.n}（历史同类平均变化 ${signed(s.meanChange)}），次日情绪均值 ${s.mean}（较今日 ${signed(s.expectedChange)}），收在 0 上方 ${s.upCount}/${s.n}，继续退潮(<-20) ${s.ebbCount}/${s.n}`);
+        }
+    }
 
     // 竞价情景表：用竞价模型逐档推演（区间与概率来自竞价模型的历史残差）
     const gaps = Array.isArray(options.scenarioGaps) && options.scenarioGaps.length
@@ -773,7 +1155,12 @@ const predictNextDay = (options = {}) => {
             cycle: res.cycle,
             pattern: res.pattern,
         },
+        // 拐点状态优先用拐点情景曲线，否则用主判形态参考日曲线
+        trend: turningTrend || patternTrend,
+        patternTrend,
+        turningPoint,
         auctionScenarios,
+        analog,
         // 次日开盘时科技板块强弱 × 今日情绪状态 → 历史同类情形的收盘分布（条件对照）
         techOpenScenarios: [-1.5, -0.5, 0, 0.5, 1.5]
             .map((g) => { const c = conditionalStats(data, data.dates.length, todayEmo, g); return c ? { techOpenPct: g, ...c } : null; })
@@ -786,11 +1173,12 @@ const predictNextDay = (options = {}) => {
 module.exports = {
     predictToday,
     predictNextDay,
+    getDayDetail,
     loadMarketData,
     classifyPattern,
     getCycleFromSeries,
     CYCLE,
     PATTERNS,
     PULLBACK_WEIGHT,
-    _internal: { fitAll, fitPatternTables, gapSynthOf, penaltyOf, extractIntraday, extractLive, conditionalStats, blockFeats, LIVE_FEATURES, getPanel },
+    _internal: { fitAll, fitPatternTables, gapSynthOf, penaltyOf, extractIntraday, extractLive, conditionalStats, blockFeats, LIVE_FEATURES, getPanel, buildEmotionAnalog, analogDist, buildTurningPoint, buildTurningPointTrend },
 };

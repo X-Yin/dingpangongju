@@ -1183,6 +1183,17 @@ app.get('/tech_emotion_predict', async (req, res) => {
   }
 });
 
+// 情绪预判「参考日」详情：该交易日双创分时 + 日 K（本地 100 日行情文件，标注该日 K 线）
+app.get('/tech_emotion_predict_day', (req, res) => {
+  try {
+    const { getDayDetail } = require('./service/techEmotionPredict');
+    res.json(getDayDetail(req.query.date));
+  } catch (error) {
+    console.error('获取预判参考日详情失败:', error);
+    res.status(500).json({ message: error.message || '获取参考日详情失败' });
+  }
+});
+
 // 标记最新科技情绪指数为冰点（分时轮询发现 <= -39 时调用）
 app.post('/mark_tech_index_ice', (req, res) => {
   try {

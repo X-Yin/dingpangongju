@@ -115,6 +115,66 @@
   }
 }
 
+// ===== 右下角非阻塞诊断卡片（替代原居中弹窗） =====
+.fmd-card {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1100;
+  width: min(350px, calc(100vw - 32px));
+  height: min(350px, calc(100vh - 32px));
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(245, 249, 255, 0.94) 100%);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 14px;
+  box-shadow:
+    0 16px 40px rgba(124, 58, 237, 0.16),
+    0 6px 16px rgba(139, 92, 246, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  overflow: hidden;
+
+  .fmd-card-head {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+
+    .fmd-card-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fmd-card-actions {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  }
+
+  .fmd-card-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 10px 12px 12px;
+  }
+
+  .fmd-loading {
+    padding: 20px 0;
+  }
+}
+
 // ===== 诊断弹窗 =====
 .fmd-loading {
   display: flex;
