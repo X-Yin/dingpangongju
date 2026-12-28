@@ -1,5 +1,48 @@
 [
   {
+    "date": "2026-12-28",
+    "operations": [
+      {
+        "id": "1798423112455_yq9u",
+        "action": "sell",
+        "stockName": "华丰科技",
+        "stockCode": "sh688629",
+        "position": "",
+        "time": "09:58"
+      },
+      {
+        "id": "1798423152379_gqts",
+        "action": "sell",
+        "stockName": "盛合晶微",
+        "stockCode": "sh688820",
+        "position": "",
+        "time": "09:59"
+      },
+      {
+        "id": "1798424792239_7w5u",
+        "action": "buy",
+        "stockName": "中科飞测",
+        "stockCode": "sh688361",
+        "position": "",
+        "time": "10:26"
+      },
+      {
+        "id": "1798426361008_zh5k",
+        "action": "buy",
+        "stockName": "精测电子",
+        "stockCode": "sz300567",
+        "position": "",
+        "time": "10:52"
+      }
+    ],
+    "totalReturn": null,
+    "principleViolated": false,
+    "score": null,
+    "review": "",
+    "createdAt": "2026-12-28T01:58:43.746Z",
+    "updatedAt": "2026-12-28T02:52:49.861Z"
+  },
+  {
     "date": "2026-12-25",
     "operations": [
       {

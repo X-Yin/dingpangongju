@@ -1141,26 +1141,55 @@ app.get('/tech_emotion_predict', async (req, res) => {
       if (Array.isArray(list) && list.length > 0) todayEmoIntraday = list;
     } catch (e) { /* 缺失不影响主流程 */ }
 
-    // 当日实时情绪 + 重点板块涨幅（来自训练营当日回放数据，与历史统计口径一致）
+    // 当日实时情绪 + 重点板块涨幅（供盘中模型/条件对照使用）
+    // 2026-12-28 修复：此前在此 await loadTrainingCampData(当日) 全量重建训练营数据——
+    // 当日数据不读缓存，会重拉 143 只自选股 + 板块成分股分时（交易时段缓存被跳过，竞价/开盘阶段
+    // 多数数据源尚无当日分时还会反复兜底超时），单次耗时 1-3 分钟，导致本接口长时间不返回、
+    // 弹窗一直停在「预测计算中…」。改为直接读后台轮询已落盘的两个轻量数据源（毫秒级）：
+    //   ① block_data_change_time.json（pollBlockHistory 每分钟写入的全板块 avgChange，与训练营 blockRanking 同源）
+    //   ② tech_emotion_intraday（当日科技情绪分时，取最新值作为实时情绪 emoT）
     let live = null;
     if (isTradingDay(now)) {
       try {
-        const camp = await loadTrainingCampData(String(tradeDate), { allowMissingFund: true });
-        const buckets = camp && Array.isArray(camp.timeBuckets) ? camp.timeBuckets : [];
-        const toBlocks = (b) => Object.fromEntries((b?.blockRanking?.all || []).filter(x => typeof x.avgChange === 'number').map(x => [x.blockName, x.avgChange]));
         const hhmm = dayjs(now).format('HHmm');
-        let curIdx = -1;
-        buckets.forEach((b, i) => { if (String(b.timeKey).slice(0, 4) <= hhmm) curIdx = i; });
-        const cur = curIdx >= 0 ? buckets[curIdx] : null;
-        if (cur && toBlocks(cur) && Object.keys(toBlocks(cur)).length) {
-          const open = buckets.find(b => String(b.timeKey).startsWith('0930'));
-          const prev = curIdx >= 2 ? buckets[curIdx - 2] : null; // 两个 5 分钟桶之前
+        const prev10Hhmm = dayjs(now).subtract(10, 'minute').format('HHmm');
+        const emoList = Array.isArray(todayEmoIntraday) ? todayEmoIntraday : [];
+        const emoAt = (target) => {
+          let val = null;
+          for (const p of emoList) {
+            const t = String(p.time || '').replace(':', '').slice(0, 4);
+            if (/^\d{4}$/.test(t) && t <= target && p.value != null && Number.isFinite(Number(p.value))) {
+              val = Number(p.value);
+            }
+          }
+          return val;
+        };
+        const frames = (getBlockHistory() || [])
+          .map((f) => ({ hhmm: String(f?.time || '').replace(':', '').slice(0, 4), blockData: f?.blockData }))
+          .filter((f) => /^\d{4}$/.test(f.hhmm) && Array.isArray(f.blockData) && f.blockData.length > 0)
+          .sort((a, b) => a.hhmm.localeCompare(b.hhmm));
+        const toBlocks = (frame) => Object.fromEntries((frame?.blockData || [])
+          .filter((x) => x && typeof x.avgChange === 'number' && Number.isFinite(x.avgChange))
+          .map((x) => [x.blockName, x.avgChange]));
+        let curFrame = null;
+        for (const f of frames) {
+          if (f.hhmm <= hhmm) curFrame = f;
+        }
+        const blocks = toBlocks(curFrame);
+        if (Object.keys(blocks).length > 0) {
+          // 开盘（09:30 桶）板块状态：取 09:30 前后 5 分钟内最近的一帧
+          let openFrame = null;
+          let bestDiff = Infinity;
+          for (const f of frames) {
+            const diff = Math.abs(Number(f.hhmm) - 930);
+            if (diff <= 5 && diff < bestDiff) { bestDiff = diff; openFrame = f; }
+          }
           live = {
-            emoT: typeof cur.techEmotion === 'number' ? cur.techEmotion : null,
-            blocks: toBlocks(cur),
-            openBlocks: open ? toBlocks(open) : null,
-            emoOpen: open && typeof open.techEmotion === 'number' ? open.techEmotion : null,
-            emoPrev10: prev && typeof prev.techEmotion === 'number' ? prev.techEmotion : null,
+            emoT: emoAt(hhmm),
+            blocks,
+            openBlocks: openFrame ? toBlocks(openFrame) : null,
+            emoOpen: emoAt('0930'),
+            emoPrev10: emoAt(prev10Hhmm),
           };
         }
       } catch (e) {

@@ -460,9 +460,15 @@ const runIceReboundFirstHitBacktest = async (startDate, endDate, strategyId, onP
       eventsBuilt = true;
       if (!gateOpen || dayPool.size === 0) return;
       const potential = [];
+      // 当日（盘中）跳过「日K最高涨幅」预筛：日K缓存中的当日最高价是首次拉取时的盘中快照、盘中不会刷新，
+      // 早盘缓存的高点会低于后续盘中新高（如 20261228 宏和科技 10:00 缓存最高涨幅 <5%、10:10 才首次冲 +5%），
+      // 继续用它预筛会把当日真正达标的候选误剔除；当日直接全部保留，由 1 分钟分时判定首次达标
+      const skipHighPrefilter = String(dateStr) >= dayjs().format('YYYYMMDD');
       for (const [code, info] of dayPool) {
-        const highChg = stockHighChangeAt(code, dateStr);
-        if (highChg != null && Number.isFinite(Number(highChg)) && Number(highChg) < hitPct) continue; // 全天最高都没到 n%，不可能率先达标
+        if (!skipHighPrefilter) {
+          const highChg = stockHighChangeAt(code, dateStr);
+          if (highChg != null && Number.isFinite(Number(highChg)) && Number(highChg) < hitPct) continue; // 全天最高都没到 n%，不可能率先达标
+        }
         potential.push({ code, name: info.name });
       }
       poolSize = potential.length;
@@ -792,11 +798,14 @@ const getIceReboundBuySignal = async ({ dateStr, strategyId = 'ice_rebound_first
   const bucketEmoList = buildBucketEmoList(timeBuckets);
   const sectorGateSeries = buildSectorGateSeries(timeBuckets); // 板块门禁（2026-12-25 用户新增，与回测同口径）
   if (gateOpen && dayPool.size > 0) {
-    // 预筛：日K最高涨幅曾 ≥ n%（缺失时保守保留）
+    // 预筛：日K最高涨幅曾 ≥ n%（缺失时保守保留）；当日盘中跳过（日K当日最高价缓存不会随盘中新高刷新）
     const potential = [];
+    const skipHighPrefilter = String(dateStr) >= dayjs().format('YYYYMMDD');
     for (const [code, info] of dayPool) {
-      const highChg = stockHighChangeAt(code, dateStr);
-      if (highChg != null && Number.isFinite(Number(highChg)) && Number(highChg) < hitPct) continue;
+      if (!skipHighPrefilter) {
+        const highChg = stockHighChangeAt(code, dateStr);
+        if (highChg != null && Number.isFinite(Number(highChg)) && Number(highChg) < hitPct) continue;
+      }
       potential.push({ code, name: info.name });
     }
     potentialCount = potential.length;

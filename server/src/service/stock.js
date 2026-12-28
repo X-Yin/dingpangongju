@@ -1036,6 +1036,12 @@ const isTlineCacheComplete = (line, tradeDate) => {
 // 分时结果内存缓存（code|date -> 结果，历史分时不可变；当日盘中不缓存）
 // 消除 resilience3d 等场景对同一 (股票/指数, 日期) 的重复请求/读盘
 const tlineResultMemCache = new Map();
+// 当日盘中分时短时缓存（2026-12-28）：交易时段内 skipCache 会让同一次训练营构建里
+// 预取、回测策略、板块股、抗分歧等多处对同一只股票重复在线拉取（143 只自选股 + 数百只板块股），
+// 导致当日回测/模式诊断耗时数分钟。此处对成功的当日分时结果做 60 秒短缓存（不影响分钟级实时性），
+// 失败结果不缓存；noCache 显式纯实时请求仍跳过该缓存。
+const tlineTodayShortCache = new Map();
+const TLINE_TODAY_SHORT_TTL = 60 * 1000;
 // 分时拉取失败负缓存，分两类（2026-11-18）：
 //   tlineFailMemo：源明确返回「无数据」（THS/CLS 正常响应但查不到该日期）→ 历史分时确定不存在，
 //     持久化到磁盘 + 7 天 TTL，跨进程/跨次回测跳过请求（保留每周重试一次的机会，数据源可能补数据）
@@ -1175,6 +1181,14 @@ const getSingleStockTlineDataByDate = async (code, tradeDate, opts = {}) => {
     const skipCache = noCache || (isToday && isTradingHours());
     const memKey = `${code}|${tradeDate}`;
 
+    // 当日盘中：短时缓存命中直接返回，避免同一次构建内重复在线拉取
+    if (isToday && !noCache && isTradingHours()) {
+        const shortHit = tlineTodayShortCache.get(memKey);
+        if (shortHit && Date.now() - shortHit.at <= TLINE_TODAY_SHORT_TTL) {
+            return { ...shortHit.result };
+        }
+    }
+
     if (!skipCache) {
         const memHit = tlineResultMemCache.get(memKey);
         if (memHit !== undefined) {
@@ -1280,6 +1294,10 @@ const getSingleStockTlineDataByDate = async (code, tradeDate, opts = {}) => {
     if (result && cacheKey) {
         saveTlineToCache(cacheKey, tradeDate, result);
     }
+    // 当日盘中短时缓存（仅成功结果）
+    if (isToday && !noCache && isTradingHours() && result && Array.isArray(result.line) && result.line.length > 0) {
+        tlineTodayShortCache.set(memKey, { at: Date.now(), result });
+    }
     // 当日数据仅在覆盖到收盘（15:00）后才写入结果内存缓存
     // 盘前/午间拿到的不完整当日数据一旦缓存，交易时段（skipCache）内不会刷新，
     // 收盘后所有请求会一直命中脏缓存（曾导致抗分歧诊断当日指数只有1个点、得分全为0）
@@ -1368,6 +1386,7 @@ exports.getSingleStockTlineDataByDate = getSingleStockTlineDataByDate;
 exports.clearTlineMemCache = () => {
     tlineFileMemCache.clear();
     tlineResultMemCache.clear();
+    tlineTodayShortCache.clear();
 };
 
 // 轻量版按日取分时：只从磁盘缓存解析出请求的那一天并返回，整份历史分时数组不驻留进程内存

@@ -1,22 +1,22 @@
 [
   {
-    "id": "sh688820_1798100797944_qsy6",
-    "code": "sh688820",
-    "name": "盛合晶微",
-    "buyDate": "2026-12-25",
-    "buyTime": "09:56",
+    "id": "sh688361_1798424792226_bij4",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "buyDate": "2026-12-28",
+    "buyTime": "10:26",
     "weight": 50,
-    "sellStrategy": "tech_attack",
-    "costPrice": 137.78
+    "costPrice": 267.36,
+    "sellStrategy": "block_climax"
   },
   {
-    "id": "sh688629_1798100803011_ddxj",
-    "code": "sh688629",
-    "name": "华丰科技",
-    "buyDate": "2026-12-25",
-    "buyTime": "09:57",
-    "weight": 25,
-    "costPrice": 112.69,
-    "sellStrategy": "tech_attack"
+    "id": "sz300567_1798426360997_h9o7",
+    "code": "sz300567",
+    "name": "精测电子",
+    "buyDate": "2026-12-28",
+    "buyTime": "10:52",
+    "weight": 50,
+    "costPrice": 113,
+    "sellStrategy": "block_climax"
   }
 ]

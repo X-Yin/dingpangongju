@@ -3063,5 +3063,10 @@ exports.default = [
         "code": "sh688322",
         "name": "奥比中光",
         "tag": "进攻"
+    },
+    {
+        "blockName": "CCL",
+        "code": "sz002436",
+        "name": "兴森科技"
     }
 ]

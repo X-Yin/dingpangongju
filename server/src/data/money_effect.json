@@ -3467,5 +3467,31 @@
       }
     ],
     "computedAt": "2026/12/25 17:27:11"
+  },
+  "20261225": {
+    "date": "20261225",
+    "displayDate": "20261228",
+    "pct": 0,
+    "upCount": 0,
+    "validCount": 0,
+    "topBlocks": [
+      {
+        "blockName": "国产超节点",
+        "avgChange": -3.18,
+        "stockCount": 7
+      },
+      {
+        "blockName": "pcb",
+        "avgChange": -3.71,
+        "stockCount": 7
+      },
+      {
+        "blockName": "华为",
+        "avgChange": -3.75,
+        "stockCount": 28
+      }
+    ],
+    "reason": "top_blocks_not_all_positive",
+    "computedAt": "2026/12/28 14:40:35"
   }
 }

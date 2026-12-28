@@ -1,1 +1,42 @@
-[]
+[
+  {
+    "id": "882154df03cc4828",
+    "time": "2026-12-28 09:31:20",
+    "read": false,
+    "strategyId": "volume_shrink_stagnation",
+    "title": "📉 放量后缩量滞涨",
+    "description": "成交量从高位 <strong>16亿</strong> 回落至 <strong>-107亿</strong>，指数开始滞涨，需警惕回落风险。",
+    "severity": "medium",
+    "isBullish": false
+  },
+  {
+    "id": "6d1273b233ccc672",
+    "time": "2026-12-28 09:32:26",
+    "read": false,
+    "strategyId": "ebb_tide_direct_reversal",
+    "title": "⚠️ 退潮直接反转概率低，切勿追涨",
+    "description": "创业板指前一日涨跌幅 -2.18%，科创50前一日涨跌幅 -2.25%。<br/>创业板指/科创50前一个交易日大跌超过-2%，次日直接反转的概率只有 <strong>23%</strong>，不要追涨！就算参与只能 <strong>1/3 仓位</strong>参与。",
+    "severity": "high",
+    "isBullish": false
+  },
+  {
+    "id": "e13f62b71ce1127c",
+    "time": "2026-12-28 10:12:13",
+    "read": false,
+    "strategyId": "overnight_crisis_escape",
+    "title": "⚠️ 隔夜危机跑路-冲高清仓机会",
+    "description": "隔夜危机背景下，开盘科技股直线拉升，但主力资金持续净流出，量价背离，是冲高清仓的机会。<br/>• 主力资金净流入 <strong>-59.6亿</strong>（净流出）<br/>• 科技分时情绪 -18.1 → -12.4（上升 5.7）<br/>• 本提醒每 10 分钟重复一次直至 11:00；若 5 分钟内主力净流入 ≥20亿 且成交量增加 ≥100亿（资金回流）则暂停，之后连续 10 分钟成交量持续萎缩则恢复提醒<br/>• 当前为科技股虚拉、主力资金出货，建议冲高清仓避险",
+    "severity": "high",
+    "isBullish": false
+  },
+  {
+    "id": "cc952fe9c8ca838d",
+    "time": "2026-12-28 10:22:22",
+    "read": false,
+    "strategyId": "overnight_crisis_escape",
+    "title": "⚠️ 隔夜危机跑路-冲高清仓机会",
+    "description": "隔夜危机背景下，开盘科技股直线拉升，但主力资金持续净流出，量价背离，是冲高清仓的机会。<br/>• 主力资金净流入 <strong>-43.6亿</strong>（净流出）<br/>• 科技分时情绪 -4.6 → 1.4（上升 6.0）<br/>• 本提醒每 10 分钟重复一次直至 11:00；若 5 分钟内主力净流入 ≥20亿 且成交量增加 ≥100亿（资金回流）则暂停，之后连续 10 分钟成交量持续萎缩则恢复提醒<br/>• 当前为科技股虚拉、主力资金出货，建议冲高清仓避险",
+    "severity": "high",
+    "isBullish": false
+  }
+]

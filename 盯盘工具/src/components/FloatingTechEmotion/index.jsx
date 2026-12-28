@@ -756,7 +756,7 @@ const FloatingTechEmotion = () => {
     setPredLoading(true);
     setPredError(null);
     try {
-      const res = await axios.get(`/tech_emotion_predict`);
+      const res = await axios.get(`/tech_emotion_predict`, { timeout: 30000 });
       // 防御：代理异常时 vite 可能返回 index.html（字符串）而非 JSON，直接判错避免渲染崩溃
       const data = res.data;
       if (!data || typeof data !== 'object' || !data.mode || !data.prediction && !data.nextDay) {

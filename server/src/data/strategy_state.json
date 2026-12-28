@@ -1,34 +1,28 @@
 {
-  "prev_day_volume_price_bottom": {
-    "triggeredToday": "2026-12-25"
-  },
   "overnight_crisis_escape": {
-    "lastCheckedTime": "2026-12-25 10:53:44",
-    "lastTriggeredTime": "2026-12-25 10:22:48"
-  },
-  "ebb_tide_direct_reversal": {
-    "triggeredToday": "2026-12-25"
+    "lastCheckedTime": "2026-12-28 10:52:52",
+    "lastTriggeredTime": "2026-12-28 10:22:23"
   },
   "high_open_high_walk": {
-    "advisoryToday": "2026-12-25",
+    "advisoryToday": "2026-12-28",
     "preconditionMet": false,
     "triggerIndexCode": null,
     "triggerIndexName": null,
-    "checkedToday": "2026-12-25"
+    "checkedToday": "2026-12-28"
   },
   "high_open_max_half_position": {
-    "triggeredToday": "2026-12-25"
+    "triggeredToday": "2026-12-28"
   },
-  "prev_day_tail_rally": {
-    "triggeredToday": "2026-12-25"
+  "volume_shrink_stagnation": {
+    "lastTriggeredTime": "2026-12-28 09:31:20"
+  },
+  "ebb_tide_direct_reversal": {
+    "triggeredToday": "2026-12-28"
   },
   "opening_net_inflow": {
-    "triggeredToday": "2026-12-25"
-  },
-  "panic_outflow": {
-    "lastTriggeredTime": "2026-12-25 14:54:09"
+    "triggeredToday": "2026-12-28"
   },
   "tail_dip_buying": {
-    "checkedToday": "2026-12-25"
+    "checkedToday": "2026-12-28"
   }
 }

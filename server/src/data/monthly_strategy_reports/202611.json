@@ -5,8 +5,8 @@
   "endDate": "20261130",
   "targetEndDate": "20261130",
   "isFinal": true,
-  "generatedAt": "2026/11/30 15:14:48",
-  "strategyCount": 77,
+  "generatedAt": "2026/12/27 16:03:11",
+  "strategyCount": 79,
   "analysis": {
     "key": "202611",
     "label": "2026-11",
@@ -15,26 +15,41 @@
     "days": 21,
     "best": [
       {
-        "id": "mood_timing_1d_gain",
-        "name": "情绪周期-择时为主-1日涨幅最大",
-        "score": 69.2,
+        "id": "ice_rebound_first_hit_5",
+        "name": "冰点反弹-率先冲击5%",
+        "score": 90.9,
         "rank": 1,
-        "delta": 50.2,
+        "delta": 42,
         "metrics": {
-          "overallReturn": 99.19,
-          "maxDrawdown": 7.78,
-          "avgDrawdown": 4.18,
-          "winRate": 50,
-          "avgHoldingDays": 1.7,
-          "profitLossRatio": 3.01
+          "overallReturn": 108.4,
+          "maxDrawdown": 0.84,
+          "avgDrawdown": 0.84,
+          "winRate": 80,
+          "avgHoldingDays": 1.8,
+          "profitLossRatio": 8.62
+        }
+      },
+      {
+        "id": "block_climax_5",
+        "name": "板块集体高潮5%",
+        "score": 76.6,
+        "rank": 2,
+        "delta": -6.1,
+        "metrics": {
+          "overallReturn": 73.58,
+          "maxDrawdown": 2.48,
+          "avgDrawdown": 1.53,
+          "winRate": 60,
+          "avgHoldingDays": 2.6,
+          "profitLossRatio": 9.69
         }
       },
       {
         "id": "hot_money_ice_2d_gain",
         "name": "顺周期情绪游资-前2日涨幅最大",
-        "score": 68.6,
-        "rank": 2,
-        "delta": -8,
+        "score": 67.7,
+        "rank": 3,
+        "delta": -13.3,
         "metrics": {
           "overallReturn": 28.88,
           "maxDrawdown": 1.5,
@@ -45,11 +60,26 @@
         }
       },
       {
+        "id": "ice_rebound_first_hit_5_delayed_buy",
+        "name": "冰点反弹-率先冲击5%-延迟买入",
+        "score": 64.8,
+        "rank": 4,
+        "delta": -0.6,
+        "metrics": {
+          "overallReturn": 20.27,
+          "maxDrawdown": 1.86,
+          "avgDrawdown": 0.88,
+          "winRate": 50,
+          "avgHoldingDays": 1.3,
+          "profitLossRatio": 8.34
+        }
+      },
+      {
         "id": "highest_5d_reports",
         "name": "5日研报覆盖数最多",
-        "score": 65.3,
-        "rank": 3,
-        "delta": 24.4,
+        "score": 64.3,
+        "rank": 5,
+        "delta": 30.6,
         "metrics": {
           "overallReturn": 37.79,
           "maxDrawdown": 3.17,
@@ -57,91 +87,61 @@
           "winRate": 80,
           "avgHoldingDays": 1.6,
           "profitLossRatio": 1.41
-        }
-      },
-      {
-        "id": "mood_weekly_once",
-        "name": "情绪周期-一周一次",
-        "score": 63.7,
-        "rank": 4,
-        "delta": 16.5,
-        "metrics": {
-          "overallReturn": 34.55,
-          "maxDrawdown": 2.16,
-          "avgDrawdown": 2.13,
-          "winRate": 50,
-          "avgHoldingDays": 1.8,
-          "profitLossRatio": 3.36
-        }
-      },
-      {
-        "id": "mood_timing_3d_gain",
-        "name": "情绪周期-择时为主-3日涨幅最大",
-        "score": 63.1,
-        "rank": 5,
-        "delta": 44.1,
-        "metrics": {
-          "overallReturn": 59.34,
-          "maxDrawdown": 5.31,
-          "avgDrawdown": 4.62,
-          "winRate": 60,
-          "avgHoldingDays": 2.4,
-          "profitLossRatio": 2.7
         }
       }
     ],
     "improved": [
       {
-        "id": "mood_timing_1d_gain",
-        "name": "情绪周期-择时为主-1日涨幅最大",
-        "score": 69.2,
+        "id": "ice_rebound_first_hit_5",
+        "name": "冰点反弹-率先冲击5%",
+        "score": 90.9,
         "rank": 1,
-        "delta": 50.2,
+        "delta": 42,
         "metrics": {
-          "overallReturn": 99.19,
-          "maxDrawdown": 7.78,
-          "avgDrawdown": 4.18,
-          "winRate": 50,
-          "avgHoldingDays": 1.7,
-          "profitLossRatio": 3.01
+          "overallReturn": 108.4,
+          "maxDrawdown": 0.84,
+          "avgDrawdown": 0.84,
+          "winRate": 80,
+          "avgHoldingDays": 1.8,
+          "profitLossRatio": 8.62
         }
       },
       {
         "id": "mood_timing_3d_gain",
         "name": "情绪周期-择时为主-3日涨幅最大",
-        "score": 63.1,
-        "rank": 5,
-        "delta": 44.1,
+        "score": 57.1,
+        "rank": 13,
+        "delta": 37.2,
         "metrics": {
-          "overallReturn": 59.34,
+          "overallReturn": 41.25,
           "maxDrawdown": 5.31,
           "avgDrawdown": 4.62,
           "winRate": 60,
-          "avgHoldingDays": 2.4,
-          "profitLossRatio": 2.7
+          "avgHoldingDays": 2.2,
+          "profitLossRatio": 1.76
         }
       },
       {
         "id": "highest_3d_reports_top5_gain",
         "name": "3日研报前五&涨幅最大",
-        "score": 59.2,
-        "rank": 9,
-        "delta": 27.1,
+        "score": 58.6,
+        "rank": 11,
+        "delta": 32.6,
         "metrics": {
-          "overallReturn": 23.19,
+          "overallReturn": 24.05,
           "maxDrawdown": 3.8,
           "avgDrawdown": 3.48,
           "winRate": 71.43,
           "avgHoldingDays": 1.6,
-          "profitLossRatio": 1.46
+          "profitLossRatio": 1.5
         }
       },
       {
         "id": "highest_5d_reports",
         "name": "5日研报覆盖数最多",
-        "score": 65.3,
-        "rank": 3,
-        "delta": 24.4,
+        "score": 64.3,
+        "rank": 5,
+        "delta": 30.6,
         "metrics": {
           "overallReturn": 37.79,
           "maxDrawdown": 3.17,
@@ -152,18 +152,18 @@
         }
       },
       {
-        "id": "highest_gain",
-        "name": "买入最高涨幅",
-        "score": 60.7,
-        "rank": 7,
-        "delta": 22.9,
+        "id": "highest_5d_reports_top5_gain",
+        "name": "5日研报前五&涨幅最大",
+        "score": 53.5,
+        "rank": 15,
+        "delta": 30.2,
         "metrics": {
-          "overallReturn": 37.78,
-          "maxDrawdown": 3.56,
-          "avgDrawdown": 2.48,
-          "winRate": 33.33,
-          "avgHoldingDays": 1.3,
-          "profitLossRatio": 4.43
+          "overallReturn": 7.73,
+          "maxDrawdown": 3.8,
+          "avgDrawdown": 2.71,
+          "winRate": 57.14,
+          "avgHoldingDays": 1.4,
+          "profitLossRatio": 1.17
         }
       }
     ],
@@ -172,8 +172,8 @@
         "id": "highest_3d_gain_volume_share",
         "name": "3日涨幅最大-成交量占比",
         "score": 9,
-        "rank": 75,
-        "delta": -56.3,
+        "rank": 77,
+        "delta": -50.7,
         "metrics": {
           "overallReturn": -21.63,
           "maxDrawdown": 14.31,
@@ -187,8 +187,8 @@
         "id": "highest_4d_gain_volume_share",
         "name": "4日涨幅最大-成交量占比",
         "score": 9,
-        "rank": 76,
-        "delta": -48.1,
+        "rank": 78,
+        "delta": -41.9,
         "metrics": {
           "overallReturn": -21.63,
           "maxDrawdown": 14.31,
@@ -201,9 +201,9 @@
       {
         "id": "highest_5d_gain_volume_share",
         "name": "5日涨幅最大-成交量占比",
-        "score": 5.2,
-        "rank": 77,
-        "delta": -38.4,
+        "score": 4.9,
+        "rank": 79,
+        "delta": -29.8,
         "metrics": {
           "overallReturn": -2.67,
           "maxDrawdown": 14.31,
@@ -214,11 +214,26 @@
         }
       },
       {
+        "id": "hot_money_reverse_leader",
+        "name": "情绪游资-反向抱团龙头",
+        "score": 46.8,
+        "rank": 38,
+        "delta": -27.7,
+        "metrics": {
+          "overallReturn": -3.31,
+          "maxDrawdown": 3.31,
+          "avgDrawdown": 3.31,
+          "winRate": 0,
+          "avgHoldingDays": 1,
+          "profitLossRatio": null
+        }
+      },
+      {
         "id": "highest_2d_gain_volume_share",
         "name": "2日涨幅最大-成交量占比",
-        "score": 34.2,
-        "rank": 71,
-        "delta": -31.1,
+        "score": 34,
+        "rank": 74,
+        "delta": -25.7,
         "metrics": {
           "overallReturn": -10.6,
           "maxDrawdown": 8.54,
@@ -227,46 +242,47 @@
           "avgHoldingDays": 1,
           "profitLossRatio": null
         }
-      },
-      {
-        "id": "sci_attack_emo_win",
-        "name": "科技进攻-情绪游资极致胜率",
-        "score": 39.8,
-        "rank": 68,
-        "delta": -30.4,
-        "metrics": {
-          "overallReturn": -10.35,
-          "maxDrawdown": 6.06,
-          "avgDrawdown": 2.84,
-          "winRate": 14.29,
-          "avgHoldingDays": 1.1,
-          "profitLossRatio": 0.84
-        }
       }
     ]
   },
   "strategies": [
     {
-      "id": "mood_timing_1d_gain",
-      "name": "情绪周期-择时为主-1日涨幅最大",
-      "score": 69.2,
+      "id": "ice_rebound_first_hit_5",
+      "name": "冰点反弹-率先冲击5%",
+      "score": 90.9,
       "rank": 1,
-      "ret": 99.19,
-      "tradeCount": 6,
+      "ret": 108.4,
+      "tradeCount": 5,
       "metrics": {
-        "overallReturn": 99.19,
-        "maxDrawdown": 7.78,
-        "avgDrawdown": 4.18,
-        "winRate": 50,
-        "avgHoldingDays": 1.7,
-        "profitLossRatio": 3.01
+        "overallReturn": 108.4,
+        "maxDrawdown": 0.84,
+        "avgDrawdown": 0.84,
+        "winRate": 80,
+        "avgHoldingDays": 1.8,
+        "profitLossRatio": 8.62
+      }
+    },
+    {
+      "id": "block_climax_5",
+      "name": "板块集体高潮5%",
+      "score": 76.6,
+      "rank": 2,
+      "ret": 73.58,
+      "tradeCount": 5,
+      "metrics": {
+        "overallReturn": 73.58,
+        "maxDrawdown": 2.48,
+        "avgDrawdown": 1.53,
+        "winRate": 60,
+        "avgHoldingDays": 2.6,
+        "profitLossRatio": 9.69
       }
     },
     {
       "id": "hot_money_ice_2d_gain",
       "name": "顺周期情绪游资-前2日涨幅最大",
-      "score": 68.6,
-      "rank": 2,
+      "score": 67.7,
+      "rank": 3,
       "ret": 28.88,
       "tradeCount": 4,
       "metrics": {
@@ -279,10 +295,26 @@
       }
     },
     {
+      "id": "ice_rebound_first_hit_5_delayed_buy",
+      "name": "冰点反弹-率先冲击5%-延迟买入",
+      "score": 64.8,
+      "rank": 4,
+      "ret": 20.27,
+      "tradeCount": 6,
+      "metrics": {
+        "overallReturn": 20.27,
+        "maxDrawdown": 1.86,
+        "avgDrawdown": 0.88,
+        "winRate": 50,
+        "avgHoldingDays": 1.3,
+        "profitLossRatio": 8.34
+      }
+    },
+    {
       "id": "highest_5d_reports",
       "name": "5日研报覆盖数最多",
-      "score": 65.3,
-      "rank": 3,
+      "score": 64.3,
+      "rank": 5,
       "ret": 37.79,
       "tradeCount": 5,
       "metrics": {
@@ -295,42 +327,26 @@
       }
     },
     {
-      "id": "mood_weekly_once",
-      "name": "情绪周期-一周一次",
-      "score": 63.7,
-      "rank": 4,
-      "ret": 34.55,
-      "tradeCount": 4,
+      "id": "ice_rebound_first_hit_3",
+      "name": "冰点反弹-率先冲击3%",
+      "score": 63.8,
+      "rank": 6,
+      "ret": 28.01,
+      "tradeCount": 6,
       "metrics": {
-        "overallReturn": 34.55,
-        "maxDrawdown": 2.16,
-        "avgDrawdown": 2.13,
+        "overallReturn": 28.01,
+        "maxDrawdown": 2.87,
+        "avgDrawdown": 1.3,
         "winRate": 50,
         "avgHoldingDays": 1.8,
-        "profitLossRatio": 3.36
-      }
-    },
-    {
-      "id": "mood_timing_3d_gain",
-      "name": "情绪周期-择时为主-3日涨幅最大",
-      "score": 63.1,
-      "rank": 5,
-      "ret": 59.34,
-      "tradeCount": 5,
-      "metrics": {
-        "overallReturn": 59.34,
-        "maxDrawdown": 5.31,
-        "avgDrawdown": 4.62,
-        "winRate": 60,
-        "avgHoldingDays": 2.4,
-        "profitLossRatio": 2.7
+        "profitLossRatio": 7.78
       }
     },
     {
       "id": "hot_money_extreme_win",
       "name": "情绪游资-极致胜率",
-      "score": 62.4,
-      "rank": 6,
+      "score": 61.6,
+      "rank": 7,
       "ret": 21.97,
       "tradeCount": 3,
       "metrics": {
@@ -343,26 +359,26 @@
       }
     },
     {
-      "id": "highest_gain",
-      "name": "买入最高涨幅",
-      "score": 60.7,
-      "rank": 7,
-      "ret": 37.78,
-      "tradeCount": 6,
+      "id": "mood_timing_1d_gain",
+      "name": "情绪周期-择时为主-1日涨幅最大",
+      "score": 61.5,
+      "rank": 8,
+      "ret": 57.69,
+      "tradeCount": 5,
       "metrics": {
-        "overallReturn": 37.78,
-        "maxDrawdown": 3.56,
-        "avgDrawdown": 2.48,
-        "winRate": 33.33,
-        "avgHoldingDays": 1.3,
-        "profitLossRatio": 4.43
+        "overallReturn": 57.69,
+        "maxDrawdown": 4.46,
+        "avgDrawdown": 3.07,
+        "winRate": 40,
+        "avgHoldingDays": 1.2,
+        "profitLossRatio": 1.43
       }
     },
     {
       "id": "highest_3d_gain_key_block_attack_delay25",
       "name": "重点板块-进攻延迟25分钟",
-      "score": 60.3,
-      "rank": 8,
+      "score": 59.5,
+      "rank": 9,
       "ret": 19.22,
       "tradeCount": 1,
       "metrics": {
@@ -375,26 +391,42 @@
       }
     },
     {
+      "id": "highest_gain",
+      "name": "买入最高涨幅",
+      "score": 59.2,
+      "rank": 10,
+      "ret": 36.96,
+      "tradeCount": 6,
+      "metrics": {
+        "overallReturn": 36.96,
+        "maxDrawdown": 3.56,
+        "avgDrawdown": 2.62,
+        "winRate": 33.33,
+        "avgHoldingDays": 1.2,
+        "profitLossRatio": 4.19
+      }
+    },
+    {
       "id": "highest_3d_reports_top5_gain",
       "name": "3日研报前五&涨幅最大",
-      "score": 59.2,
-      "rank": 9,
-      "ret": 23.19,
+      "score": 58.6,
+      "rank": 11,
+      "ret": 24.05,
       "tradeCount": 7,
       "metrics": {
-        "overallReturn": 23.19,
+        "overallReturn": 24.05,
         "maxDrawdown": 3.8,
         "avgDrawdown": 3.48,
         "winRate": 71.43,
         "avgHoldingDays": 1.6,
-        "profitLossRatio": 1.46
+        "profitLossRatio": 1.5
       }
     },
     {
       "id": "highest_10d_gain",
       "name": "10日涨幅最大",
-      "score": 59.1,
-      "rank": 10,
+      "score": 57.8,
+      "rank": 12,
       "ret": 53.63,
       "tradeCount": 5,
       "metrics": {
@@ -407,42 +439,26 @@
       }
     },
     {
-      "id": "highest_3d_gain_emoquick_pulse",
-      "name": "脉冲最强-3日涨幅最大-快进快出",
-      "score": 57.4,
-      "rank": 11,
-      "ret": 5.74,
-      "tradeCount": 7,
-      "metrics": {
-        "overallReturn": 5.74,
-        "maxDrawdown": 1.44,
-        "avgDrawdown": 1.25,
-        "winRate": 42.86,
-        "avgHoldingDays": 1,
-        "profitLossRatio": 2.17
-      }
-    },
-    {
-      "id": "highest_4d_gain_emoquick_pulse",
-      "name": "脉冲最强-4日涨幅最大-快进快出",
+      "id": "mood_timing_3d_gain",
+      "name": "情绪周期-择时为主-3日涨幅最大",
       "score": 57.1,
-      "rank": 12,
-      "ret": 4.33,
-      "tradeCount": 7,
+      "rank": 13,
+      "ret": 41.25,
+      "tradeCount": 5,
       "metrics": {
-        "overallReturn": 4.33,
-        "maxDrawdown": 1.44,
-        "avgDrawdown": 1.25,
-        "winRate": 42.86,
-        "avgHoldingDays": 1,
-        "profitLossRatio": 2.17
+        "overallReturn": 41.25,
+        "maxDrawdown": 5.31,
+        "avgDrawdown": 4.62,
+        "winRate": 60,
+        "avgHoldingDays": 2.2,
+        "profitLossRatio": 1.76
       }
     },
     {
       "id": "hot_money_3board_attack",
       "name": "情绪游资-3板打板",
-      "score": 56.7,
-      "rank": 13,
+      "score": 56.1,
+      "rank": 14,
       "ret": 0.92,
       "tradeCount": 1,
       "metrics": {
@@ -455,42 +471,42 @@
       }
     },
     {
-      "id": "highest_2d_gain_emoquick_pulse",
-      "name": "脉冲最强-2日涨幅最大-快进快出",
-      "score": 56,
-      "rank": 14,
-      "ret": 4.32,
-      "tradeCount": 7,
-      "metrics": {
-        "overallReturn": 4.32,
-        "maxDrawdown": 1.88,
-        "avgDrawdown": 1.46,
-        "winRate": 42.86,
-        "avgHoldingDays": 1,
-        "profitLossRatio": 1.85
-      }
-    },
-    {
       "id": "highest_5d_reports_top5_gain",
       "name": "5日研报前五&涨幅最大",
-      "score": 53.8,
+      "score": 53.5,
       "rank": 15,
-      "ret": 6.98,
+      "ret": 7.73,
       "tradeCount": 7,
       "metrics": {
-        "overallReturn": 6.98,
+        "overallReturn": 7.73,
         "maxDrawdown": 3.8,
         "avgDrawdown": 2.71,
         "winRate": 57.14,
         "avgHoldingDays": 1.4,
-        "profitLossRatio": 1.1
+        "profitLossRatio": 1.17
+      }
+    },
+    {
+      "id": "mood_timing_2d_gain",
+      "name": "情绪周期-择时为主-2日涨幅最大",
+      "score": 53.1,
+      "rank": 16,
+      "ret": 30.59,
+      "tradeCount": 5,
+      "metrics": {
+        "overallReturn": 30.59,
+        "maxDrawdown": 5.31,
+        "avgDrawdown": 4.12,
+        "winRate": 40,
+        "avgHoldingDays": 1.6,
+        "profitLossRatio": 2.38
       }
     },
     {
       "id": "hot_money_ice_rev_1d_gain",
       "name": "逆周期情绪游资-当日分时涨幅最大",
-      "score": 53.3,
-      "rank": 16,
+      "score": 53,
+      "rank": 17,
       "ret": -2.37,
       "tradeCount": 2,
       "metrics": {
@@ -503,10 +519,26 @@
       }
     },
     {
+      "id": "highest_5d_gain_emoquick",
+      "name": "5日涨幅最大&三日情绪-30快进快出",
+      "score": 52.4,
+      "rank": 18,
+      "ret": 6.95,
+      "tradeCount": 8,
+      "metrics": {
+        "overallReturn": 6.95,
+        "maxDrawdown": 3.24,
+        "avgDrawdown": 1.95,
+        "winRate": 37.5,
+        "avgHoldingDays": 1.3,
+        "profitLossRatio": 1.57
+      }
+    },
+    {
       "id": "hot_money_ice_rev_2d_gain",
       "name": "逆周期情绪游资-前2日涨幅最大",
-      "score": 52.7,
-      "rank": 17,
+      "score": 52.3,
+      "rank": 19,
       "ret": -2.02,
       "tradeCount": 2,
       "metrics": {
@@ -519,58 +551,58 @@
       }
     },
     {
-      "id": "highest_5d_gain_emoquick",
-      "name": "5日涨幅最大&三日情绪-30快进快出",
-      "score": 52.5,
-      "rank": 18,
-      "ret": 5.8,
-      "tradeCount": 8,
+      "id": "mood_block_resonance",
+      "name": "情绪周期-板块共振大盘",
+      "score": 52,
+      "rank": 20,
+      "ret": 19.88,
+      "tradeCount": 6,
       "metrics": {
-        "overallReturn": 5.8,
-        "maxDrawdown": 3.24,
-        "avgDrawdown": 1.97,
-        "winRate": 37.5,
+        "overallReturn": 19.88,
+        "maxDrawdown": 2.8,
+        "avgDrawdown": 2.14,
+        "winRate": 16.67,
         "avgHoldingDays": 1.3,
-        "profitLossRatio": 1.39
+        "profitLossRatio": 0.53
       }
     },
     {
-      "id": "highest_3d_gain_emoquick_emo20",
-      "name": "10×2 科技情绪-快进快出",
+      "id": "ice_rebound_first_hit_4",
+      "name": "冰点反弹-率先冲击4%",
       "score": 51.7,
-      "rank": 19,
-      "ret": 5.21,
+      "rank": 21,
+      "ret": 16.36,
       "tradeCount": 6,
       "metrics": {
-        "overallReturn": 5.21,
-        "maxDrawdown": 3.63,
-        "avgDrawdown": 1.88,
-        "winRate": 33.33,
-        "avgHoldingDays": 1.3,
-        "profitLossRatio": 2.15
+        "overallReturn": 16.36,
+        "maxDrawdown": 6.5,
+        "avgDrawdown": 2.51,
+        "winRate": 50,
+        "avgHoldingDays": 1.8,
+        "profitLossRatio": 3.18
       }
     },
     {
       "id": "highest_5d_gain_two_buy",
       "name": "5日涨幅最大&两次买入",
-      "score": 50.9,
-      "rank": 20,
-      "ret": 0.28,
+      "score": 50.6,
+      "rank": 22,
+      "ret": 0.36,
       "tradeCount": 8,
       "metrics": {
-        "overallReturn": 0.28,
+        "overallReturn": 0.36,
         "maxDrawdown": 3.24,
-        "avgDrawdown": 1.97,
+        "avgDrawdown": 1.95,
         "winRate": 37.5,
         "avgHoldingDays": 1.3,
-        "profitLossRatio": 1.09
+        "profitLossRatio": 1.1
       }
     },
     {
       "id": "hot_money_2board_attack",
       "name": "情绪游资-2板打板",
-      "score": 50.8,
-      "rank": 21,
+      "score": 50.4,
+      "rank": 23,
       "ret": 2.54,
       "tradeCount": 3,
       "metrics": {
@@ -583,58 +615,74 @@
       }
     },
     {
+      "id": "highest_3d_gain_emoquick_g10",
+      "name": "3日涨幅最大-快进快出-科技情绪10",
+      "score": 49.3,
+      "rank": 24,
+      "ret": 0.78,
+      "tradeCount": 6,
+      "metrics": {
+        "overallReturn": 0.78,
+        "maxDrawdown": 3.19,
+        "avgDrawdown": 1.72,
+        "winRate": 16.67,
+        "avgHoldingDays": 1.2,
+        "profitLossRatio": 3.21
+      }
+    },
+    {
       "id": "highest_5d_gain",
       "name": "5日涨幅最大",
-      "score": 49.2,
-      "rank": 22,
-      "ret": 9.89,
+      "score": 48.7,
+      "rank": 25,
+      "ret": 10.05,
       "tradeCount": 7,
       "metrics": {
-        "overallReturn": 9.89,
+        "overallReturn": 10.05,
         "maxDrawdown": 6.48,
-        "avgDrawdown": 4.2,
+        "avgDrawdown": 4.16,
         "winRate": 57.14,
         "avgHoldingDays": 1.3,
-        "profitLossRatio": 1.17
+        "profitLossRatio": 1.18
       }
     },
     {
       "id": "highest_2d5_gain_two_buy",
       "name": "2.5日涨幅最大&两次买入",
-      "score": 49.1,
-      "rank": 23,
-      "ret": -3.14,
+      "score": 48.7,
+      "rank": 26,
+      "ret": -5.78,
       "tradeCount": 8,
       "metrics": {
-        "overallReturn": -3.14,
-        "maxDrawdown": 3.46,
-        "avgDrawdown": 2.25,
+        "overallReturn": -5.78,
+        "maxDrawdown": 3.37,
+        "avgDrawdown": 2.08,
         "winRate": 37.5,
-        "avgHoldingDays": 1.3,
-        "profitLossRatio": 0.51
+        "avgHoldingDays": 1.1,
+        "profitLossRatio": 0.55
       }
     },
     {
-      "id": "highest_3d_reports_top5_gain_emoquick",
-      "name": "3日涨幅最大&三日情绪-30快进快出&研报覆盖",
-      "score": 48.9,
-      "rank": 24,
-      "ret": -3.95,
-      "tradeCount": 8,
+      "id": "highest_2d5_gain",
+      "name": "2.5日涨幅最大",
+      "score": 48.5,
+      "rank": 27,
+      "ret": 15.53,
+      "tradeCount": 5,
       "metrics": {
-        "overallReturn": -3.95,
-        "maxDrawdown": 3.46,
-        "avgDrawdown": 2.17,
-        "winRate": 37.5,
-        "avgHoldingDays": 1.3,
-        "profitLossRatio": 0.46
+        "overallReturn": 15.53,
+        "maxDrawdown": 6.48,
+        "avgDrawdown": 2.99,
+        "winRate": 40,
+        "avgHoldingDays": 1.2,
+        "profitLossRatio": 0.78
       }
     },
     {
       "id": "wash_fusion_extreme_odds",
       "name": "情绪游资-极致赔率",
-      "score": 48.7,
-      "rank": 25,
+      "score": 48.3,
+      "rank": 28,
       "ret": -5.03,
       "tradeCount": 2,
       "metrics": {
@@ -647,26 +695,26 @@
       }
     },
     {
-      "id": "highest_3d_gain_emoquick_g10",
-      "name": "3日涨幅最大-快进快出-科技情绪10",
-      "score": 48.6,
-      "rank": 26,
-      "ret": -0.76,
-      "tradeCount": 6,
+      "id": "highest_4d_gain_two_buy_diff_stock",
+      "name": "4日涨幅最大&两次买入（不同股）",
+      "score": 47.9,
+      "rank": 29,
+      "ret": -3.97,
+      "tradeCount": 8,
       "metrics": {
-        "overallReturn": -0.76,
-        "maxDrawdown": 3.19,
-        "avgDrawdown": 2.03,
-        "winRate": 16.67,
-        "avgHoldingDays": 1.3,
-        "profitLossRatio": 2.73
+        "overallReturn": -3.97,
+        "maxDrawdown": 3.24,
+        "avgDrawdown": 1.67,
+        "winRate": 25,
+        "avgHoldingDays": 1.1,
+        "profitLossRatio": 0.68
       }
     },
     {
       "id": "emotion_burst_drift_leader",
       "name": "连板题材-情绪瞬爆-惯性漂移-龙头",
-      "score": 48.2,
-      "rank": 27,
+      "score": 47.8,
+      "rank": 30,
       "ret": -2.27,
       "tradeCount": 1,
       "metrics": {
@@ -681,24 +729,56 @@
     {
       "id": "highest_3d_gain_two_buy_same_day",
       "name": "3日涨幅最大&两次买入（同一天）",
-      "score": 48,
-      "rank": 28,
-      "ret": -6.03,
+      "score": 47.6,
+      "rank": 31,
+      "ret": -4.2,
       "tradeCount": 8,
       "metrics": {
-        "overallReturn": -6.03,
-        "maxDrawdown": 3.46,
-        "avgDrawdown": 2.48,
-        "winRate": 37.5,
+        "overallReturn": -4.2,
+        "maxDrawdown": 3.24,
+        "avgDrawdown": 1.73,
+        "winRate": 25,
         "avgHoldingDays": 1.3,
-        "profitLossRatio": 0.32
+        "profitLossRatio": 0.66
+      }
+    },
+    {
+      "id": "highest_3d_gain_emoquick_emo20",
+      "name": "10×2 科技情绪-快进快出",
+      "score": 47.6,
+      "rank": 32,
+      "ret": 3.15,
+      "tradeCount": 6,
+      "metrics": {
+        "overallReturn": 3.15,
+        "maxDrawdown": 5.28,
+        "avgDrawdown": 2.35,
+        "winRate": 33.33,
+        "avgHoldingDays": 1.3,
+        "profitLossRatio": 1.71
+      }
+    },
+    {
+      "id": "highest_3d_gain_two_buy_diff_stock",
+      "name": "3日涨幅最大&两次买入（不同股）",
+      "score": 47.3,
+      "rank": 33,
+      "ret": -5.29,
+      "tradeCount": 8,
+      "metrics": {
+        "overallReturn": -5.29,
+        "maxDrawdown": 3.24,
+        "avgDrawdown": 1.93,
+        "winRate": 25,
+        "avgHoldingDays": 1.1,
+        "profitLossRatio": 0.59
       }
     },
     {
       "id": "highest_2d_gain",
       "name": "2日涨幅最大",
-      "score": 47.9,
-      "rank": 29,
+      "score": 47.2,
+      "rank": 34,
       "ret": 13.37,
       "tradeCount": 5,
       "metrics": {
@@ -711,26 +791,10 @@
       }
     },
     {
-      "id": "highest_2d5_gain",
-      "name": "2.5日涨幅最大",
-      "score": 47.9,
-      "rank": 30,
-      "ret": 13.77,
-      "tradeCount": 5,
-      "metrics": {
-        "overallReturn": 13.77,
-        "maxDrawdown": 6.48,
-        "avgDrawdown": 3.5,
-        "winRate": 40,
-        "avgHoldingDays": 1.4,
-        "profitLossRatio": 0.66
-      }
-    },
-    {
       "id": "highest_3d5_gain",
       "name": "3.5日涨幅最大",
-      "score": 47.9,
-      "rank": 31,
+      "score": 47.2,
+      "rank": 35,
       "ret": 17.62,
       "tradeCount": 6,
       "metrics": {
@@ -743,42 +807,42 @@
       }
     },
     {
-      "id": "highest_3d_gain_emoquick",
-      "name": "3日涨幅最大&三日情绪-30快进快出",
-      "score": 47.9,
-      "rank": 32,
-      "ret": -6.54,
-      "tradeCount": 9,
+      "id": "highest_3d_reports_top5_gain_emoquick",
+      "name": "3日涨幅最大&三日情绪-30快进快出&研报覆盖",
+      "score": 47,
+      "rank": 36,
+      "ret": -5.01,
+      "tradeCount": 8,
       "metrics": {
-        "overallReturn": -6.54,
-        "maxDrawdown": 3.46,
-        "avgDrawdown": 2.2,
-        "winRate": 33.33,
-        "avgHoldingDays": 1.2,
-        "profitLossRatio": 0.7
+        "overallReturn": -5.01,
+        "maxDrawdown": 3.37,
+        "avgDrawdown": 1.9,
+        "winRate": 25,
+        "avgHoldingDays": 1.3,
+        "profitLossRatio": 0.63
       }
     },
     {
-      "id": "highest_2d5_gain_emoquick",
-      "name": "2.5日涨幅最大&三日情绪-30快进快出",
-      "score": 47.3,
-      "rank": 33,
-      "ret": -4.68,
-      "tradeCount": 7,
+      "id": "highest_3d_gain_two_buy",
+      "name": "3日涨幅最大&两次买入",
+      "score": 46.8,
+      "rank": 37,
+      "ret": -5.99,
+      "tradeCount": 8,
       "metrics": {
-        "overallReturn": -4.68,
-        "maxDrawdown": 3.46,
-        "avgDrawdown": 2.26,
-        "winRate": 28.57,
-        "avgHoldingDays": 1.3,
-        "profitLossRatio": 0.42
+        "overallReturn": -5.99,
+        "maxDrawdown": 3.37,
+        "avgDrawdown": 2.05,
+        "winRate": 25,
+        "avgHoldingDays": 1.1,
+        "profitLossRatio": 0.56
       }
     },
     {
       "id": "hot_money_reverse_leader",
       "name": "情绪游资-反向抱团龙头",
-      "score": 47.2,
-      "rank": 34,
+      "score": 46.8,
+      "rank": 38,
       "ret": -3.31,
       "tradeCount": 1,
       "metrics": {
@@ -791,58 +855,42 @@
       }
     },
     {
-      "id": "highest_3d_gain_two_buy_diff_block",
-      "name": "3日涨幅最大&两次买入不同板块",
-      "score": 47.1,
-      "rank": 35,
-      "ret": -7.15,
+      "id": "highest_4d_gain_two_buy",
+      "name": "4日涨幅最大&两次买入",
+      "score": 46.7,
+      "rank": 39,
+      "ret": -6.17,
       "tradeCount": 8,
       "metrics": {
-        "overallReturn": -7.15,
-        "maxDrawdown": 3.24,
-        "avgDrawdown": 1.81,
+        "overallReturn": -6.17,
+        "maxDrawdown": 3.37,
+        "avgDrawdown": 2.05,
         "winRate": 25,
-        "avgHoldingDays": 1.3,
-        "profitLossRatio": 0.63
-      }
-    },
-    {
-      "id": "highest_3d_gain_two_buy_diff_stock",
-      "name": "3日涨幅最大&两次买入（不同股）",
-      "score": 47,
-      "rank": 36,
-      "ret": -6.02,
-      "tradeCount": 8,
-      "metrics": {
-        "overallReturn": -6.02,
-        "maxDrawdown": 3.24,
-        "avgDrawdown": 2.06,
-        "winRate": 25,
-        "avgHoldingDays": 1.3,
+        "avgHoldingDays": 1.1,
         "profitLossRatio": 0.56
       }
     },
     {
-      "id": "highest_4d_gain_two_buy_diff_stock",
-      "name": "4日涨幅最大&两次买入（不同股）",
-      "score": 46.9,
-      "rank": 37,
-      "ret": -5.92,
+      "id": "highest_3d_gain_two_buy_diff_block",
+      "name": "3日涨幅最大&两次买入不同板块",
+      "score": 46.6,
+      "rank": 40,
+      "ret": -7.89,
       "tradeCount": 8,
       "metrics": {
-        "overallReturn": -5.92,
-        "maxDrawdown": 4.1,
-        "avgDrawdown": 2.69,
-        "winRate": 37.5,
-        "avgHoldingDays": 1.3,
-        "profitLossRatio": 0.46
+        "overallReturn": -7.89,
+        "maxDrawdown": 3.24,
+        "avgDrawdown": 1.95,
+        "winRate": 25,
+        "avgHoldingDays": 1.1,
+        "profitLossRatio": 0.59
       }
     },
     {
       "id": "volume_washout_second_board",
       "name": "放量洗盘-二板起爆",
-      "score": 46.9,
-      "rank": 38,
+      "score": 46.6,
+      "rank": 41,
       "ret": -5.71,
       "tradeCount": 2,
       "metrics": {
@@ -855,10 +903,26 @@
       }
     },
     {
+      "id": "highest_3d_gain",
+      "name": "3日涨幅最大",
+      "score": 46.5,
+      "rank": 42,
+      "ret": 4.33,
+      "tradeCount": 7,
+      "metrics": {
+        "overallReturn": 4.33,
+        "maxDrawdown": 6.48,
+        "avgDrawdown": 3.19,
+        "winRate": 42.86,
+        "avgHoldingDays": 1.1,
+        "profitLossRatio": 1.18
+      }
+    },
+    {
       "id": "highest_3d5_gain_two_buy",
       "name": "3.5日涨幅最大&两次买入",
-      "score": 46.7,
-      "rank": 39,
+      "score": 46.4,
+      "rank": 43,
       "ret": -8.01,
       "tradeCount": 8,
       "metrics": {
@@ -871,10 +935,42 @@
       }
     },
     {
+      "id": "hot_money_ice_10d_gain",
+      "name": "顺周期情绪游资-前10日涨幅最大",
+      "score": 46.4,
+      "rank": 44,
+      "ret": 9.02,
+      "tradeCount": 4,
+      "metrics": {
+        "overallReturn": 9.02,
+        "maxDrawdown": 6.78,
+        "avgDrawdown": 3.11,
+        "winRate": 25,
+        "avgHoldingDays": 1.5,
+        "profitLossRatio": 4.8
+      }
+    },
+    {
+      "id": "highest_3d_gain_emoquick",
+      "name": "3日涨幅最大&三日情绪-30快进快出",
+      "score": 46.3,
+      "rank": 45,
+      "ret": -7.57,
+      "tradeCount": 9,
+      "metrics": {
+        "overallReturn": -7.57,
+        "maxDrawdown": 3.37,
+        "avgDrawdown": 1.96,
+        "winRate": 22.22,
+        "avgHoldingDays": 1.2,
+        "profitLossRatio": 1.03
+      }
+    },
+    {
       "id": "hot_money_extreme_win_ignore_market",
       "name": "情绪游资-极致胜率-无视大盘",
-      "score": 46.7,
-      "rank": 40,
+      "score": 45.9,
+      "rank": 46,
       "ret": 25.42,
       "tradeCount": 7,
       "metrics": {
@@ -887,106 +983,42 @@
       }
     },
     {
-      "id": "highest_4d_gain_two_buy",
-      "name": "4日涨幅最大&两次买入",
-      "score": 46.5,
-      "rank": 41,
-      "ret": -6.66,
-      "tradeCount": 8,
-      "metrics": {
-        "overallReturn": -6.66,
-        "maxDrawdown": 3.44,
-        "avgDrawdown": 2.13,
-        "winRate": 25,
-        "avgHoldingDays": 1.3,
-        "profitLossRatio": 0.54
-      }
-    },
-    {
-      "id": "hot_money_ice_10d_gain",
-      "name": "顺周期情绪游资-前10日涨幅最大",
-      "score": 46.5,
-      "rank": 42,
-      "ret": 6.99,
-      "tradeCount": 4,
-      "metrics": {
-        "overallReturn": 6.99,
-        "maxDrawdown": 6.78,
-        "avgDrawdown": 3.11,
-        "winRate": 25,
-        "avgHoldingDays": 1.5,
-        "profitLossRatio": 4.8
-      }
-    },
-    {
-      "id": "highest_3d_gain_two_buy",
-      "name": "3日涨幅最大&两次买入",
-      "score": 46.3,
-      "rank": 43,
-      "ret": -6.81,
-      "tradeCount": 8,
-      "metrics": {
-        "overallReturn": -6.81,
-        "maxDrawdown": 3.46,
-        "avgDrawdown": 2.19,
-        "winRate": 25,
-        "avgHoldingDays": 1.3,
-        "profitLossRatio": 0.52
-      }
-    },
-    {
-      "id": "highest_4d_gain_emoquick",
-      "name": "4日涨幅最大&三日情绪-30快进快出",
-      "score": 46.1,
-      "rank": 44,
-      "ret": -7.6,
-      "tradeCount": 8,
-      "metrics": {
-        "overallReturn": -7.6,
-        "maxDrawdown": 3.44,
-        "avgDrawdown": 2.14,
-        "winRate": 25,
-        "avgHoldingDays": 1.3,
-        "profitLossRatio": 0.31
-      }
-    },
-    {
-      "id": "mood_block_resonance",
-      "name": "情绪周期-板块共振大盘",
-      "score": 46,
-      "rank": 45,
-      "ret": 18.12,
-      "tradeCount": 6,
-      "metrics": {
-        "overallReturn": 18.12,
-        "maxDrawdown": 6.76,
-        "avgDrawdown": 3.67,
-        "winRate": 16.67,
-        "avgHoldingDays": 1.2,
-        "profitLossRatio": 2.16
-      }
-    },
-    {
-      "id": "highest_3d_gain",
-      "name": "3日涨幅最大",
-      "score": 45.9,
-      "rank": 46,
-      "ret": 2.74,
+      "id": "highest_4d_gain",
+      "name": "4日涨幅最大",
+      "score": 45.8,
+      "rank": 47,
+      "ret": 1.32,
       "tradeCount": 7,
       "metrics": {
-        "overallReturn": 2.74,
+        "overallReturn": 1.32,
         "maxDrawdown": 6.48,
-        "avgDrawdown": 3.57,
+        "avgDrawdown": 3.19,
         "winRate": 42.86,
-        "avgHoldingDays": 1.3,
-        "profitLossRatio": 1.06
+        "avgHoldingDays": 1.1,
+        "profitLossRatio": 1.18
+      }
+    },
+    {
+      "id": "highest_2d_gain_two_buy_diff_block",
+      "name": "2日涨幅最大&两次买入不同板块",
+      "score": 45.7,
+      "rank": 48,
+      "ret": -6.54,
+      "tradeCount": 8,
+      "metrics": {
+        "overallReturn": -6.54,
+        "maxDrawdown": 5.1,
+        "avgDrawdown": 2.26,
+        "winRate": 37.5,
+        "avgHoldingDays": 1.1,
+        "profitLossRatio": 0.51
       }
     },
     {
       "id": "highest_2d_gain_two_buy",
       "name": "2日涨幅最大&两次买入",
-      "score": 45.8,
-      "rank": 47,
+      "score": 45.6,
+      "rank": 49,
       "ret": -8.4,
       "tradeCount": 8,
       "metrics": {
@@ -999,105 +1031,73 @@
       }
     },
     {
-      "id": "highest_4d_gain",
-      "name": "4日涨幅最大",
-      "score": 45.5,
-      "rank": 48,
-      "ret": 0.44,
-      "tradeCount": 7,
-      "metrics": {
-        "overallReturn": 0.44,
-        "maxDrawdown": 6.48,
-        "avgDrawdown": 3.41,
-        "winRate": 42.86,
-        "avgHoldingDays": 1.3,
-        "profitLossRatio": 1.11
-      }
-    },
-    {
-      "id": "highest_2d_gain_emoquick",
-      "name": "2日涨幅最大&三日情绪-30快进快出",
-      "score": 45.5,
-      "rank": 49,
-      "ret": -9.32,
-      "tradeCount": 8,
-      "metrics": {
-        "overallReturn": -9.32,
-        "maxDrawdown": 4.71,
-        "avgDrawdown": 2.54,
-        "winRate": 37.5,
-        "avgHoldingDays": 1.1,
-        "profitLossRatio": 0.32
-      }
-    },
-    {
-      "id": "highest_3d5_gain_emoquick",
-      "name": "3.5日涨幅最大&三日情绪-30快进快出",
-      "score": 45.4,
+      "id": "highest_4d_gain_emoquick",
+      "name": "4日涨幅最大&三日情绪-30快进快出",
+      "score": 44.3,
       "rank": 50,
-      "ret": -10.22,
+      "ret": -8.47,
       "tradeCount": 8,
       "metrics": {
-        "overallReturn": -10.22,
-        "maxDrawdown": 3.46,
-        "avgDrawdown": 2.2,
-        "winRate": 25,
-        "avgHoldingDays": 1.3,
-        "profitLossRatio": 0.3
+        "overallReturn": -8.47,
+        "maxDrawdown": 3.24,
+        "avgDrawdown": 1.89,
+        "winRate": 12.5,
+        "avgHoldingDays": 1.4,
+        "profitLossRatio": 0.38
       }
     },
     {
-      "id": "ice_rebound_first_hit_3",
-      "name": "冰点反弹-率先冲击3%",
-      "score": 45.3,
+      "id": "highest_4d_gain_two_buy_diff_block",
+      "name": "4日涨幅最大&两次买入不同板块",
+      "score": 44.2,
       "rank": 51,
-      "ret": 4.26,
-      "tradeCount": 6,
+      "ret": -6.18,
+      "tradeCount": 8,
       "metrics": {
-        "overallReturn": 4.26,
-        "maxDrawdown": 5.47,
-        "avgDrawdown": 2.36,
-        "winRate": 16.67,
-        "avgHoldingDays": 1.3,
-        "profitLossRatio": 1.34
+        "overallReturn": -6.18,
+        "maxDrawdown": 5.1,
+        "avgDrawdown": 2.05,
+        "winRate": 25,
+        "avgHoldingDays": 1.1,
+        "profitLossRatio": 0.56
       }
     },
     {
-      "id": "ice_rebound_first_hit_4",
-      "name": "冰点反弹-率先冲击4%",
-      "score": 45.3,
+      "id": "highest_5d_gain_two_buy_diff_block",
+      "name": "5日涨幅最大&两次买入不同板块",
+      "score": 44.2,
       "rank": 52,
-      "ret": 4.26,
-      "tradeCount": 6,
+      "ret": -4.4,
+      "tradeCount": 8,
       "metrics": {
-        "overallReturn": 4.26,
-        "maxDrawdown": 5.47,
-        "avgDrawdown": 2.36,
-        "winRate": 16.67,
+        "overallReturn": -4.4,
+        "maxDrawdown": 6.01,
+        "avgDrawdown": 2.9,
+        "winRate": 37.5,
         "avgHoldingDays": 1.3,
-        "profitLossRatio": 1.34
+        "profitLossRatio": 0.74
       }
     },
     {
-      "id": "ice_rebound_first_hit_5",
-      "name": "冰点反弹-率先冲击5%",
-      "score": 45.3,
+      "id": "hot_money_ice_4d_gain",
+      "name": "顺周期情绪游资-前4日涨幅最大",
+      "score": 44.2,
       "rank": 53,
-      "ret": 4.26,
-      "tradeCount": 6,
+      "ret": 4.75,
+      "tradeCount": 4,
       "metrics": {
-        "overallReturn": 4.26,
-        "maxDrawdown": 5.47,
-        "avgDrawdown": 2.36,
-        "winRate": 16.67,
-        "avgHoldingDays": 1.3,
-        "profitLossRatio": 1.34
+        "overallReturn": 4.75,
+        "maxDrawdown": 6.78,
+        "avgDrawdown": 3.21,
+        "winRate": 25,
+        "avgHoldingDays": 1.8,
+        "profitLossRatio": 3.35
       }
     },
     {
       "id": "highest_3d_gain_key_block_attack_delay20",
       "name": "重点板块-进攻延迟20分钟",
-      "score": 44.7,
+      "score": 44.1,
       "rank": 54,
       "ret": 10.86,
       "tradeCount": 2,
@@ -1111,122 +1111,106 @@
       }
     },
     {
-      "id": "highest_2d_gain_two_buy_diff_block",
-      "name": "2日涨幅最大&两次买入不同板块",
-      "score": 44.6,
+      "id": "highest_3d5_gain_emoquick",
+      "name": "3.5日涨幅最大&三日情绪-30快进快出",
+      "score": 43.8,
       "rank": 55,
-      "ret": -8.96,
+      "ret": -10.74,
       "tradeCount": 8,
       "metrics": {
-        "overallReturn": -8.96,
-        "maxDrawdown": 5.1,
-        "avgDrawdown": 2.77,
-        "winRate": 37.5,
-        "avgHoldingDays": 1.3,
-        "profitLossRatio": 0.41
+        "overallReturn": -10.74,
+        "maxDrawdown": 3.24,
+        "avgDrawdown": 1.89,
+        "winRate": 12.5,
+        "avgHoldingDays": 1.4,
+        "profitLossRatio": 0.38
       }
     },
     {
       "id": "hot_money_ice_3d_gain",
       "name": "顺周期情绪游资-前3日涨幅最大",
-      "score": 44.4,
+      "score": 43.6,
       "rank": 56,
-      "ret": 3.1,
-      "tradeCount": 4,
+      "ret": -0.4,
+      "tradeCount": 5,
       "metrics": {
-        "overallReturn": 3.1,
+        "overallReturn": -0.4,
         "maxDrawdown": 6.78,
-        "avgDrawdown": 3.12,
-        "winRate": 25,
-        "avgHoldingDays": 1.8,
-        "profitLossRatio": 3.45
+        "avgDrawdown": 2.59,
+        "winRate": 20,
+        "avgHoldingDays": 1.6,
+        "profitLossRatio": 4.15
       }
     },
     {
-      "id": "highest_4d_gain_two_buy_diff_block",
-      "name": "4日涨幅最大&两次买入不同板块",
-      "score": 44.1,
+      "id": "highest_2d5_gain_emoquick",
+      "name": "2.5日涨幅最大&三日情绪-30快进快出",
+      "score": 43.1,
       "rank": 57,
-      "ret": -6.59,
+      "ret": -10.73,
       "tradeCount": 8,
       "metrics": {
-        "overallReturn": -6.59,
-        "maxDrawdown": 5.1,
-        "avgDrawdown": 2.12,
+        "overallReturn": -10.73,
+        "maxDrawdown": 4.71,
+        "avgDrawdown": 2.35,
         "winRate": 25,
         "avgHoldingDays": 1.3,
-        "profitLossRatio": 0.54
+        "profitLossRatio": 0.4
       }
     },
     {
-      "id": "hot_money_ice_4d_gain",
-      "name": "顺周期情绪游资-前4日涨幅最大",
-      "score": 44.1,
+      "id": "highest_2d_gain_emoquick",
+      "name": "2日涨幅最大&三日情绪-30快进快出",
+      "score": 43,
       "rank": 58,
-      "ret": 2.81,
-      "tradeCount": 4,
-      "metrics": {
-        "overallReturn": 2.81,
-        "maxDrawdown": 6.78,
-        "avgDrawdown": 3.21,
-        "winRate": 25,
-        "avgHoldingDays": 1.8,
-        "profitLossRatio": 3.35
-      }
-    },
-    {
-      "id": "highest_5d_gain_two_buy_diff_block",
-      "name": "5日涨幅最大&两次买入不同板块",
-      "score": 43.8,
-      "rank": 59,
-      "ret": -5.81,
+      "ret": -11.12,
       "tradeCount": 8,
       "metrics": {
-        "overallReturn": -5.81,
-        "maxDrawdown": 6.01,
-        "avgDrawdown": 3.2,
-        "winRate": 37.5,
+        "overallReturn": -11.12,
+        "maxDrawdown": 4.71,
+        "avgDrawdown": 2.35,
+        "winRate": 25,
         "avgHoldingDays": 1.3,
-        "profitLossRatio": 0.67
+        "profitLossRatio": 0.4
       }
     },
     {
-      "id": "highest_3d_gain_emoquick_emo30",
-      "name": "10×3 科技情绪-快进快出",
-      "score": 43.4,
-      "rank": 60,
-      "ret": -1.63,
+      "id": "highest_3d_gain_key_block_attack_delay15",
+      "name": "重点板块-进攻延迟15分钟",
+      "score": 42.1,
+      "rank": 59,
+      "ret": 11.22,
       "tradeCount": 4,
       "metrics": {
-        "overallReturn": -1.63,
-        "maxDrawdown": 7.27,
-        "avgDrawdown": 4.64,
-        "winRate": 50,
+        "overallReturn": 11.22,
+        "maxDrawdown": 8.23,
+        "avgDrawdown": 3.49,
+        "winRate": 0,
         "avgHoldingDays": 1.3,
-        "profitLossRatio": 0.77
+        "profitLossRatio": null
       }
     },
     {
       "id": "hot_money_ice_rev_3d_gain",
       "name": "逆周期情绪游资-前3日涨幅最大",
-      "score": 43.3,
-      "rank": 61,
-      "ret": -2.83,
+      "score": 42,
+      "rank": 60,
+      "ret": -5.6,
       "tradeCount": 2,
       "metrics": {
-        "overallReturn": -2.83,
+        "overallReturn": -5.6,
         "maxDrawdown": 6.12,
         "avgDrawdown": 6.12,
         "winRate": 50,
         "avgHoldingDays": 1,
-        "profitLossRatio": 0.57
+        "profitLossRatio": 0.09
       }
     },
     {
       "id": "hot_money_ice_rev_4d_gain",
       "name": "逆周期情绪游资-前4日涨幅最大",
-      "score": 42.3,
-      "rank": 62,
+      "score": 42,
+      "rank": 61,
       "ret": -5.6,
       "tradeCount": 2,
       "metrics": {
@@ -1241,8 +1225,8 @@
     {
       "id": "hot_money_ice_rev_5d_gain",
       "name": "逆周期情绪游资-前5日涨幅最大",
-      "score": 42.3,
-      "rank": 63,
+      "score": 42,
+      "rank": 62,
       "ret": -5.6,
       "tradeCount": 2,
       "metrics": {
@@ -1257,8 +1241,8 @@
     {
       "id": "highest_2d_gain_two_buy_diff_stock",
       "name": "2日涨幅最大&两次买入（不同股）",
-      "score": 41.9,
-      "rank": 64,
+      "score": 41.7,
+      "rank": 63,
       "ret": -9.82,
       "tradeCount": 8,
       "metrics": {
@@ -1271,46 +1255,62 @@
       }
     },
     {
-      "id": "highest_3d_gain_key_block_attack_delay15",
-      "name": "重点板块-进攻延迟15分钟",
-      "score": 41.6,
-      "rank": 65,
-      "ret": 9.17,
-      "tradeCount": 4,
+      "id": "mood_weekly_once",
+      "name": "情绪周期-一周一次",
+      "score": 41.3,
+      "rank": 64,
+      "ret": 21.27,
+      "tradeCount": 5,
       "metrics": {
-        "overallReturn": 9.17,
-        "maxDrawdown": 8.23,
-        "avgDrawdown": 3.95,
+        "overallReturn": 21.27,
+        "maxDrawdown": 10.99,
+        "avgDrawdown": 5.08,
+        "winRate": 40,
+        "avgHoldingDays": 1.4,
+        "profitLossRatio": 1.54
+      }
+    },
+    {
+      "id": "highest_2d_gain_emoquick_pulse",
+      "name": "脉冲最强-2日涨幅最大-快进快出",
+      "score": 41.1,
+      "rank": 65,
+      "ret": -13.23,
+      "tradeCount": 8,
+      "metrics": {
+        "overallReturn": -13.23,
+        "maxDrawdown": 6.01,
+        "avgDrawdown": 1.98,
         "winRate": 0,
-        "avgHoldingDays": 1.3,
+        "avgHoldingDays": 1.4,
         "profitLossRatio": null
       }
     },
     {
-      "id": "highest_3d_gain_emoquick_emo10",
-      "name": "10×1 科技情绪-快进快出",
-      "score": 40.3,
+      "id": "sci_attack_emo_win",
+      "name": "科技进攻-情绪游资极致胜率",
+      "score": 40,
       "rank": 66,
-      "ret": -10.75,
-      "tradeCount": 9,
+      "ret": -9.55,
+      "tradeCount": 7,
       "metrics": {
-        "overallReturn": -10.75,
-        "maxDrawdown": 5.63,
-        "avgDrawdown": 2.26,
-        "winRate": 11.11,
-        "avgHoldingDays": 1.2,
-        "profitLossRatio": 0.75
+        "overallReturn": -9.55,
+        "maxDrawdown": 6.06,
+        "avgDrawdown": 2.7,
+        "winRate": 14.29,
+        "avgHoldingDays": 1,
+        "profitLossRatio": 0.88
       }
     },
     {
       "id": "hot_money_ice_5d_gain",
       "name": "顺周期情绪游资-前5日涨幅最大",
-      "score": 39.8,
+      "score": 39.9,
       "rank": 67,
-      "ret": -6.7,
+      "ret": -4.93,
       "tradeCount": 4,
       "metrics": {
-        "overallReturn": -6.7,
+        "overallReturn": -4.93,
         "maxDrawdown": 6.78,
         "avgDrawdown": 3.21,
         "winRate": 25,
@@ -1319,58 +1319,106 @@
       }
     },
     {
-      "id": "sci_attack_emo_win",
-      "name": "科技进攻-情绪游资极致胜率",
-      "score": 39.8,
+      "id": "highest_3d_gain_emoquick_emo10",
+      "name": "10×1 科技情绪-快进快出",
+      "score": 39.5,
       "rank": 68,
-      "ret": -10.35,
-      "tradeCount": 7,
+      "ret": -12.28,
+      "tradeCount": 9,
       "metrics": {
-        "overallReturn": -10.35,
-        "maxDrawdown": 6.06,
-        "avgDrawdown": 2.84,
-        "winRate": 14.29,
-        "avgHoldingDays": 1.1,
-        "profitLossRatio": 0.84
+        "overallReturn": -12.28,
+        "maxDrawdown": 5.63,
+        "avgDrawdown": 2.47,
+        "winRate": 11.11,
+        "avgHoldingDays": 1.2,
+        "profitLossRatio": 0.69
+      }
+    },
+    {
+      "id": "highest_3d_gain_emoquick_pulse",
+      "name": "脉冲最强-3日涨幅最大-快进快出",
+      "score": 39.2,
+      "rank": 69,
+      "ret": -11.37,
+      "tradeCount": 8,
+      "metrics": {
+        "overallReturn": -11.37,
+        "maxDrawdown": 6.01,
+        "avgDrawdown": 2.06,
+        "winRate": 12.5,
+        "avgHoldingDays": 1.4,
+        "profitLossRatio": 0.1
+      }
+    },
+    {
+      "id": "highest_4d_gain_emoquick_pulse",
+      "name": "脉冲最强-4日涨幅最大-快进快出",
+      "score": 39,
+      "rank": 70,
+      "ret": -12.56,
+      "tradeCount": 8,
+      "metrics": {
+        "overallReturn": -12.56,
+        "maxDrawdown": 6.01,
+        "avgDrawdown": 2.06,
+        "winRate": 12.5,
+        "avgHoldingDays": 1.4,
+        "profitLossRatio": 0.1
       }
     },
     {
       "id": "highest_3d_reports",
       "name": "3日研报覆盖数最多",
-      "score": 39.1,
-      "rank": 69,
-      "ret": 5.5,
+      "score": 38.8,
+      "rank": 71,
+      "ret": 6.24,
       "tradeCount": 8,
       "metrics": {
-        "overallReturn": 5.5,
+        "overallReturn": 6.24,
         "maxDrawdown": 12.03,
         "avgDrawdown": 5.48,
         "winRate": 62.5,
         "avgHoldingDays": 1.4,
-        "profitLossRatio": 0.73
+        "profitLossRatio": 0.75
       }
     },
     {
-      "id": "mood_timing_2d_gain",
-      "name": "情绪周期-择时为主-2日涨幅最大",
-      "score": 38.6,
-      "rank": 70,
-      "ret": 1.09,
-      "tradeCount": 6,
+      "id": "highest_3d_gain_emoquick_emo30",
+      "name": "10×3 科技情绪-快进快出",
+      "score": 35.5,
+      "rank": 72,
+      "ret": -5.1,
+      "tradeCount": 4,
       "metrics": {
-        "overallReturn": 1.09,
-        "maxDrawdown": 7.78,
-        "avgDrawdown": 4.15,
-        "winRate": 16.67,
-        "avgHoldingDays": 1.2,
-        "profitLossRatio": 0.28
+        "overallReturn": -5.1,
+        "maxDrawdown": 10.56,
+        "avgDrawdown": 6.28,
+        "winRate": 50,
+        "avgHoldingDays": 1.3,
+        "profitLossRatio": 0.57
+      }
+    },
+    {
+      "id": "hot_money_volume_share_5d",
+      "name": "情绪游资-成交量占比-5日涨幅最大",
+      "score": 34.1,
+      "rank": 73,
+      "ret": -5.07,
+      "tradeCount": 5,
+      "metrics": {
+        "overallReturn": -5.07,
+        "maxDrawdown": 9.9,
+        "avgDrawdown": 5.99,
+        "winRate": 40,
+        "avgHoldingDays": 3,
+        "profitLossRatio": 1.18
       }
     },
     {
       "id": "highest_2d_gain_volume_share",
       "name": "2日涨幅最大-成交量占比",
-      "score": 34.2,
-      "rank": 71,
+      "score": 34,
+      "rank": 74,
       "ret": -10.6,
       "tradeCount": 2,
       "metrics": {
@@ -1383,58 +1431,42 @@
       }
     },
     {
-      "id": "hot_money_volume_share_5d",
-      "name": "情绪游资-成交量占比-5日涨幅最大",
-      "score": 30.3,
-      "rank": 72,
-      "ret": -13.89,
-      "tradeCount": 5,
-      "metrics": {
-        "overallReturn": -13.89,
-        "maxDrawdown": 9.9,
-        "avgDrawdown": 4.63,
-        "winRate": 20,
-        "avgHoldingDays": 3,
-        "profitLossRatio": 0.51
-      }
-    },
-    {
       "id": "hot_money_volume_share_2d",
       "name": "情绪游资-成交量占比-2日涨幅最大",
-      "score": 28.3,
-      "rank": 73,
-      "ret": -20.12,
-      "tradeCount": 5,
+      "score": 30.5,
+      "rank": 75,
+      "ret": -17.31,
+      "tradeCount": 6,
       "metrics": {
-        "overallReturn": -20.12,
+        "overallReturn": -17.31,
         "maxDrawdown": 9.9,
-        "avgDrawdown": 4.94,
-        "winRate": 0,
-        "avgHoldingDays": 2.6,
-        "profitLossRatio": null
+        "avgDrawdown": 6.04,
+        "winRate": 33.33,
+        "avgHoldingDays": 2.3,
+        "profitLossRatio": 0.51
       }
     },
     {
       "id": "hot_money_volume_share_3d",
       "name": "情绪游资-成交量占比-3日涨幅最大",
-      "score": 27.6,
-      "rank": 74,
-      "ret": -21.42,
-      "tradeCount": 5,
+      "score": 29.7,
+      "rank": 76,
+      "ret": -18.65,
+      "tradeCount": 6,
       "metrics": {
-        "overallReturn": -21.42,
+        "overallReturn": -18.65,
         "maxDrawdown": 9.9,
-        "avgDrawdown": 5.25,
-        "winRate": 0,
-        "avgHoldingDays": 2.6,
-        "profitLossRatio": null
+        "avgDrawdown": 6.43,
+        "winRate": 33.33,
+        "avgHoldingDays": 2.3,
+        "profitLossRatio": 0.48
       }
     },
     {
       "id": "highest_3d_gain_volume_share",
       "name": "3日涨幅最大-成交量占比",
       "score": 9,
-      "rank": 75,
+      "rank": 77,
       "ret": -21.63,
       "tradeCount": 2,
       "metrics": {
@@ -1450,7 +1482,7 @@
       "id": "highest_4d_gain_volume_share",
       "name": "4日涨幅最大-成交量占比",
       "score": 9,
-      "rank": 76,
+      "rank": 78,
       "ret": -21.63,
       "tradeCount": 2,
       "metrics": {
@@ -1465,8 +1497,8 @@
     {
       "id": "highest_5d_gain_volume_share",
       "name": "5日涨幅最大-成交量占比",
-      "score": 5.2,
-      "rank": 77,
+      "score": 4.9,
+      "rank": 79,
       "ret": -2.67,
       "tradeCount": 1,
       "metrics": {

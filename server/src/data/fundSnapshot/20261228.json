@@ -1,0 +1,338 @@
+[
+  {
+    "time": "093500",
+    "displayTime": "09:35:00",
+    "mainMoney": -18.53,
+    "amountChangeDiff": -0.41,
+    "rawTime": "093456"
+  },
+  {
+    "time": "094000",
+    "displayTime": "09:40:00",
+    "mainMoney": -21.58,
+    "amountChangeDiff": -64.92,
+    "rawTime": "093957"
+  },
+  {
+    "time": "094500",
+    "displayTime": "09:45:00",
+    "mainMoney": -31.98,
+    "amountChangeDiff": -112.5,
+    "rawTime": "094457"
+  },
+  {
+    "time": "095000",
+    "displayTime": "09:50:00",
+    "mainMoney": -51.83,
+    "amountChangeDiff": -58.22,
+    "rawTime": "094959"
+  },
+  {
+    "time": "095500",
+    "displayTime": "09:55:00",
+    "mainMoney": -58.22,
+    "amountChangeDiff": -100.5,
+    "rawTime": "095459"
+  },
+  {
+    "time": "100000",
+    "displayTime": "10:00:00",
+    "mainMoney": -65.74,
+    "amountChangeDiff": -135.27,
+    "rawTime": "095956"
+  },
+  {
+    "time": "100500",
+    "displayTime": "10:05:00",
+    "mainMoney": -60.04,
+    "amountChangeDiff": -168.43,
+    "rawTime": "100456"
+  },
+  {
+    "time": "101000",
+    "displayTime": "10:10:00",
+    "mainMoney": -60.85,
+    "amountChangeDiff": -169.96,
+    "rawTime": "100956"
+  },
+  {
+    "time": "101500",
+    "displayTime": "10:15:00",
+    "mainMoney": -56.23,
+    "amountChangeDiff": -141.22,
+    "rawTime": "101456"
+  },
+  {
+    "time": "102000",
+    "displayTime": "10:20:00",
+    "mainMoney": -46.4,
+    "amountChangeDiff": -182.32,
+    "rawTime": "101956"
+  },
+  {
+    "time": "102500",
+    "displayTime": "10:25:00",
+    "mainMoney": -41.19,
+    "amountChangeDiff": -116.56,
+    "rawTime": "102456"
+  },
+  {
+    "time": "103000",
+    "displayTime": "10:30:00",
+    "mainMoney": -20.49,
+    "amountChangeDiff": 27.35,
+    "rawTime": "102956"
+  },
+  {
+    "time": "103500",
+    "displayTime": "10:35:00",
+    "mainMoney": -16.49,
+    "amountChangeDiff": 45.19,
+    "rawTime": "103456"
+  },
+  {
+    "time": "104000",
+    "displayTime": "10:40:00",
+    "mainMoney": -16.82,
+    "amountChangeDiff": 61.98,
+    "rawTime": "103956"
+  },
+  {
+    "time": "104500",
+    "displayTime": "10:45:00",
+    "mainMoney": -19.77,
+    "amountChangeDiff": 9.21,
+    "rawTime": "104456"
+  },
+  {
+    "time": "105000",
+    "displayTime": "10:50:00",
+    "mainMoney": -28.84,
+    "amountChangeDiff": 22.55,
+    "rawTime": "104957"
+  },
+  {
+    "time": "105500",
+    "displayTime": "10:55:00",
+    "mainMoney": -40.6,
+    "amountChangeDiff": -4.42,
+    "rawTime": "105457"
+  },
+  {
+    "time": "110000",
+    "displayTime": "11:00:00",
+    "mainMoney": -47.27,
+    "amountChangeDiff": -53.55,
+    "rawTime": "105957"
+  },
+  {
+    "time": "110500",
+    "displayTime": "11:05:00",
+    "mainMoney": -51.62,
+    "amountChangeDiff": -91.9,
+    "rawTime": "110458"
+  },
+  {
+    "time": "111000",
+    "displayTime": "11:10:00",
+    "mainMoney": -50.72,
+    "amountChangeDiff": -101.36,
+    "rawTime": "110958"
+  },
+  {
+    "time": "111500",
+    "displayTime": "11:15:00",
+    "mainMoney": -44.63,
+    "amountChangeDiff": -54.66,
+    "rawTime": "111459"
+  },
+  {
+    "time": "112000",
+    "displayTime": "11:20:00",
+    "mainMoney": -45.02,
+    "amountChangeDiff": -76.08,
+    "rawTime": "111959"
+  },
+  {
+    "time": "112500",
+    "displayTime": "11:25:00",
+    "mainMoney": -44.67,
+    "amountChangeDiff": -64.04,
+    "rawTime": "112459"
+  },
+  {
+    "time": "113000",
+    "displayTime": "11:30:00",
+    "mainMoney": -46.13,
+    "amountChangeDiff": -113.15,
+    "rawTime": "112959"
+  },
+  {
+    "time": "130500",
+    "displayTime": "13:05:00",
+    "mainMoney": -59,
+    "amountChangeDiff": -117.37,
+    "rawTime": "130455"
+  },
+  {
+    "time": "131000",
+    "displayTime": "13:10:00",
+    "mainMoney": -62.6,
+    "amountChangeDiff": -221.22,
+    "rawTime": "130958"
+  },
+  {
+    "time": "131500",
+    "displayTime": "13:15:00",
+    "mainMoney": -62.92,
+    "amountChangeDiff": -271.33,
+    "rawTime": "131458"
+  },
+  {
+    "time": "132000",
+    "displayTime": "13:20:00",
+    "mainMoney": -64.95,
+    "amountChangeDiff": -264.71,
+    "rawTime": "131958"
+  },
+  {
+    "time": "132500",
+    "displayTime": "13:25:00",
+    "mainMoney": -68.64,
+    "amountChangeDiff": -263.17,
+    "rawTime": "132458"
+  },
+  {
+    "time": "133000",
+    "displayTime": "13:30:00",
+    "mainMoney": -71.56,
+    "amountChangeDiff": -286.5,
+    "rawTime": "132958"
+  },
+  {
+    "time": "133500",
+    "displayTime": "13:35:00",
+    "mainMoney": -76.13,
+    "amountChangeDiff": -315.15,
+    "rawTime": "133458"
+  },
+  {
+    "time": "134000",
+    "displayTime": "13:40:00",
+    "mainMoney": -87.88,
+    "amountChangeDiff": -308.9,
+    "rawTime": "133958"
+  },
+  {
+    "time": "134500",
+    "displayTime": "13:45:00",
+    "mainMoney": -88.53,
+    "amountChangeDiff": -426.59,
+    "rawTime": "134458"
+  },
+  {
+    "time": "135000",
+    "displayTime": "13:50:00",
+    "mainMoney": -90.94,
+    "amountChangeDiff": -484.73,
+    "rawTime": "134958"
+  },
+  {
+    "time": "135500",
+    "displayTime": "13:55:00",
+    "mainMoney": -93.78,
+    "amountChangeDiff": -519.08,
+    "rawTime": "135458"
+  },
+  {
+    "time": "140000",
+    "displayTime": "14:00:00",
+    "mainMoney": -98.14,
+    "amountChangeDiff": -631.44,
+    "rawTime": "135959"
+  },
+  {
+    "time": "140500",
+    "displayTime": "14:05:00",
+    "mainMoney": -102.96,
+    "amountChangeDiff": -640.73,
+    "rawTime": "140454"
+  },
+  {
+    "time": "141000",
+    "displayTime": "14:10:00",
+    "mainMoney": -104.97,
+    "amountChangeDiff": -656.8,
+    "rawTime": "140955"
+  },
+  {
+    "time": "141500",
+    "displayTime": "14:15:00",
+    "mainMoney": -103.64,
+    "amountChangeDiff": -632.07,
+    "rawTime": "141455"
+  },
+  {
+    "time": "142000",
+    "displayTime": "14:20:00",
+    "mainMoney": -101.33,
+    "amountChangeDiff": -644.33,
+    "rawTime": "141955"
+  },
+  {
+    "time": "142500",
+    "displayTime": "14:25:00",
+    "mainMoney": -103.57,
+    "amountChangeDiff": -673.56,
+    "rawTime": "142455"
+  },
+  {
+    "time": "143000",
+    "displayTime": "14:30:00",
+    "mainMoney": -107.36,
+    "amountChangeDiff": -722.87,
+    "rawTime": "142955"
+  },
+  {
+    "time": "143500",
+    "displayTime": "14:35:00",
+    "mainMoney": -114.95,
+    "amountChangeDiff": -750.52,
+    "rawTime": "143455"
+  },
+  {
+    "time": "144000",
+    "displayTime": "14:40:00",
+    "mainMoney": -119.57,
+    "amountChangeDiff": -722.86,
+    "rawTime": "143956"
+  },
+  {
+    "time": "144500",
+    "displayTime": "14:45:00",
+    "mainMoney": -123.02,
+    "amountChangeDiff": -822.85,
+    "rawTime": "144455"
+  },
+  {
+    "time": "145000",
+    "displayTime": "14:50:00",
+    "mainMoney": -124.02,
+    "amountChangeDiff": -832.82,
+    "rawTime": "144956"
+  },
+  {
+    "time": "145500",
+    "displayTime": "14:55:00",
+    "mainMoney": -122.13,
+    "amountChangeDiff": -933.23,
+    "rawTime": "145456"
+  },
+  {
+    "time": "150000",
+    "displayTime": "15:00:00",
+    "mainMoney": -113.45,
+    "amountChangeDiff": -938.97,
+    "rawTime": "150056"
+  }
+]

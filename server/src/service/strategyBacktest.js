@@ -7,6 +7,7 @@ const { getMonitorStocks, isBacktestEligibleCode } = require('./monitorStock');
 const { getSingleStockTlineDataByDate } = require('./stock');
 const { getFundSnapshot, getAmountSnapshot } = require('./fundSnapshot');
 const { isTradingDay } = require('../utils/tradingDay');
+const { batchParallel } = require('../utils');
 const { getActiveProvider, getHeaders, buildRequestBody } = require('../utils/aiProvider');
 
 const fundSnapshotDir = path.resolve(__dirname, '../data/fundSnapshot');
@@ -579,20 +580,21 @@ const runBacktest = async (dateStr, strategyIds = null, opts = {}) => {
       let totalValidCount = 0;
       const highOpenStocks = [];
 
-      for (const stock of monitorStocks) {
+      // 并发拉取自选股分时（原串行逐只 await，交易时段每只都走在线拉取，143 只耗时可达成分钟级）
+      await batchParallel(monitorStocks, async (stock) => {
         try {
           const tlineData = await getSingleStockTlineDataByDate(stock.code, parseInt(dateStr));
-          if (!tlineData || !tlineData.line || tlineData.line.length === 0) continue;
+          if (!tlineData || !tlineData.line || tlineData.line.length === 0) return;
           
           const preclosePx = tlineData.preclose_px;
-          if (!preclosePx || preclosePx <= 0) continue;
+          if (!preclosePx || preclosePx <= 0) return;
 
           const line = tlineData.line.filter(p => p.minute && p.last_px).sort((a, b) => a.minute - b.minute);
-          if (line.length === 0) continue;
+          if (line.length === 0) return;
 
           const openPoint = line.find(p => p.minute >= 930 && p.minute < 935) || line[0];
           const openPx = openPoint.last_px;
-          if (!openPx) continue;
+          if (!openPx) return;
 
           totalValidCount++;
           const openChange = ((openPx - preclosePx) / preclosePx) * 100;
@@ -612,7 +614,7 @@ const runBacktest = async (dateStr, strategyIds = null, opts = {}) => {
         } catch (e) {
           // skip individual stock errors
         }
-      }
+      }, 10);
 
       if (totalValidCount > 0) {
         const ratio = highOpenCount / totalValidCount;

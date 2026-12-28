@@ -4079,5 +4079,19 @@
     "marketValue": 5035817079,
     "circulatingMarketValue": 5035817079,
     "updatedAt": "2026-12-25 09:05:51"
+  },
+  {
+    "code": "sz000030",
+    "name": "富奥股份",
+    "marketValue": 6036536065,
+    "circulatingMarketValue": 5864538343,
+    "updatedAt": "2026-12-27 16:02:51"
+  },
+  {
+    "code": "sz002436",
+    "name": "兴森科技",
+    "marketValue": 44293493051,
+    "circulatingMarketValue": 39557218169,
+    "updatedAt": "2026-12-28 10:48:40"
   }
 ]

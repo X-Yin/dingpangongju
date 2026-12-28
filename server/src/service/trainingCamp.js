@@ -438,7 +438,67 @@ const buildMinuteTechEmotionSeries = (techStockTlines, cybMap, kcbMap) => {
   return series;
 };
 
+// 当日构建结果内存短缓存 + 并发合并（2026-12-28）：
+// 当日数据不落盘，会被模式诊断、线上扫描（iceReboundLive/blockClimaxLive）、训练营页面反复请求；
+// 此前每次请求都全量重拉 143 只自选股 + 503 只板块成分股分时（耗时 1-3 分钟），导致「模式诊断」一直加载不出结果。
+// 这里对当日结果做 20 秒短缓存，并把同一时刻的并发请求合并为一次构建（noCache 请求同样合并 in-flight，仅跳过读缓存）。
+const TODAY_CAMP_CACHE_TTL = 20 * 1000;
+const todayCampCache = new Map(); // dateStr -> { at, data }
+const todayCampInflight = new Map(); // dateStr -> Promise
+
 const loadTrainingCampData = async (dateStr, opts = {}) => {
+  if (!dateStr || !/^\d{8}$/.test(dateStr)) {
+    return { success: false, message: '日期格式错误，应为YYYYMMDD' };
+  }
+  if (dateStr !== beijingToday()) return buildTrainingCampData(dateStr, opts);
+  const noCache = opts.noCache === true;
+  if (!noCache) {
+    const hit = todayCampCache.get(dateStr);
+    if (hit && Date.now() - hit.at <= TODAY_CAMP_CACHE_TTL) return hit.data;
+  }
+  let p = todayCampInflight.get(dateStr);
+  if (!p) {
+    p = buildTrainingCampData(dateStr, opts).then((data) => {
+      todayCampCache.set(dateStr, { at: Date.now(), data });
+      return data;
+    }).finally(() => {
+      todayCampInflight.delete(dateStr);
+    });
+    todayCampInflight.set(dateStr, p);
+  }
+  return p;
+};
+
+// 当日实时板块涨幅快照（pollBlockHistory 每分钟写入 block_data_change_time.json 的全板块 avgChange）
+// 用于当日构建直接生成 blockRanking，跳过 503 只板块成分股分时在线拉取（与训练营 blockRanking 同口径）
+const readTodayBlockSnapshots = () => {
+  try {
+    const file = path.resolve(__dirname, '../data/block_data_change_time.json');
+    const raw = JSON.parse(fs.readFileSync(file, 'utf-8') || '[]');
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .map((f) => ({ minute: Number(String(f?.time || '').replace(':', '').slice(0, 4)), blockData: f?.blockData }))
+      .filter((f) => Number.isFinite(f.minute) && Array.isArray(f.blockData) && f.blockData.length > 0)
+      .sort((a, b) => a.minute - b.minute);
+  } catch (e) {
+    return [];
+  }
+};
+const blockRankingFromSnapshot = (frame) => {
+  if (!frame) return null;
+  const list = frame.blockData
+    .filter((x) => x && typeof x.avgChange === 'number' && Number.isFinite(x.avgChange))
+    .map((x) => ({ blockName: x.blockName, avgChange: Number(Number(x.avgChange).toFixed(2)) }))
+    .sort((a, b) => b.avgChange - a.avgChange);
+  if (list.length === 0) return null;
+  return {
+    firstNumList: list.slice(0, 10).map((b) => ({ ...b, rankChange: 0, code: b.blockName })),
+    lastNumList: list.slice(-10).reverse().map((b) => ({ ...b, rankChange: 0, code: b.blockName })),
+    all: list,
+  };
+};
+
+const buildTrainingCampData = async (dateStr, opts = {}) => {
   if (!dateStr || !/^\d{8}$/.test(dateStr)) {
     return { success: false, message: '日期格式错误，应为YYYYMMDD' };
   }
@@ -633,31 +693,37 @@ const loadTrainingCampData = async (dateStr, opts = {}) => {
   }, 10);
 
   // 板块股分时：并发拉取（原串行逐只 await，160 只板块股冷缓存时是单日重建的最大耗时点）
-  const blockStocks = getBlockCodeStocks();
+  // 当日：优先用实时板块快照生成 blockRanking，跳过 503 只板块成分股分时在线拉取（耗时大头）；
+  // 历史日期或当日快照尚未生成（如开盘前）时回退原成分股分时精算
+  const liveBlockSnapshots = isPastDate ? [] : readTodayBlockSnapshots();
+  const useLiveBlockSnapshots = liveBlockSnapshots.length > 0;
+  const blockStocks = useLiveBlockSnapshots ? [] : getBlockCodeStocks();
   const ownTlineMap = new Map(stockTlines.map(s => [s.code, s]));
   const blockStockTlines = [];
-  await batchParallel(blockStocks, async (stock) => {
-    try {
-      const own = ownTlineMap.get(stock.code);
-      if (own) {
-        blockStockTlines.push({ code: stock.code, name: stock.name, blockName: stock.blockName, sortedLine: own.sortedLine });
-        return;
-      }
-      const tlineData = await getSingleStockTlineDataByDate(stock.code, parseInt(dateStr), tlineOpts);
-      if (!tlineData || !tlineData.line || tlineData.line.length === 0) return;
-      const preclose = parseFloat(tlineData.preclose_px);
-      if (!preclose || preclose <= 0) return;
-      const sortedLine = tlineData.line
-        .filter(p => p.minute && p.last_px != null)
-        .map(p => ({
-          minute: parseInt(p.minute),
-          lastPx: parseFloat(p.last_px),
-          changePct: parseFloat((((parseFloat(p.last_px) - preclose) / preclose) * 100).toFixed(2)),
-        }))
-        .sort((a, b) => a.minute - b.minute);
-      blockStockTlines.push({ code: stock.code, name: stock.name, blockName: stock.blockName, sortedLine });
-    } catch { /* skip */ }
-  }, 10);
+  if (!useLiveBlockSnapshots) {
+    await batchParallel(blockStocks, async (stock) => {
+      try {
+        const own = ownTlineMap.get(stock.code);
+        if (own) {
+          blockStockTlines.push({ code: stock.code, name: stock.name, blockName: stock.blockName, sortedLine: own.sortedLine });
+          return;
+        }
+        const tlineData = await getSingleStockTlineDataByDate(stock.code, parseInt(dateStr), tlineOpts);
+        if (!tlineData || !tlineData.line || tlineData.line.length === 0) return;
+        const preclose = parseFloat(tlineData.preclose_px);
+        if (!preclose || preclose <= 0) return;
+        const sortedLine = tlineData.line
+          .filter(p => p.minute && p.last_px != null)
+          .map(p => ({
+            minute: parseInt(p.minute),
+            lastPx: parseFloat(p.last_px),
+            changePct: parseFloat((((parseFloat(p.last_px) - preclose) / preclose) * 100).toFixed(2)),
+          }))
+          .sort((a, b) => a.minute - b.minute);
+        blockStockTlines.push({ code: stock.code, name: stock.name, blockName: stock.blockName, sortedLine });
+      } catch { /* skip */ }
+    }, 10);
+  }
 
   const signalsMap = new Map();
   for (const tp of backtestResult.signals) {
@@ -759,21 +825,39 @@ const loadTrainingCampData = async (dateStr, opts = {}) => {
     const pullbackPenalty = computePullbackPenaltyFromPullback(avgPullback);
     const techEmotion = computeTechEmotionV2(baseEmotion, pullbackPenalty);
 
-    const blockMap = {};
-    blockStockTlines.forEach(st => {
-      const p = findStockChange(st.sortedLine, minute);
-      if (!p) return;
-      const b = st.blockName || '其他';
-      if (!blockMap[b]) blockMap[b] = { blockName: b, total: 0, count: 0 };
-      blockMap[b].total += p.changePct;
-      blockMap[b].count += 1;
-    });
-    const blockAvg = Object.values(blockMap).map(b => ({
-      blockName: b.blockName,
-      avgChange: b.count > 0 ? b.total / b.count : 0,
-      count: b.count,
-    }));
-    const sortedBlocks = blockAvg.sort((a, b) => b.avgChange - a.avgChange);
+    let blockRanking = null;
+    if (useLiveBlockSnapshots) {
+      // 取不晚于当前桶时点的最近一帧实时板块快照
+      let snapFrame = null;
+      for (const f of liveBlockSnapshots) {
+        if (f.minute <= minute) snapFrame = f; else break;
+      }
+      blockRanking = blockRankingFromSnapshot(snapFrame || liveBlockSnapshots[0]);
+    }
+    if (!blockRanking) {
+      const blockMap = {};
+      blockStockTlines.forEach(st => {
+        const p = findStockChange(st.sortedLine, minute);
+        if (!p) return;
+        const b = st.blockName || '其他';
+        if (!blockMap[b]) blockMap[b] = { blockName: b, total: 0, count: 0 };
+        blockMap[b].total += p.changePct;
+        blockMap[b].count += 1;
+      });
+      const blockAvg = Object.values(blockMap).map(b => ({
+        blockName: b.blockName,
+        avgChange: b.count > 0 ? b.total / b.count : 0,
+        count: b.count,
+      }));
+      const sortedBlocks = blockAvg.sort((a, b) => b.avgChange - a.avgChange);
+      blockRanking = {
+        firstNumList: sortedBlocks.slice(0, 10).map(b => ({ blockName: b.blockName, avgChange: Number(b.avgChange.toFixed(2)), rankChange: 0, code: b.blockName })),
+        lastNumList: sortedBlocks.slice(-10).reverse().map(b => ({ blockName: b.blockName, avgChange: Number(b.avgChange.toFixed(2)), rankChange: 0, code: b.blockName })),
+        // 全部重点板块在该时点的盘中实时涨幅（按 avgChange 降序，口径与 firstNumList/lastNumList 完全一致）：
+        // 需完整板块排名的策略（如「科技板块前三&快进快出」在买点触发时点取进攻 tag 板块涨幅前三）使用
+        all: sortedBlocks.map(b => ({ blockName: b.blockName, avgChange: Number(b.avgChange.toFixed(2)) })),
+      };
+    }
 
     return {
       timeKey,
@@ -787,13 +871,7 @@ const loadTrainingCampData = async (dateStr, opts = {}) => {
         kcb: kcbPoint,
       },
       stockChanges,
-      blockRanking: {
-        firstNumList: sortedBlocks.slice(0, 10).map(b => ({ blockName: b.blockName, avgChange: Number(b.avgChange.toFixed(2)), rankChange: 0, code: b.blockName })),
-        lastNumList: sortedBlocks.slice(-10).reverse().map(b => ({ blockName: b.blockName, avgChange: Number(b.avgChange.toFixed(2)), rankChange: 0, code: b.blockName })),
-        // 全部重点板块在该时点的盘中实时涨幅（按 avgChange 降序，口径与 firstNumList/lastNumList 完全一致）：
-        // 需完整板块排名的策略（如「科技板块前三&快进快出」在买点触发时点取进攻 tag 板块涨幅前三）使用
-        all: sortedBlocks.map(b => ({ blockName: b.blockName, avgChange: Number(b.avgChange.toFixed(2)) })),
-      },
+      blockRanking,
       techEmotion,
       // 当日截至该桶时点、任意分时点的最低科技情绪（「连续两日冰点」门禁按分钟级口径判定；无数据为 null）
       techEmotionMin: minuteEmotionPrefixMin[bucketIdx] != null ? minuteEmotionPrefixMin[bucketIdx] : null,

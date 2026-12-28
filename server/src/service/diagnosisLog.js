@@ -243,4 +243,24 @@ const fmtMinuteNum = (m) => (m != null && Number.isFinite(Number(m))
   ? `${String(Math.floor(Number(m) / 100)).padStart(2, '0')}:${String(Number(m) % 100).padStart(2, '0')}`
   : null);
 
-module.exports = { logBuy, logSell, logWashFusion, logIceRebound, logBlockClimax, LOG_DIR, KEEP_DAYS };
+// 统计某策略当日已落盘的「买点卡片推送」次数（2026-12-28 用户新增：同一策略当日提示 ≥5 次后不再提示）
+//   只统计 note 含「买点卡片推送」的推送记录，不统计每轮诊断快照/丢弃记录
+const countTodayBuyPushLogs = (type) => {
+  try {
+    const file = path.join(LOG_DIR, `${dayjs().format('YYYYMMDD')}.jsonl`);
+    if (!fs.existsSync(file)) return 0;
+    let count = 0;
+    for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+      if (!line) continue;
+      try {
+        const rec = JSON.parse(line);
+        if (rec && rec.type === type && typeof rec.note === 'string' && rec.note.includes('买点卡片推送')) count += 1;
+      } catch (e) { /* 忽略坏行 */ }
+    }
+    return count;
+  } catch (e) {
+    return 0;
+  }
+};
+
+module.exports = { logBuy, logSell, logWashFusion, logIceRebound, logBlockClimax, countTodayBuyPushLogs, LOG_DIR, KEEP_DAYS };

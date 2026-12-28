@@ -1,5 +1,49 @@
 [
   {
+    "id": "1798426361000_75n4xb",
+    "type": "buy",
+    "code": "sz300567",
+    "name": "精测电子",
+    "date": "2026-12-28",
+    "time": "10:52:41",
+    "detail": "新增持仓：精测电子（sz300567）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-28T02:52:41.000Z"
+  },
+  {
+    "id": "1798424792229_9u04j8",
+    "type": "buy",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "date": "2026-12-28",
+    "time": "10:26:32",
+    "detail": "新增持仓：中科飞测（sh688361）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-28T02:26:32.229Z"
+  },
+  {
+    "id": "1798423152214_95pa05",
+    "type": "delete",
+    "code": "sh688820",
+    "name": "盛合晶微",
+    "date": "2026-12-28",
+    "time": "09:59:12",
+    "detail": "删除持仓：盛合晶微（sh688820）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-28T01:59:12.214Z"
+  },
+  {
+    "id": "1798423112409_43eft9",
+    "type": "delete",
+    "code": "sh688629",
+    "name": "华丰科技",
+    "date": "2026-12-28",
+    "time": "09:58:32",
+    "detail": "删除持仓：华丰科技（sh688629）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-28T01:58:32.409Z"
+  },
+  {
     "id": "1798164640893_b4xu1k",
     "type": "delete",
     "code": "sh688361",

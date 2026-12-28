@@ -13,11 +13,11 @@
 //   仅交易日（isTradingDay）9:20–15:05 运行扫描。
 //   卖点：通用卖点 + 低于成本价即卖（costLinePct=0）+ 禁用竞价低开自救（9:30 低于成本线直接卖），
 //         按 5 分钟时间桶诊断（由 sellPointPushService 调度，strategy === 'ice_rebound' 分支）。
-//   买点命中通知（2026-12-07 用户改）：不限推送次数，距上次推送 ≥5 分钟冷却才推下一次
-//   （WS 广播 + 飞书卡片）；每次诊断后（不只命中时）都广播候选池快照。
-//   2026-12-07 修复：服务中途启动/重启不再重放过期回溯买点——触发分钟超出新鲜度容忍窗口的事件仅标记已消费、不推送。
+//   买点命中通知（2026-12-28 用户改）：去掉一切限制——不做已推送去重、不做 5 分钟冷却、不做过期回溯丢弃，
+//   只要当日有命中（dayEvent 存在）就立即 WS 广播 + 飞书卡片提示，允许同一买点重复多次提示，绝不漏提示；
+//   每次诊断后（不只命中时）都广播候选池快照。
 //   本服务不挂策略模式门禁（2026-11-28 用户要求：启动即常驻扫描，快照无论是否触发都更新）；
-//   2026-12-23 用户改：持仓已持有的股票同样参与买点判定并推送，不再因持仓跳过（excludeCodes 仅含当日已推送过的候选）。
+//   2026-12-23 用户改：持仓已持有的股票同样参与买点判定并推送，不再因持仓跳过。
 //   2026-11-29 用户要求：非交易日 / 非盘中（早于 09:20、晚于 15:05、周末节假日）也用最近交易日
 //   生成「仅展示」候选快照（fallback=true，dayEvent 置空、不推送买点），保证候选列表一直有数据。
 // ============================================================
@@ -32,7 +32,7 @@ const { getRealtimeQuotes, getAllStockData } = require('./stock');
 const { ensureBacktestValuation } = require('./watchlistValuation');
 const wsServer = require('../wsServer');
 const feishuNotify = require('./feishuNotify');
-const { logIceRebound } = require('./diagnosisLog');
+const { logIceRebound, countTodayBuyPushLogs } = require('./diagnosisLog');
 
 const SOURCE = 'ice_rebound_live';
 const SOURCE_LABEL = '冰点反弹-率先冲击5%';
@@ -41,9 +41,6 @@ const FLOAT_CAP_PCT = HIT_PCT + 3;       // 触发涨幅窗口上限（n + 3）
 const SCAN_START_MINUTE = 9 * 60 + 20;   // 09:20 起扫描（开盘前先刷一轮门禁/候选池快照）
 const SCAN_END_MINUTE = 15 * 60 + 5;     // 15:05 停止扫描
 const TICK_MS = 15 * 1000;               // 15s tick
-const BUY_PUSH_COOLDOWN_MS = 5 * 60 * 1000; // 买点推送冷却（2026-12-07 用户改）：距上次推送 ≥5min 才推下一次
-const STALE_EVENT_TOLERANCE_MIN = 5;     // 触发分钟新鲜度容忍（分钟）：与推送冷却窗口对齐，
-                                         // 冷却期内等待推送的事件不提前过期；同时容忍分时数据 1–2 分钟延迟
 const FALLBACK_REFRESH_MS = 5 * 60 * 1000; // 非交易日/非盘中：最近交易日展示快照的刷新节流（5 分钟）
 const FALLBACK_LOOKBACK_DAYS = 5;        // 最近交易日快照最多向前回看 5 个可用日期
 const BUY_WINDOW_TEXT = '9:30-11:30';
@@ -55,19 +52,11 @@ const fmtMinute = (m) => (m != null
   ? `${String(Math.floor(Number(m) / 100)).padStart(2, '0')}:${String(Number(m) % 100).padStart(2, '0')}`
   : '--');
 
-// HHMM（如 932 / 1000）→ 当日分钟数（569 / 572）：跨小时比较用，避免 1000-1=999 的 HHMM 算术陷阱
-const minuteOfDayOf = (hhmm) => Math.floor(Number(hhmm) / 100) * 60 + (Number(hhmm) % 100);
-
 let timer = null;
 let running = false;
 let stateDate = null;          // 跨日重置标记
 let lastDiagMinute = null;     // 买点诊断粒度 = 1 分钟：同一 minute（HHMM）只诊断一次（仅诊断成功后记账，失败下一 tick 重试）
-let firedCodes = new Set();    // 当日已推送过买点的候选（从后续 dayEvent 选取中剔除，避免旧触发事件
-                               // 长期占用 dayEvent 挡住新触发；推送本身不限次数，仅受 5 分钟冷却约束）
-let lastPushAt = 0;            // 最近一次买点推送时间戳（5 分钟冷却：距上次推送 ≥5min 才允许下一次推送）
-let pendingPush = null;        // 冷却期内待补推的买点（{ dayEvent, checks, gates, poolSize, potentialCount, detectedAt }）：
-                               // 事件在冷却期内被发现时不能丢弃（否则冷却结束也补不回来 → 漏推买点）。
-                               // 新鲜度只在新发现事件的当轮校验，进入本队列后不再按分钟过期（2026-12-25 修复）
+let firedCodes = new Set();    // 当日已推送过买点的候选（仅用于前端展示 notified/fired，不参与排除/去重）
 let snapshot = null;           // 最近一次诊断快照（无论是否触发都更新）
 let fallbackAt = 0;            // 最近交易日展示快照的上次刷新时间（节流用）
 let auctionCheckState = null;  // 最近一次 9:26 竞价命中检查结果 { date, minute, data }（当日复用，跨日重算）
@@ -78,8 +67,6 @@ const ensureDayState = (dateStr) => {
   stateDate = dateStr;
   lastDiagMinute = null;
   firedCodes = new Set();
-  lastPushAt = 0;
-  pendingPush = null;
   snapshot = null;
 };
 
@@ -122,20 +109,19 @@ const buildStockOf = (dayEvent) => ({
 });
 
 // ============================================================
-// 待推送队列出队：冷却结束即推送（WS 广播 + 落盘 + 飞书卡片）
-//   由 tick（每 15s）与诊断后各调用一次，保证冷却一结束就补推，不等下一分钟诊断
+// 买点命中立即推送（WS 广播 + 落盘 + 飞书卡片）
+//   2026-12-28 用户改：不去重、不冷却、不丢弃过期事件；唯一限制：同一策略当日日志里
+//   已提示（买点卡片推送）≥ MAX_DAILY_PUSH 次后不再提示
 // ============================================================
-const flushPendingPush = async (dateStr) => {
-  if (!pendingPush) return false;
-  if (Date.now() - lastPushAt < BUY_PUSH_COOLDOWN_MS) return false;
-  lastPushAt = Date.now();
-  const { dayEvent, checks, gates, poolSize, potentialCount, detectedAt } = pendingPush;
-  pendingPush = null;
+const MAX_DAILY_PUSH = 5;
+const pushBuyNow = async (dateStr, dayEvent, checks, gates, poolSize, potentialCount) => {
+  const pushedToday = countTodayBuyPushLogs('ice_rebound');
+  if (pushedToday >= MAX_DAILY_PUSH) {
+    console.log(`[冰点反弹] ${dateStr} ${dayEvent.name}（${dayEvent.code}）命中，但当日已提示 ${pushedToday} 次（上限 ${MAX_DAILY_PUSH}），不再提示`);
+    return;
+  }
   firedCodes.add(dayEvent.code);
   const stock = buildStockOf(dayEvent);
-  const delayedMin = detectedAt && Date.now() - detectedAt >= 60000
-    ? Math.round((Date.now() - detectedAt) / 60000)
-    : 0;
   wsServer.broadcast({
     type: 'ice_rebound_buy',
     ts: Date.now(),
@@ -149,7 +135,7 @@ const flushPendingPush = async (dateStr) => {
       rules: RULES,
     },
   });
-  console.log(`[冰点反弹] ${dateStr} ${dayEvent.name}（${dayEvent.code}）于 ${fmtMinute(dayEvent.event.minute)} 率先盘中涨幅达到 +${HIT_PCT}%（触发涨幅 ${dayEvent.event.pct.toFixed(2)}%），按 1 分钟回溯价 ${dayEvent.event.px} 买入${delayedMin > 0 ? `（推送冷却补推，延迟约 ${delayedMin} 分钟）` : ''}${dayEvent.sectorGate ? `；板块门禁延后：触发时 ${dayEvent.sectorGate.triggerVals.map((v) => `${v.name} ${v.pct != null ? v.pct.toFixed(2) + '%' : '--'}`).join('、')} 同时 < -1%，${fmtMinute(dayEvent.sectorGate.openMinute)} 条件打破（${dayEvent.sectorGate.openVals.map((v) => `${v.name} ${v.pct != null ? v.pct.toFixed(2) + '%' : '--'}`).join('、')}）后买入` : ''}`);
+  console.log(`[冰点反弹] ${dateStr} ${dayEvent.name}（${dayEvent.code}）于 ${fmtMinute(dayEvent.event.minute)} 率先盘中涨幅达到 +${HIT_PCT}%（触发涨幅 ${dayEvent.event.pct.toFixed(2)}%），按 1 分钟回溯价 ${dayEvent.event.px} 买入${dayEvent.sectorGate ? `；板块门禁延后：触发时 ${dayEvent.sectorGate.triggerVals.map((v) => `${v.name} ${v.pct != null ? v.pct.toFixed(2) + '%' : '--'}`).join('、')} 同时 < -1%，${fmtMinute(dayEvent.sectorGate.openMinute)} 条件打破（${dayEvent.sectorGate.openVals.map((v) => `${v.name} ${v.pct != null ? v.pct.toFixed(2) + '%' : '--'}`).join('、')}）后买入` : ''}`);
   // 落盘：买点卡片推送记录（WS 广播 + 飞书卡片），带触发明细与门禁快照
   logIceRebound({
     date: dateStr,
@@ -158,7 +144,7 @@ const flushPendingPush = async (dateStr) => {
     gates,
     poolSize,
     potentialCount,
-    note: delayedMin > 0 ? `买点卡片推送（WS 广播 + 飞书卡片；推送冷却补推，延迟约 ${delayedMin} 分钟）` : '买点卡片推送（WS 广播 + 飞书卡片）',
+    note: '买点卡片推送（WS 广播 + 飞书卡片）',
   });
   try {
     await feishuNotify.sendFeishuCard(feishuNotify.buildIceReboundBuyCard({
@@ -170,16 +156,14 @@ const flushPendingPush = async (dateStr) => {
   } catch (e) {
     console.error('冰点反弹买点飞书发送失败:', e.message);
   }
-  return true;
 };
 
 // ============================================================
 // 单次诊断（供 tick 调用；验证脚本也可直接调用，不做时间窗 / 交易日 / 分钟粒度门控）
 // ============================================================
 const runDiagnosis = async (dateStr, minuteKey, { notify = true, fallback = false, noCache = false } = {}) => {
-  // 买点候选排除（2026-12-23 用户改）：不再排除正持仓，持仓股同样参与判定并推送；
-  // 仅排除当日已推送过的候选（已推送的剔除避免旧事件占用 dayEvent）
-  const excludeCodes = fallback ? [] : [...firedCodes];
+  // 买点候选不做任何排除（2026-12-28 用户改：不要任何限制逻辑，已推送过/持仓股同样参与判定并提示）
+  const excludeCodes = [];
   // noCache（2026-12-26 用户新增「模式诊断」手动即时重算）：无缓存纯实时，强制 strict 无缓存分时路径
   // （2026-12-26 用户改：情绪指数/涨幅分时实时拉取；估值（总市值/历史日K）走缓存不重拉）
   const signal = await getIceReboundBuySignal({ dateStr, excludeCodes, strict: noCache ? true : !fallback, noCache });
@@ -217,53 +201,11 @@ const runDiagnosis = async (dateStr, minuteKey, { notify = true, fallback = fals
     error: null,
   };
 
-  // 过期回溯买点防重放（2026-12-07 修复）：getIceReboundBuySignal 是「逐 1 分钟回溯」全天分时取首次冲击，
-  // 服务中途启动/重启时（内存推送状态已清空）会回溯到几小时前的触发事件并当新买点推送
-  // （如 14:25 启动回溯到 09:32 锐捷网络 +5.11%，卡片显示触发时涨幅而非现价）。
-  // 规则：仅当触发分钟在最近 STALE_EVENT_TOLERANCE_MIN 分钟内才视为有效信号；过期事件仅标记已消费
-  // （firedCodes），避免它长期占用 dayEvent 挡住后续新鲜触发。
-  // 2026-12-25 修复：新鲜度只对「本轮新发现、尚未进入待推送队列」的事件校验——已在 pendingPush
-  // 排队等冷却结束的事件不再按「触发分钟 vs 当前分钟」比较，否则冷却 5 分钟 + 事件分钟推进会让
-  // 冷却期内的合法买点被判过期丢弃（线上表现为应该买入却没推送卡片）。
-  if (notify && !fallback && signal.dayEvent && !pendingPush && minuteKey != null) {
-    const evMd = minuteOfDayOf(signal.dayEvent.event?.minute);
-    const curMd = minuteOfDayOf(minuteKey);
-    if (evMd < curMd - STALE_EVENT_TOLERANCE_MIN) {
-      const stale = signal.dayEvent;
-      if (!firedCodes.has(stale.code)) {
-        firedCodes.add(stale.code);
-        console.log(`[冰点反弹] ${dateStr} 丢弃过期回溯买点：${stale.name}（${stale.code}）触发于 ${fmtMinute(stale.event.minute)}，早于最近 ${STALE_EVENT_TOLERANCE_MIN} 分钟（服务中途启动防重放），仅标记已消费、不推送`);
-      }
-      signal.dayEvent = null;
-      signal.checks = [];
-      snapshot.dayEvent = null;
-      snapshot.checks = [];
-      // 落盘：丢弃记录（排查「为什么没推送」时可见防重放丢弃明细）
-      logIceRebound({
-        date: dateStr,
-        stocks: [buildStockOf(stale)],
-        gates: signal.gates,
-        poolSize: signal.poolSize,
-        potentialCount: signal.potentialCount,
-        note: `丢弃过期回溯买点（触发分钟早于最近 ${STALE_EVENT_TOLERANCE_MIN} 分钟，服务中途启动防重放），不推送`,
-      });
-    }
+  // 买点命中通知（2026-12-28 用户改）：不做过期回溯丢弃、不去重、不冷却；
+  // 只要本轮诊断出当日命中（dayEvent 存在）就立即提示，允许重复多次提示，绝不漏提示
+  if (notify && !fallback && signal.dayEvent) {
+    await pushBuyNow(dateStr, signal.dayEvent, signal.checks, signal.gates, signal.poolSize, signal.potentialCount);
   }
-
-  // 新发现的新鲜买点先进入待推送队列：冷却期内不再丢弃，冷却结束由 flushPendingPush 补推
-  if (notify && !fallback && signal.dayEvent && !pendingPush) {
-    pendingPush = {
-      dayEvent: signal.dayEvent,
-      checks: signal.checks,
-      gates: signal.gates,
-      poolSize: signal.poolSize,
-      potentialCount: signal.potentialCount,
-      detectedAt: Date.now(),
-    };
-  }
-
-  // 买点命中通知（2026-12-07 用户改）：不限推送次数，仅要求距上一次推送 ≥ 5 分钟冷却
-  if (notify && !fallback) await flushPendingPush(dateStr);
 
   // 每次诊断后（不只命中时）广播候选池快照
   wsServer.broadcast({ type: 'ice_rebound_candidates', ts: Date.now(), open: false, data: getDisplayData() });
@@ -444,8 +386,6 @@ const tick = async () => {
       const cachedValid = cached && cached.date === dateStr && cached.minute >= 9 * 60 + 25;
       if (!cachedValid) await runAuctionCheck();
     }
-    // 冷却期内排队等推送的买点：每个 tick 先尝试补推（不必等到下一分钟诊断）
-    await flushPendingPush(dateStr);
     const minuteKey = now.getHours() * 100 + now.getMinutes();
     if (lastDiagMinute === minuteKey) return; // 1 分钟粒度：同一分钟只诊断一次
     // 仅诊断成功才记账：诊断失败（数据未就绪 / 拉取异常 / 抛错）时保留 minuteKey 未消费，
