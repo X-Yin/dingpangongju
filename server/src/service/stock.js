@@ -1159,10 +1159,12 @@ const getSingleStockTlineDataByDateFromXQ = async (code, tradeDate, timeoutMs) =
     }
 };
 
-// opts: { ignoreFailCache, timeoutMs }
+// opts: { ignoreFailCache, timeoutMs, cacheOnly }
 //   ignoreFailCache：批量实时榜单重试时使用，跳过历史分时 10 分钟失败负缓存，避免一次超时导致个股被稳定剔除
+//   cacheOnly：只读本地分时缓存（内存 / 按日捆绑 / 磁盘），未命中直接返回 null，不回源 HTTP
 const getSingleStockTlineDataByDate = async (code, tradeDate, opts = {}) => {
     const ignoreFailCache = opts && opts.ignoreFailCache === true;
+    const cacheOnly = opts && opts.cacheOnly === true;
     // noCache（2026-12-26 用户新增「模式诊断」手动即时重算）：无缓存纯实时——跳过内存缓存 / 按日捆绑缓存 /
     // 磁盘文件缓存全部读取层，直接发起在线拉取（历史日期在线源仍可服务 5 日窗口内的日期）
     const noCache = opts && opts.noCache === true;
@@ -1231,6 +1233,9 @@ const getSingleStockTlineDataByDate = async (code, tradeDate, opts = {}) => {
             }
         }
     }
+
+    // 只读本地缓存模式：到此仍未命中即判空，不回源 HTTP
+    if (cacheOnly) return null;
 
     // 历史分时离线锁定（2026-11-18）：超出 CLS 5 日窗口的旧日期，只要该股票曾经落盘过分时，
     // 就不再发起任何在线请求——本地没有该日期就是没有（THS 空洞等永久缺口），直接判空返回。

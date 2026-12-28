@@ -27,6 +27,7 @@ import BlockStrengthAlert from './components/BlockStrengthAlert';
 import MarketSurgeAlert from './components/MarketSurgeAlert';
 import BlockClimaxAlert from './components/BlockClimaxAlert';
 import BlockPreClimaxAlert from './components/BlockPreClimaxAlert';
+import TodayPlanAlert from './components/TodayPlanAlert';
 import MarketDiveAlert from './components/MarketDiveAlert';
 import PeriodThinkingReminder from './components/PeriodThinkingReminder';
 import TradingReflectionModal, { TRADING_REFLECTION_OPEN } from './components/TradingReflectionModal';
@@ -1558,6 +1559,8 @@ function App() {
       <BlockClimaxAlert />
       {/* 板块预高潮全局弹窗：板块未全面高潮但已放量拉升时经 WS 推送板块及全部成分股 */}
       <BlockPreClimaxAlert />
+      {/* 每日看盘计划全局弹窗：后端按 todayplan.js 固定时间点判定并推送（符合/不符合预期均提醒） */}
+      <TodayPlanAlert />
       {/* 大盘跳水风险预警：交易日 10:00 后每 30s 监测 5min 内主力资金净流出超 20 亿或量能降低超 100 亿 */}
       <MarketDiveAlert />
       {/* 周期思考提醒：每个交易日 14:30（Debug 可改）弹出，思考当下周期与是否提前拿先手 */}

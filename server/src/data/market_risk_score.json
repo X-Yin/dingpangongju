@@ -1726,5 +1726,21 @@
       "lowAvg": -3.436
     },
     "timestamp": "2026-12-25 15:01:09"
+  },
+  {
+    "date": 20261228,
+    "score": 185,
+    "level": 6,
+    "label": "急剧上升",
+    "desc": "亢奋区：纯叙事/影子股乱飞，注意拥挤度与随时反转的风险",
+    "detail": {
+      "spread": 3.482,
+      "breadth": 0.442,
+      "attackTilt": 1.467,
+      "avgChange": 1.177,
+      "highAvg": 3.373,
+      "lowAvg": -0.109
+    },
+    "timestamp": "2026-12-28 15:01:05"
   }
 ]

@@ -436,7 +436,10 @@ const pollBlockHistory = async (interval = 60000) => {
       const blockData = getBlockData();
       const frameRows = blockData.map(item => ({
         blockName: item.blockName,
-        avgChange: item.avgChange
+        avgChange: item.avgChange,
+        // 随帧记录高潮/预高潮标记：训练营当日回放（实时快照路径）直接复用，与盯盘页口径一致
+        climax: item.climax === true,
+        preClimax: item.climax !== true && item.preClimax === true
       }));
       // 大面积 0 值（>=50% 板块 avgChange 精确为 0）说明行情接口批量拉取失败，
       // 这类脏帧不写入分时历史（与前端 blockChangeBrokenTimes 的整帧丢弃口径一致），

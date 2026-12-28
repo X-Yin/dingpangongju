@@ -119,7 +119,7 @@ const { getActiveProvider, getHeaders, buildRequestBody } = require('./utils/aiP
 const aiSettings = require('./service/aiSettings');
 const { getMainFundAiSummary, getMainFundAiContext } = require('./service/mainFundAi');
 const { getAllGroups: getAllIndexOverlayGroups, saveGroup: saveIndexOverlayGroup, deleteGroup: deleteIndexOverlayGroup } = require('./service/indexOverlayGroup');
-const { getTrainingCampDates, loadTrainingCampData, getTrainingCampGroups, saveTrainingCampGroup, deleteTrainingCampGroup, getDailyBacktestStrategies, saveDailyBacktestStrategies, getBacktestNote, saveBacktestNote, getTrainingCampBlockStocks, getTrainingCampMode, getTrainingCampMultiModes, isTrainingCampMultiMode, setTrainingCampMode, setTrainingCampModes } = require('./service/trainingCamp');
+const { getTrainingCampDates, loadTrainingCampData, ensureCampBlockClimaxMarks, getTrainingCampGroups, saveTrainingCampGroup, deleteTrainingCampGroup, getDailyBacktestStrategies, saveDailyBacktestStrategies, getBacktestNote, saveBacktestNote, getTrainingCampBlockStocks, getTrainingCampMode, getTrainingCampMultiModes, isTrainingCampMultiMode, setTrainingCampMode, setTrainingCampModes } = require('./service/trainingCamp');
 // 训练营买卖点诊断（与线上同一套逻辑，2026-12-06）
 const { getTrainingCampBuySignals, getTrainingCampBuyDiagnosis, diagnoseTrainingCampSell } = require('./service/trainingCampDiagnose');
 // AI 战略（战略进攻 / 相持 / 防御）：数据聚合 + 阶段/战术分析结果持久化
@@ -177,6 +177,8 @@ const wsServer = require('./wsServer');
 const marketSurgeAlert = require('./service/marketSurgeAlert');
 // 板块高潮监测：每 5 分钟判定一次，新达到高潮时经 WS 推送前端弹窗
 const blockClimax = require('./service/blockClimax');
+// 每日看盘计划：读取 todayplan.js，固定时间点判定符合/不符合预期并经 WS 推送全局弹窗
+const todayPlanMonitor = require('./service/todayPlanMonitor');
 const { getThsHotRank } = require('./service/thsHotRank');
 
 
@@ -4839,6 +4841,28 @@ app.post('/fupan/today_plan', (req, res) => {
   }
 });
 
+// 每日看盘计划（todayplan.js）：查询当前计划与已触发状态
+app.get('/todayplan', (req, res) => {
+  try {
+    res.json({ success: true, data: todayPlanMonitor.getDisplayData() });
+  } catch (error) {
+    console.error('获取看盘计划失败:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// 手动触发一次看盘计划判定并广播 WS（带 mock 标记，不写已触发状态）
+app.post('/todayplan/trigger', async (req, res) => {
+  try {
+    const checkpointId = req.body?.checkpointId;
+    const data = await todayPlanMonitor.triggerNow(checkpointId, { mock: true });
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('触发看盘计划判定失败:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 // 指数叠加分时 - 分组管理
 app.get('/indexOverlayGroup/list', (req, res) => {
   try {
@@ -5130,6 +5154,8 @@ app.get('/training_camp/data', async (req, res) => {
       return res.status(400).json({ success: false, message: '请选择回放日期' });
     }
     const result = await loadTrainingCampData(date);
+    // 板块高潮 / 预高潮标记：旧缓存按需补算（与盯盘页重点板块同口径），供回放页板块涨跌幅卡片展示
+    await ensureCampBlockClimaxMarks(String(date), result);
     res.json(result);
   } catch (error) {
     console.error('获取训练营回放数据失败:', error);
@@ -7251,6 +7277,8 @@ const server = app.listen(port, () => {
   iceReboundLive.start();
   // 板块集体高潮5%：交易日 9:30-15:05 每 30s 轮询，买点按 5 分钟桶诊断一次（2026-12-25 用户要求）
   blockClimaxLive.start();
+  // 每日看盘计划：计划日期交易日按 checkpoints 固定时间点判定，经 WS 推送前端全局弹窗
+  todayPlanMonitor.start();
   // 回测持仓镜像同步：每天首次启动后台跑一次快进快出策略回测，期末未卖持仓自动写入持仓管理
   backtestPositionMirror.start();
   // 快进快出「资金净流入阈值动态调节」：监听持仓管理增删股票——每次操作后台重跑回测并重算
@@ -7280,6 +7308,7 @@ const shutdown = (signal) => {
   try { washFusionLive.stop(); } catch (e) { /* 忽略 */ }
   try { iceReboundLive.stop(); } catch (e) { /* 忽略 */ }
   try { blockClimaxLive.stop(); } catch (e) { /* 忽略 */ }
+  try { todayPlanMonitor.stop(); } catch (e) { /* 忽略 */ }
   try { monitorSnapshot.stop(); } catch (e) { /* 忽略 */ }
   try { marketSurgeAlert.stop(); } catch (e) { /* 忽略 */ }
   try { blockClimax.stop(); } catch (e) { /* 忽略 */ }

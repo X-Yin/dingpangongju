@@ -159,6 +159,16 @@
   height: 600px !important;
 }
 
+/* 自适应高度：按选中股票最低~最高涨幅与股票数量动态撑高容器（高度由 JS 计算写入 CSS 变量），
+   需定义在 collapsed/taller 之后以覆盖固定高度；全屏视图仍由后面的 .fullscreen 规则覆盖为 100% */
+.multi-stock-timeline-modal .mtlm-chart-inner.adaptive {
+  height: var(--mtlm-adaptive-h, 600px) !important;
+}
+
+.multi-stock-timeline-modal .mtlm-chart-inner.collapsed.adaptive {
+  height: var(--mtlm-adaptive-h, 600px) !important;
+}
+
 /* 放大查看时仍填满弹窗内容区（不叠加 +170px） */
 .multi-stock-timeline-modal .mtlm-chart-inner.fullscreen.split {
   height: 100% !important;

@@ -253,8 +253,10 @@ const MultiStockTimeLineModal = ({
   // 叠加分时容器高度同时 +170px；再次点击恢复单张分时图
   const [splitByOpen, setSplitByOpen] = useState(false);
 
-  // 增高：单张分时图容器高度提升到与「上下分组」一致（620px），内部仍只有一张折线图，图表随容器增高
-  const [tallerOn, setTallerOn] = useState(false);
+  // 增高按钮三态循环切换（2026-12-28 用户改）：normal 恢复原状 → fixed 固定增高到与「上下分组」一致（620px）
+  // → adaptive 自适应所有股票高度（统计选中股票全部最低/最高涨幅自动撑高容器，保证全部股票与右侧标签完整展示、底部不被遮挡）
+  const [heightMode, setHeightMode] = useState('normal');
+  const HEIGHT_MODE_ORDER = ['normal', 'fixed', 'adaptive'];
 
   // tag 区域折叠相关：折叠时分时图高度固定增加 100px，并整体重建图表
   const [tagsCollapsed, setTagsCollapsed] = useState(true);
@@ -1328,6 +1330,41 @@ const MultiStockTimeLineModal = ({
     [chartData, splitByOpen]
   );
 
+  // 自适应高度（增高第三态）：统计所有选中股票全部分时点的最低涨幅与最高涨幅（含 5% 均衡线），
+  // 结合涨幅区间（每 1% 给 30px 纵向空间）和股票数量（右侧标签最小间距 18px + 上下留白）计算容器高度，
+  // 保证所有股票曲线与右侧标签都能完整展示，底部不会因标签挤压被遮挡
+  const adaptiveHeight = useMemo(() => {
+    if (!chartData?.alignedLines?.length) return 430;
+    const calcGroupHeight = (lines) => {
+      let minC = Infinity;
+      let maxC = -Infinity;
+      (lines || []).forEach((line) => {
+        (line || []).forEach((p) => {
+          const v = Number(p?.change);
+          if (Number.isFinite(v)) {
+            if (v < minC) minC = v;
+            if (v > maxC) maxC = v;
+          }
+        });
+      });
+      if (!Number.isFinite(minC)) return 430;
+      const showEq = maxC >= EQUILIBRIUM_VISIBLE_THRESHOLD;
+      if (showEq) maxC = Math.max(maxC, EQUILIBRIUM_CHANGE);
+      const range = Math.max(maxC - minC, 1);
+      const labelCount = (lines?.length || 0) + (showEq ? 1 : 0);
+      const labelNeed = Math.max(0, labelCount - 1) * 18 + 60;
+      const rangeNeed = range * 30 + 80;
+      return Math.ceil(Math.max(430, labelNeed, rangeNeed));
+    };
+    if (!splitByOpen) return calcGroupHeight(chartData.alignedLines);
+    const upLines = [];
+    const downLines = [];
+    chartData.alignedLines.forEach((line, idx) => {
+      (chartData.aboveOpenList?.[idx] === true ? upLines : downLines).push(line);
+    });
+    return Math.max(620, Math.max(calcGroupHeight(upLines), calcGroupHeight(downLines)) * 2 + 8);
+  }, [chartData, splitByOpen]);
+
   // 单个分时图槽位：图表容器 + crosshair tooltip + 右侧坐标轴标签 + 加载/空数据占位
   const renderChartBlock = (slotIdx) => {
     const slotData = slotDataList[slotIdx];
@@ -1471,7 +1508,10 @@ const MultiStockTimeLineModal = ({
 
       <div className="mtlm-body">
         <div className="mtlm-chart-area">
-          <div className={`mtlm-chart-inner ${tagsCollapsed ? 'collapsed' : ''} ${isFullscreen ? 'fullscreen' : ''} ${splitByOpen ? 'split' : ''} ${tallerOn ? 'taller' : ''}`}>
+          <div
+            className={`mtlm-chart-inner ${tagsCollapsed ? 'collapsed' : ''} ${isFullscreen ? 'fullscreen' : ''} ${splitByOpen ? 'split' : ''} ${heightMode === 'fixed' ? 'taller' : ''} ${heightMode === 'adaptive' ? 'adaptive' : ''}`}
+            style={heightMode === 'adaptive' && !isFullscreen ? { '--mtlm-adaptive-h': `${adaptiveHeight}px` } : undefined}
+          >
             {renderChartBlock(0)}
             {splitByOpen && renderChartBlock(1)}
           </div>
@@ -1652,23 +1692,31 @@ const MultiStockTimeLineModal = ({
     </Button>
   );
 
-  // 增高按钮：容器高度提升到与「上下分组」一致的高度，内部仍只有单张折线图，图表高度随之增高
-  const renderTallerToggle = () => (
-    <Button
-      className={`mtlm-taller-btn${tallerOn ? ' active' : ''}`}
-      icon={<VerticalAlignTopOutlined />}
-      title={tallerOn
-        ? '已增高（高度与上下分组一致），点击恢复原高度'
-        : '增高：分时图容器高度提升到与上下分组一致，内部仍为单张折线图'}
-      onClick={() => {
-        setTallerOn((v) => !v);
-        // 切换后容器高度变化，整体重建图表
-        setChartReloadVersion((v) => v + 1);
-      }}
-    >
-      增高
-    </Button>
-  );
+  // 增高按钮：重复点击循环切换三种模式（恢复原状 → 固定增高 → 自适应所有股票高度）
+  const renderTallerToggle = () => {
+    const titleMap = {
+      normal: '当前恢复原状，点击增高到固定高度（与上下分组一致）',
+      fixed: '已增高到固定高度，点击切换为自适应所有股票高度',
+      adaptive: '自适应所有股票高度（按选中股票最低~最高涨幅自动撑高），点击恢复原状',
+    };
+    return (
+      <Button
+        className={`mtlm-taller-btn${heightMode !== 'normal' ? ' active' : ''}`}
+        icon={<VerticalAlignTopOutlined />}
+        title={titleMap[heightMode]}
+        onClick={() => {
+          setHeightMode((prev) => {
+            const idx = HEIGHT_MODE_ORDER.indexOf(prev);
+            return HEIGHT_MODE_ORDER[(idx + 1) % HEIGHT_MODE_ORDER.length];
+          });
+          // 切换后容器高度变化，整体重建图表
+          setChartReloadVersion((v) => v + 1);
+        }}
+      >
+        {heightMode === 'adaptive' ? '自适应' : '增高'}
+      </Button>
+    );
+  };
 
   if (embedded) {
     return (

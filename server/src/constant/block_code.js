@@ -3068,5 +3068,45 @@ exports.default = [
         "blockName": "CCL",
         "code": "sz002436",
         "name": "兴森科技"
+    },
+    {
+        "blockName": "物理AI",
+        "code": "sh688257",
+        "name": "新锐股份"
+    },
+    {
+        "blockName": "物理AI",
+        "code": "sh688308",
+        "name": "欧科亿"
+    },
+    {
+        "blockName": "物理AI",
+        "code": "sh688059",
+        "name": "华锐精密"
+    },
+    {
+        "blockName": "光纤",
+        "code": "sh688143",
+        "name": "长盈通"
+    },
+    {
+        "blockName": "光纤",
+        "code": "sh600498",
+        "name": "烽火通信"
+    },
+    {
+        "blockName": "光纤",
+        "code": "sh688635",
+        "name": "长进光子"
+    },
+    {
+        "blockName": "光纤",
+        "code": "sh600105",
+        "name": "永鼎股份"
+    },
+    {
+        "blockName": "光纤",
+        "code": "sz002491",
+        "name": "通鼎互联"
     }
 ]

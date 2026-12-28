@@ -12,6 +12,16 @@ const { calculateResilience, getLimitTypeByCode } = require('./stockDiagnose');
 const { computeTechEmotionV2Base, computeTechEmotionV2, computePullbackPenaltyFromPullback } = require('./emotion');
 const blockCodeList = require('../constant/block_code').default || [];
 const { batchParallel, isAfterMarketClose } = require('../utils');
+// 板块高潮 / 预高潮判定（与盯盘页重点板块同口径，见 block.js）。
+// 延迟 require：block.js → sentimentHotMoney.js → trainingCamp.js 存在循环依赖，顶层引入会导致 beijingToday 未初始化
+let blockClimaxEvaluators = null;
+const getBlockClimaxEvaluators = () => {
+  if (!blockClimaxEvaluators) {
+    const { evaluateBlockClimax, evaluateBlockPreClimax } = require('./block');
+    blockClimaxEvaluators = { evaluateBlockClimax, evaluateBlockPreClimax };
+  }
+  return blockClimaxEvaluators;
+};
 
 const getBlockCodeStocks = () => {
   const map = new Map();
@@ -488,7 +498,13 @@ const blockRankingFromSnapshot = (frame) => {
   if (!frame) return null;
   const list = frame.blockData
     .filter((x) => x && typeof x.avgChange === 'number' && Number.isFinite(x.avgChange))
-    .map((x) => ({ blockName: x.blockName, avgChange: Number(Number(x.avgChange).toFixed(2)) }))
+    .map((x) => ({
+      blockName: x.blockName,
+      avgChange: Number(Number(x.avgChange).toFixed(2)),
+      // 快照帧（pollBlockHistory）随帧写入的高潮/预高潮标记，旧帧无该字段时按未命中处理
+      climax: x.climax === true,
+      preClimax: x.climax !== true && x.preClimax === true,
+    }))
     .sort((a, b) => b.avgChange - a.avgChange);
   if (list.length === 0) return null;
   return {
@@ -840,22 +856,27 @@ const buildTrainingCampData = async (dateStr, opts = {}) => {
         const p = findStockChange(st.sortedLine, minute);
         if (!p) return;
         const b = st.blockName || '其他';
-        if (!blockMap[b]) blockMap[b] = { blockName: b, total: 0, count: 0 };
+        if (!blockMap[b]) blockMap[b] = { blockName: b, total: 0, count: 0, stocks: [] };
         blockMap[b].total += p.changePct;
         blockMap[b].count += 1;
+        blockMap[b].stocks.push({ code: st.code, change: p.changePct });
       });
-      const blockAvg = Object.values(blockMap).map(b => ({
-        blockName: b.blockName,
-        avgChange: b.count > 0 ? b.total / b.count : 0,
-        count: b.count,
-      }));
+      const blockAvg = Object.values(blockMap).map(b => {
+        const avgChange = b.count > 0 ? Number((b.total / b.count).toFixed(2)) : 0;
+        // 板块高潮 / 预高潮标记：与盯盘页重点板块同口径（block.js evaluateBlockClimax / evaluateBlockPreClimax，
+        // 预高潮仅在未全面高潮时标记）
+        const { evaluateBlockClimax, evaluateBlockPreClimax } = getBlockClimaxEvaluators();
+        const climax = evaluateBlockClimax(b.stocks, avgChange).hit;
+        const preClimax = !climax && evaluateBlockPreClimax(b.stocks, avgChange).hit;
+        return { blockName: b.blockName, avgChange, count: b.count, climax, preClimax };
+      });
       const sortedBlocks = blockAvg.sort((a, b) => b.avgChange - a.avgChange);
       blockRanking = {
-        firstNumList: sortedBlocks.slice(0, 10).map(b => ({ blockName: b.blockName, avgChange: Number(b.avgChange.toFixed(2)), rankChange: 0, code: b.blockName })),
-        lastNumList: sortedBlocks.slice(-10).reverse().map(b => ({ blockName: b.blockName, avgChange: Number(b.avgChange.toFixed(2)), rankChange: 0, code: b.blockName })),
+        firstNumList: sortedBlocks.slice(0, 10).map(b => ({ blockName: b.blockName, avgChange: b.avgChange, climax: b.climax, preClimax: b.preClimax, rankChange: 0, code: b.blockName })),
+        lastNumList: sortedBlocks.slice(-10).reverse().map(b => ({ blockName: b.blockName, avgChange: b.avgChange, climax: b.climax, preClimax: b.preClimax, rankChange: 0, code: b.blockName })),
         // 全部重点板块在该时点的盘中实时涨幅（按 avgChange 降序，口径与 firstNumList/lastNumList 完全一致）：
         // 需完整板块排名的策略（如「科技板块前三&快进快出」在买点触发时点取进攻 tag 板块涨幅前三）使用
-        all: sortedBlocks.map(b => ({ blockName: b.blockName, avgChange: Number(b.avgChange.toFixed(2)) })),
+        all: sortedBlocks.map(b => ({ blockName: b.blockName, avgChange: b.avgChange, climax: b.climax, preClimax: b.preClimax })),
       };
     }
 
@@ -923,6 +944,90 @@ const buildTrainingCampData = async (dateStr, opts = {}) => {
   return campData;
 };
 
+// 回放板块高潮 / 预高潮标记补算（2026-12-28 用户要求：回放页板块涨跌幅卡片与盯盘页保持同步）
+// 旧版构建缓存的 blockRanking 只有 avgChange、没有 climax / preClimax 标记：这里只读本地分时缓存
+// （cacheOnly，不回源 HTTP）按与构建时完全一致的口径补算，并原地回写缓存文件（保留原签名），
+// 后续读取直接命中；当日数据走实时快照路径（标记随快照帧下发），不在此补算。
+const ensureCampBlockClimaxMarks = async (dateStr, campData) => {
+  if (!campData || !Array.isArray(campData.timeBuckets) || campData.timeBuckets.length === 0) return campData;
+  if (dateStr === beijingToday()) return campData;
+  const needs = campData.timeBuckets.some((b) => {
+    const all = b?.blockRanking?.all;
+    return Array.isArray(all) && all.length > 0 && all.some((x) => x && typeof x.climax !== 'boolean');
+  });
+  if (!needs) return campData;
+
+  const blockStocks = getBlockCodeStocks();
+  const tlineMap = new Map(); // code -> { blockName, sortedLine }
+  await batchParallel(blockStocks, async (stock) => {
+    try {
+      const tlineData = await getSingleStockTlineDataByDate(stock.code, parseInt(dateStr, 10), { cacheOnly: true });
+      if (!tlineData || !Array.isArray(tlineData.line) || tlineData.line.length === 0) return;
+      const preclose = parseFloat(tlineData.preclose_px);
+      if (!preclose || preclose <= 0) return;
+      const sortedLine = tlineData.line
+        .filter(p => p.minute && p.last_px != null)
+        .map(p => ({
+          minute: parseInt(p.minute),
+          lastPx: parseFloat(p.last_px),
+          changePct: parseFloat((((parseFloat(p.last_px) - preclose) / preclose) * 100).toFixed(2)),
+        }))
+        .sort((a, b) => a.minute - b.minute);
+      if (sortedLine.length > 0) tlineMap.set(stock.code, { blockName: stock.blockName, sortedLine });
+    } catch (e) { /* 单只失败忽略 */ }
+  }, 10);
+
+  const findChange = (sortedLine, minute) => {
+    let point = null;
+    for (const p of sortedLine) {
+      if (p.minute <= minute) point = p;
+      else break;
+    }
+    return point ? point.changePct : null;
+  };
+
+  campData.timeBuckets.forEach((bucket) => {
+    const all = bucket?.blockRanking?.all;
+    if (!Array.isArray(all) || all.length === 0) return;
+    const minute = bucket.minute;
+    const stocksByBlock = new Map();
+    tlineMap.forEach(({ blockName, sortedLine }, code) => {
+      const change = findChange(sortedLine, minute);
+      if (change == null) return;
+      const b = blockName || '其他';
+      if (!stocksByBlock.has(b)) stocksByBlock.set(b, []);
+      stocksByBlock.get(b).push({ code, change });
+    });
+    all.forEach((item) => {
+      if (!item) return;
+      const stocks = stocksByBlock.get(item.blockName) || [];
+      const avgChange = stocks.length > 0
+        ? Number((stocks.reduce((sum, s) => sum + s.change, 0) / stocks.length).toFixed(2))
+        : (Number(item.avgChange) || 0);
+      const { evaluateBlockClimax, evaluateBlockPreClimax } = getBlockClimaxEvaluators();
+      const climax = evaluateBlockClimax(stocks, avgChange).hit;
+      item.climax = climax;
+      item.preClimax = !climax && evaluateBlockPreClimax(stocks, avgChange).hit;
+    });
+  });
+
+  // 回写缓存文件（保留原签名，tmp + rename 原子写）
+  try {
+    const builtFile = path.join(CAMP_BUILT_DIR, `${dateStr}.json`);
+    if (fs.existsSync(builtFile)) {
+      const cached = JSON.parse(fs.readFileSync(builtFile, 'utf-8'));
+      if (cached && cached.data && cached.data.date === campData.date) {
+        cached.data.timeBuckets = campData.timeBuckets;
+        const tmpFile = `${builtFile}.${process.pid}.tmp`;
+        fs.writeFileSync(tmpFile, JSON.stringify(cached));
+        fs.renameSync(tmpFile, builtFile);
+      }
+    }
+  } catch (e) { /* 回写失败不影响本次返回 */ }
+
+  return campData;
+};
+
 // 回放页「板块涨跌幅」卡片 hover 时的成分股明细：按日期 + 板块名返回成分股分钟级涨幅序列
 // （板块成分股不在自选股清单内，回放数据包不含其分时，故按需拉取；分钟点按 5 分钟采样，与回放时间桶粒度一致）
 const getTrainingCampBlockStocks = async (dateStr, blockName) => {
@@ -952,6 +1057,7 @@ const getTrainingCampBlockStocks = async (dateStr, blockName) => {
 module.exports = {
   getTrainingCampDates,
   loadTrainingCampData,
+  ensureCampBlockClimaxMarks,
   beijingToday,
   getTrainingCampGroups,
   saveTrainingCampGroup,

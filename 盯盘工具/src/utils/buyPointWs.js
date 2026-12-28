@@ -12,7 +12,7 @@ import axios from 'axios';
 const WS_URL = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws`;
 const RECONNECT_BASE_MS = 2000;
 const RECONNECT_MAX_MS = 30000;
-const PUSH_TYPES = ['buy_point', 'sell_point', 'buy_point_blocked', 'fund_gate', 'ice_delay_wait', 'wash_fusion_candidates', 'wash_fusion_buy', 'ice_rebound_candidates', 'ice_rebound_buy', 'block_climax_candidates', 'block_climax_buy', 'strategy_signal', 'emotion_resonance', 'buy_point_preheat', 'monitor_snapshot', 'market_surge_alert', 'block_climax', 'block_pre_climax', 'zhusheng_ai_result', 'zhusheng_ai_error'];
+const PUSH_TYPES = ['buy_point', 'sell_point', 'buy_point_blocked', 'fund_gate', 'ice_delay_wait', 'wash_fusion_candidates', 'wash_fusion_buy', 'ice_rebound_candidates', 'ice_rebound_buy', 'block_climax_candidates', 'block_climax_buy', 'strategy_signal', 'emotion_resonance', 'buy_point_preheat', 'monitor_snapshot', 'market_surge_alert', 'block_climax', 'block_pre_climax', 'today_plan_alert', 'zhusheng_ai_result', 'zhusheng_ai_error'];
 
 let socket = null;
 let reconnectTimer = null;
@@ -336,6 +336,15 @@ export const subscribeBlockClimaxPush = (handler) => subscribePush('block_climax
 //       stocks:[{ code, name, change }] }] } }（stocks 已按涨幅从高到低排序）
 //   前端 BlockPreClimaxAlert 收到 open:true 直接弹出全局弹窗；MOCK 调试消息额外带 mock:true 标记
 export const subscribeBlockPreClimaxPush = (handler) => subscribePush('block_pre_climax', handler);
+
+// 每日看盘计划推送（2026-12-28 用户新增）：后端读取 todayplan.js，在计划日期交易日
+// 固定时间点（竞价 09:26 / 10:00 / 11:30）判定「符合预期 / 不符合预期 / 需观察」并广播：
+//   { type:'today_plan_alert', ts, open:true, data:{ date, planTitle, cycle, checkpointId,
+//     checkpointTitle, checkpointTime, triggeredAt, verdict, verdictLabel, headline, advice,
+//     reasons, metrics:{ indexes:[{ code, name, change, high, pullback, at10 }],
+//     blocks:[{ blockName, avgChange }] }, rawText, mock } }
+//   前端 TodayPlanAlert 收到 open:true 直接弹出全局弹窗；MOCK 调试消息额外带 mock:true 标记
+export const subscribeTodayPlanAlertPush = (handler) => subscribePush('today_plan_alert', handler);
 
 // 「即刻监控」触发（2026-11-22 用户新增）：前端主动发 WS 消息，后端立即用最新分时缓存
 // 计算最近 10 分钟的板块涨幅 / 资金净流入 / 成交量占比排名，生成快照并经 monitor_snapshot 广播弹卡。

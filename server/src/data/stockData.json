@@ -4,20 +4,16 @@
     "kline": [
       {
         "trade_date": 20261228,
-        "preclose_px": 115.5,
-        "close_px": 109.55,
         "open_px": 114.5,
         "high_px": 115.5,
         "low_px": 109.11,
+        "close_px": 109.55,
+        "business_amount": 36941817,
+        "business_balance": 4109153000,
+        "change": -5.15,
         "ma5_px": 113.2,
         "ma10_px": 116.35,
         "ma20_px": 121.98,
-        "amp": 5.53,
-        "tr": 1.85,
-        "change_px": -5.95,
-        "change": -5.15,
-        "business_amount": 36941817,
-        "business_balance": 4109153015,
         "change_diff": 0
       }
     ],
@@ -28,16 +24,20 @@
     "kline": [
       {
         "trade_date": 20261228,
+        "preclose_px": 166.4,
+        "close_px": 162.5,
         "open_px": 164,
         "high_px": 165.75,
         "low_px": 157.77,
-        "close_px": 162.5,
-        "business_amount": 14248297,
-        "business_balance": 2304829700,
-        "change": -2.34,
         "ma5_px": 167.74,
         "ma10_px": 176.84,
         "ma20_px": 193.53,
+        "amp": 4.8,
+        "tr": 3.49,
+        "change_px": -3.9,
+        "change": -2.34,
+        "business_amount": 14248297,
+        "business_balance": 2304829739,
         "change_diff": 0
       }
     ],

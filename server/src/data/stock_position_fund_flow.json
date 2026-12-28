@@ -2425,6 +2425,42 @@
         "latestPrice": 265.68,
         "volumeDiffPercent": -13.74,
         "volumeState": "缩量"
+      },
+      {
+        "time": "150203",
+        "minute": "1502",
+        "mainFund": 0.12,
+        "change": 1.04,
+        "latestPrice": 265.68,
+        "volumeDiffPercent": -13.74,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "150303",
+        "minute": "1503",
+        "mainFund": 0.12,
+        "change": 1.04,
+        "latestPrice": 265.68,
+        "volumeDiffPercent": -13.74,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "150403",
+        "minute": "1504",
+        "mainFund": 0.12,
+        "change": 1.04,
+        "latestPrice": 265.68,
+        "volumeDiffPercent": -13.74,
+        "volumeState": "缩量"
+      },
+      {
+        "time": "150503",
+        "minute": "1505",
+        "mainFund": 0.12,
+        "change": 1.04,
+        "latestPrice": 265.68,
+        "volumeDiffPercent": -13.74,
+        "volumeState": "缩量"
       }
     ],
     "sz300567": [
@@ -3826,6 +3862,42 @@
       {
         "time": "150103",
         "minute": "1501",
+        "mainFund": -0.48,
+        "change": 3.13,
+        "latestPrice": 112.41,
+        "volumeDiffPercent": -1.63,
+        "volumeState": "平量"
+      },
+      {
+        "time": "150203",
+        "minute": "1502",
+        "mainFund": -0.48,
+        "change": 3.13,
+        "latestPrice": 112.41,
+        "volumeDiffPercent": -1.63,
+        "volumeState": "平量"
+      },
+      {
+        "time": "150303",
+        "minute": "1503",
+        "mainFund": -0.48,
+        "change": 3.13,
+        "latestPrice": 112.41,
+        "volumeDiffPercent": -1.63,
+        "volumeState": "平量"
+      },
+      {
+        "time": "150403",
+        "minute": "1504",
+        "mainFund": -0.48,
+        "change": 3.13,
+        "latestPrice": 112.41,
+        "volumeDiffPercent": -1.63,
+        "volumeState": "平量"
+      },
+      {
+        "time": "150503",
+        "minute": "1505",
         "mainFund": -0.48,
         "change": 3.13,
         "latestPrice": 112.41,

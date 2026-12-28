@@ -1728,10 +1728,10 @@
   },
   {
     "date": 20261228,
-    "changeSumResult": -14.84,
-    "baseEmotion": -2.82,
-    "pullbackPenalty": -60.12,
-    "avgChange": -0.68,
+    "changeSumResult": -14.91,
+    "baseEmotion": -2.79,
+    "pullbackPenalty": -60.6,
+    "avgChange": -0.72,
     "stockCount": 124,
     "algorithm": 2
   }

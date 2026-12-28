@@ -9,6 +9,9 @@ import { local_ip } from '../../../constant';
 const blockStocksCache = new Map();
 const blockStocksFetching = new Set();
 
+// 板块特殊标记：全面高潮优先，其次预高潮（与盯盘页重点板块 / 板块涨跌幅卡片保持一致）
+const highlightClass = (item) => (item?.climax ? ' is-climax' : (item?.preClimax ? ' is-pre-climax' : ''));
+
 // 取回放时间点（HHMM）对应的涨幅：分时序列中取最后一个 minute <= 当前 minute 的点
 const pickChangeAtMinute = (points, minute) => {
   if (!Array.isArray(points) || minute == null) return null;
@@ -106,7 +109,7 @@ const BlockChangeBoard = ({ blocks = [], replayDate, replayMinute, displayTime, 
       content={renderBlockStocks(item.blockName)}
     >
       <div
-        className={`unified-list-item ${isPinned ? 'pinned-block' : ''}`}
+        className={`unified-list-item ${isPinned ? 'pinned-block' : ''}${highlightClass(item)}`}
         onMouseEnter={() => ensureBlockStocks(item.blockName)}
         onClick={() => onBlockClick?.(item.blockName)}
       >
