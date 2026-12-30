@@ -1,0 +1,599 @@
+{
+  "date": "20261230",
+  "fired": {
+    "auction": "2026-12-30 09:26:06",
+    "low": "2026-12-30 09:40:09",
+    "high_am": "2026-12-30 10:15:02",
+    "close_am": "2026-12-30 11:30:07",
+    "pm_open": "2026-12-30 13:05:06",
+    "pm_rebound": "2026-12-30 13:15:04",
+    "high_pm": "2026-12-30 13:30:02",
+    "close": "2026-12-30 14:57:04"
+  },
+  "results": {
+    "auction": {
+      "firedAt": "2026-12-30 09:26:06",
+      "verdict": "mismatch",
+      "headline": "双创竞价未高开：创业板指 -0.43%、科创50 -0.74%，隔夜美股上涨未带动高开",
+      "metrics": {
+        "indexes": [
+          {
+            "code": "sz399006",
+            "name": "创业板指",
+            "change": -0.43,
+            "price": 2190.06,
+            "open": -0.43,
+            "high": -0.43,
+            "highTime": 930,
+            "pullback": 0,
+            "low940": -0.43,
+            "low940Time": 930,
+            "at940": -0.43,
+            "at1010": -0.43,
+            "at1015": -0.43,
+            "at1129": -0.43,
+            "at1130": -0.43,
+            "at1300": -0.43,
+            "at1303": -0.43,
+            "at1305": -0.43,
+            "at1310": -0.43,
+            "at1315": -0.43,
+            "at1330": -0.43,
+            "tenMinAgo": null,
+            "source": "snapshot",
+            "dataDate": 20261230
+          },
+          {
+            "code": "sh000688",
+            "name": "科创50",
+            "change": -0.74,
+            "price": 1207.63,
+            "open": -0.74,
+            "high": -0.74,
+            "highTime": 930,
+            "pullback": 0,
+            "low940": -0.74,
+            "low940Time": 930,
+            "at940": -0.74,
+            "at1010": -0.74,
+            "at1015": -0.74,
+            "at1129": -0.74,
+            "at1130": -0.74,
+            "at1300": -0.74,
+            "at1303": -0.74,
+            "at1305": -0.74,
+            "at1310": -0.74,
+            "at1315": -0.74,
+            "at1330": -0.74,
+            "tenMinAgo": null,
+            "source": "snapshot",
+            "dataDate": 20261230
+          }
+        ],
+        "blocks": [
+          {
+            "blockName": "半导体",
+            "avgChange": -0.75,
+            "stockCount": 20
+          },
+          {
+            "blockName": "光通信",
+            "avgChange": -1.1,
+            "stockCount": 8
+          }
+        ]
+      }
+    },
+    "low": {
+      "firedAt": "2026-12-30 09:40:09",
+      "verdict": "mismatch",
+      "headline": "高开后未出现明显下砸：创业板指、科创50 9:40 低点未形成",
+      "metrics": {
+        "indexes": [
+          {
+            "code": "sz399006",
+            "name": "创业板指",
+            "change": -0.12,
+            "price": 2196.86,
+            "open": -0.43,
+            "high": 0.22,
+            "highTime": 934,
+            "pullback": 0.34,
+            "low940": -0.43,
+            "low940Time": 930,
+            "at940": -0.11,
+            "at1010": -0.12,
+            "at1015": -0.12,
+            "at1129": -0.12,
+            "at1130": -0.12,
+            "at1300": -0.12,
+            "at1303": -0.12,
+            "at1305": -0.12,
+            "at1310": -0.12,
+            "at1315": -0.12,
+            "at1330": -0.12,
+            "tenMinAgo": null,
+            "source": "snapshot",
+            "dataDate": 20261230
+          },
+          {
+            "code": "sh000688",
+            "name": "科创50",
+            "change": -0.25,
+            "price": 1213.53,
+            "open": -0.74,
+            "high": 0.08,
+            "highTime": 936,
+            "pullback": 0.33,
+            "low940": -0.74,
+            "low940Time": 930,
+            "at940": -0.19,
+            "at1010": -0.26,
+            "at1015": -0.26,
+            "at1129": -0.26,
+            "at1130": -0.26,
+            "at1300": -0.26,
+            "at1303": -0.26,
+            "at1305": -0.26,
+            "at1310": -0.26,
+            "at1315": -0.26,
+            "at1330": -0.26,
+            "tenMinAgo": null,
+            "source": "snapshot",
+            "dataDate": 20261230
+          }
+        ],
+        "blocks": [
+          {
+            "blockName": "半导体",
+            "avgChange": -0.93,
+            "stockCount": 20
+          },
+          {
+            "blockName": "光通信",
+            "avgChange": -1.74,
+            "stockCount": 8
+          }
+        ]
+      }
+    },
+    "high_am": {
+      "firedAt": "2026-12-30 10:15:02",
+      "verdict": "mismatch",
+      "headline": "上午高点出现早于 10:00：创业板指 09:34、科创50 09:42",
+      "metrics": {
+        "indexes": [
+          {
+            "code": "sz399006",
+            "name": "创业板指",
+            "change": -1.02,
+            "price": 2177.12,
+            "open": -0.43,
+            "high": 0.22,
+            "highTime": 934,
+            "pullback": 1.24,
+            "low940": -0.43,
+            "low940Time": 930,
+            "at940": -0.11,
+            "at1010": -1.07,
+            "at1015": -1.02,
+            "at1129": -1.02,
+            "at1130": -1.02,
+            "at1300": -1.02,
+            "at1303": -1.02,
+            "at1305": -1.02,
+            "at1310": -1.02,
+            "at1315": -1.02,
+            "at1330": -1.02,
+            "tenMinAgo": null,
+            "source": "snapshot",
+            "dataDate": 20261230
+          },
+          {
+            "code": "sh000688",
+            "name": "科创50",
+            "change": -0.86,
+            "price": 1206.16,
+            "open": -0.74,
+            "high": 0.15,
+            "highTime": 942,
+            "pullback": 1.01,
+            "low940": -0.74,
+            "low940Time": 930,
+            "at940": -0.19,
+            "at1010": -0.82,
+            "at1015": -0.86,
+            "at1129": -0.86,
+            "at1130": -0.86,
+            "at1300": -0.86,
+            "at1303": -0.86,
+            "at1305": -0.86,
+            "at1310": -0.86,
+            "at1315": -0.86,
+            "at1330": -0.86,
+            "tenMinAgo": null,
+            "source": "snapshot",
+            "dataDate": 20261230
+          }
+        ],
+        "blocks": [
+          {
+            "blockName": "半导体",
+            "avgChange": -1.77,
+            "stockCount": 20
+          },
+          {
+            "blockName": "光通信",
+            "avgChange": -3.66,
+            "stockCount": 8
+          }
+        ]
+      }
+    },
+    "close_am": {
+      "firedAt": "2026-12-30 11:30:07",
+      "verdict": "match",
+      "headline": "上午高点后一路回落至 11:30，符合预期",
+      "metrics": {
+        "indexes": [
+          {
+            "code": "sz399006",
+            "name": "创业板指",
+            "change": -1.01,
+            "price": 2177.28,
+            "open": -0.43,
+            "high": 0.22,
+            "highTime": 934,
+            "pullback": 1.23,
+            "low940": -0.43,
+            "low940Time": 930,
+            "at940": -0.11,
+            "at1010": -1.07,
+            "at1015": -1.02,
+            "at1129": -0.94,
+            "at1130": -1.01,
+            "at1300": -1.01,
+            "at1303": -1.01,
+            "at1305": -1.01,
+            "at1310": -1.01,
+            "at1315": -1.01,
+            "at1330": -1.01,
+            "tenMinAgo": null,
+            "source": "snapshot",
+            "dataDate": 20261230
+          },
+          {
+            "code": "sh000688",
+            "name": "科创50",
+            "change": -0.86,
+            "price": 1206.12,
+            "open": -0.74,
+            "high": 0.15,
+            "highTime": 942,
+            "pullback": 1.01,
+            "low940": -0.74,
+            "low940Time": 930,
+            "at940": -0.19,
+            "at1010": -0.82,
+            "at1015": -0.86,
+            "at1129": -0.77,
+            "at1130": -0.86,
+            "at1300": -0.86,
+            "at1303": -0.86,
+            "at1305": -0.86,
+            "at1310": -0.86,
+            "at1315": -0.86,
+            "at1330": -0.86,
+            "tenMinAgo": null,
+            "source": "snapshot",
+            "dataDate": 20261230
+          }
+        ],
+        "blocks": [
+          {
+            "blockName": "半导体",
+            "avgChange": -2.51,
+            "stockCount": 20
+          },
+          {
+            "blockName": "光通信",
+            "avgChange": -4.3,
+            "stockCount": 8
+          }
+        ]
+      }
+    },
+    "pm_open": {
+      "firedAt": "2026-12-30 13:05:06",
+      "verdict": "watch",
+      "headline": "13:00 后冲高分化：科创50继续冲高，其余未同步",
+      "metrics": {
+        "indexes": [
+          {
+            "code": "sz399006",
+            "name": "创业板指",
+            "change": -0.75,
+            "price": 2183.01,
+            "open": -0.43,
+            "high": 0.22,
+            "highTime": 934,
+            "pullback": 0.97,
+            "low940": -0.43,
+            "low940Time": 930,
+            "at940": -0.11,
+            "at1010": -1.07,
+            "at1015": -1.02,
+            "at1129": -0.94,
+            "at1130": -1.01,
+            "at1300": -1.01,
+            "at1303": -0.72,
+            "at1305": -0.76,
+            "at1310": -0.75,
+            "at1315": -0.75,
+            "at1330": -0.75,
+            "tenMinAgo": null,
+            "source": "snapshot",
+            "dataDate": 20261230
+          },
+          {
+            "code": "sh000688",
+            "name": "科创50",
+            "change": -0.58,
+            "price": 1209.58,
+            "open": -0.74,
+            "high": 0.15,
+            "highTime": 942,
+            "pullback": 0.73,
+            "low940": -0.74,
+            "low940Time": 930,
+            "at940": -0.19,
+            "at1010": -0.82,
+            "at1015": -0.86,
+            "at1129": -0.77,
+            "at1130": -0.86,
+            "at1300": -0.86,
+            "at1303": -0.72,
+            "at1305": -0.58,
+            "at1310": -0.58,
+            "at1315": -0.58,
+            "at1330": -0.58,
+            "tenMinAgo": null,
+            "source": "snapshot",
+            "dataDate": 20261230
+          }
+        ],
+        "blocks": [
+          {
+            "blockName": "半导体",
+            "avgChange": -2.05,
+            "stockCount": 20
+          },
+          {
+            "blockName": "光通信",
+            "avgChange": -3.89,
+            "stockCount": 8
+          }
+        ]
+      }
+    },
+    "pm_rebound": {
+      "firedAt": "2026-12-30 13:15:04",
+      "verdict": "match",
+      "headline": "13:00 后回落后，13:15 出现一波冲高，符合预期",
+      "metrics": {
+        "indexes": [
+          {
+            "code": "sz399006",
+            "name": "创业板指",
+            "change": -0.19,
+            "price": 2195.23,
+            "open": -0.43,
+            "high": 0.22,
+            "highTime": 934,
+            "pullback": 0.41,
+            "low940": -0.43,
+            "low940Time": 930,
+            "at940": -0.11,
+            "at1010": -1.07,
+            "at1015": -1.02,
+            "at1129": -0.94,
+            "at1130": -1.01,
+            "at1300": -1.01,
+            "at1303": -0.72,
+            "at1305": -0.76,
+            "at1310": -0.49,
+            "at1315": -0.18,
+            "at1330": -0.19,
+            "tenMinAgo": null,
+            "source": "snapshot",
+            "dataDate": 20261230
+          },
+          {
+            "code": "sh000688",
+            "name": "科创50",
+            "change": -0.26,
+            "price": 1213.46,
+            "open": -0.74,
+            "high": 0.15,
+            "highTime": 942,
+            "pullback": 0.41,
+            "low940": -0.74,
+            "low940Time": 930,
+            "at940": -0.19,
+            "at1010": -0.82,
+            "at1015": -0.86,
+            "at1129": -0.77,
+            "at1130": -0.86,
+            "at1300": -0.86,
+            "at1303": -0.72,
+            "at1305": -0.58,
+            "at1310": -0.44,
+            "at1315": -0.27,
+            "at1330": -0.26,
+            "tenMinAgo": null,
+            "source": "snapshot",
+            "dataDate": 20261230
+          }
+        ],
+        "blocks": [
+          {
+            "blockName": "半导体",
+            "avgChange": -1.6,
+            "stockCount": 20
+          },
+          {
+            "blockName": "光通信",
+            "avgChange": -3.18,
+            "stockCount": 8
+          }
+        ]
+      }
+    },
+    "high_pm": {
+      "firedAt": "2026-12-30 13:30:02",
+      "verdict": "match",
+      "headline": "13:20-13:30 附近出现全天高点，符合预期",
+      "metrics": {
+        "indexes": [
+          {
+            "code": "sz399006",
+            "name": "创业板指",
+            "change": 0.66,
+            "price": 2213.79,
+            "open": -0.43,
+            "high": 0.78,
+            "highTime": 1323,
+            "pullback": 0.12,
+            "low940": -0.43,
+            "low940Time": 930,
+            "at940": -0.11,
+            "at1010": -1.07,
+            "at1015": -1.02,
+            "at1129": -0.94,
+            "at1130": -1.01,
+            "at1300": -1.01,
+            "at1303": -0.72,
+            "at1305": -0.76,
+            "at1310": -0.49,
+            "at1315": -0.18,
+            "at1330": 0.66,
+            "tenMinAgo": null,
+            "source": "snapshot",
+            "dataDate": 20261230
+          },
+          {
+            "code": "sh000688",
+            "name": "科创50",
+            "change": 0.6,
+            "price": 1223.87,
+            "open": -0.74,
+            "high": 1.3,
+            "highTime": 1323,
+            "pullback": 0.7,
+            "low940": -0.74,
+            "low940Time": 930,
+            "at940": -0.19,
+            "at1010": -0.82,
+            "at1015": -0.86,
+            "at1129": -0.77,
+            "at1130": -0.86,
+            "at1300": -0.86,
+            "at1303": -0.72,
+            "at1305": -0.58,
+            "at1310": -0.44,
+            "at1315": -0.27,
+            "at1330": 0.66,
+            "tenMinAgo": null,
+            "source": "snapshot",
+            "dataDate": 20261230
+          }
+        ],
+        "blocks": [
+          {
+            "blockName": "半导体",
+            "avgChange": -0.47,
+            "stockCount": 20
+          },
+          {
+            "blockName": "光通信",
+            "avgChange": -2.3,
+            "stockCount": 8
+          }
+        ]
+      }
+    },
+    "close": {
+      "firedAt": "2026-12-30 14:57:04",
+      "verdict": "mismatch",
+      "headline": "尾盘形态不及预期：科创50收盘明显偏离开盘（非十字星）",
+      "metrics": {
+        "indexes": [
+          {
+            "code": "sz399006",
+            "name": "创业板指",
+            "change": -0.2,
+            "price": 2194.97,
+            "open": -0.43,
+            "high": 0.78,
+            "highTime": 1323,
+            "pullback": 0.98,
+            "low940": -0.43,
+            "low940Time": 930,
+            "at940": -0.11,
+            "at1010": -1.07,
+            "at1015": -1.02,
+            "at1129": -0.94,
+            "at1130": -1.01,
+            "at1300": -1.01,
+            "at1303": -0.72,
+            "at1305": -0.76,
+            "at1310": -0.49,
+            "at1315": -0.18,
+            "at1330": 0.66,
+            "tenMinAgo": null,
+            "source": "snapshot",
+            "dataDate": 20261230
+          },
+          {
+            "code": "sh000688",
+            "name": "科创50",
+            "change": 0.14,
+            "price": 1218.27,
+            "open": -0.74,
+            "high": 1.3,
+            "highTime": 1323,
+            "pullback": 1.16,
+            "low940": -0.74,
+            "low940Time": 930,
+            "at940": -0.19,
+            "at1010": -0.82,
+            "at1015": -0.86,
+            "at1129": -0.77,
+            "at1130": -0.86,
+            "at1300": -0.86,
+            "at1303": -0.72,
+            "at1305": -0.58,
+            "at1310": -0.44,
+            "at1315": -0.27,
+            "at1330": 0.66,
+            "tenMinAgo": null,
+            "source": "snapshot",
+            "dataDate": 20261230
+          }
+        ],
+        "blocks": [
+          {
+            "blockName": "半导体",
+            "avgChange": -1.24,
+            "stockCount": 20
+          },
+          {
+            "blockName": "光通信",
+            "avgChange": -3.28,
+            "stockCount": 8
+          }
+        ]
+      }
+    }
+  }
+}

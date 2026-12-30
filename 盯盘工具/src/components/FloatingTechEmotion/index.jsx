@@ -464,7 +464,11 @@ const FloatingTechEmotion = () => {
         </span>
       )}
       {prediction?.asOf && <span className="fte-predict-time">{`${String(prediction.asOf).slice(0, 2)}:${String(prediction.asOf).slice(2)}`}</span>}
-      {prediction?.basedOnDate && <span className="fte-predict-time">基于 {prediction.basedOnDate} 行情</span>}
+      {prediction?.basedOnDate && (
+        <span className="fte-predict-time">
+          {`基于 ${prediction.basedOnDate} 行情${prediction?.mode && prediction.mode !== 'afterClose' ? ' + 今日实时' : ''}`}
+        </span>
+      )}
       <button
         className="fte-predict-refresh"
         onClick={(e) => { e.stopPropagation(); fetchPrediction(); }}
@@ -540,12 +544,28 @@ const FloatingTechEmotion = () => {
       {renderTurningPoint(turningPoint)}
       <section className="fte-block">
         <div className="fte-block-head">
-          <span className="fte-block-title">最可能走势预演</span>
+          <span className="fte-trend-title-group">
+            <span className="fte-block-title">最可能走势预演</span>
+            {Array.isArray(activeTrend?.refs) && activeTrend.refs[0]?.date != null && (
+              <button
+                className="fte-trend-ref-chip fte-trend-primary-ref"
+                onClick={(e) => { e.stopPropagation(); setDetailDate(String(activeTrend.refs[0].date)); }}
+                title={`最相似参考日（曲线为 ${activeTrend.sampleSize} 个同类日逐分钟平均，此为匹配度最高的一天）· 点击查看当日分时与 K 线`}
+              >
+                <span className="fte-trend-ref-date">{`${String(activeTrend.refs[0].date).slice(4, 6)}-${String(activeTrend.refs[0].date).slice(6, 8)}`}</span>
+                {activeTrend.refs[0].closePct !== null && activeTrend.refs[0].closePct !== undefined && (
+                  <span className={`fte-trend-ref-pct ${Number(activeTrend.refs[0].closePct) >= 0 ? 'positive' : 'negative'}`}>
+                    {`${Number(activeTrend.refs[0].closePct) > 0 ? '+' : ''}${Number(activeTrend.refs[0].closePct).toFixed(2)}%`}
+                  </span>
+                )}
+              </button>
+            )}
+          </span>
           <span className="fte-block-sub">
             {activeTrend
               ? (activeTrend.source === 'turningPoint'
-                ? `${activeTrend.label}次日平均走势 · 历史同类 ${activeTrend.sampleSize} 次`
-                : `${activeTrend.pattern} · 历史同类 ${activeTrend.sampleSize} 次`)
+                ? `${activeTrend.label}次日平均走势 · 历史同类 ${activeTrend.sampleSize} 次${activeTrend.liveBlended ? ' · 已含今日实时' : ''}`
+                : `${activeTrend.pattern} · 历史同类 ${activeTrend.sampleSize} 次${activeTrend.liveBlended ? ' · 已含今日实时' : ''}`)
               : '暂无同类形态样本'}
           </span>
         </div>
@@ -571,21 +591,23 @@ const FloatingTechEmotion = () => {
           )}
         </div>
         <div className="fte-trend-caption">
-          {activeTrend?.source === 'turningPoint'
-            ? `历史${turningPoint?.label || '拐点'}次日平均走势（双创等权涨幅，${activeTrend.sampleSize} 个参考日逐分钟平均）；当前处于${turningPoint?.label || '拐点'}，情绪水平上大概率反弹，但主判形态仍为「${pred?.pattern?.primary?.name || '--'}」${pctText(pred?.pattern?.primary?.probability || 0)}。`
-            : '双创等权涨幅（参考日逐分钟平均）。点击参考日期可查看当日创业板 / 科创板分时与 K 线。'}
+          {activeTrend?.liveBlended
+            ? `实线部分为今日双创等权实时涨幅（截至 ${String(activeTrend.actualUntil).slice(0, 2)}:${String(activeTrend.actualUntil).slice(2)}），其后沿${activeTrend.source === 'turningPoint' ? `历史${turningPoint?.label || '拐点'}次日` : '参考日'}曲线的相对节奏外推、起点对齐今日实际位置。点击参考日期可查看当日分时与 K 线。`
+            : activeTrend?.source === 'turningPoint'
+              ? `历史${turningPoint?.label || '拐点'}次日平均走势（双创等权涨幅，${activeTrend.sampleSize} 个参考日逐分钟平均）；当前处于${turningPoint?.label || '拐点'}，情绪水平上大概率反弹，但主判形态仍为「${pred?.pattern?.primary?.name || '--'}」${pctText(pred?.pattern?.primary?.probability || 0)}。`
+              : `双创等权涨幅（${activeTrend.sampleSize} 个同类参考日逐分钟平均，非单一日期走势；标题旁为匹配度最高的参考日）。点击参考日期可查看当日创业板 / 科创板分时与 K 线。`}
         </div>
         {Array.isArray(activeTrend?.refs) && activeTrend.refs.length > 0 && (
           <div className="fte-trend-refs">
             <span className="fte-trend-refs-label">参考日期</span>
-            {activeTrend.refs.map((r) => {
+            {activeTrend.refs.map((r, idx) => {
               const pct = r.closePct === null || r.closePct === undefined ? null : Number(r.closePct);
               return (
                 <button
                   key={r.date}
-                  className="fte-trend-ref-chip"
+                  className={`fte-trend-ref-chip${idx === 0 ? ' is-primary' : ''}`}
                   onClick={(e) => { e.stopPropagation(); setDetailDate(String(r.date)); }}
-                  title={`当日科技情绪 ${r.emotion}${r.pattern ? ` · ${r.pattern}` : ''}${r.gap === null || r.gap === undefined ? '' : ` · 双创竞价 ${r.gap > 0 ? '+' : ''}${r.gap}%`}`}
+                  title={`当日科技情绪 ${r.emotion}${r.pattern ? ` · ${r.pattern}` : ''}${r.gap === null || r.gap === undefined ? '' : ` · 双创竞价 ${r.gap > 0 ? '+' : ''}${r.gap}%`}${idx === 0 ? ' · 最相似参考日' : ''}`}
                 >
                   <span className="fte-trend-ref-date">{`${String(r.date).slice(4, 6)}-${String(r.date).slice(6, 8)}`}</span>
                   {pct !== null && (

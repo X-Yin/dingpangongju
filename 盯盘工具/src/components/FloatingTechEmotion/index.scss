@@ -711,6 +711,28 @@
     height: 220px;
   }
 
+  // 标题 + 最相似参考日
+  .fte-trend-title-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .fte-trend-primary-ref {
+    padding: 2px 8px;
+    font-size: 10px;
+
+    .fte-trend-ref-date {
+      color: #722ed1;
+    }
+  }
+
+  .fte-trend-ref-chip.is-primary {
+    border-color: rgba(114, 46, 209, 0.5);
+    background: rgba(114, 46, 209, 0.12);
+  }
+
   .fte-trend-caption {
     margin-top: 6px;
     font-size: 11px;

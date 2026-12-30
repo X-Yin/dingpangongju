@@ -1,1 +1,102 @@
-[]
+[
+  {
+    "id": "bb5089329fea6ab1",
+    "time": "2026-12-30 09:35:55",
+    "read": true,
+    "strategyId": "opening_net_inflow",
+    "title": "✅ 开盘资金未明显流出-市场或有回暖",
+    "description": "开盘 5min 资金净流入 <strong>+3.9亿</strong>，按照历史规律，当天大概率大盘会回暖，可以适当出手。",
+    "severity": "medium",
+    "isBullish": true
+  },
+  {
+    "id": "c0772dbbc378befb",
+    "time": "2026-12-30 09:45:09",
+    "read": true,
+    "strategyId": "panic_outflow",
+    "title": "🚨 恐慌盘出逃",
+    "description": "成交量较约15分钟前放大 <strong>662亿</strong>（≥100亿），主力资金净流出加速（7.7→-17.5亿），净流出≥10亿。放量+资金出逃，恐慌盘涌出。",
+    "severity": "high",
+    "isBullish": false
+  },
+  {
+    "id": "173a7c5be84e8a9e",
+    "time": "2026-12-30 10:05:26",
+    "read": true,
+    "strategyId": "panic_outflow",
+    "title": "🚨 恐慌盘出逃",
+    "description": "成交量较约15分钟前放大 <strong>141亿</strong>（≥100亿），主力资金净流出加速（-40.7→-103.3亿），净流出≥10亿。放量+资金出逃，恐慌盘涌出。",
+    "severity": "high",
+    "isBullish": false
+  },
+  {
+    "id": "3f32053fec9da646",
+    "time": "2026-12-30 10:25:45",
+    "read": true,
+    "strategyId": "panic_outflow",
+    "title": "🚨 恐慌盘出逃",
+    "description": "成交量较约15分钟前放大 <strong>155亿</strong>（≥100亿），主力资金净流出加速（-154.7→-169.3亿），净流出≥10亿。放量+资金出逃，恐慌盘涌出。",
+    "severity": "high",
+    "isBullish": false
+  },
+  {
+    "id": "ff26c5da350f1e62",
+    "time": "2026-12-30 10:42:30",
+    "read": true,
+    "strategyId": "overnight_crisis_escape",
+    "title": "⚠️ 隔夜危机跑路-冲高清仓机会",
+    "description": "隔夜危机背景下，开盘科技股直线拉升，但主力资金持续净流出，量价背离，是冲高清仓的机会。<br/>• 主力资金净流入 <strong>-170.3亿</strong>（净流出）<br/>• 科技分时情绪 -23.9 → -22.5（上升 1.5）<br/>• 本提醒每 10 分钟重复一次直至 11:00；若 5 分钟内主力净流入 ≥20亿 且成交量增加 ≥100亿（资金回流）则暂停，之后连续 10 分钟成交量持续萎缩则恢复提醒<br/>• 当前为科技股虚拉、主力资金出货，建议冲高清仓避险",
+    "severity": "high",
+    "isBullish": false
+  },
+  {
+    "id": "e4a4b847bd32515e",
+    "time": "2026-12-30 10:52:32",
+    "read": true,
+    "strategyId": "overnight_crisis_escape",
+    "title": "⚠️ 隔夜危机跑路-冲高清仓机会",
+    "description": "隔夜危机背景下，开盘科技股直线拉升，但主力资金持续净流出，量价背离，是冲高清仓的机会。<br/>• 主力资金净流入 <strong>-194.3亿</strong>（净流出）<br/>• 科技分时情绪 -28.8 → -25.7（上升 3.0）<br/>• 本提醒每 10 分钟重复一次直至 11:00；若 5 分钟内主力净流入 ≥20亿 且成交量增加 ≥100亿（资金回流）则暂停，之后连续 10 分钟成交量持续萎缩则恢复提醒<br/>• 当前为科技股虚拉、主力资金出货，建议冲高清仓避险",
+    "severity": "high",
+    "isBullish": false
+  },
+  {
+    "id": "963e70715f5f14fd",
+    "time": "2026-12-30 13:20:04",
+    "read": true,
+    "strategyId": "volume_shrink_stagnation",
+    "title": "📉 放量后缩量滞涨",
+    "description": "成交量从高位 <strong>223亿</strong> 回落至 <strong>63亿</strong>，指数开始滞涨，需警惕回落风险。",
+    "severity": "medium",
+    "isBullish": false
+  },
+  {
+    "id": "48825ee23e6d5d78",
+    "time": "2026-12-30 13:40:06",
+    "read": true,
+    "strategyId": "straight_rise_no_volume",
+    "title": "⚠️ 无量拉升警惕回落",
+    "description": "创业板5分钟上涨0.54%，但成交量仅增加 <strong>-11亿</strong>（不足100亿），无量上涨持续性存疑，容易回落。",
+    "severity": "medium",
+    "isBullish": false
+  },
+  {
+    "id": "2630ceb267ac50d8",
+    "time": "2026-12-30 13:45:11",
+    "read": true,
+    "strategyId": "panic_outflow",
+    "title": "🚨 恐慌盘出逃",
+    "description": "成交量较约15分钟前放大 <strong>228亿</strong>（≥100亿），主力资金净流出加速（-137.1→-137.8亿），净流出≥10亿。放量+资金出逃，恐慌盘涌出。",
+    "severity": "high",
+    "isBullish": false
+  },
+  {
+    "id": "5b80c68b9ee3de79",
+    "time": "2026-12-30 14:51:36",
+    "read": true,
+    "strategyId": "panic_outflow",
+    "title": "🚨 恐慌盘出逃",
+    "description": "成交量较约15分钟前放大 <strong>104亿</strong>（≥100亿），主力资金净流出加速（-164.9→-168.7亿），净流出≥10亿。放量+资金出逃，恐慌盘涌出。",
+    "severity": "high",
+    "isBullish": false
+  }
+]

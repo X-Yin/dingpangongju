@@ -1,0 +1,1561 @@
+{
+  "success": true,
+  "type": "single",
+  "strategy": {
+    "id": "main_attack_direction",
+    "name": "主攻方向",
+    "desc": "主攻方向（2026-12-28 用户新增，仅回测）：核心逻辑复用 test_data/zhugong.js 的 detectMainAttackEntries（5 分钟粒度「一点两面」主攻方向判读）——逐日以训练营回放时间桶构建双创指数（创业板指 + 科创 50 均值）、全部板块平均涨幅矩阵、大盘主力资金累计净流入与量能累计增量，判定日型（总攻日 / 攻坚日）与两笔建仓触发器：firstEntry 只认「开盘总攻型」（开盘 30 分钟内 ≥3 个板块均值 ≥3%、双创均值 ≥1%、资金累计 > 0 且未出现单根 5min 净流出 ≤ -15 亿）或「接管型」（原第一名坐稳后 30min 回落 ≥1.2 点、新主角排名进前二且相对强度抬升）；secondEntry 须满足共振三确认（资金累计转正且 5min 加速、板块均值 ≥5% 且排名/相对强度达标、双创同向走强）与量能放大确认，且与 firstEntry 至少间隔 15 分钟；选股：每次触发（firstEntry / secondEntry）都在所选板块的全部成分股中，按触发分钟 1 分钟分时涨幅降序取排名第 3 的个股，按该分钟分时价成交；仓位：firstEntry 买半仓、secondEntry 买半仓，无 secondEntry 时当日只买半仓（两笔各自独立持仓、独立卖出，同一时间最多两份半仓）；卖点与「冰点反弹-率先冲击5%」一致——通用 7 条件卖点 + 盘中大跌 -7% 强卖，成本线止损 costLinePct=0（低于成本价即卖）、禁用竞价低开自救窗口，不含快进快出机制；盘中大跌强卖（2026-10-16 新增）：持仓当日跌幅（较昨收涨跌幅）≤ -7% 时无条件卖出（先于其他卖点判定；2026-10-19 起叠加竞价低开自救窗口——竞价首分钟即跌破 -7% 时改为等自救拉升结束的首个回落分钟再卖）"
+  },
+  "range": {
+    "startDate": "20260728",
+    "endDate": "20261228"
+  },
+  "skippedDates": [],
+  "seenStocks": [
+    {
+      "code": "sz000759",
+      "name": "中百集团"
+    },
+    {
+      "code": "sz300720",
+      "name": "海川智能"
+    },
+    {
+      "code": "sz002203",
+      "name": "海亮股份"
+    },
+    {
+      "code": "sz002428",
+      "name": "云南锗业"
+    },
+    {
+      "code": "sz000002",
+      "name": "万科 A"
+    },
+    {
+      "code": "sh600048",
+      "name": "保利发展"
+    },
+    {
+      "code": "sz000930",
+      "name": "中粮科技"
+    },
+    {
+      "code": "sh600707",
+      "name": "彩虹股份"
+    },
+    {
+      "code": "sh688137",
+      "name": "近岸蛋白"
+    },
+    {
+      "code": "sh600693",
+      "name": "东百集团"
+    },
+    {
+      "code": "sh603598",
+      "name": "引力传媒"
+    },
+    {
+      "code": "sh688202",
+      "name": "美迪西"
+    },
+    {
+      "code": "sz000066",
+      "name": "中国长城"
+    },
+    {
+      "code": "sz002517",
+      "name": "恺英网络"
+    },
+    {
+      "code": "sh605598",
+      "name": "上海港湾"
+    },
+    {
+      "code": "sz301171",
+      "name": "易点天下"
+    },
+    {
+      "code": "sh688787",
+      "name": "海天瑞声"
+    },
+    {
+      "code": "sz301413",
+      "name": "安培龙"
+    },
+    {
+      "code": "sz002636",
+      "name": "金安国纪"
+    },
+    {
+      "code": "sz301316",
+      "name": "慧博云通"
+    },
+    {
+      "code": "sh688535",
+      "name": "华海诚科"
+    },
+    {
+      "code": "sz002865",
+      "name": "钧达股份"
+    },
+    {
+      "code": "sh688313",
+      "name": "仕佳光子"
+    },
+    {
+      "code": "sz301486",
+      "name": "致尚科技"
+    },
+    {
+      "code": "sh601212",
+      "name": "白银有色"
+    },
+    {
+      "code": "sz300308",
+      "name": "中际旭创"
+    },
+    {
+      "code": "sh603232",
+      "name": "格尔软件"
+    }
+  ],
+  "trades": [
+    {
+      "seq": 1,
+      "metric": 3.99,
+      "code": "sz000759",
+      "stockName": "中百集团",
+      "buyDate": "20260728",
+      "buyDateDisplay": "2026-07-28",
+      "buyTime": "10:05",
+      "buyPrice": 7.03,
+      "buyChange": 3.99,
+      "buyReason": "接管信号：原第一名30min回落-1.74点（已坐稳后开始退潮），消费均值3.22%排名升第2，相对强度4.67创日内新高，5min斜率0.2，资金5min-11.03亿未恶化 → 侦察仓 1.5成；主攻方向选股：板块「消费」成分股按 10:05 分时涨幅降序排名第 3 为 中百集团（+3.99%，第1名 东百集团(+9.96%)、第2名 一鸣食品(+4.08%)、第3名 中百集团(+3.99%)），按该分钟分时价 7.03 买入半仓（firstEntry 第一笔，日型 攻坚日）",
+      "buyChecks": [
+        {
+          "id": "ma_first_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· firstEntry（接管型）",
+          "passed": true,
+          "value": "日型 攻坚日；触发分钟 10:05；选中板块「消费」（板块均值 +3.22%，排名第 2，相对强度 4.67）",
+          "reason": "接管信号：原第一名30min回落-1.74点（已坐稳后开始退潮），消费均值3.22%排名升第2，相对强度4.67创日内新高，5min斜率0.2，资金5min-11.03亿未恶化 → 侦察仓 1.5成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "中百集团（sz000759）触发分钟涨幅 +3.99%，排名第 3 / 共 8 只有效成分股；第1名 东百集团(+9.96%)、第2名 一鸣食品(+4.08%)、第3名 中百集团(+3.99%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 firstEntry（第一笔） 买入半仓 50%，成交价 7.03",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 1,
+      "weight": 0.5,
+      "rawReturnRate": -1.85,
+      "avgPrice": 7.03,
+      "buyPrices": [
+        7.03
+      ],
+      "buyTimes": [
+        "10:05"
+      ],
+      "buyDates": [
+        "20260728"
+      ],
+      "sellDate": "20260729",
+      "sellDateDisplay": "2026-07-29",
+      "sellTime": "09:30",
+      "sellPrice": 6.9,
+      "sellChange": 0.15,
+      "sellReason": "跌破成本线-0%",
+      "returnRate": -0.93,
+      "buyDayClose": 6.89,
+      "buyDayReturn": -1.99
+    },
+    {
+      "seq": 2,
+      "metric": 3.3,
+      "code": "sz300720",
+      "stockName": "海川智能",
+      "buyDate": "20260812",
+      "buyDateDisplay": "2026-08-12",
+      "buyTime": "09:45",
+      "buyPrice": 82.66,
+      "buyChange": 3.3,
+      "buyReason": "开盘总攻：开盘30分钟内 3 个板块均值≥3%，双创均值1.3%，资金累计0.02亿未流出；磷化铟均值4.25%（仍在早期区≤5%）、排名第1、相对强度3.41且抬升、5min斜率1.43 → 首个侦察仓 1.5成；主攻方向选股：板块「磷化铟」成分股按 09:45 分时涨幅降序排名第 3 为 海川智能（+3.30%，第1名 云南锗业(+6.03%)、第2名 光智科技(+3.43%)、第3名 海川智能(+3.30%)），按该分钟分时价 82.66 买入半仓（firstEntry 第一笔，日型 总攻日）",
+      "buyChecks": [
+        {
+          "id": "ma_first_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· firstEntry（开盘总攻型）",
+          "passed": true,
+          "value": "日型 总攻日；触发分钟 09:45；选中板块「磷化铟」（板块均值 +4.25%，排名第 1，相对强度 3.41）",
+          "reason": "开盘总攻：开盘30分钟内 3 个板块均值≥3%，双创均值1.3%，资金累计0.02亿未流出；磷化铟均值4.25%（仍在早期区≤5%）、排名第1、相对强度3.41且抬升、5min斜率1.43 → 首个侦察仓 1.5成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "海川智能（sz300720）触发分钟涨幅 +3.30%，排名第 3 / 共 3 只有效成分股；第1名 云南锗业(+6.03%)、第2名 光智科技(+3.43%)、第3名 海川智能(+3.30%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 firstEntry（第一笔） 买入半仓 50%，成交价 82.66",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 1,
+      "weight": 0.5,
+      "rawReturnRate": 8.44,
+      "avgPrice": 82.66,
+      "buyPrices": [
+        82.66
+      ],
+      "buyTimes": [
+        "09:45"
+      ],
+      "buyDates": [
+        "20260812"
+      ],
+      "sellDate": "20260818",
+      "sellDateDisplay": "2026-08-18",
+      "sellTime": "10:24",
+      "sellPrice": 89.64,
+      "sellChange": -7.11,
+      "sellReason": "策略通用盘中大跌强卖：10:24 当日跌幅（较昨收）-7.11% ≤ -7%，无条件卖出",
+      "returnRate": 4.22,
+      "buyDayClose": 84.95,
+      "buyDayReturn": 2.77
+    },
+    {
+      "seq": 3,
+      "metric": 4.1,
+      "code": "sz300720",
+      "stockName": "海川智能",
+      "buyDate": "20260812",
+      "buyDateDisplay": "2026-08-12",
+      "buyTime": "11:10",
+      "buyPrice": 83.3,
+      "buyChange": 4.1,
+      "buyReason": "共振三确认：资金累计157.06亿转正且5min16.77亿加速；磷化铟均值5.48%过5%（扩散完成）、排名第4、相对强度3.82；双创均值2.04%同向走强；量能累计-1372.4亿尚未转正，仅5min80.67亿边际放大（量能只做确认不做触发） → 加仓至6成；主攻方向选股：板块「磷化铟」成分股按 11:10 分时涨幅降序排名第 3 为 海川智能（+4.10%，第1名 光智科技(+7.47%)、第2名 云南锗业(+4.86%)、第3名 海川智能(+4.10%)），按该分钟分时价 83.30 买入半仓（secondEntry 第二笔，日型 总攻日）",
+      "buyChecks": [
+        {
+          "id": "ma_second_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· secondEntry（共振三确认加仓）",
+          "passed": true,
+          "value": "日型 总攻日；触发分钟 11:10；选中板块「磷化铟」（板块均值 +5.48%，排名第 4，相对强度 3.82）",
+          "reason": "共振三确认：资金累计157.06亿转正且5min16.77亿加速；磷化铟均值5.48%过5%（扩散完成）、排名第4、相对强度3.82；双创均值2.04%同向走强；量能累计-1372.4亿尚未转正，仅5min80.67亿边际放大（量能只做确认不做触发） → 加仓至6成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "海川智能（sz300720）触发分钟涨幅 +4.10%，排名第 3 / 共 3 只有效成分股；第1名 光智科技(+7.47%)、第2名 云南锗业(+4.86%)、第3名 海川智能(+4.10%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 secondEntry（第二笔） 买入半仓 50%，成交价 83.30",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 2,
+      "weight": 0.5,
+      "rawReturnRate": 7.61,
+      "avgPrice": 83.3,
+      "buyPrices": [
+        83.3
+      ],
+      "buyTimes": [
+        "11:10"
+      ],
+      "buyDates": [
+        "20260812"
+      ],
+      "sellDate": "20260818",
+      "sellDateDisplay": "2026-08-18",
+      "sellTime": "10:24",
+      "sellPrice": 89.64,
+      "sellChange": -7.11,
+      "sellReason": "策略通用盘中大跌强卖：10:24 当日跌幅（较昨收）-7.11% ≤ -7%，无条件卖出",
+      "returnRate": 3.81,
+      "buyDayClose": 84.95,
+      "buyDayReturn": 1.98
+    },
+    {
+      "seq": 4,
+      "metric": 1.59,
+      "code": "sz000002",
+      "stockName": "万科 A",
+      "buyDate": "20260904",
+      "buyDateDisplay": "2026-09-04",
+      "buyTime": "09:35",
+      "buyPrice": 3.19,
+      "buyChange": 1.59,
+      "buyReason": "开盘总攻：开盘30分钟内 5 个板块均值≥3%，双创均值1.4%，资金累计60.35亿未流出；房地产均值4.56%（仍在早期区≤5%）、排名第2、相对强度3.39且抬升、5min斜率4.33 → 首个侦察仓 1.5成；主攻方向选股：板块「房地产」成分股按 09:35 分时涨幅降序排名第 3 为 万科 A（+1.59%，第1名 我爱我家(+10.14%)、第2名 保利发展(+1.96%)、第3名 万科 A(+1.59%)），按该分钟分时价 3.19 买入半仓（firstEntry 第一笔，日型 总攻日）",
+      "buyChecks": [
+        {
+          "id": "ma_first_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· firstEntry（开盘总攻型）",
+          "passed": true,
+          "value": "日型 总攻日；触发分钟 09:35；选中板块「房地产」（板块均值 +4.56%，排名第 2，相对强度 3.39）",
+          "reason": "开盘总攻：开盘30分钟内 5 个板块均值≥3%，双创均值1.4%，资金累计60.35亿未流出；房地产均值4.56%（仍在早期区≤5%）、排名第2、相对强度3.39且抬升、5min斜率4.33 → 首个侦察仓 1.5成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "万科 A（sz000002）触发分钟涨幅 +1.59%，排名第 3 / 共 3 只有效成分股；第1名 我爱我家(+10.14%)、第2名 保利发展(+1.96%)、第3名 万科 A(+1.59%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 firstEntry（第一笔） 买入半仓 50%，成交价 3.19",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 1,
+      "weight": 0.5,
+      "rawReturnRate": -0.31,
+      "avgPrice": 3.19,
+      "buyPrices": [
+        3.19
+      ],
+      "buyTimes": [
+        "09:35"
+      ],
+      "buyDates": [
+        "20260904"
+      ],
+      "sellDate": "20260907",
+      "sellDateDisplay": "2026-09-07",
+      "sellTime": "11:24",
+      "sellPrice": 3.18,
+      "sellChange": -1.85,
+      "sellReason": "跌破成本线-0%",
+      "returnRate": -0.15,
+      "buyDayClose": 3.24,
+      "buyDayReturn": 1.57
+    },
+    {
+      "seq": 5,
+      "metric": 3.34,
+      "code": "sh600048",
+      "stockName": "保利发展",
+      "buyDate": "20260904",
+      "buyDateDisplay": "2026-09-04",
+      "buyTime": "10:15",
+      "buyPrice": 5.26,
+      "buyChange": 3.34,
+      "buyReason": "共振三确认：资金累计146亿转正且5min7亿加速；房地产均值5.66%过5%（扩散完成）、排名第2、相对强度4.91；双创均值1.09%同向走强；量能累计1156亿、5min38亿放大（量能只做确认不做触发） → 加仓至6成；主攻方向选股：板块「房地产」成分股按 10:15 分时涨幅降序排名第 3 为 保利发展（+3.34%，第1名 我爱我家(+10.14%)、第2名 万科 A(+3.50%)、第3名 保利发展(+3.34%)），按该分钟分时价 5.26 买入半仓（secondEntry 第二笔，日型 总攻日）",
+      "buyChecks": [
+        {
+          "id": "ma_second_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· secondEntry（共振三确认加仓）",
+          "passed": true,
+          "value": "日型 总攻日；触发分钟 10:15；选中板块「房地产」（板块均值 +5.66%，排名第 2，相对强度 4.91）",
+          "reason": "共振三确认：资金累计146亿转正且5min7亿加速；房地产均值5.66%过5%（扩散完成）、排名第2、相对强度4.91；双创均值1.09%同向走强；量能累计1156亿、5min38亿放大（量能只做确认不做触发） → 加仓至6成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "保利发展（sh600048）触发分钟涨幅 +3.34%，排名第 3 / 共 3 只有效成分股；第1名 我爱我家(+10.14%)、第2名 万科 A(+3.50%)、第3名 保利发展(+3.34%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 secondEntry（第二笔） 买入半仓 50%，成交价 5.26",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 2,
+      "weight": 0.5,
+      "rawReturnRate": -0.76,
+      "avgPrice": 5.26,
+      "buyPrices": [
+        5.26
+      ],
+      "buyTimes": [
+        "10:15"
+      ],
+      "buyDates": [
+        "20260904"
+      ],
+      "sellDate": "20260907",
+      "sellDateDisplay": "2026-09-07",
+      "sellTime": "09:30",
+      "sellPrice": 5.22,
+      "sellChange": -0.57,
+      "sellReason": "跌破成本线-0%",
+      "returnRate": -0.38,
+      "buyDayClose": 5.25,
+      "buyDayReturn": -0.19
+    },
+    {
+      "seq": 6,
+      "metric": 4.17,
+      "code": "sh600707",
+      "stockName": "彩虹股份",
+      "buyDate": "20260917",
+      "buyDateDisplay": "2026-09-17",
+      "buyTime": "09:45",
+      "buyPrice": 9.5,
+      "buyChange": 4.17,
+      "buyReason": "开盘总攻：开盘30分钟内 6 个板块均值≥3%，双创均值1.01%，资金累计22.47亿未流出；玻璃基板均值4.06%（仍在早期区≤5%）、排名第4、相对强度3.34且抬升、5min斜率1.72 → 首个侦察仓 1.5成；主攻方向选股：板块「玻璃基板」成分股按 09:45 分时涨幅降序排名第 3 为 彩虹股份（+4.17%，第1名 沃格光电(+7.78%)、第2名 京东方A(+5.87%)、第3名 彩虹股份(+4.17%)），按该分钟分时价 9.50 买入半仓（firstEntry 第一笔，日型 总攻日）",
+      "buyChecks": [
+        {
+          "id": "ma_first_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· firstEntry（开盘总攻型）",
+          "passed": true,
+          "value": "日型 总攻日；触发分钟 09:45；选中板块「玻璃基板」（板块均值 +4.06%，排名第 4，相对强度 3.34）",
+          "reason": "开盘总攻：开盘30分钟内 6 个板块均值≥3%，双创均值1.01%，资金累计22.47亿未流出；玻璃基板均值4.06%（仍在早期区≤5%）、排名第4、相对强度3.34且抬升、5min斜率1.72 → 首个侦察仓 1.5成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "彩虹股份（sh600707）触发分钟涨幅 +4.17%，排名第 3 / 共 6 只有效成分股；第1名 沃格光电(+7.78%)、第2名 京东方A(+5.87%)、第3名 彩虹股份(+4.17%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 firstEntry（第一笔） 买入半仓 50%，成交价 9.50",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 1,
+      "weight": 0.5,
+      "rawReturnRate": -0.84,
+      "avgPrice": 9.5,
+      "buyPrices": [
+        9.5
+      ],
+      "buyTimes": [
+        "09:45"
+      ],
+      "buyDates": [
+        "20260917"
+      ],
+      "sellDate": "20260918",
+      "sellDateDisplay": "2026-09-18",
+      "sellTime": "09:30",
+      "sellPrice": 9.42,
+      "sellChange": 1.95,
+      "sellReason": "跌破成本线-0%",
+      "returnRate": -0.42,
+      "buyDayClose": 9.24,
+      "buyDayReturn": -2.74
+    },
+    {
+      "seq": 7,
+      "metric": 8.18,
+      "code": "sh688137",
+      "stockName": "近岸蛋白",
+      "buyDate": "20260921",
+      "buyDateDisplay": "2026-09-21",
+      "buyTime": "09:35",
+      "buyPrice": 107.13,
+      "buyChange": 8.18,
+      "buyReason": "开盘总攻：开盘30分钟内 5 个板块均值≥3%，双创均值1.33%，资金累计55.28亿未流出；AI 医药均值4.56%（仍在早期区≤5%）、排名第1、相对强度3.73且抬升、5min斜率2.35 → 首个侦察仓 1.5成；主攻方向选股：板块「AI 医药」成分股按 09:35 分时涨幅降序排名第 3 为 近岸蛋白（+8.18%，第1名 诺禾致源(+20.00%)、第2名 洁特生物(+13.70%)、第3名 近岸蛋白(+8.18%)），按该分钟分时价 107.13 买入半仓（firstEntry 第一笔，日型 总攻日）",
+      "buyChecks": [
+        {
+          "id": "ma_first_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· firstEntry（开盘总攻型）",
+          "passed": true,
+          "value": "日型 总攻日；触发分钟 09:35；选中板块「AI 医药」（板块均值 +4.56%，排名第 1，相对强度 3.73）",
+          "reason": "开盘总攻：开盘30分钟内 5 个板块均值≥3%，双创均值1.33%，资金累计55.28亿未流出；AI 医药均值4.56%（仍在早期区≤5%）、排名第1、相对强度3.73且抬升、5min斜率2.35 → 首个侦察仓 1.5成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "近岸蛋白（sh688137）触发分钟涨幅 +8.18%，排名第 3 / 共 15 只有效成分股；第1名 诺禾致源(+20.00%)、第2名 洁特生物(+13.70%)、第3名 近岸蛋白(+8.18%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 firstEntry（第一笔） 买入半仓 50%，成交价 107.13",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 1,
+      "weight": 0.5,
+      "rawReturnRate": 9.66,
+      "avgPrice": 107.13,
+      "buyPrices": [
+        107.13
+      ],
+      "buyTimes": [
+        "09:35"
+      ],
+      "buyDates": [
+        "20260921"
+      ],
+      "sellDate": "20260922",
+      "sellDateDisplay": "2026-09-22",
+      "sellTime": "13:10",
+      "sellPrice": 117.48,
+      "sellChange": -1.14,
+      "sellReason": "高位放量大阴线",
+      "returnRate": 4.83,
+      "buyDayClose": 118.84,
+      "buyDayReturn": 10.93
+    },
+    {
+      "seq": 8,
+      "metric": 13.46,
+      "code": "sh688137",
+      "stockName": "近岸蛋白",
+      "buyDate": "20260921",
+      "buyDateDisplay": "2026-09-21",
+      "buyTime": "10:15",
+      "buyPrice": 112.36,
+      "buyChange": 13.46,
+      "buyReason": "共振三确认：资金累计90.63亿转正且5min15.85亿加速；AI 医药均值6.13%过5%（扩散完成）、排名第1、相对强度4.68；双创均值1.02%同向走强；量能累计623.47亿、5min55.56亿放大（量能只做确认不做触发） → 加仓至6成；主攻方向选股：板块「AI 医药」成分股按 10:15 分时涨幅降序排名第 3 为 近岸蛋白（+13.46%，第1名 诺禾致源(+20.00%)、第2名 洁特生物(+16.27%)、第3名 近岸蛋白(+13.46%)），按该分钟分时价 112.36 买入半仓（secondEntry 第二笔，日型 总攻日）",
+      "buyChecks": [
+        {
+          "id": "ma_second_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· secondEntry（共振三确认加仓）",
+          "passed": true,
+          "value": "日型 总攻日；触发分钟 10:15；选中板块「AI 医药」（板块均值 +6.13%，排名第 1，相对强度 4.68）",
+          "reason": "共振三确认：资金累计90.63亿转正且5min15.85亿加速；AI 医药均值6.13%过5%（扩散完成）、排名第1、相对强度4.68；双创均值1.02%同向走强；量能累计623.47亿、5min55.56亿放大（量能只做确认不做触发） → 加仓至6成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "近岸蛋白（sh688137）触发分钟涨幅 +13.46%，排名第 3 / 共 15 只有效成分股；第1名 诺禾致源(+20.00%)、第2名 洁特生物(+16.27%)、第3名 近岸蛋白(+13.46%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 secondEntry（第二笔） 买入半仓 50%，成交价 112.36",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 2,
+      "weight": 0.5,
+      "rawReturnRate": 4.56,
+      "avgPrice": 112.36,
+      "buyPrices": [
+        112.36
+      ],
+      "buyTimes": [
+        "10:15"
+      ],
+      "buyDates": [
+        "20260921"
+      ],
+      "sellDate": "20260922",
+      "sellDateDisplay": "2026-09-22",
+      "sellTime": "13:10",
+      "sellPrice": 117.48,
+      "sellChange": -1.14,
+      "sellReason": "高位放量大阴线",
+      "returnRate": 2.28,
+      "buyDayClose": 118.84,
+      "buyDayReturn": 5.77
+    },
+    {
+      "seq": 9,
+      "metric": 6.55,
+      "code": "sh600693",
+      "stockName": "东百集团",
+      "buyDate": "20261009",
+      "buyDateDisplay": "2026-10-09",
+      "buyTime": "13:15",
+      "buyPrice": 10.09,
+      "buyChange": 6.55,
+      "buyReason": "接管信号：原第一名30min回落-2.4点（已坐稳后开始退潮），消费均值4.67%排名升第2，相对强度7.27创日内新高，5min斜率-0.03，资金5min14.25亿未恶化 → 侦察仓 1.5成；主攻方向选股：板块「消费」成分股按 13:15 分时涨幅降序排名第 3 为 东百集团（+6.55%，第1名 百大集团(+10.04%)、第2名 妙可蓝多(+9.99%)、第3名 东百集团(+6.55%)），按该分钟分时价 10.09 买入半仓（firstEntry 第一笔，日型 攻坚日）",
+      "buyChecks": [
+        {
+          "id": "ma_first_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· firstEntry（接管型）",
+          "passed": true,
+          "value": "日型 攻坚日；触发分钟 13:15；选中板块「消费」（板块均值 +4.67%，排名第 2，相对强度 7.27）",
+          "reason": "接管信号：原第一名30min回落-2.4点（已坐稳后开始退潮），消费均值4.67%排名升第2，相对强度7.27创日内新高，5min斜率-0.03，资金5min14.25亿未恶化 → 侦察仓 1.5成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "东百集团（sh600693）触发分钟涨幅 +6.55%，排名第 3 / 共 9 只有效成分股；第1名 百大集团(+10.04%)、第2名 妙可蓝多(+9.99%)、第3名 东百集团(+6.55%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 firstEntry（第一笔） 买入半仓 50%，成交价 10.09",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 1,
+      "weight": 0.5,
+      "rawReturnRate": 16.45,
+      "avgPrice": 10.09,
+      "buyPrices": [
+        10.09
+      ],
+      "buyTimes": [
+        "13:15"
+      ],
+      "buyDates": [
+        "20261009"
+      ],
+      "sellDate": "20261014",
+      "sellDateDisplay": "2026-10-14",
+      "sellTime": "10:00",
+      "sellPrice": 11.75,
+      "sellChange": -4.47,
+      "sellReason": "高位放量大阴线",
+      "returnRate": 8.22,
+      "buyDayClose": 10.16,
+      "buyDayReturn": 0.69
+    },
+    {
+      "seq": 10,
+      "metric": 9.99,
+      "code": "sh603598",
+      "stockName": "引力传媒",
+      "buyDate": "20261014",
+      "buyDateDisplay": "2026-10-14",
+      "buyTime": "10:30",
+      "buyPrice": 21.91,
+      "buyChange": 9.99,
+      "buyReason": "接管信号：原第一名30min回落-1.71点（已坐稳后开始退潮），AI 剧均值3.89%排名升第2，相对强度4.22创日内新高，5min斜率1.18，资金5min0.59亿未恶化 → 侦察仓 1.5成；主攻方向选股：板块「AI 剧」成分股按 10:30 分时涨幅降序排名第 3 为 引力传媒（+9.99%，第1名 果麦文化(+16.00%)、第2名 掌阅科技(+10.00%)、第3名 引力传媒(+9.99%)），按该分钟分时价 21.91 买入半仓（firstEntry 第一笔，日型 攻坚日）",
+      "buyChecks": [
+        {
+          "id": "ma_first_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· firstEntry（接管型）",
+          "passed": true,
+          "value": "日型 攻坚日；触发分钟 10:30；选中板块「AI 剧」（板块均值 +3.89%，排名第 2，相对强度 4.22）",
+          "reason": "接管信号：原第一名30min回落-1.71点（已坐稳后开始退潮），AI 剧均值3.89%排名升第2，相对强度4.22创日内新高，5min斜率1.18，资金5min0.59亿未恶化 → 侦察仓 1.5成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "引力传媒（sh603598）触发分钟涨幅 +9.99%，排名第 3 / 共 15 只有效成分股；第1名 果麦文化(+16.00%)、第2名 掌阅科技(+10.00%)、第3名 引力传媒(+9.99%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 firstEntry（第一笔） 买入半仓 50%，成交价 21.91",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 1,
+      "weight": 0.5,
+      "rawReturnRate": -4.15,
+      "avgPrice": 21.91,
+      "buyPrices": [
+        21.91
+      ],
+      "buyTimes": [
+        "10:30"
+      ],
+      "buyDates": [
+        "20261014"
+      ],
+      "sellDate": "20261015",
+      "sellDateDisplay": "2026-10-15",
+      "sellTime": "09:30",
+      "sellPrice": 21,
+      "sellChange": -4.15,
+      "sellReason": "跌破成本线-0%",
+      "returnRate": -2.08,
+      "buyDayClose": 21.91,
+      "buyDayReturn": 0
+    },
+    {
+      "seq": 11,
+      "metric": 6.01,
+      "code": "sh688202",
+      "stockName": "美迪西",
+      "buyDate": "20261016",
+      "buyDateDisplay": "2026-10-16",
+      "buyTime": "09:35",
+      "buyPrice": 92.76,
+      "buyChange": 6.01,
+      "buyReason": "开盘总攻：开盘30分钟内 3 个板块均值≥3%，双创均值1.05%，资金累计29.83亿未流出；AI 医药均值4.5%（仍在早期区≤5%）、排名第1、相对强度3.6且抬升、5min斜率3.19 → 首个侦察仓 1.5成；主攻方向选股：板块「AI 医药」成分股按 09:35 分时涨幅降序排名第 3 为 美迪西（+6.01%，第1名 百普赛斯(+7.56%)、第2名 毕得医药(+6.53%)、第3名 美迪西(+6.01%)），按该分钟分时价 92.76 买入半仓（firstEntry 第一笔，日型 总攻日）",
+      "buyChecks": [
+        {
+          "id": "ma_first_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· firstEntry（开盘总攻型）",
+          "passed": true,
+          "value": "日型 总攻日；触发分钟 09:35；选中板块「AI 医药」（板块均值 +4.50%，排名第 1，相对强度 3.6）",
+          "reason": "开盘总攻：开盘30分钟内 3 个板块均值≥3%，双创均值1.05%，资金累计29.83亿未流出；AI 医药均值4.5%（仍在早期区≤5%）、排名第1、相对强度3.6且抬升、5min斜率3.19 → 首个侦察仓 1.5成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "美迪西（sh688202）触发分钟涨幅 +6.01%，排名第 3 / 共 15 只有效成分股；第1名 百普赛斯(+7.56%)、第2名 毕得医药(+6.53%)、第3名 美迪西(+6.01%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 firstEntry（第一笔） 买入半仓 50%，成交价 92.76",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 1,
+      "weight": 0.5,
+      "rawReturnRate": -11.65,
+      "avgPrice": 92.76,
+      "buyPrices": [
+        92.76
+      ],
+      "buyTimes": [
+        "09:35"
+      ],
+      "buyDates": [
+        "20261016"
+      ],
+      "sellDate": "20261019",
+      "sellDateDisplay": "2026-10-19",
+      "sellTime": "09:30",
+      "sellPrice": 81.95,
+      "sellChange": -0.67,
+      "sellReason": "跌破成本线-0%",
+      "returnRate": -5.83,
+      "buyDayClose": 82.5,
+      "buyDayReturn": -11.06
+    },
+    {
+      "seq": 12,
+      "metric": 0.37,
+      "code": "sz000066",
+      "stockName": "中国长城",
+      "buyDate": "20261021",
+      "buyDateDisplay": "2026-10-21",
+      "buyTime": "09:45",
+      "buyPrice": 13.48,
+      "buyChange": 0.37,
+      "buyReason": "开盘总攻：开盘30分钟内 9 个板块均值≥3%，双创均值1.02%，资金累计41.29亿未流出；cpu均值4.53%（仍在早期区≤5%）、排名第2、相对强度3.06且抬升、5min斜率0.45 → 首个侦察仓 1.5成；主攻方向选股：板块「cpu」成分股按 09:45 分时涨幅降序排名第 3 为 中国长城（+0.37%，第1名 澜起科技(+5.45%)、第2名 海光信息(+3.61%)、第3名 中国长城(+0.37%)），按该分钟分时价 13.48 买入半仓（firstEntry 第一笔，日型 总攻日）",
+      "buyChecks": [
+        {
+          "id": "ma_first_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· firstEntry（开盘总攻型）",
+          "passed": true,
+          "value": "日型 总攻日；触发分钟 09:45；选中板块「cpu」（板块均值 +4.53%，排名第 2，相对强度 3.06）",
+          "reason": "开盘总攻：开盘30分钟内 9 个板块均值≥3%，双创均值1.02%，资金累计41.29亿未流出；cpu均值4.53%（仍在早期区≤5%）、排名第2、相对强度3.06且抬升、5min斜率0.45 → 首个侦察仓 1.5成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "中国长城（sz000066）触发分钟涨幅 +0.37%，排名第 3 / 共 3 只有效成分股；第1名 澜起科技(+5.45%)、第2名 海光信息(+3.61%)、第3名 中国长城(+0.37%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 firstEntry（第一笔） 买入半仓 50%，成交价 13.48",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 1,
+      "weight": 0.5,
+      "rawReturnRate": -8.75,
+      "avgPrice": 13.48,
+      "buyPrices": [
+        13.48
+      ],
+      "buyTimes": [
+        "09:45"
+      ],
+      "buyDates": [
+        "20261021"
+      ],
+      "sellDate": "20261201",
+      "sellDateDisplay": "2026-12-01",
+      "sellTime": "09:30",
+      "sellPrice": 12.3,
+      "sellChange": -0.73,
+      "sellReason": "跌破成本线-0%",
+      "returnRate": -4.38,
+      "buyDayClose": 12.23,
+      "buyDayReturn": -9.27
+    },
+    {
+      "seq": 13,
+      "metric": 6.29,
+      "code": "sh605598",
+      "stockName": "上海港湾",
+      "buyDate": "20261202",
+      "buyDateDisplay": "2026-12-02",
+      "buyTime": "09:40",
+      "buyPrice": 21.62,
+      "buyChange": 6.29,
+      "buyReason": "开盘总攻：开盘30分钟内 11 个板块均值≥3%，双创均值1.33%，资金累计28.56亿未流出；商业航天均值4.84%（仍在早期区≤5%）、排名第3、相对强度3.26且抬升、5min斜率1.16 → 首个侦察仓 1.5成；主攻方向选股：板块「商业航天」成分股按 09:40 分时涨幅降序排名第 3 为 上海港湾（+6.29%，第1名 顺灏股份(+10.05%)、第2名 西部材料(+7.52%)、第3名 上海港湾(+6.29%)），按该分钟分时价 21.62 买入半仓（firstEntry 第一笔，日型 总攻日）",
+      "buyChecks": [
+        {
+          "id": "ma_first_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· firstEntry（开盘总攻型）",
+          "passed": true,
+          "value": "日型 总攻日；触发分钟 09:40；选中板块「商业航天」（板块均值 +4.84%，排名第 3，相对强度 3.26）",
+          "reason": "开盘总攻：开盘30分钟内 11 个板块均值≥3%，双创均值1.33%，资金累计28.56亿未流出；商业航天均值4.84%（仍在早期区≤5%）、排名第3、相对强度3.26且抬升、5min斜率1.16 → 首个侦察仓 1.5成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "上海港湾（sh605598）触发分钟涨幅 +6.29%，排名第 3 / 共 15 只有效成分股；第1名 顺灏股份(+10.05%)、第2名 西部材料(+7.52%)、第3名 上海港湾(+6.29%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 firstEntry（第一笔） 买入半仓 50%，成交价 21.62",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 1,
+      "weight": 0.5,
+      "rawReturnRate": -1.9,
+      "avgPrice": 21.62,
+      "buyPrices": [
+        21.62
+      ],
+      "buyTimes": [
+        "09:40"
+      ],
+      "buyDates": [
+        "20261202"
+      ],
+      "sellDate": "20261203",
+      "sellDateDisplay": "2026-12-03",
+      "sellTime": "09:30",
+      "sellPrice": 21.21,
+      "sellChange": -0.98,
+      "sellReason": "跌破成本线-0%",
+      "returnRate": -0.95,
+      "buyDayClose": 21.42,
+      "buyDayReturn": -0.93
+    },
+    {
+      "seq": 14,
+      "metric": 8.02,
+      "code": "sz002865",
+      "stockName": "钧达股份",
+      "buyDate": "20261202",
+      "buyDateDisplay": "2026-12-02",
+      "buyTime": "13:05",
+      "buyPrice": 33.67,
+      "buyChange": 8.02,
+      "buyReason": "共振三确认：资金累计-82.83亿转正且5min27.74亿加速；商业航天均值5.21%过5%（扩散完成）、排名第5、相对强度3.42；双创均值1.44%同向走强；量能累计-1232亿尚未转正，仅5min155.47亿边际放大（量能只做确认不做触发） → 加仓至6成；主攻方向选股：板块「商业航天」成分股按 13:05 分时涨幅降序排名第 3 为 钧达股份（+8.02%，第1名 顺灏股份(+10.05%)、第2名 信维通信(+8.98%)、第3名 钧达股份(+8.02%)），按该分钟分时价 33.67 买入半仓（secondEntry 第二笔，日型 总攻日）",
+      "buyChecks": [
+        {
+          "id": "ma_second_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· secondEntry（共振三确认加仓）",
+          "passed": true,
+          "value": "日型 总攻日；触发分钟 13:05；选中板块「商业航天」（板块均值 +5.21%，排名第 5，相对强度 3.42）",
+          "reason": "共振三确认：资金累计-82.83亿转正且5min27.74亿加速；商业航天均值5.21%过5%（扩散完成）、排名第5、相对强度3.42；双创均值1.44%同向走强；量能累计-1232亿尚未转正，仅5min155.47亿边际放大（量能只做确认不做触发） → 加仓至6成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "钧达股份（sz002865）触发分钟涨幅 +8.02%，排名第 3 / 共 15 只有效成分股；第1名 顺灏股份(+10.05%)、第2名 信维通信(+8.98%)、第3名 钧达股份(+8.02%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 secondEntry（第二笔） 买入半仓 50%，成交价 33.67",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 2,
+      "weight": 0.5,
+      "rawReturnRate": -1.34,
+      "avgPrice": 33.67,
+      "buyPrices": [
+        33.67
+      ],
+      "buyTimes": [
+        "13:05"
+      ],
+      "buyDates": [
+        "20261202"
+      ],
+      "sellDate": "20261203",
+      "sellDateDisplay": "2026-12-03",
+      "sellTime": "09:30",
+      "sellPrice": 33.22,
+      "sellChange": -0.39,
+      "sellReason": "跌破成本线-0%",
+      "returnRate": -0.67,
+      "buyDayClose": 33.35,
+      "buyDayReturn": -0.95
+    },
+    {
+      "seq": 15,
+      "metric": 3.91,
+      "code": "sh688313",
+      "stockName": "仕佳光子",
+      "buyDate": "20261204",
+      "buyDateDisplay": "2026-12-04",
+      "buyTime": "09:35",
+      "buyPrice": 106.4,
+      "buyChange": 3.91,
+      "buyReason": "开盘总攻：开盘30分钟内 8 个板块均值≥3%，双创均值1.06%，资金累计3.12亿未流出；MPO均值4.89%（仍在早期区≤5%）、排名第3、相对强度4.11且抬升、5min斜率2.01 → 首个侦察仓 1.5成；主攻方向选股：板块「MPO」成分股按 09:35 分时涨幅降序排名第 3 为 仕佳光子（+3.91%，第1名 太辰光(+10.94%)、第2名 长芯博创(+4.14%)、第3名 仕佳光子(+3.91%)），按该分钟分时价 106.40 买入半仓（firstEntry 第一笔，日型 总攻日）",
+      "buyChecks": [
+        {
+          "id": "ma_first_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· firstEntry（开盘总攻型）",
+          "passed": true,
+          "value": "日型 总攻日；触发分钟 09:35；选中板块「MPO」（板块均值 +4.89%，排名第 3，相对强度 4.11）",
+          "reason": "开盘总攻：开盘30分钟内 8 个板块均值≥3%，双创均值1.06%，资金累计3.12亿未流出；MPO均值4.89%（仍在早期区≤5%）、排名第3、相对强度4.11且抬升、5min斜率2.01 → 首个侦察仓 1.5成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "仕佳光子（sh688313）触发分钟涨幅 +3.91%，排名第 3 / 共 5 只有效成分股；第1名 太辰光(+10.94%)、第2名 长芯博创(+4.14%)、第3名 仕佳光子(+3.91%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 firstEntry（第一笔） 买入半仓 50%，成交价 106.40",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 1,
+      "weight": 0.5,
+      "rawReturnRate": -10.73,
+      "avgPrice": 106.4,
+      "buyPrices": [
+        106.4
+      ],
+      "buyTimes": [
+        "09:35"
+      ],
+      "buyDates": [
+        "20261204"
+      ],
+      "sellDate": "20261207",
+      "sellDateDisplay": "2026-12-07",
+      "sellTime": "09:30",
+      "sellPrice": 94.98,
+      "sellChange": 0,
+      "sellReason": "跌破成本线-0%",
+      "returnRate": -5.37,
+      "buyDayClose": 94.98,
+      "buyDayReturn": -10.73
+    },
+    {
+      "seq": 16,
+      "metric": 3.88,
+      "code": "sz301486",
+      "stockName": "致尚科技",
+      "buyDate": "20261204",
+      "buyDateDisplay": "2026-12-04",
+      "buyTime": "09:50",
+      "buyPrice": 161.01,
+      "buyChange": 3.88,
+      "buyReason": "共振三确认：资金累计40.15亿转正且5min17.14亿加速；MPO均值5.96%过5%（扩散完成）、排名第4、相对强度4.53；双创均值1.4%同向走强；量能累计212.67亿、5min60.77亿放大（量能只做确认不做触发） → 加仓至6成；主攻方向选股：板块「MPO」成分股按 09:50 分时涨幅降序排名第 3 为 致尚科技（+3.88%，第1名 太辰光(+14.76%)、第2名 长芯博创(+4.21%)、第3名 致尚科技(+3.88%)），按该分钟分时价 161.01 买入半仓（secondEntry 第二笔，日型 总攻日）",
+      "buyChecks": [
+        {
+          "id": "ma_second_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· secondEntry（共振三确认加仓）",
+          "passed": true,
+          "value": "日型 总攻日；触发分钟 09:50；选中板块「MPO」（板块均值 +5.96%，排名第 4，相对强度 4.53）",
+          "reason": "共振三确认：资金累计40.15亿转正且5min17.14亿加速；MPO均值5.96%过5%（扩散完成）、排名第4、相对强度4.53；双创均值1.4%同向走强；量能累计212.67亿、5min60.77亿放大（量能只做确认不做触发） → 加仓至6成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "致尚科技（sz301486）触发分钟涨幅 +3.88%，排名第 3 / 共 5 只有效成分股；第1名 太辰光(+14.76%)、第2名 长芯博创(+4.21%)、第3名 致尚科技(+3.88%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 secondEntry（第二笔） 买入半仓 50%，成交价 161.01",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 2,
+      "weight": 0.5,
+      "rawReturnRate": -14.44,
+      "avgPrice": 161.01,
+      "buyPrices": [
+        161.01
+      ],
+      "buyTimes": [
+        "09:50"
+      ],
+      "buyDates": [
+        "20261204"
+      ],
+      "sellDate": "20261207",
+      "sellDateDisplay": "2026-12-07",
+      "sellTime": "09:30",
+      "sellPrice": 137.76,
+      "sellChange": -2.08,
+      "sellReason": "跌破成本线-0%",
+      "returnRate": -7.22,
+      "buyDayClose": 140.68,
+      "buyDayReturn": -12.63
+    },
+    {
+      "seq": 17,
+      "metric": 5.08,
+      "code": "sh601212",
+      "stockName": "白银有色",
+      "buyDate": "20261208",
+      "buyDateDisplay": "2026-12-08",
+      "buyTime": "10:10",
+      "buyPrice": 4.55,
+      "buyChange": 5.08,
+      "buyReason": "接管信号：原第一名30min回落-1.63点（已坐稳后开始退潮），贵金属均值4.59%排名升第2，相对强度3.04创日内新高，5min斜率1.28，资金5min22.89亿未恶化 → 侦察仓 1.5成；主攻方向选股：板块「贵金属」成分股按 10:10 分时涨幅降序排名第 3 为 白银有色（+5.08%，第1名 四川黄金(+10.01%)、第2名 晓程科技(+5.65%)、第3名 白银有色(+5.08%)），按该分钟分时价 4.55 买入半仓（firstEntry 第一笔，日型 攻坚日）",
+      "buyChecks": [
+        {
+          "id": "ma_first_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· firstEntry（接管型）",
+          "passed": true,
+          "value": "日型 攻坚日；触发分钟 10:10；选中板块「贵金属」（板块均值 +4.59%，排名第 2，相对强度 3.04）",
+          "reason": "接管信号：原第一名30min回落-1.63点（已坐稳后开始退潮），贵金属均值4.59%排名升第2，相对强度3.04创日内新高，5min斜率1.28，资金5min22.89亿未恶化 → 侦察仓 1.5成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "白银有色（sh601212）触发分钟涨幅 +5.08%，排名第 3 / 共 6 只有效成分股；第1名 四川黄金(+10.01%)、第2名 晓程科技(+5.65%)、第3名 白银有色(+5.08%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 firstEntry（第一笔） 买入半仓 50%，成交价 4.55",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 1,
+      "weight": 0.5,
+      "rawReturnRate": -0.88,
+      "avgPrice": 4.55,
+      "buyPrices": [
+        4.55
+      ],
+      "buyTimes": [
+        "10:10"
+      ],
+      "buyDates": [
+        "20261208"
+      ],
+      "sellDate": "20261209",
+      "sellDateDisplay": "2026-12-09",
+      "sellTime": "09:30",
+      "sellPrice": 4.51,
+      "sellChange": -2.17,
+      "sellReason": "跌破成本线-0%",
+      "returnRate": -0.44,
+      "buyDayClose": 4.61,
+      "buyDayReturn": 1.32
+    },
+    {
+      "seq": 18,
+      "metric": 4.66,
+      "code": "sz300308",
+      "stockName": "中际旭创",
+      "buyDate": "20261216",
+      "buyDateDisplay": "2026-12-16",
+      "buyTime": "11:10",
+      "buyPrice": 437.66,
+      "buyChange": 4.66,
+      "buyReason": "接管信号：原第一名30min回落-1.37点（已坐稳后开始退潮），光通信均值4.93%排名升第1，相对强度4.38创日内新高，5min斜率0.12，资金5min16.02亿未恶化 → 侦察仓 1.5成；主攻方向选股：板块「光通信」成分股按 11:10 分时涨幅降序排名第 3 为 中际旭创（+4.66%，第1名 C猎奇(+7.40%)、第2名 天孚通信(+6.04%)、第3名 中际旭创(+4.66%)），按该分钟分时价 437.66 买入半仓（firstEntry 第一笔，日型 攻坚日）",
+      "buyChecks": [
+        {
+          "id": "ma_first_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· firstEntry（接管型）",
+          "passed": true,
+          "value": "日型 攻坚日；触发分钟 11:10；选中板块「光通信」（板块均值 +4.93%，排名第 1，相对强度 4.38）",
+          "reason": "接管信号：原第一名30min回落-1.37点（已坐稳后开始退潮），光通信均值4.93%排名升第1，相对强度4.38创日内新高，5min斜率0.12，资金5min16.02亿未恶化 → 侦察仓 1.5成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "中际旭创（sz300308）触发分钟涨幅 +4.66%，排名第 3 / 共 7 只有效成分股；第1名 C猎奇(+7.40%)、第2名 天孚通信(+6.04%)、第3名 中际旭创(+4.66%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 firstEntry（第一笔） 买入半仓 50%，成交价 437.66",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 1,
+      "weight": 0.5,
+      "rawReturnRate": 2.04,
+      "avgPrice": 437.66,
+      "buyPrices": [
+        437.66
+      ],
+      "buyTimes": [
+        "11:10"
+      ],
+      "buyDates": [
+        "20261216"
+      ],
+      "sellDate": "20261222",
+      "sellDateDisplay": "2026-12-22",
+      "sellTime": "09:40",
+      "sellPrice": 446.6,
+      "sellChange": 0.23,
+      "sellReason": "连续三日抗分歧弱势",
+      "returnRate": 1.02,
+      "buyDayClose": 445,
+      "buyDayReturn": 1.68
+    },
+    {
+      "seq": 19,
+      "metric": 6.3,
+      "code": "sz300308",
+      "stockName": "中际旭创",
+      "buyDate": "20261216",
+      "buyDateDisplay": "2026-12-16",
+      "buyTime": "11:25",
+      "buyPrice": 444.51,
+      "buyChange": 6.3,
+      "buyReason": "共振三确认：资金累计-9.83亿转正且5min18.6亿加速；光通信均值7.07%过5%（扩散完成）、排名第1、相对强度5.96；双创均值1.9%同向走强；量能累计574.14亿、5min201.27亿放大（量能只做确认不做触发） → 加仓至6成；主攻方向选股：板块「光通信」成分股按 11:25 分时涨幅降序排名第 3 为 中际旭创（+6.30%，第1名 C猎奇(+9.40%)、第2名 天孚通信(+7.37%)、第3名 中际旭创(+6.30%)），按该分钟分时价 444.51 买入半仓（secondEntry 第二笔，日型 攻坚日）",
+      "buyChecks": [
+        {
+          "id": "ma_second_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· secondEntry（共振三确认加仓）",
+          "passed": true,
+          "value": "日型 攻坚日；触发分钟 11:25；选中板块「光通信」（板块均值 +7.07%，排名第 1，相对强度 5.96）",
+          "reason": "共振三确认：资金累计-9.83亿转正且5min18.6亿加速；光通信均值7.07%过5%（扩散完成）、排名第1、相对强度5.96；双创均值1.9%同向走强；量能累计574.14亿、5min201.27亿放大（量能只做确认不做触发） → 加仓至6成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "中际旭创（sz300308）触发分钟涨幅 +6.30%，排名第 3 / 共 7 只有效成分股；第1名 C猎奇(+9.40%)、第2名 天孚通信(+7.37%)、第3名 中际旭创(+6.30%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 secondEntry（第二笔） 买入半仓 50%，成交价 444.51",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 2,
+      "weight": 0.5,
+      "rawReturnRate": -0.19,
+      "avgPrice": 444.51,
+      "buyPrices": [
+        444.51
+      ],
+      "buyTimes": [
+        "11:25"
+      ],
+      "buyDates": [
+        "20261216"
+      ],
+      "sellDate": "20261222",
+      "sellDateDisplay": "2026-12-22",
+      "sellTime": "09:35",
+      "sellPrice": 443.68,
+      "sellChange": -0.43,
+      "sellReason": "跌破成本线-0%",
+      "returnRate": -0.1,
+      "buyDayClose": 445,
+      "buyDayReturn": 0.11
+    }
+  ],
+  "currentHolding": {
+    "code": "sh603232",
+    "stockName": "格尔软件",
+    "buyDate": "20261228",
+    "buyDateDisplay": "2026-12-28",
+    "buyTime": "10:05",
+    "buyPrice": 26.44,
+    "buyChange": 7.39,
+    "metric": 7.39,
+    "weight": 0.5,
+    "twoBuy": true,
+    "leg": 1,
+    "entryType": "first",
+    "entryBlock": "AI 安全",
+    "buyInfo": {
+      "dayMode": "攻坚日",
+      "ticket": "接管型",
+      "block": "AI 安全",
+      "blockMembers": 18,
+      "triggerMinute": 1005,
+      "top3": [
+        {
+          "code": "sz002212",
+          "name": "天融信",
+          "pct": 10.04
+        },
+        {
+          "code": "sz300369",
+          "name": "绿盟科技",
+          "pct": 7.41
+        },
+        {
+          "code": "sh603232",
+          "name": "格尔软件",
+          "pct": 7.39
+        }
+      ],
+      "priceRef": {
+        "blockAvg": 3.41,
+        "rank": 2,
+        "rel": 3.42,
+        "mom5": 1.3,
+        "mom15": 2.03,
+        "indexDual": -1.22,
+        "fundCum": -60.04,
+        "volCum": -168.43
+      }
+    },
+    "buyReason": "接管信号：原第一名30min回落-1.49点（已坐稳后开始退潮），AI 安全均值3.41%排名升第2，相对强度3.42创日内新高，5min斜率1.3，资金5min5.7亿未恶化 → 侦察仓 1.5成；主攻方向选股：板块「AI 安全」成分股按 10:05 分时涨幅降序排名第 3 为 格尔软件（+7.39%，第1名 天融信(+10.04%)、第2名 绿盟科技(+7.41%)、第3名 格尔软件(+7.39%)），按该分钟分时价 26.44 买入半仓（firstEntry 第一笔，日型 攻坚日）",
+    "buyChecks": [
+      {
+        "id": "ma_first_entry",
+        "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· firstEntry（接管型）",
+        "passed": true,
+        "value": "日型 攻坚日；触发分钟 10:05；选中板块「AI 安全」（板块均值 +3.41%，排名第 2，相对强度 3.42）",
+        "reason": "接管信号：原第一名30min回落-1.49点（已坐稳后开始退潮），AI 安全均值3.41%排名升第2，相对强度3.42创日内新高，5min斜率1.3，资金5min5.7亿未恶化 → 侦察仓 1.5成"
+      },
+      {
+        "id": "ma_pick_third",
+        "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+        "passed": true,
+        "value": "格尔软件（sh603232）触发分钟涨幅 +7.39%，排名第 3 / 共 17 只有效成分股；第1名 天融信(+10.04%)、第2名 绿盟科技(+7.41%)、第3名 格尔软件(+7.39%)",
+        "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+      },
+      {
+        "id": "ma_position",
+        "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+        "passed": true,
+        "value": "本次 firstEntry（第一笔） 买入半仓 50%，成交价 26.44",
+        "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+      },
+      {
+        "id": "ma_sell_rule",
+        "title": "卖点：冰点反弹卖点",
+        "passed": true,
+        "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+        "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+      }
+    ],
+    "rawBuyReturn": -3.56,
+    "buyReturn": -1.78,
+    "buyDayClose": 25.5,
+    "buyDayReturn": -3.56
+  },
+  "currentHoldings": [
+    {
+      "code": "sh603232",
+      "stockName": "格尔软件",
+      "buyDate": "20261228",
+      "buyDateDisplay": "2026-12-28",
+      "buyTime": "10:05",
+      "buyPrice": 26.44,
+      "buyChange": 7.39,
+      "metric": 7.39,
+      "weight": 0.5,
+      "twoBuy": true,
+      "leg": 1,
+      "entryType": "first",
+      "entryBlock": "AI 安全",
+      "buyInfo": {
+        "dayMode": "攻坚日",
+        "ticket": "接管型",
+        "block": "AI 安全",
+        "blockMembers": 18,
+        "triggerMinute": 1005,
+        "top3": [
+          {
+            "code": "sz002212",
+            "name": "天融信",
+            "pct": 10.04
+          },
+          {
+            "code": "sz300369",
+            "name": "绿盟科技",
+            "pct": 7.41
+          },
+          {
+            "code": "sh603232",
+            "name": "格尔软件",
+            "pct": 7.39
+          }
+        ],
+        "priceRef": {
+          "blockAvg": 3.41,
+          "rank": 2,
+          "rel": 3.42,
+          "mom5": 1.3,
+          "mom15": 2.03,
+          "indexDual": -1.22,
+          "fundCum": -60.04,
+          "volCum": -168.43
+        }
+      },
+      "buyReason": "接管信号：原第一名30min回落-1.49点（已坐稳后开始退潮），AI 安全均值3.41%排名升第2，相对强度3.42创日内新高，5min斜率1.3，资金5min5.7亿未恶化 → 侦察仓 1.5成；主攻方向选股：板块「AI 安全」成分股按 10:05 分时涨幅降序排名第 3 为 格尔软件（+7.39%，第1名 天融信(+10.04%)、第2名 绿盟科技(+7.41%)、第3名 格尔软件(+7.39%)），按该分钟分时价 26.44 买入半仓（firstEntry 第一笔，日型 攻坚日）",
+      "buyChecks": [
+        {
+          "id": "ma_first_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· firstEntry（接管型）",
+          "passed": true,
+          "value": "日型 攻坚日；触发分钟 10:05；选中板块「AI 安全」（板块均值 +3.41%，排名第 2，相对强度 3.42）",
+          "reason": "接管信号：原第一名30min回落-1.49点（已坐稳后开始退潮），AI 安全均值3.41%排名升第2，相对强度3.42创日内新高，5min斜率1.3，资金5min5.7亿未恶化 → 侦察仓 1.5成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "格尔软件（sh603232）触发分钟涨幅 +7.39%，排名第 3 / 共 17 只有效成分股；第1名 天融信(+10.04%)、第2名 绿盟科技(+7.41%)、第3名 格尔软件(+7.39%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 firstEntry（第一笔） 买入半仓 50%，成交价 26.44",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "rawBuyReturn": -3.56,
+      "buyReturn": -1.78,
+      "buyDayClose": 25.5,
+      "buyDayReturn": -3.56
+    }
+  ],
+  "summary": {
+    "tradeCount": 19,
+    "winCount": 6,
+    "winRate": 31.58,
+    "avgDrawdown": -2.22,
+    "maxDrawdown": -7.22,
+    "overallReturn": -8.05,
+    "holding": true
+  },
+  "cacheVersion": 1,
+  "generatedAt": 1798473497195
+}

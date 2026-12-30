@@ -1111,6 +1111,7 @@ app.get('/tech_emotion_predict', async (req, res) => {
 
     // 拉取双创当日分时构造盘中特征（无缓存实时拉；失败降级为先验模型）
     let intraday = null;
+    let todaySynth = null;
     try {
       const buildQuote = (tline) => {
         if (!tline || !Array.isArray(tline.line) || tline.line.length === 0 || !tline.preclose_px) return null;
@@ -1131,6 +1132,21 @@ app.get('/tech_emotion_predict', async (req, res) => {
       const chuangye = buildQuote(cbTline);
       const kechuang = buildQuote(kcTline);
       if (chuangye && kechuang) intraday = { chuangye, kechuang };
+      // 今日双创等权实时分时（供「最可能走势预演」拼接今日已走部分）
+      const toSynthPts = (tline) => (tline && Array.isArray(tline.line) && tline.preclose_px)
+        ? tline.line
+          .filter((p) => typeof p.last_px === 'number' && Number(p.minute) >= 930)
+          .map((p) => [Number(p.minute), (p.last_px / tline.preclose_px - 1) * 100])
+        : null;
+      const cbPts = toSynthPts(cbTline);
+      const kcPts = toSynthPts(kcTline);
+      if (cbPts && kcPts) {
+        const kcMap = new Map(kcPts);
+        const synth = cbPts
+          .filter(([m]) => kcMap.has(m))
+          .map(([m, v]) => [m, (v + kcMap.get(m)) / 2]);
+        if (synth.length >= 2) todaySynth = synth;
+      }
     } catch (e) {
       console.error('预判拉取双创分时失败，降级先验模型:', e.message);
     }
@@ -1202,6 +1218,7 @@ app.get('/tech_emotion_predict', async (req, res) => {
     const result = predictToday({
       now,
       intraday,
+      todaySynth,
       todayEmoIntraday,
       live,
       // 非交易日强制次日预判模式（盘中模式拿不到当日分时，语义也不对）

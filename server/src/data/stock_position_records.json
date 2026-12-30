@@ -1,5 +1,71 @@
 [
   {
+    "id": "1798607852003_epdywl",
+    "type": "buy",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "date": "2026-12-30",
+    "time": "13:17:32",
+    "detail": "新增持仓：中科飞测（sh688361）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-30T05:17:32.003Z"
+  },
+  {
+    "id": "1798599750015_kwk0mk",
+    "type": "delete",
+    "code": "sh688702",
+    "name": "盛科通信",
+    "date": "2026-12-30",
+    "time": "11:02:30",
+    "detail": "删除持仓：盛科通信（sh688702）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-30T03:02:30.015Z"
+  },
+  {
+    "id": "1798599747443_q03dem",
+    "type": "delete",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "date": "2026-12-30",
+    "time": "11:02:27",
+    "detail": "删除持仓：中科飞测（sh688361）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-30T03:02:27.442Z"
+  },
+  {
+    "id": "1798596193987_01xgyp",
+    "type": "delete",
+    "code": "sz300567",
+    "name": "精测电子",
+    "date": "2026-12-30",
+    "time": "10:03:13",
+    "detail": "删除持仓：精测电子（sz300567）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-30T02:03:13.987Z"
+  },
+  {
+    "id": "1798592422304_w6sd0g",
+    "type": "buy",
+    "code": "sh688629",
+    "name": "华丰科技",
+    "date": "2026-12-30",
+    "time": "09:00:22",
+    "detail": "新增持仓：华丰科技（sh688629）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-30T01:00:22.304Z"
+  },
+  {
+    "id": "1798514513262_u3rd23",
+    "type": "buy",
+    "code": "sh688702",
+    "name": "盛科通信",
+    "date": "2026-12-29",
+    "time": "11:21:53",
+    "detail": "新增持仓：盛科通信（sh688702）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-29T03:21:53.262Z"
+  },
+  {
     "id": "1798426361000_75n4xb",
     "type": "buy",
     "code": "sz300567",

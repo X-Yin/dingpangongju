@@ -1,22 +1,22 @@
 [
   {
-    "id": "sh688361_1798424792226_bij4",
-    "code": "sh688361",
-    "name": "中科飞测",
-    "buyDate": "2026-12-28",
-    "buyTime": "10:26",
-    "weight": 50,
-    "costPrice": 267.36,
-    "sellStrategy": "block_climax"
+    "id": "sh688629_1798592422302_9c9h",
+    "code": "sh688629",
+    "name": "华丰科技",
+    "buyDate": "2026-12-30",
+    "buyTime": "09:00",
+    "weight": 25,
+    "costPrice": 114.59,
+    "sellStrategy": "highest_3d_gain"
   },
   {
-    "id": "sz300567_1798426360997_h9o7",
-    "code": "sz300567",
-    "name": "精测电子",
-    "buyDate": "2026-12-28",
-    "buyTime": "10:52",
-    "weight": 50,
-    "costPrice": 113,
-    "sellStrategy": "block_climax"
+    "id": "sh688361_1798607851999_mqjq",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "buyDate": "2026-12-30",
+    "buyTime": "13:17",
+    "weight": 25,
+    "costPrice": 274.84,
+    "sellStrategy": "highest_3d_gain"
   }
 ]

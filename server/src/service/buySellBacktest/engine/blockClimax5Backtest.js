@@ -30,6 +30,7 @@ const { EXCLUDED_CODES } = require('../constants');
 const { attachBuyDayReturn, calcDrawdownStats, sortTradesByBuyTime } = require('../utils/tradeStats');
 const { round2, loadTlinePoints } = require('./extremeWinScores');
 const { evaluateBlockClimax } = require('../../block');
+const { buildKeyBlockSyntheticDay, buildKeyBlockSyntheticBucketEntry } = require('./keyBlockSynthetic');
 const blockCodeList = require('../../../constant/block_code').default || [];
 
 const KEY_BLOCKS_PATH = path.resolve(__dirname, '../../../data/key_blocks.json');
@@ -39,6 +40,8 @@ const PICK_BAND_MIN_PCT = 5;        // 候选涨幅区间下界：当下涨幅 �
 const PICK_BAND_MAX_PCT = 8;        // 候选涨幅区间上界：当下涨幅 ≤ 8%
 const SELL_950_MINUTE = 950;        // 被套 + 次日竞价低开 → 次日 09:50 卖出
 const BUY_OPEN_TECH_EMO_MAX = 30;   // 竞价开盘门禁（2026-12-25 用户要求）：9:30 科技情绪指数 ≥ 30 当日跳过不买
+// 板块集体高潮-搭配资金（2026-12-29 用户新增）：上一个 5 分钟大盘资金净流入 ≥ 10 亿（单位：亿，fundFlow 口径）
+const FUND_INFLOW_5MIN_MIN = 10;
 
 // 竞价开盘 9:30 科技情绪指数（取 9:30 时间桶 techEmotion；缺失/非数值返回 null，门禁不拦截）
 const readOpenTechEmotion930 = (buckets) => {
@@ -52,6 +55,7 @@ const fmtMinute = (m) => (m != null
   ? `${String(Math.floor(m / 100)).padStart(2, '0')}:${String(m % 100).padStart(2, '0')}`
   : '--');
 const gainText = (v) => (v == null ? '--' : `${v > 0 ? '+' : ''}${Number(v).toFixed(2)}%`);
+const fundText = (v) => (v == null ? '--' : `${v > 0 ? '+' : ''}${Number(v).toFixed(2)}亿`);
 
 // 重点板块清单（data/key_blocks.json）：与盯盘页 /api/key_blocks 同源文件
 const readKeyBlockNames = () => {
@@ -89,9 +93,12 @@ const buildKeyBlockDefs = () => {
     if (item.code === '__block_placeholder__') continue;
     const key = normBlockName(item.blockName);
     if (!nameSet.has(key)) continue;
-    if (!map.has(key)) map.set(key, { name: item.blockName, codes: [] });
+    if (!map.has(key)) map.set(key, { name: item.blockName, codes: [], codeNames: new Map() });
     const def = map.get(key);
-    if (!def.codes.includes(item.code)) def.codes.push(item.code);
+    if (!def.codes.includes(item.code)) {
+      def.codes.push(item.code);
+      def.codeNames.set(item.code, item.name || item.code);
+    }
   }
   return names.map((n) => map.get(normBlockName(n))).filter(Boolean);
 };
@@ -132,23 +139,34 @@ const pointAt = (points, minute) => {
   return ans >= 0 ? points[ans] : null;
 };
 
+// 某一时点某重点板块的成分股行情（按 1 分钟分时取当时涨幅现算）
+const blockStocksAt = (def, series, minute) => {
+  const stocks = [];
+  for (const code of def.codes) {
+    if (EXCLUDED_CODES.has(code)) continue;
+    const p = pointAt(series.get(code), minute);
+    if (p) stocks.push({ code, change: p.pct, px: p.px });
+  }
+  return stocks;
+};
+
+const avgChangeOfStocks = (stocks) => (stocks.length > 0
+  ? stocks.reduce((sum, s) => sum + s.change, 0) / stocks.length
+  : null);
+
 // 某一时点各重点板块的高潮判定（成分股按 1 分钟分时取当时涨幅现算板块平均涨幅，再走 evaluateBlockClimax）
 const evaluateDayClimaxAt = (defs, series, minute) => {
   const hits = [];
   for (const def of defs) {
-    const stocks = [];
-    for (const code of def.codes) {
-      if (EXCLUDED_CODES.has(code)) continue;
-      const p = pointAt(series.get(code), minute);
-      if (p) stocks.push({ code, change: p.pct });
-    }
+    const stocks = blockStocksAt(def, series, minute);
     if (stocks.length === 0) continue;
-    const avgChange = stocks.reduce((sum, s) => sum + s.change, 0) / stocks.length;
+    const avgChange = avgChangeOfStocks(stocks);
     const stats = evaluateBlockClimax(stocks, avgChange);
     if (stats.hit) {
       hits.push({
         blockName: def.name,
         avgChange: round2(avgChange),
+        avgChangeRaw: avgChange,
         stockCount: stats.stockCount,
         over8Count: stats.over8Count,
         over5Count: stats.over5Count,
@@ -158,6 +176,181 @@ const evaluateDayClimaxAt = (defs, series, minute) => {
   }
   return hits;
 };
+
+// 上一个 5 分钟大盘主力资金净流入（亿）：当前桶与上一个 5 分钟桶的 fundFlow 累计值之差；
+// 任一桶缺失资金快照返回 null（门禁不通过）
+const readFundFlow5Min = (timeBuckets, bi) => {
+  const cur = timeBuckets[bi];
+  const prev = timeBuckets[bi - 1];
+  const curFlow = cur && cur.fundFlow != null && Number.isFinite(Number(cur.fundFlow)) ? Number(cur.fundFlow) : null;
+  const prevFlow = prev && prev.fundFlow != null && Number.isFinite(Number(prev.fundFlow)) ? Number(prev.fundFlow) : null;
+  if (curFlow == null || prevFlow == null) return null;
+  return round2(curFlow - prevFlow);
+};
+
+// 板块集体高潮-搭配资金（2026-12-29 用户新增）：预先按 5 分钟桶计算当日全部买点事件
+//   ① 买入时段 10:20 – 14:30；
+//   ② 上一个 5 分钟大盘资金净流入 ≥ 10 亿；
+//   ③ 重点板块处于板块高潮（与盯盘页一致），且取「上一个 5 分钟板块平均涨幅最多」的高潮板块
+//      （当前板块平均涨幅 − 上一个 5 分钟桶板块平均涨幅最大者）；
+//   ④ 买入该板块成分股中当下涨幅最大的个股；若已涨停则向后依次顺延。
+// 预先计算便于在回放桶构建前把非自选股候选注入当日回放数据（保证卖点诊断可用）。
+const computeFundBuyEvents = ({ timeBuckets, defs, seriesCache, strategy }) => {
+  const minMinute = Number.isFinite(Number(strategy.buyTimeMinMinute))
+    ? Number(strategy.buyTimeMinMinute) : 1020;
+  const maxMinute = Number.isFinite(Number(strategy.buyTimeMaxMinute))
+    ? Number(strategy.buyTimeMaxMinute) : BUY_TIME_MAX_MINUTE;
+  const defByName = new Map(defs.map((d) => [d.name, d]));
+  const events = new Map(); // minute -> event
+  for (let bi = 0; bi < timeBuckets.length; bi += 1) {
+    const bucket = timeBuckets[bi];
+    const minute = Number(bucket.minute);
+    if (!Number.isFinite(minute) || minute < minMinute || minute > maxMinute) continue;
+    const fundDelta = readFundFlow5Min(timeBuckets, bi);
+    if (fundDelta == null || fundDelta < FUND_INFLOW_5MIN_MIN) continue;
+    const prevBucket = timeBuckets[bi - 1];
+    const prevMinute = prevBucket ? Number(prevBucket.minute) : null;
+    if (!Number.isFinite(prevMinute)) continue;
+    const climaxBlocks = evaluateDayClimaxAt(defs, seriesCache, minute);
+    if (climaxBlocks.length === 0) continue;
+
+    // 高潮板块中选「上一个 5 分钟板块平均涨幅最多」者（当前均涨 − 上一个 5 分钟桶均涨）
+    const rankedBlocks = climaxBlocks.map((b) => {
+      const def = defByName.get(b.blockName);
+      const prevStocks = def ? blockStocksAt(def, seriesCache, prevMinute) : [];
+      const prevAvg = avgChangeOfStocks(prevStocks);
+      const avgDelta = prevAvg == null ? null : b.avgChangeRaw - prevAvg;
+      return {
+        ...b,
+        prevAvgChange: prevAvg == null ? null : round2(prevAvg),
+        avgDelta: avgDelta == null ? null : round2(avgDelta),
+        avgDeltaRaw: avgDelta,
+      };
+    }).sort((a, b) => {
+      const da = a.avgDeltaRaw == null ? -Infinity : a.avgDeltaRaw;
+      const db = b.avgDeltaRaw == null ? -Infinity : b.avgDeltaRaw;
+      if (db !== da) return db - da;
+      return b.avgChangeRaw - a.avgChangeRaw;
+    });
+    const chosen = rankedBlocks[0];
+    const chosenDef = defByName.get(chosen.blockName);
+    if (!chosenDef) continue;
+
+    // 该板块全部成分股按当下涨幅降序排名（同涨幅按代码升序）
+    const rows = [];
+    for (const code of chosenDef.codes) {
+      if (EXCLUDED_CODES.has(code)) continue;
+      const p = pointAt(seriesCache.get(code), minute);
+      if (!p || !(p.px > 0)) continue;
+      rows.push({
+        code,
+        name: chosenDef.codeNames.get(code) || code,
+        pct: p.pct,
+        px: p.px,
+      });
+    }
+    rows.sort((a, b) => (b.pct - a.pct) || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
+    // 选股（2026-12-29 用户调整）：买入该板块内当下涨幅最大的个股；若已涨停则向后依次顺延
+    const skippedLimitUp = [];
+    let pick = null;
+    for (let i = 0; i < rows.length; i += 1) {
+      const cand = rows[i];
+      if (isLimitUpAtBuy(cand.code, cand.pct)) {
+        skippedLimitUp.push({ ...cand, rank: i + 1 });
+        continue;
+      }
+      pick = { ...cand, rank: i + 1 };
+      break;
+    }
+    if (!pick) continue;
+    events.set(minute, {
+      minute,
+      fundDelta,
+      climaxBlocks: rankedBlocks,
+      chosenBlock: {
+        blockName: chosen.blockName,
+        avgChange: chosen.avgChange,
+        prevAvgChange: chosen.prevAvgChange,
+        avgDelta: chosen.avgDelta,
+        avgDeltaRaw: chosen.avgDeltaRaw,
+      },
+      rows,
+      pick,
+      skippedLimitUp,
+    });
+  }
+  return events;
+};
+
+// 把非自选股（板块成分股）注入当日回放桶：分时/均线/近三日抗分歧/买入日最低价，
+// 使 replayStocks 与通用卖点诊断（依赖 bucket.stockChanges）可用
+const injectStockIntoDay = async (campData, dateStr, code, name, injectedSet) => {
+  if (!code || injectedSet.has(code)) return;
+  injectedSet.add(code);
+  let synth = null;
+  try {
+    synth = await buildKeyBlockSyntheticDay(code, name, dateStr);
+  } catch (e) { synth = null; }
+  if (!synth) return;
+  for (const bucket of campData.timeBuckets || []) {
+    const minute = Number(bucket.minute);
+    if (!Number.isFinite(minute)) continue;
+    if (!Array.isArray(bucket.stockChanges)) bucket.stockChanges = [];
+    if (bucket.stockChanges.some((s) => s && s.code === code)) continue;
+    const entry = buildKeyBlockSyntheticBucketEntry(code, name, synth.sortedPoints, synth.maInfo, synth.r3d, minute);
+    if (entry) bucket.stockChanges.push(entry);
+  }
+  campData.dailyLowByCode = campData.dailyLowByCode || {};
+  campData.dailyLowByCode[code] = synth.maInfo.dailyLowMap || {};
+};
+
+// 板块集体高潮-搭配资金 的买入条件明细
+const buildFundBuyChecks = ({ event, pick }) => [
+  {
+    id: 'bcf_fund_gate',
+    title: `资金门禁：上一个 5 分钟大盘资金净流入 ≥ ${FUND_INFLOW_5MIN_MIN} 亿`,
+    passed: true,
+    value: `上一个 5 分钟主力资金净流入 ${fundText(event.fundDelta)}（≥ ${FUND_INFLOW_5MIN_MIN} 亿）`,
+    reason: '大盘主力资金累计净流入（训练营回放桶 fundFlow）当前桶 − 上一个 5 分钟桶 ≥ 10 亿才允许买入，确保大盘资金刚出现大幅净流入',
+  },
+  {
+    id: 'bcf_block_climax',
+    title: '买点前置：重点板块处于板块高潮（判定方法与盯盘页重点板块一致）',
+    passed: true,
+    value: event.climaxBlocks.map((b) => `${b.blockName}（均涨 ${gainText(b.avgChange)}，有效 ${b.stockCount} 只，>8% ${b.over8Count} 只，>5% ${b.over5Count} 只，>11% ${b.over11Count} 只）`).join('；'),
+    reason: '重点板块清单 = data/key_blocks.json（盯盘页重点板块同源）；高潮判定复用 block.js evaluateBlockClimax：板块内有效个股 ≥ 5、涨幅 > 8% 个股 ≥ 2、涨幅 > 5% 个股 ≥ 4、涨幅 > 11% 个股 ≥ 1、板块平均涨幅 ≥ 3%（五项同时满足）',
+  },
+  {
+    id: 'bcf_block_resonance',
+    title: '选板块：高潮重点板块中「上一个 5 分钟板块平均涨幅最多」的板块',
+    passed: true,
+    value: `${event.chosenBlock.blockName}（当前均涨 ${gainText(event.chosenBlock.avgChange)}，上一个 5 分钟均涨 ${gainText(event.chosenBlock.prevAvgChange)}，5 分钟均涨变化 ${gainText(event.chosenBlock.avgDelta)}）`,
+    reason: '在命中高潮的重点板块中，按「当前板块平均涨幅 − 上一个 5 分钟桶板块平均涨幅」降序取第一名，即大盘资金刚开始大幅净流入时与大盘共振最强的板块',
+  },
+  {
+    id: 'bcf_pick_top',
+    title: '选股：所选板块成分股中当下涨幅最大的个股（已涨停则向后依次顺延）',
+    passed: true,
+    value: `${pick.name}（${pick.code}）当下涨幅 ${gainText(pick.pct)}，排名第 ${pick.rank} / 共 ${event.rows.length} 只有效成分股`
+      + `；前 5 名：${event.rows.slice(0, 5).map((r, i) => `第${i + 1}名 ${r.name}(${gainText(r.pct)})`).join('、')}`
+      + (event.skippedLimitUp.length > 0 ? `；涨停顺延 ${event.skippedLimitUp.map((x) => `第${x.rank}名 ${x.name}(${gainText(x.pct)})`).join('、')}` : ''),
+    reason: '所选板块全部成分股（constant/block_code.js）按当下 1 分钟分时涨幅（较昨收）降序排名，买入排名第 1 的个股；若已涨停（主板 > 9.5%、创业/科创板 > 19%）买不进，则向后依次顺延至下一名未涨停者',
+  },
+  {
+    id: 'bcf_buy_time',
+    title: '买点时段：10:20 – 14:30（10:20 之后）',
+    passed: true,
+    value: `成交分钟 ${fmtMinute(pick.buyMinuteText || event.minute)}`,
+    reason: '2026-12-29 用户要求：买入时机放在 10:20 之后，14:30 之后尾盘不再追买',
+  },
+  {
+    id: 'bcf_position',
+    title: '仓位：全仓直接买入，单持仓',
+    passed: true,
+    value: `成交价 ${Number(pick.px).toFixed(2)}，仓位 100%`,
+    reason: '每次买入均全仓（权重 1），同一时间最多持有 1 只；当日卖出后仍可继续买入，但同一只股票当日不重复买',
+  },
+];
 
 const buildBuyChecks = ({ climaxBlocks, pick, bandCandidates, skippedLimitUp }) => [
   {
@@ -204,6 +397,7 @@ const runBlockClimax5Backtest = async (startDate, endDate, strategyId, onProgres
   if (!strategy || strategy.blockClimax5Mode !== true) {
     return { success: false, message: `未知「板块集体高潮5%」策略: ${strategyId}` };
   }
+  const isFundMode = strategy.blockClimaxFundMode === true;
   const { defs, keyBlockCodes, codeBlockNames } = buildKeyBlockIndex();
   if (defs.length === 0) {
     return { success: false, message: '重点板块清单为空（data/key_blocks.json）或板块成分股缺失，无法回测' };
@@ -243,8 +437,6 @@ const runBlockClimax5Backtest = async (startDate, endDate, strategyId, onProgres
       continue;
     }
 
-    dailyInfos.set(dateStr, extractDailyInfo(campData, dateStr));
-
     // 竞价开盘 9:30 科技情绪门禁（2026-12-25 用户要求）：9:30 桶科技情绪指数 ≥ 30 → 当日跳过不买（卖出不受影响）
     const openTechEmotion930 = readOpenTechEmotion930(timeBuckets);
     const techEmoGateBlocked = openTechEmotion930 != null && openTechEmotion930 >= BUY_OPEN_TECH_EMO_MAX;
@@ -267,10 +459,29 @@ const runBlockClimax5Backtest = async (startDate, endDate, strategyId, onProgres
     }
 
     if (onProgress) onProgress({ current: di + 1, total, date: dateStr, status: 'running' });
-    const replayStocks = await buildReplayStocksWithTline(campData, dateStr);
 
     // 当日重点板块成分股 1 分钟分时（高潮判定用，板块平均涨幅/个股涨幅现算）
     const seriesCache = await loadDaySeries(keyBlockCodes, dateNum);
+
+    // 板块集体高潮-搭配资金（2026-12-29 用户新增）：先按 5 分钟桶预计算当日全部买点事件；
+    // 选中个股可能不在自选股回放桶内 → 注入当日回放数据（分时/均线/抗分歧），保证卖点诊断可用
+    let fundEvents = new Map();
+    if (isFundMode) {
+      fundEvents = computeFundBuyEvents({ timeBuckets, defs, seriesCache, strategy });
+      for (const ev of fundEvents.values()) {
+        if (!seenStocks.has(ev.pick.code)) seenStocks.set(ev.pick.code, { code: ev.pick.code, name: ev.pick.name });
+      }
+      const injectedSet = new Set();
+      for (const pos of positions) {
+        if (!dayPool.has(pos.code)) await injectStockIntoDay(campData, dateStr, pos.code, pos.stockName, injectedSet);
+      }
+      for (const ev of fundEvents.values()) {
+        if (!dayPool.has(ev.pick.code)) await injectStockIntoDay(campData, dateStr, ev.pick.code, ev.pick.name, injectedSet);
+      }
+    }
+
+    dailyInfos.set(dateStr, extractDailyInfo(campData, dateStr));
+    const replayStocks = await buildReplayStocksWithTline(campData, dateStr);
 
     // 隔夜持仓：判定「买入当日是否被套住 + 次日是否竞价低开」（只在其后第一个交易日判定一次）
     for (const pos of positions) {
@@ -359,6 +570,48 @@ const runBlockClimax5Backtest = async (startDate, endDate, strategyId, onProgres
 
       // ---- 买入 ----
       if (positions.length > 0) continue;
+      if (isFundMode) {
+        // 板块集体高潮-搭配资金：按预计算的 5 分钟桶买点事件执行
+        if (techEmoGateBlocked) continue;
+        const ev = fundEvents.get(minute);
+        if (!ev) continue;
+        const pick = ev.pick;
+        if (tradedToday.has(pick.code)) continue;
+        const buyMinuteText = fmtMinute(minute);
+        const pos = {
+          code: pick.code,
+          stockName: pick.name,
+          buyDate: dateStr,
+          buyDateDisplay: dateDisplay,
+          buyTime: buyMinuteText,
+          buyPrice: round2(pick.px),
+          buyChange: round2(pick.pct),
+          metric: round2(pick.pct),
+          weight: 1,
+          buyInfo: {
+            blockNames: ev.chosenBlock.blockName,
+            climaxBlocks: ev.climaxBlocks,
+            chosenBlock: ev.chosenBlock,
+            fundDelta: ev.fundDelta,
+            rankedRows: ev.rows.slice(0, 10).map((r, i) => ({
+              rank: i + 1, code: r.code, name: r.name, pct: round2(r.pct),
+            })),
+            skippedLimitUp: ev.skippedLimitUp,
+          },
+          buyReason: `上一个 5 分钟大盘主力资金净流入 ${fundText(ev.fundDelta)}（≥ ${FUND_INFLOW_5MIN_MIN} 亿）；`
+            + `重点板块 ${ev.climaxBlocks.map((b) => `${b.blockName}(均涨${gainText(b.avgChange)}，>8% ${b.over8Count}只，>5% ${b.over5Count}只，>11% ${b.over11Count}只)`).join('、')} 处于板块高潮`
+            + `（判定与盯盘页重点板块一致），其中 ${ev.chosenBlock.blockName} 上一个 5 分钟板块平均涨幅最多`
+            + `（当前均涨 ${gainText(ev.chosenBlock.avgChange)}，上一个 5 分钟均涨 ${gainText(ev.chosenBlock.prevAvgChange)}，5 分钟均涨变化 ${gainText(ev.chosenBlock.avgDelta)}）；`
+            + `${buyMinuteText} 买入该板块涨幅排名第 ${pick.rank} 的 ${pick.name}（当下涨幅 ${gainText(pick.pct)}）`
+            + `，按该分钟分时价 ${round2(pick.px).toFixed(2)} 全仓买入`
+            + `${ev.skippedLimitUp.length > 0 ? `；涨停买不进顺延 ${ev.skippedLimitUp.map((x) => `${x.name}(${gainText(x.pct)})`).join('、')}` : ''}`
+            + `；卖点规则与「板块集体高潮5%」一致`,
+        };
+        pos.buyChecks = buildFundBuyChecks({ event: ev, pick: { ...pick, buyMinuteText } });
+        positions.push(pos);
+        tradedToday.add(pick.code);
+        continue;
+      }
       if (!Number.isFinite(minute) || minute < BUY_TIME_MIN_MINUTE || minute > BUY_TIME_MAX_MINUTE) continue;
       if (dayPool.size === 0) continue;
       if (techEmoGateBlocked) continue; // 竞价 9:30 科技情绪 ≥ 30：当日跳过不买（2026-12-25 用户要求）

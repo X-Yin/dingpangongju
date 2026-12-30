@@ -1441,6 +1441,19 @@ const getSingleStockTlineDataByDateLean = async (code, tradeDate) => {
 };
 exports.getSingleStockTlineDataByDateLean = getSingleStockTlineDataByDateLean;
 
+// 按 code / 名称直查当日分时捆绑缓存（主攻方向回测选股用：兜底部分自选股历史缓存按旧 code key 落盘、
+// 导致按 stockName 查不到分时的情况；仅读捆绑缓存，不触发在线请求）
+const getTlineDayBundleEntryByCode = (code, tradeDate) => {
+    const dateNum = parseInt(tradeDate, 10);
+    const bundle = getTlineDayBundle(dateNum);
+    const pick = (entry) => (entry && Array.isArray(entry.line) && entry.line.length > 0 && isTlineCacheComplete(entry.line, dateNum) ? entry : null);
+    const byCode = pick(bundle.get(String(code)));
+    if (byCode) return byCode;
+    const stockName = getStockNameByCode(code);
+    return stockName ? pick(bundle.get(stockName)) : null;
+};
+exports.getTlineDayBundleEntryByCode = getTlineDayBundleEntryByCode;
+
 /**
  * 获取批量个股的数据
  * @param {*} stockCodeList 股票代码列表

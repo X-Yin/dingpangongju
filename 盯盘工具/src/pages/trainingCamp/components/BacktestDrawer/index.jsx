@@ -58,8 +58,13 @@ const KeyBlockModeTag = ({ mode, ice, iceRev }) => {
   return <Tag color={meta.color} style={{ marginInlineEnd: 0 }}>{meta.text}</Tag>;
 };
 // 两次买入策略仓位标签：每份仓位均为半仓、各自独立买卖（leg=1 第一份 / leg=2 第二份）
-const TwoBuyModeTag = ({ leg }) => {
+const TwoBuyModeTag = ({ leg, mainAttack = false }) => {
   if (leg == null) return null;
+  if (mainAttack) {
+    return Number(leg) >= 2
+      ? <Tag color="red" style={{ marginInlineEnd: 0 }}>主攻方向·secondEntry（半仓）</Tag>
+      : <Tag color="orange" style={{ marginInlineEnd: 0 }}>主攻方向·firstEntry（半仓）</Tag>;
+  }
   return Number(leg) >= 2
     ? <Tag color="red" style={{ marginInlineEnd: 0 }}>两次买入·第二份（半仓）</Tag>
     : <Tag color="orange" style={{ marginInlineEnd: 0 }}>两次买入·第一份（半仓）</Tag>;
@@ -297,6 +302,15 @@ const STRATEGY_OPTIONS = [
   // 买入高潮板块中当下涨幅落在 5%–8% 区间内涨幅最大的个股（全仓单持仓）；卖点 = 冰点反弹通用卖点
   // + 买入当日被套住且次日竞价低开 → 次日 09:50 卖出（后端独立引擎 blockClimax5Backtest.js）
   { value: 'block_climax_5', label: '板块集体高潮5%' },
+  // 板块集体高潮-搭配资金（2026-12-29 用户新增，仅回测）：在板块集体高潮5%基础上衍生，改两点——
+  // ① 买入时段 10:20–14:30，且上一个 5 分钟大盘主力资金净流入 ≥ 10 亿才买；
+  // ② 高潮板块中取上一个 5 分钟板块平均涨幅最多的板块，买入该板块涨幅最大的个股（已涨停则向后依次顺延）
+  { value: 'block_climax_fund', label: '板块集体高潮-搭配资金' },
+  // 主攻方向（2026-12-28 用户新增，仅回测）：核心逻辑复用 test_data/zhugong.js 的 detectMainAttackEntries（5 分钟粒度主攻方向判读：
+  // 双创指数 + 全部板块平均涨幅 + 主力资金累计净流入 + 量能累计增量 → dayMode / firstEntry / secondEntry）；
+  // 每次触发都在所选板块全部成分股中按触发分钟分时涨幅降序买入排名第 3 的个股，firstEntry 买半仓、secondEntry 买半仓
+  // （无 secondEntry 当日只买半仓，两笔各自独立持仓与卖出）；卖点同冰点反弹（后端独立引擎 mainAttackBacktest.js）
+  { value: 'main_attack_direction', label: '主攻方向' },
   { value: 'highest_3d_reports', label: '3日研报覆盖数最多' },
   { value: 'highest_5d_reports', label: '5日研报覆盖数最多' },
   { value: 'highest_3d_reports_top5_gain', label: '3日研报前五&涨幅最大' },
@@ -413,7 +427,12 @@ const STRATEGY_CATEGORIES = [
   {
     key: 'block_climax',
     label: '板块高潮类',
-    ids: ['block_climax_5'],
+    ids: ['block_climax_5', 'block_climax_fund'],
+  },
+  {
+    key: 'main_attack',
+    label: '主攻方向类',
+    ids: ['main_attack_direction'],
   },
 ];
 
@@ -1040,6 +1059,8 @@ const iceReboundNote = (n, delayedBuy = false) => {
 //   + 新增：连续两日跌幅相加超过 -5%（两日均下跌）→ 第二日收盘（15:00）卖出
 const BLOCK_CLIMAX_5_STRATEGY_IDS = ['block_climax_5'];
 const isBlockClimax5Strategy = (id) => BLOCK_CLIMAX_5_STRATEGY_IDS.includes(id);
+const BLOCK_CLIMAX_FUND_STRATEGY_IDS = ['block_climax_fund'];
+const isBlockClimaxFundStrategy = (id) => BLOCK_CLIMAX_FUND_STRATEGY_IDS.includes(id);
 const blockClimaxBuyRules = [
   { key: 'bc5_climax', title: '买点前置（10:30 之后）：重点板块达到板块高潮（判定方法与盯盘页重点板块一致）', desc: '**重点板块清单** = data/key_blocks.json（与盯盘页「重点板块」同一份配置，可通过盯盘页「添加 / 管理重点板块」维护）；**板块高潮判定与盯盘页完全一致**（复用 block.js 的 evaluateBlockClimax，五项同时满足）：① 板块内有效个股 ≥ 5；② 涨幅 > 8% 的个股 ≥ 2；③ 涨幅 > 5% 的个股 ≥ 4；④ 涨幅 > 11% 的个股 ≥ 1；⑤ 板块平均涨幅 ≥ 3%。板块成分股与板块平均涨幅按当日 **1 分钟分时现算**（成分股来自 constant/block_code.js，与 /block 板块数据同源）。**买点只看 10:30 之后**（2026-12-25 用户要求）：10:30 之前的高潮不参与。' },
   { key: 'bc5_pick', title: '选股：高潮重点板块中「当下涨幅 5% – 8%」涨幅最大的个股', desc: '在所有**命中高潮的重点板块**成分股中，取**当下涨幅（较昨收）落在 5% – 8% 区间内涨幅最大**的那一只买入（同区间按涨幅最大者排序，取第一名）；区间内无候选则该桶不买、后续桶继续判定。候选个股须在**当日回放桶**内（自选股口径，与其它回测策略一致：通用卖点的均线 / 抗分歧等条件依赖回放数据）。' },
@@ -1064,6 +1085,55 @@ const blockClimaxNote = {
     '**买点（2026-12-25 用户要求）**：**10:30 之后**逐 5 分钟桶判定**重点板块**（data/key_blocks.json，与盯盘页「重点板块」同一份清单）是否处于**板块高潮**——判定方法与盯盘页重点板块**完全一致**（板块内有效个股 ≥ 5、涨幅 > 8% 个股 ≥ 2、涨幅 > 5% 个股 ≥ 4、涨幅 > 11% 个股 ≥ 1、板块平均涨幅 ≥ 3%，五项同时满足，成分股与平均涨幅按当日 1 分钟分时现算）。命中高潮的重点板块中，买入**当下涨幅 5% – 8% 区间内涨幅最大**的个股，按该 5 分钟桶分时价全仓成交；买入时段 **10:30 – 14:30**；涨停买不进则顺延到区间内下一档涨幅。**竞价开盘门禁（2026-12-25 新增）**：当日 9:30 竞价开盘时**科技情绪指数 ≥ 30** → **当日跳过不买**（卖出不受影响；情绪数据缺失不拦截）。',
     '**仓位**：**全仓单持仓**——同一时间最多持有 1 只；当日卖出后可继续买（同一只股票当日不重复买）。',
     '**卖点（2026-12-25 调整）**：① **买入当日被套住**（买入日收盘价 < 买入价）**且次日竞价低开**（次日开盘价 < 买入日收盘价）→ **次日 09:50 卖出**（09:30 – 09:50 持有、不参与其它卖点）；② **连续两日跌幅相加超过 -5%**（两日均下跌）→ **第二日收盘（15:00）卖出**（2026-12-25 新增）；③ 其余与「冰点反弹-率先冲击5%」一致——通用 7 条件卖点（均线破位 / 高位放量大阴线 / ~~科技板块情绪退潮~~ / 抗分歧弱势 / ~~连续三日抗分歧弱势~~（**两者均已禁用，2026-12-25**） / 跌破最迟买入日低点 / **跌破成本线 -2%**）+ **盘中大跌强卖（阈值收紧为 -5%**，当日跌幅较昨收超过 -5% 无条件卖出**）**；**禁用竞价低开自救窗口**（9:30 开盘低于成本线阈值直接卖）；**快进快出专属机制不启用**。',
+  ],
+};
+// 板块集体高潮-搭配资金（block_climax_fund，2026-12-29 用户新增，仅回测）：在板块集体高潮5%基础上衍生，
+// 只改两点——① 买入时机：10:20 之后 + 上一个 5 分钟大盘主力资金净流入 ≥ 10 亿；
+// ② 选板块与选股：高潮板块中取上一个 5 分钟板块平均涨幅最多者，买该板块涨幅最大的个股（已涨停则向后依次顺延）
+const blockClimaxFundBuyRules = [
+  { key: 'bcf_window', title: '买点时段（改动①）：10:20 – 14:30（10:20 之后）', desc: '**10:20 之后**逐 5 分钟桶判定；14:30 之后尾盘不再追买。相比「板块集体高潮5%」的 10:30 之后，买入时机提前 10 分钟。' },
+  { key: 'bcf_fund_gate', title: '资金门禁（改动①）：上一个 5 分钟大盘主力资金净流入 ≥ 10 亿', desc: '训练营回放桶的**大盘主力资金累计净流入**（`fundFlow`，单位亿）当前桶减去**上一个 5 分钟桶**的累计值，**净流入 ≥ 10 亿**才允许买入；不足 10 亿或资金数据缺失则该桶不买、后续桶继续判定。' },
+  { key: 'bcf_climax', title: '买点前置：重点板块达到板块高潮（与板块集体高潮5%一致）', desc: '**重点板块清单** = data/key_blocks.json（与盯盘页「重点板块」同一份配置）；**板块高潮判定与盯盘页完全一致**（复用 block.js 的 evaluateBlockClimax，五项同时满足）：① 板块内有效个股 ≥ 5；② 涨幅 > 8% 的个股 ≥ 2；③ 涨幅 > 5% 的个股 ≥ 4；④ 涨幅 > 11% 的个股 ≥ 1；⑤ 板块平均涨幅 ≥ 3%。板块成分股与板块平均涨幅按当日 1 分钟分时现算。' },
+  { key: 'bcf_block_resonance', title: '选板块（改动②）：高潮重点板块中「上一个 5 分钟板块平均涨幅最多」的板块', desc: '在**命中高潮的重点板块**中，计算每个板块「当前板块平均涨幅 − 上一个 5 分钟桶板块平均涨幅」，取**5 分钟平均涨幅最多**的板块（不再选当下涨幅最大的板块）——即大盘资金刚开始大幅净流入时，与大盘共振最强的板块。' },
+  { key: 'bcf_pick_top', title: '选股（改动②）：该板块涨幅最大的个股，已涨停则向后依次顺延', desc: '在所选板块的**全部成分股**（constant/block_code.js，与板块平均涨幅同源）中按当下 1 分钟分时涨幅（较昨收）降序排名，买入**排名第 1** 的个股；若该个股已涨停（主板涨幅 > 9.5%、创业/科创板 > 19%）买不进，则**向后依次顺延**至第 2 名、第 3 名……直到未涨停者。按该分钟分时价全仓成交。' },
+  { key: 'bcf_tech_emo_gate', title: '竞价开盘门禁：9:30 科技情绪指数 ≥ 30 → 当日跳过不买', desc: '当日**竞价开盘（9:30 桶）的科技情绪指数 ≥ 30** 时，视为情绪过热，**全天不产生买点**（跳过不买，卖出不受影响）；情绪数据缺失时不拦截。' },
+  { key: 'bcf_position', title: '仓位：全仓直接买入、单持仓（卖出后当日可再买，同一只股票当日不重复买）', desc: '每次买入均**全仓（权重 1）**，同一时间最多持有 1 只；**当日卖出后仍可继续买入**，但**同一只股票当日不重复买入**。' },
+];
+const blockClimaxFundNote = {
+  group: '板块高潮·搭配资金',
+  bullets: [
+    '**策略定位（2026-12-29 用户新增，仅回测）**：在「板块集体高潮5%」基础上衍生，**只改两点**——① 买入时机放到 **10:20 之后**，且必须等到**上一个 5 分钟大盘主力资金净流入 ≥ 10 亿**才买；② 买入板块必须是**板块集体高潮**的板块，但不一定是涨幅最大的那个，而是**上一个 5 分钟内板块平均涨幅最多**的那个（理解为大盘资金刚开始大幅净流入时，该板块与大盘共振最强），然后买入该板块**涨幅最大**的个股，若该个股已涨停则**向后依次顺延**至下一名未涨停者。其余规则与「板块集体高潮5%」完全一致。',
+    '**买点（2026-12-29 用户要求）**：**10:20 – 14:30** 内逐 5 分钟桶判定；**资金门禁**：上一个 5 分钟大盘主力资金净流入（`fundFlow` 当前桶累计值 − 上一个 5 分钟桶累计值）**≥ 10 亿**；**板块高潮**：重点板块（data/key_blocks.json，与盯盘页同一份清单）按与盯盘页一致的判定（有效个股 ≥ 5、涨幅 > 8% 个股 ≥ 2、涨幅 > 5% 个股 ≥ 4、涨幅 > 11% 个股 ≥ 1、板块平均涨幅 ≥ 3%）进入高潮；**选板块**：高潮重点板块中取「当前板块平均涨幅 − 上一个 5 分钟桶板块平均涨幅」最大者；**选股**：该板块全部成分股中买入**涨幅最大**的个股，若已涨停则**向后依次顺延**至下一名未涨停者；按该分钟分时价全仓成交。',
+    '**竞价开盘门禁（沿用）**：当日 9:30 竞价开盘时**科技情绪指数 ≥ 30** → **当日跳过不买**（卖出不受影响；情绪数据缺失不拦截）。',
+    '**仓位（沿用）**：**全仓单持仓**——同一时间最多持有 1 只；当日卖出后可继续买（同一只股票当日不重复买）。',
+    '**卖点（与「板块集体高潮5%」完全一致）**：① **买入当日被套住**（买入日收盘价 < 买入价）**且次日竞价低开**（次日开盘价 < 买入日收盘价）→ **次日 09:50 卖出**；② **连续两日跌幅相加超过 -5%**（两日均下跌）→ **第二日收盘（15:00）卖出**；③ 其余与「冰点反弹-率先冲击5%」一致——通用 7 条件卖点（已禁用「连续三日抗分歧弱势」「科技板块情绪退潮」）+ **盘中大跌 -5% 强卖** + **跌破成本线 -2% 止损**；**禁用竞价低开自救窗口**；**快进快出专属机制不启用**。',
+  ],
+};
+// 主攻方向（main_attack_direction，2026-12-28 用户新增，仅回测；后端独立引擎 mainAttackBacktest.js）：
+// 核心逻辑复用 test_data/zhugong.js 的 detectMainAttackEntries（5 分钟粒度主攻方向判读：双创指数 + 全部板块平均涨幅 +
+// 主力资金累计净流入 + 量能累计增量 → dayMode / firstEntry / secondEntry）；每次触发都在所选板块全部成分股中
+// 按触发分钟分时涨幅降序买排名第 3 的个股；firstEntry 买半仓、secondEntry 买半仓（无 secondEntry 当日只买半仓，
+// 两笔各自独立持仓与卖出）；卖点与冰点反弹完全一致
+const MAIN_ATTACK_STRATEGY_IDS = ['main_attack_direction'];
+const isMainAttackStrategy = (id) => MAIN_ATTACK_STRATEGY_IDS.includes(id);
+const mainAttackBuyRules = [
+  { key: 'ma_detect', title: '核心逻辑：主攻方向判读（detectMainAttackEntries，5 分钟粒度）', desc: '复用 `test_data/zhugong.js` 的 `detectMainAttackEntries`：逐日以训练营回放时间桶构建四路输入——① **双创指数**（创业板指 sz399006 + 科创 50 sh000688 的 `changePct` 均值）；② **全部板块平均涨幅矩阵**（`blockRanking.all` 的 `avgChange`）；③ **大盘主力资金累计净流入**（`fundFlow`，亿）；④ **大盘量能累计增量**（`volume`，亿）；先判定日型（**总攻日 / 攻坚日**），再输出 **firstEntry（第一笔）** 与 **secondEntry（第二笔）** 两个触发点（触发分钟 + 选中板块 + 判读理由）。' },
+  { key: 'ma_first_entry', title: 'firstEntry（第一笔）：只认「开盘总攻型」或「接管型」两张入场券', desc: '**开盘总攻型**：开盘 30 分钟内（≤ 10:00）至少 3 个板块平均涨幅 ≥ 3%、双创均值 ≥ 1%、主力资金累计 > 0 且未出现单根 5min 净流出 ≤ -15 亿；**接管型**：原第一名坐稳后 30min 回落 ≥ 1.2 个点、新主角排名进前二且相对强度抬升。firstEntry 买**半仓**（权重 0.5），仅在空仓时买入（已有隔夜持仓则跳过，同一时间最多两份半仓）。' },
+  { key: 'ma_second_entry', title: 'secondEntry（第二笔）：共振三确认 + 量能放大，且与 firstEntry 至少间隔 15 分钟', desc: '**共振三确认**：① 资金累计转正且 5min 加速；② 板块均值 ≥ 5% 且排名/相对强度达标；③ 双创同向走强；并叠加**量能放大确认**；且与 firstEntry **至少间隔 15 分钟**、同一板块。secondEntry 买**半仓**（权重 0.5），仅在该日 firstEntry 已买入（持有该日第一笔半仓）时加仓半仓；**若无 secondEntry，当日只买半仓**。' },
+  { key: 'ma_pick_third', title: '选股：所选板块全部成分股中，触发分钟涨幅排名第 3 的个股', desc: '每次触发（firstEntry / secondEntry）都在所选板块的**全部成分股**（`constant/block_code.js`，与训练营板块平均涨幅同源；剔除占位符与黑名单）中，按**触发分钟 1 分钟分时涨幅（较昨收）降序排名**，严格买入**排名第 3** 的个股（同涨幅按代码排序；排名不足 3 只则本次不买），按该分钟分时价成交。' },
+  { key: 'ma_position', title: '仓位：firstEntry 半仓 + secondEntry 半仓；无 secondEntry 当日只买半仓', desc: 'firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；**无 secondEntry 时当日只买半仓**；两笔**各自独立持仓、独立卖出**（各自以自身买入价为成本，不合并、不摊平），同一时间最多两份半仓；整体收益按两笔半仓的真实账户口径复利（时间重叠的仓位归入同一轮、轮内收益相加、跨轮复利）。' },
+];
+const mainAttackSellRules = iceReboundSellRules;
+const mainAttackNote = {
+  group: '主攻方向·一点两面',
+  bullets: [
+    '**策略定位（2026-12-28 用户新增，仅回测）**：用 `test_data/zhugong.js` 的 `detectMainAttackEntries` 在每日 5 分钟粒度上判读「主攻方向」——先确认双创指数、全部板块平均涨幅、主力资金累计净流入与量能累计增量是否形成合力，再给出 **firstEntry（第一笔）** 与 **secondEntry（第二笔）** 两个触发点；每次触发都在**所选板块**里买**当下涨幅排名第 3** 的个股，firstEntry / secondEntry 各买半仓（无 secondEntry 当日只买半仓）。',
+    '**核心判读（detectMainAttackEntries）**：逐日以训练营回放时间桶构建四路输入——① **双创指数**（创业板指 `sz399006` + 科创 50 `sh000688` 的 `changePct` 均值）；② **全部板块平均涨幅矩阵**（`blockRanking.all` 的 `avgChange`）；③ **大盘主力资金累计净流入**（`fundFlow`，亿）；④ **大盘量能累计增量**（`volume`，亿）。函数先判定日型（**总攻日 / 攻坚日**），再输出 firstEntry / secondEntry（触发分钟 + 选中板块 + 判读理由）。',
+    '**firstEntry（第一笔）**：只认两张入场券——**开盘总攻型**（开盘 30 分钟内 ≥ 3 个板块均值 ≥ 3%、双创均值 ≥ 1%、资金累计 > 0 且未出现单根 5min 净流出 ≤ -15 亿）或**接管型**（原第一名坐稳后 30min 回落 ≥ 1.2 点、新主角排名进前二且相对强度抬升）。',
+    '**secondEntry（第二笔）**：须满足**共振三确认**（资金累计转正且 5min 加速、板块均值 ≥ 5% 且排名/相对强度达标、双创同向走强）+ **量能放大确认**，且与 firstEntry **至少间隔 15 分钟**、同一板块。',
+    '**选股**：每次触发（firstEntry / secondEntry）都在**所选板块的全部成分股**（`constant/block_code.js`，与训练营板块平均涨幅同源）中，按**触发分钟 1 分钟分时涨幅（较昨收）降序排名**，严格买入**排名第 3** 的个股（排名不足 3 只则本次不买），按该分钟分时价成交。',
+    '**仓位**：**firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）**；**无 secondEntry 时当日只买半仓**；两笔各自独立持仓、各自以自身买入价为成本独立卖出（不合并、不摊平），同一时间最多两份半仓；firstEntry 仅在空仓时买入，secondEntry 仅在该日 firstEntry 已买入时加仓。整体收益按两笔半仓的真实账户口径复利（时间重叠的仓位归入同一轮、轮内收益相加、跨轮复利）。',
+    '**卖点（与「冰点反弹-率先冲击5%」完全一致）**：通用 7 条件卖点（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / **跌破成本线-0%**）+ 盘中大跌 **-7%** 强卖；**成本线止损为「低于成本价即卖」**（`costLinePct=0`）、**禁用竞价低开自救窗口**（9:30 开盘价低于成本价即按 9:30 分时价直接卖）；**快进快出专属机制不启用**。',
   ],
 };
 const EMOTION_BURST_DRIFT_STRATEGY_IDS = ['emotion_burst_drift_leader'];const isEmotionBurstDriftStrategy = (id) => EMOTION_BURST_DRIFT_STRATEGY_IDS.includes(id);
@@ -1647,6 +1717,10 @@ export const STRATEGY_SPECIFIC_NOTES = {
   ice_rebound_first_hit_5_delayed_buy: iceReboundNote(5, true),
   // ---- 板块集体高潮5%（2026-12-25 用户新增，仅回测） ----
   block_climax_5: blockClimaxNote,
+  // ---- 板块集体高潮-搭配资金（2026-12-29 用户新增，仅回测） ----
+  block_climax_fund: blockClimaxFundNote,
+  // ---- 主攻方向（2026-12-28 用户新增，仅回测） ----
+  main_attack_direction: mainAttackNote,
 
   // ---- N 日涨幅最大-成交量占比（2026-10-25 用户新增，N = 2/3/4/5） ----
   highest_2d_gain_volume_share: gainVolumeShareNote(2),
@@ -1662,6 +1736,8 @@ export const getStrategyRuleSets = (strategy) => {
   const s = strategy;
   let buyRules = BUY_RULES;
   if (isMoodWeeklyStrategy(s)) buyRules = moodWeeklyBuyRules;
+  else if (isMainAttackStrategy(s)) buyRules = mainAttackBuyRules;
+  else if (isBlockClimaxFundStrategy(s)) buyRules = blockClimaxFundBuyRules;
   else if (isBlockClimax5Strategy(s)) buyRules = blockClimaxBuyRules;
   else if (isIceReboundStrategy(s)) buyRules = iceReboundBuyRules(iceReboundN(s), isIceReboundDelayedBuy(s));
   else if (isMoodTimingStrategy(s)) buyRules = moodTimingBuyRules(moodTimingN(s));
@@ -1682,7 +1758,8 @@ export const getStrategyRuleSets = (strategy) => {
 
   let sellRules = SELL_RULES;
   if (isMoodWeeklyStrategy(s)) sellRules = moodWeeklySellRules;
-  else if (isBlockClimax5Strategy(s)) sellRules = blockClimaxSellRules;
+  else if (isMainAttackStrategy(s)) sellRules = mainAttackSellRules;
+  else if (isBlockClimaxFundStrategy(s) || isBlockClimax5Strategy(s)) sellRules = blockClimaxSellRules;
   else if (isMoodTimingStrategy(s)) sellRules = moodTimingSellRules;
   else if (isMoodBlockResonanceStrategy(s)) sellRules = extremeWinSellRules;
   else if (isWashFusionStrategy(s)) sellRules = washFusionSellRules;
@@ -1968,6 +2045,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
   const curIsWashFusion = isWashFusionStrategy(strategy);
   const curIsMoodBlockResonance = isMoodBlockResonanceStrategy(strategy);
   const curIsMoodTiming = isMoodTimingStrategy(strategy);
+  const curIsMainAttack = isMainAttackStrategy(strategy);
   const effectiveRange = range || defaultRange;
 
   // 组件卸载时停止轮询
@@ -2379,8 +2457,10 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
       const pick = effectiveRange;
       const startDate = pick[0].format('YYYYMMDD');
       const endDate = pick[1].format('YYYYMMDD');
-      const buyRules = curIsMoodTiming ? moodTimingBuyRules(moodTimingN(strategy)) : (curIsWashFusion ? washFusionBuyRules : (curIsVolumeWashout ? volumeWashoutBuyRules : (curIsFirstBoardWash ? firstBoardWashBuyRules : (curIsEmotionBurstFollow ? emotionBurstFollowBuyRules : (curIsEmotionBurstDrift ? emotionBurstDriftBuyRules : (curIsGainVolumeShare ? gainVolumeShareBuyRules(gainVolumeShareN(strategy)) : (curIsVolumeShare ? volumeShareBuyRules(volumeShareN(strategy)) : (curIsNBoardAttack ? nBoardAttackBuyRules(nBoardAttackN(strategy)) : (curIsExtremeWinLike ? extremeWinBuyRules : (curIsReverseLeader ? reverseLeaderBuyRules : (curIsIceRev ? ICE_REV_BUY_RULES : (curIsIce ? ICE_BUY_RULES : BUY_RULES))))))))))));
-      const sellRules = curIsMoodTiming ? moodTimingSellRules : (curIsWashFusion ? washFusionSellRules : (curIsVolumeWashout ? volumeWashoutSellRules : (curIsFirstBoardWash ? firstBoardWashSellRules : ((curIsEmotionBurstFollow || curIsEmotionBurstDrift) ? LEADER_SELL_RULES : (curIsGainVolumeShare ? SELL_RULES : (curIsVolumeShare ? volumeShareSellRules : (curIsNBoardAttack ? nBoardAttackSellRules : (curIsReverseLeader ? reverseLeaderSellRules : (curIsExtremeWinLike ? extremeWinSellRules : (curIsIce ? ICE_SELL_RULES : (curIsIceRev ? ICE_REV_SELL_RULES : SELL_RULES)))))))))));
+      const buyRulesBase = curIsMoodTiming ? moodTimingBuyRules(moodTimingN(strategy)) : (curIsWashFusion ? washFusionBuyRules : (curIsVolumeWashout ? volumeWashoutBuyRules : (curIsFirstBoardWash ? firstBoardWashBuyRules : (curIsEmotionBurstFollow ? emotionBurstFollowBuyRules : (curIsEmotionBurstDrift ? emotionBurstDriftBuyRules : (curIsGainVolumeShare ? gainVolumeShareBuyRules(gainVolumeShareN(strategy)) : (curIsVolumeShare ? volumeShareBuyRules(volumeShareN(strategy)) : (curIsNBoardAttack ? nBoardAttackBuyRules(nBoardAttackN(strategy)) : (curIsExtremeWinLike ? extremeWinBuyRules : (curIsReverseLeader ? reverseLeaderBuyRules : (curIsIceRev ? ICE_REV_BUY_RULES : (curIsIce ? ICE_BUY_RULES : BUY_RULES))))))))))));
+      const sellRulesBase = curIsMoodTiming ? moodTimingSellRules : (curIsWashFusion ? washFusionSellRules : (curIsVolumeWashout ? volumeWashoutSellRules : (curIsFirstBoardWash ? firstBoardWashSellRules : ((curIsEmotionBurstFollow || curIsEmotionBurstDrift) ? LEADER_SELL_RULES : (curIsGainVolumeShare ? SELL_RULES : (curIsVolumeShare ? volumeShareSellRules : (curIsNBoardAttack ? nBoardAttackSellRules : (curIsReverseLeader ? reverseLeaderSellRules : (curIsExtremeWinLike ? extremeWinSellRules : (curIsIce ? ICE_SELL_RULES : (curIsIceRev ? ICE_REV_SELL_RULES : SELL_RULES)))))))))));
+      const buyRules = curIsMainAttack ? mainAttackBuyRules : buyRulesBase;
+      const sellRules = curIsMainAttack ? mainAttackSellRules : sellRulesBase;
 
       // 1) 批量拉取全部自选股 K 线数据（覆盖回测范围，limit 取 100）
       const codes = (result.stocks || result.seenStocks || []).map(s => s.code).filter(Boolean);
@@ -3092,7 +3172,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
                       <span style={{ fontSize: 11, color: '#9ca3af', fontFamily: "'SF Mono', monospace" }}>{t.code}</span>
                       <SplitLegTag leg={t.splitLeg} cycle={t.cycle} extremeWin={curIsExtremeWinLike} />
                       <KeyBlockModeTag mode={t.positionMode} ice={curIsIce} iceRev={curIsIceRev} />
-                      {t.twoBuy && <TwoBuyModeTag leg={t.leg} />}
+                      {t.twoBuy && <TwoBuyModeTag leg={t.leg} mainAttack={curIsMainAttack} />}
                       {t.metric != null && (
                         <Tag color="purple" style={{ marginInlineEnd: 0 }}>
                           选股指标 {Number(t.metric).toFixed(4)}
@@ -3104,7 +3184,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
                         weight={t.weight}
                         halfReason={
                           splitLegHalfReason(t.splitLeg, { extremeWin: curIsExtremeWinLike, cycle: t.cycle })
-                          || ((curIsFirstBoardWash || curIsVolumeWashout || curIsWashFusion || curIsMoodBlockResonance) ? '账户拆两份、每份半仓（权重 0.5）' : (curIsVolumeShare ? '情绪游资-成交量占比为半仓单持仓（权重 0.5、逐笔复利）' : (t.twoBuy ? '两次买入策略每份仓位均为半仓' : ((curIsIce || curIsIceRev) ? `${curIsIceRev ? '逆周期' : '顺周期'}情绪游资为半仓买入（权重 0.5、逐笔复利）` : '防御为半仓买入'))))
+                          || ((curIsFirstBoardWash || curIsVolumeWashout || curIsWashFusion || curIsMoodBlockResonance) ? '账户拆两份、每份半仓（权重 0.5）' : (curIsVolumeShare ? '情绪游资-成交量占比为半仓单持仓（权重 0.5、逐笔复利）' : (curIsMainAttack ? '主攻方向 firstEntry / secondEntry 每笔仓位均为半仓（权重 0.5）' : (t.twoBuy ? '两次买入策略每份仓位均为半仓' : ((curIsIce || curIsIceRev) ? `${curIsIceRev ? '逆周期' : '顺周期'}情绪游资为半仓买入（权重 0.5、逐笔复利）` : '防御为半仓买入')))))
                         }
                       />
                       <Checkbox
@@ -3178,7 +3258,9 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
                         )}
                         {t.twoBuy && (
                           <div style={{ fontSize: 12, color: '#d46b08', marginTop: 4 }}>
-                            {`两次买入策略·第${Number(t.leg) >= 2 ? '二' : '一'}份仓位（半仓）：本份以自身买入价 ${Number(t.buyPrice).toFixed(2)} 为成本独立计算买卖与收益，个股实际收益 ${fmtPct(t.rawReturnRate)}，按 50% 仓位折算后计入概览（整体收益/平均回撤/单笔最大回撤）的收益为 ${fmtPct(t.returnRate)}；两份仓位不合并、不摊平成本，各产生一条独立交易记录`}
+                            {curIsMainAttack
+                              ? `主攻方向·${Number(t.leg) >= 2 ? 'secondEntry（第二笔）' : 'firstEntry（第一笔）'}仓位（半仓）：本笔以自身买入价 ${Number(t.buyPrice).toFixed(2)} 为成本独立计算买卖与收益，个股实际收益 ${fmtPct(t.rawReturnRate)}，按 50% 仓位折算后计入概览（整体收益/平均回撤/单笔最大回撤）的收益为 ${fmtPct(t.returnRate)}；firstEntry / secondEntry 各半仓（无 secondEntry 当日只买半仓），两笔不合并、不摊平成本，各产生一条独立交易记录`
+                              : `两次买入策略·第${Number(t.leg) >= 2 ? '二' : '一'}份仓位（半仓）：本份以自身买入价 ${Number(t.buyPrice).toFixed(2)} 为成本独立计算买卖与收益，个股实际收益 ${fmtPct(t.rawReturnRate)}，按 50% 仓位折算后计入概览（整体收益/平均回撤/单笔最大回撤）的收益为 ${fmtPct(t.returnRate)}；两份仓位不合并、不摊平成本，各产生一条独立交易记录`}
                           </div>
                         )}
                       </div>
@@ -3201,7 +3283,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
                       <span style={{ fontSize: 11, color: '#9ca3af', fontFamily: "'SF Mono', monospace" }}>{h.code}</span>
                       <SplitLegTag leg={h.splitLeg} cycle={h.cycle} extremeWin={curIsExtremeWinLike} />
                       <KeyBlockModeTag mode={h.mode || h.positionMode} ice={curIsIce} iceRev={curIsIceRev} />
-                      {h.twoBuy && <TwoBuyModeTag leg={h.leg} />}
+                      {h.twoBuy && <TwoBuyModeTag leg={h.leg} mainAttack={curIsMainAttack} />}
                       {h.metric != null && (
                         <Tag color="purple" style={{ marginInlineEnd: 0 }}>
                           选股指标 {Number(h.metric).toFixed(4)}
@@ -3215,7 +3297,7 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
                           label="浮盈"
                           halfReason={
                             splitLegHalfReason(h.splitLeg, { extremeWin: curIsExtremeWinLike, cycle: h.cycle })
-                            || ((curIsFirstBoardWash || curIsVolumeWashout || curIsWashFusion || curIsMoodBlockResonance) ? '账户拆两份、每份半仓（权重 0.5）' : (curIsVolumeShare ? '情绪游资-成交量占比为半仓单持仓（权重 0.5、逐笔复利）' : (h.twoBuy ? '两次买入策略每份仓位均为半仓' : ((curIsIce || curIsIceRev) ? `${curIsIceRev ? '逆周期' : '顺周期'}情绪游资为半仓买入（权重 0.5、逐笔复利）` : '防御为半仓买入'))))
+                            || ((curIsFirstBoardWash || curIsVolumeWashout || curIsWashFusion || curIsMoodBlockResonance) ? '账户拆两份、每份半仓（权重 0.5）' : (curIsVolumeShare ? '情绪游资-成交量占比为半仓单持仓（权重 0.5、逐笔复利）' : (curIsMainAttack ? '主攻方向 firstEntry / secondEntry 每笔仓位均为半仓（权重 0.5）' : (h.twoBuy ? '两次买入策略每份仓位均为半仓' : ((curIsIce || curIsIceRev) ? `${curIsIceRev ? '逆周期' : '顺周期'}情绪游资为半仓买入（权重 0.5、逐笔复利）` : '防御为半仓买入')))))
                           }
                         />
                       )}
@@ -3263,7 +3345,9 @@ const BacktestDrawer = ({ open = true, onClose, dates = [], embedded = false }) 
                       )}
                       {h.twoBuy && (
                         <div style={{ fontSize: 12, color: '#d46b08', marginTop: 4 }}>
-                          {`两次买入策略·第${Number(h.leg) >= 2 ? '二' : '一'}份仓位（半仓）：本份以自身买入价 ${Number(h.buyPrice).toFixed(2)} 为成本，个股实际浮盈 ${fmtPct(h.rawBuyReturn)}，按 50% 仓位折算计入概览的浮盈为 ${fmtPct(h.buyReturn)}`}
+                          {curIsMainAttack
+                            ? `主攻方向·${Number(h.leg) >= 2 ? 'secondEntry（第二笔）' : 'firstEntry（第一笔）'}仓位（半仓）：本笔以自身买入价 ${Number(h.buyPrice).toFixed(2)} 为成本，个股实际浮盈 ${fmtPct(h.rawBuyReturn)}，按 50% 仓位折算计入概览的浮盈为 ${fmtPct(h.buyReturn)}`
+                            : `两次买入策略·第${Number(h.leg) >= 2 ? '二' : '一'}份仓位（半仓）：本份以自身买入价 ${Number(h.buyPrice).toFixed(2)} 为成本，个股实际浮盈 ${fmtPct(h.rawBuyReturn)}，按 50% 仓位折算计入概览的浮盈为 ${fmtPct(h.buyReturn)}`}
                         </div>
                       )}
                     </div>

@@ -3108,5 +3108,10 @@ exports.default = [
         "blockName": "光纤",
         "code": "sz002491",
         "name": "通鼎互联"
+    },
+    {
+        "blockName": "物理AI",
+        "code": "sz300461",
+        "name": "田中精机"
     }
 ]

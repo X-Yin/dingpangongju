@@ -1505,5 +1505,16 @@
     "watchMarketCap": true,
     "watchPE": true,
     "addedAt": "2026-12-25 12:46:21"
+  },
+  {
+    "code": "sz002164",
+    "name": "宁波东力",
+    "isImportant": false,
+    "blockName": "机器人",
+    "riskScore": null,
+    "isTech": true,
+    "watchMarketCap": true,
+    "watchPE": true,
+    "addedAt": "2026-12-30 12:35:58"
   }
 ]

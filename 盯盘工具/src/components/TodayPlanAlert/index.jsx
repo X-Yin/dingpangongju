@@ -4,8 +4,14 @@
 // 经 WS（type:'today_plan_alert'）推送；本组件收到 open:true 即弹出全局弹窗。
 import { useCallback, useEffect, useState, memo } from 'react';
 import { Modal, Button, Tag } from 'antd';
-import { CompassOutlined, CheckCircleFilled, CloseCircleFilled, ExclamationCircleFilled } from '@ant-design/icons';
+import { CompassOutlined, CheckCircleFilled, CloseCircleFilled, ExclamationCircleFilled, EditOutlined } from '@ant-design/icons';
+import dayjs from 'dayjs';
+import axios from 'axios';
 import { subscribeTodayPlanAlertPush } from '../../utils/buyPointWs';
+
+// 每晚 22:00 提醒更新 todayplan 内容（每日只弹一次，localStorage 按日期去重）
+const UPDATE_REMINDER_HOUR = 22;
+const updateReminderKey = (date) => `today_plan_update_reminder_${date}`;
 
 const fmtPct = (v) => {
   const num = Number(v);
@@ -28,8 +34,11 @@ const VERDICT_THEME = {
 const TodayPlanAlert = () => {
   const [visible, setVisible] = useState(false);
   const [data, setData] = useState(null);
+  const [updateVisible, setUpdateVisible] = useState(false);
+  const [currentPlan, setCurrentPlan] = useState(null);
 
   const close = useCallback(() => setVisible(false), []);
+  const closeUpdate = useCallback(() => setUpdateVisible(false), []);
 
   useEffect(() => {
     const unsubscribe = subscribeTodayPlanAlertPush((msg) => {
@@ -40,11 +49,32 @@ const TodayPlanAlert = () => {
     return unsubscribe;
   }, []);
 
+  // 每晚 22:00 弹出提醒：更新 todayplan 内容（当天已弹过则不再弹）
+  useEffect(() => {
+    const checkReminder = () => {
+      const now = dayjs();
+      if (now.hour() < UPDATE_REMINDER_HOUR) return;
+      const today = now.format('YYYY-MM-DD');
+      try {
+        if (localStorage.getItem(updateReminderKey(today)) === '1') return;
+        localStorage.setItem(updateReminderKey(today), '1');
+      } catch { /* 忽略 localStorage 不可用 */ }
+      setUpdateVisible(true);
+      axios.get('/todayplan', { timeout: 5000 })
+        .then((res) => setCurrentPlan(res.data?.data?.plan || null))
+        .catch(() => { /* 取不到当前计划不影响提醒 */ });
+    };
+    checkReminder();
+    const timer = setInterval(checkReminder, 30 * 1000);
+    return () => clearInterval(timer);
+  }, []);
+
   const theme = VERDICT_THEME[data?.verdict] || VERDICT_THEME.watch;
   const indexes = data?.metrics?.indexes || [];
   const blocks = data?.metrics?.blocks || [];
 
   return (
+    <>
     <Modal
       open={visible}
       onCancel={close}
@@ -167,6 +197,34 @@ const TodayPlanAlert = () => {
         </div>
       )}
     </Modal>
+
+    {/* 每晚 22:00 提醒更新 todayplan 内容 */}
+    <Modal
+      open={updateVisible}
+      onCancel={closeUpdate}
+      width={520}
+      centered
+      footer={[
+        <Button key="ok" type="primary" onClick={closeUpdate}>知道了</Button>,
+      ]}
+      title={(
+        <span>
+          <EditOutlined style={{ color: '#7c3aed', marginRight: 8 }} />
+          更新今日看盘计划 · {dayjs().format('MM-DD')} 22:00
+        </span>
+      )}
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13, color: '#334155', lineHeight: 1.8 }}>
+        <div>每天晚上 22:00 提醒：请更新后端看盘计划文件 <code>server/src/todayplan.js</code> 的内容（明日日期、情绪周期、监控指数/板块、判定阈值、固定检查点与计划原文）。</div>
+        {currentPlan?.date && (
+          <div style={{ padding: '8px 12px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, color: '#64748b' }}>
+            当前计划：{currentPlan.title || currentPlan.date}（{currentPlan.date}）
+          </div>
+        )}
+        <div style={{ fontSize: 12, color: '#94a3b8' }}>修改保存后无需重启后端，监控服务会自动热加载新计划。</div>
+      </div>
+    </Modal>
+    </>
   );
 };
 

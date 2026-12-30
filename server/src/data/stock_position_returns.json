@@ -1,5 +1,75 @@
 [
   {
+    "date": "2026-12-30",
+    "operations": [
+      {
+        "id": "1798592422316_4vci",
+        "action": "buy",
+        "stockName": "华丰科技",
+        "stockCode": "sh688629",
+        "position": "",
+        "time": "09:00"
+      },
+      {
+        "id": "1798596194012_b3os",
+        "action": "sell",
+        "stockName": "精测电子",
+        "stockCode": "sz300567",
+        "position": "",
+        "time": "10:03"
+      },
+      {
+        "id": "1798599747462_irhy",
+        "action": "sell",
+        "stockName": "中科飞测",
+        "stockCode": "sh688361",
+        "position": "",
+        "time": "11:02"
+      },
+      {
+        "id": "1798599750019_8txi",
+        "action": "sell",
+        "stockName": "盛科通信",
+        "stockCode": "sh688702",
+        "position": "",
+        "time": "11:02"
+      },
+      {
+        "id": "1798607852008_dhcd",
+        "action": "buy",
+        "stockName": "中科飞测",
+        "stockCode": "sh688361",
+        "position": "",
+        "time": "13:17"
+      }
+    ],
+    "totalReturn": null,
+    "principleViolated": false,
+    "score": null,
+    "review": "",
+    "createdAt": "2026-12-30T01:00:27.961Z",
+    "updatedAt": "2026-12-30T05:17:32.558Z"
+  },
+  {
+    "date": "2026-12-29",
+    "operations": [
+      {
+        "id": "1798514513273_77wy",
+        "action": "buy",
+        "stockName": "盛科通信",
+        "stockCode": "sh688702",
+        "position": "",
+        "time": "11:21"
+      }
+    ],
+    "totalReturn": null,
+    "principleViolated": false,
+    "score": null,
+    "review": "",
+    "createdAt": "2026-12-29T03:22:01.735Z",
+    "updatedAt": "2026-12-29T03:22:01.735Z"
+  },
+  {
     "date": "2026-12-28",
     "operations": [
       {

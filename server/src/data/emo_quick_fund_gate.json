@@ -1,22 +1,22 @@
 {
   "strategyId": "highest_3d_gain_emoquick",
   "strategyName": "3日涨幅最大&三日情绪-30快进快出",
-  "computedAt": "2026-12-28 10:53:21",
+  "computedAt": "2026-12-30 13:19:07",
   "reason": "持仓变动重跑（持仓管理增删股票）",
   "range": {
-    "startDate": "20260929",
-    "endDate": "20261228"
+    "startDate": "20261008",
+    "endDate": "20261230"
   },
   "tradeCount": 17,
   "threshold": 30,
   "consecutiveBelow": 2,
   "lastReturns": [
     {
-      "code": "sz300502",
-      "name": "新易盛",
-      "sellDate": "20261112",
-      "sellTime": "14:00",
-      "returnRate": -0.48
+      "code": "sz300570",
+      "name": "太辰光",
+      "sellDate": "20261113",
+      "sellTime": "09:31",
+      "returnRate": -2
     },
     {
       "code": "sz002897",

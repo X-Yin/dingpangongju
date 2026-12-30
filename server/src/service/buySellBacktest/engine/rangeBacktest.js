@@ -16,6 +16,7 @@ const { runMoodTimingBacktest } = require('./moodTimingBacktest');
 const { runEmotionWeeklyBacktest } = require('./emotionWeeklyBacktest');
 const { runIceReboundFirstHitBacktest } = require('./iceReboundFirstHitBacktest');
 const { runBlockClimax5Backtest } = require('./blockClimax5Backtest');
+const { runMainAttackBacktest } = require('./mainAttackBacktest');
 const { getTrainingCampDates, loadTrainingCampData, runWithOscExclude, runWithSimContext } = require('../deps');
 const { buildWindowAxis, injectSimStocksIntoCampData } = require('./pickHelpers');
 const { CYB_GATE_STRATEGY_IDS, CYB_INDEX_CODE, STAR_INDEX_CODE, annotateIndexGateChecksWithStock, precomputeTurnMap, withDualGateInfo } = require('./indexGate');
@@ -126,6 +127,11 @@ const runRangeBacktestInner = async (startDate, endDate, strategyId = 'highest_g
   // 买入高潮板块中当下涨幅 5%–8% 涨幅最大的个股（全仓单持仓）；卖点 = 冰点反弹通用卖点 + 被套次日低开 09:50 卖
   if (STRATEGIES[strategyId]?.blockClimax5Mode === true) {
     return runBlockClimax5Backtest(startDate, endDate, strategyId, onProgress, options);
+  }
+  // 主攻方向（2026-12-28 用户新增）走独立引擎：核心逻辑复用 test_data/zhugong.js 的 detectMainAttackEntries，
+  // firstEntry / secondEntry 各在所选板块全部成分股中买触发分钟涨幅排名第 3 的个股（各半仓）；卖点同冰点反弹
+  if (STRATEGIES[strategyId]?.mainAttackMode === true) {
+    return runMainAttackBacktest(startDate, endDate, strategyId, onProgress, options);
   }
   const strategy = STRATEGIES[strategyId];
   // 「N日涨幅最大-快进快出」系列（emoQuickOut 且非两次买入）：快进快出半仓（2026-10-13 用户新增）——

@@ -3493,5 +3493,55 @@
     ],
     "reason": "top_blocks_not_all_positive",
     "computedAt": "2026/12/28 14:40:35"
+  },
+  "20261228": {
+    "date": "20261228",
+    "displayDate": "20261229",
+    "pct": 55,
+    "upCount": 11,
+    "validCount": 20,
+    "topBlocks": [
+      {
+        "blockName": "光纤",
+        "avgChange": 5.15,
+        "stockCount": 9
+      },
+      {
+        "blockName": "电子布",
+        "avgChange": 3.64,
+        "stockCount": 5
+      },
+      {
+        "blockName": "MPO",
+        "avgChange": 3.19,
+        "stockCount": 6
+      }
+    ],
+    "computedAt": "2026/12/30 15:07:44"
+  },
+  "20261229": {
+    "date": "20261229",
+    "displayDate": "20261230",
+    "pct": 44,
+    "upCount": 22,
+    "validCount": 50,
+    "topBlocks": [
+      {
+        "blockName": "AI 安全",
+        "avgChange": 7.97,
+        "stockCount": 18
+      },
+      {
+        "blockName": "国产超节点",
+        "avgChange": 4.35,
+        "stockCount": 7
+      },
+      {
+        "blockName": "华为",
+        "avgChange": 2.92,
+        "stockCount": 28
+      }
+    ],
+    "computedAt": "2026/12/30 15:07:44"
   }
 }

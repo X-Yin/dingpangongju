@@ -4100,5 +4100,33 @@
     "marketValue": 2993945808,
     "circulatingMarketValue": 2682315043,
     "updatedAt": "2026-12-28 15:15:23"
+  },
+  {
+    "code": "sz001332",
+    "name": "锡装股份",
+    "marketValue": 3584074620,
+    "circulatingMarketValue": 1582285115,
+    "updatedAt": "2026-12-29 15:09:44"
+  },
+  {
+    "code": "sz002693",
+    "name": "双成药业",
+    "marketValue": 3118466920,
+    "circulatingMarketValue": 3090581601,
+    "updatedAt": "2026-12-30 15:21:09"
+  },
+  {
+    "code": "sz002021",
+    "name": "中捷资源",
+    "marketValue": 2402909419,
+    "circulatingMarketValue": 2402830160,
+    "updatedAt": "2026-12-30 15:21:09"
+  },
+  {
+    "code": "sh603897",
+    "name": "长城科技",
+    "marketValue": 5612986166,
+    "circulatingMarketValue": 5612986166,
+    "updatedAt": "2026-12-30 15:21:09"
   }
 ]

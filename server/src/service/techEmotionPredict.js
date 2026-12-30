@@ -134,6 +134,125 @@ const ridgeFit = (X, y, lam = RIDGE_LAMBDA) => {
 // ==================== 数据加载 ====================
 
 let dataCache = null;
+let dataCacheKey = '';
+
+// ==================== 新交易日增量合并 ====================
+// 静态行情文件（test_data/market_data_100d.json）由脚本一次性生成，日期会滞后（2026-12-30 发现
+// 预判一直「基于 20261225 行情」）。这里从线上落盘数据源增量补齐静态文件之后、已收盘的交易日：
+//   情绪日序列 ← server/src/data/tech_index.json（每交易日由 updateCurrentTechIndexData 写入）
+//   双创日 K + 1 分钟分时 ← 「自选股全量股票过去分时数据/{code}.json」按日落盘缓存（stock.js 同源）
+//   盘中板块/情绪面板 ← data/backtest_camp_cache/{date}.json（loadPanel 按日期惰性读取，无需处理）
+// 只合并「已收盘」的交易日（早于今天，或今天 15:00 之后）：当日盘中的情绪值是滚动值、分时不完整，
+// 不能作为 prevEmo 参与推演；当日盘中信息走 predictToday 的 intraday/live 实时入参。
+
+const TECH_INDEX_PATH = path.join(__dirname, '..', 'data', 'tech_index.json');
+const IDX_TLINE_DIR = '/Users/xieyin/Desktop/盯盘工具/自选股全量股票过去分时数据';
+const IDX_TLINE_FILES = ['sz399006', 'sh000688'];
+
+const shanghaiDateStr = (d = new Date()) => new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+}).format(d).replace(/-/g, '');
+
+// 缓存签名：任一数据源 mtime / 日期 / 5 分钟时间桶变化即重算（保证收盘边界与新交易日及时生效）
+const sourceSignature = (filePath) => {
+    let sig = `${shanghaiDateStr()}|${Math.floor(Date.now() / 300000)}`;
+    for (const p of [filePath, TECH_INDEX_PATH, ...IDX_TLINE_FILES.map((c) => path.join(IDX_TLINE_DIR, `${c}.json`))]) {
+        try { sig += `|${fs.statSync(p).mtimeMs}`; } catch (e) { sig += '|-'; }
+    }
+    return sig;
+};
+
+// 指数按日分时缓存 → { [dateStr]: { openPx, preclosePx, lastMinute, points: [['HHmm', px, amount, balance]] } }
+// 同一日期可能有多条落盘（盘中多次写入），取点数最多的一条；只保留 09:30 之后的完整交易日分时
+const readIndexTlineCache = (code) => {
+    const byDate = {};
+    try {
+        const arr = JSON.parse(fs.readFileSync(path.join(IDX_TLINE_DIR, `${code}.json`), 'utf-8'));
+        for (const day of (Array.isArray(arr) ? arr : [])) {
+            const d = String((day && day.trade_date) || '');
+            if (!/^\d{8}$/.test(d) || !Array.isArray(day.line) || !day.line.length) continue;
+            const row = {
+                openPx: typeof day.open_px === 'number' ? day.open_px : null,
+                highPx: typeof day.high_px === 'number' ? day.high_px : null,
+                lowPx: typeof day.low_px === 'number' ? day.low_px : null,
+                closePx: typeof day.close_px === 'number' ? day.close_px : null,
+                preclosePx: typeof day.preclose_px === 'number' && day.preclose_px ? day.preclose_px : null,
+                lastMinute: Number(day.line[day.line.length - 1]?.minute) || 0,
+                points: day.line
+                    .filter((p) => p && typeof p.last_px === 'number' && Number(p.minute) >= 930)
+                    .map((p) => [String(Number(p.minute)).padStart(4, '0'), p.last_px, p.business_amount || 0, p.business_balance || 0]),
+            };
+            if (!byDate[d] || row.points.length > byDate[d].points.length) byDate[d] = row;
+        }
+    } catch (e) { /* 缓存缺失/损坏时该日期无分时，只补情绪与日 K */ }
+    return byDate;
+};
+
+const mergeFreshDays = (data) => {
+    const today = shanghaiDateStr();
+    const nowHhmm = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Shanghai', hour12: false }).slice(0, 5).replace(':', '');
+    const afterClose = nowHhmm >= '1500';
+    const baseLast = data.dates.length ? String(data.dates[data.dates.length - 1]) : '';
+    let techIndex;
+    try { techIndex = JSON.parse(fs.readFileSync(TECH_INDEX_PATH, 'utf-8')); } catch (e) { return data; }
+    const emoByDate = {};
+    for (const x of (Array.isArray(techIndex) ? techIndex : [])) {
+        const d = String(x && x.date || '');
+        if (/^\d{8}$/.test(d) && typeof x.changeSumResult === 'number' && Number.isFinite(x.changeSumResult)) emoByDate[d] = x.changeSumResult;
+    }
+    const fresh = Object.keys(emoByDate)
+        .filter((d) => d > baseLast && (d < today || (d === today && afterClose)))
+        .sort();
+    if (!fresh.length) return data;
+    const caches = Object.fromEntries(IDX_TLINE_FILES.map((c) => [c, readIndexTlineCache(c)]));
+    for (const d of fresh) {
+        for (const [code, name] of [['sz399006', 'cb'], ['sh000688', 'kc']]) {
+            const day = caches[code][d];
+            // 分时须覆盖到尾盘（≥1455 且 ≥200 个点）才算完整交易日；不完整只补日 K 不补分时
+            const complete = day && day.preclosePx && day.points.length >= 200 && day.lastMinute >= 1455;
+            if (complete) {
+                data.idx[d] = data.idx[d] || {};
+                data.idx[d][name] = day.points.map(([m, px]) => [m, (px / day.preclosePx - 1) * 100]);
+                data.tline[d] = data.tline[d] || {};
+                data.tline[d][name] = { preclose: day.preclosePx, points: day.points };
+            }
+            if (day && day.preclosePx && day.openPx != null) {
+                data.kline[d] = data.kline[d] || {};
+                data.kline[d][name] = {
+                    trade_date: Number(d), preclose_px: day.preclosePx, open_px: day.openPx,
+                    high_px: day.highPx, low_px: day.lowPx, close_px: day.closePx,
+                    business_amount: day.points.length ? day.points[day.points.length - 1][2] : 0,
+                    business_balance: day.points.length ? day.points[day.points.length - 1][3] : 0,
+                };
+            }
+        }
+        const cb = data.idx[d] && data.idx[d].cb, kc = data.idx[d] && data.idx[d].kc;
+        if (cb && kc) {
+            const kcMap = Object.fromEntries(kc);
+            data.synth[d] = cb.map(([m, v]) => (kcMap[m] === undefined ? null : [m, (v + kcMap[m]) / 2])).filter(Boolean);
+        }
+        data.emo[Number(d)] = emoByDate[d];
+        data.dates.push(Number(d));
+    }
+    data.dates.sort((a, b) => a - b);
+    // 补齐新交易日的 ma5/ma10/ma20（参考日详情 K 线图的 MA 线使用；字段缺失时图表自动跳过）
+    for (const d of fresh) {
+        for (const name of ['cb', 'kc']) {
+            const row = data.kline[d] && data.kline[d][name];
+            if (!row || typeof row.close_px !== 'number') continue;
+            const closes = [];
+            for (const dd of data.dates) {
+                const r = data.kline[String(dd)] && data.kline[String(dd)][name];
+                if (r && typeof r.close_px === 'number') closes.push(r.close_px);
+                if (String(dd) === d) break;
+            }
+            for (const n of [5, 10, 20]) {
+                if (closes.length >= n) row[`ma${n}_px`] = round2(mean(closes.slice(-n)));
+            }
+        }
+    }
+    return data;
+};
 
 // idx: {date: {cb: [[minute, pct]], kc: [[minute, pct]]}}，各指数相对昨收的涨幅分时
 const buildIdx = (raw) => {
@@ -153,7 +272,8 @@ const buildIdx = (raw) => {
 
 const loadMarketData = (dataPath) => {
     const filePath = dataPath || process.env.TECH_EMOTION_PREDICT_DATA || DEFAULT_DATA_PATH;
-    if (dataCache && dataCache.filePath === filePath) return dataCache;
+    const sig = sourceSignature(filePath);
+    if (dataCache && dataCache.filePath === filePath && dataCacheKey === sig) return dataCache;
     const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
     const dates = raw.tech_emotion_daily.map((x) => x.date).sort((a, b) => a - b);
     const emo = {};
@@ -184,6 +304,8 @@ const loadMarketData = (dataPath) => {
         }
     }
     dataCache = { filePath, dates, emo, kline, synth, idx, tline };
+    mergeFreshDays(dataCache);
+    dataCacheKey = sig;
     return dataCache;
 };
 
@@ -680,11 +802,14 @@ const getDayDetail = (dateInput, options = {}) => {
                     business_amount: p[2] || 0,
                 }))
             : [];
-        const kline = data.dates
-            .slice(0, idx + 1)
-            .map((d) => data.kline[d] && data.kline[d][key])
-            .filter(Boolean)
-            .slice(-DAY_KLINE_WINDOW);
+        // K 线展示到最新交易日（参考日仍保留在窗口内并以标记标注；参考日过旧时窗口起点回扩）
+        const rows = data.dates
+            .map((d) => ({ d, row: data.kline[d] && data.kline[d][key] }))
+            .filter((x) => x.row);
+        let start = Math.max(0, rows.length - DAY_KLINE_WINDOW);
+        const refPos = rows.findIndex((x) => String(x.d) === String(date));
+        if (refPos >= 0 && refPos < start) start = refPos;
+        const kline = rows.slice(start).map((x) => x.row);
         indices[key] = { ...meta, preclose, intraday, kline };
     }
 
@@ -973,6 +1098,38 @@ const buildTurningPointTrend = (turningPoint) => {
     };
 };
 
+// ==================== 走势预演 × 今日实时拼接 ====================
+
+/**
+ * 参考日曲线是「历史同类日逐分钟平均」，盘中不会随当天实际走势变化（2026-12-30 用户反馈：
+ * 竞价时和 10:20 看到的预演一样、且与当下盘面不符）。这里把今日实际分时拼进预演曲线：
+ *   已走部分（≤ 当前分钟）→ 今日双创等权实时涨幅；
+ *   未走部分（> 当前分钟）→ 以当前实际值为锚，沿参考日曲线的「边际变化」外推：
+ *     projected(m) = 实际当前值 + (参考日曲线(m) − 参考日曲线(锚点))
+ * 即保留参考日后续的相对节奏（冲高回落还是探底回升），但起点对齐今天的真实位置。
+ */
+const blendTrendWithToday = (trend, todayPts) => {
+    if (!trend || !Array.isArray(trend.curve) || trend.curve.length < 2) return trend;
+    if (!Array.isArray(todayPts) || todayPts.length < 2) return trend;
+    const baseMap = new Map(trend.curve.map(([m, v]) => [Number(m), Number(v)]));
+    const baseMinutes = trend.curve.map(([m]) => Number(m)).sort((a, b) => a - b);
+    const lastActual = todayPts[todayPts.length - 1];
+    const lastMinute = Number(lastActual[0]);
+    if (!(lastMinute > baseMinutes[0]) || lastMinute >= baseMinutes[baseMinutes.length - 1]) return trend;
+    let anchor = baseMinutes[0];
+    for (const m of baseMinutes) { if (m <= lastMinute) anchor = m; else break; }
+    const anchorVal = baseMap.get(anchor);
+    const blended = [];
+    for (const [m, v] of todayPts) {
+        const mm = Number(m);
+        if (mm <= lastMinute && typeof v === 'number') blended.push([mm, round2(v)]);
+    }
+    for (const m of baseMinutes) {
+        if (m > lastMinute) blended.push([m, round2(lastActual[1] + (baseMap.get(m) - anchorVal))]);
+    }
+    return { ...trend, curve: blended, liveBlended: true, actualUntil: lastMinute };
+};
+
 // ==================== 对外 API ====================
 
 /**
@@ -1037,6 +1194,10 @@ const predictToday = (options = {}) => {
     const turningPoint = buildTurningPoint(data, tables);
     const patternTrend = buildPatternTrend(data, tables, { patternName: res.pattern.primary.name, gap, prevEmo });
     const turningTrend = buildTurningPointTrend(turningPoint);
+    // 盘中/竞价阶段：预演曲线拼接今日实时分时（已走部分实时，其后沿参考日曲线外推）
+    const todayPts = Array.isArray(options.todaySynth) ? options.todaySynth : null;
+    const blendedPatternTrend = todayPts && (mode === 'intraday' || mode === 'auction') ? blendTrendWithToday(patternTrend, todayPts) : patternTrend;
+    const blendedTurningTrend = todayPts && (mode === 'intraday' || mode === 'auction') ? blendTrendWithToday(turningTrend, todayPts) : turningTrend;
     const modelLabel = model.kind === 'intraday' ? `盘中模型（${bucket} 时点：实时情绪 ${round1(live.emoT)} + 重点板块涨幅 + 双创状态）`
         : model.kind === 'auction' ? (mode === 'intraday' ? `${bucket || '早盘'} 时点：此阶段历史验证竞价模型更稳，采用竞价模型` : '竞价模型')
             : '情绪先验模型（无竞价数据）';
@@ -1048,6 +1209,10 @@ const predictToday = (options = {}) => {
     ];
     if (conditional) {
         drivers.push(`历史同类情形「${conditional.condition}」共 ${conditional.n} 次：收盘情绪均值 ${conditional.mean}，收在退潮区(<-20)的比例 ${(conditional.belowMinus20 * 100).toFixed(0)}%，收在高潮区(>20)的比例 ${(conditional.above20 * 100).toFixed(0)}%，最大概率周期 ${conditional.cycle.primary.name}（${(conditional.cycle.primary.probability * 100).toFixed(0)}%）`);
+    }
+    if ((blendedTurningTrend || blendedPatternTrend)?.liveBlended) {
+        const until = (blendedTurningTrend || blendedPatternTrend).actualUntil;
+        drivers.push(`最可能走势预演已拼接今日实时分时（截至 ${String(until).slice(0, 2)}:${String(until).slice(2)}），其后沿参考日曲线的相对节奏外推，起点对齐今日实际位置`);
     }
     return {
         mode,
@@ -1064,9 +1229,9 @@ const predictToday = (options = {}) => {
         },
         cycle: res.cycle,
         pattern: res.pattern,
-        // 拐点状态优先用拐点情景曲线，否则用主判形态参考日曲线
-        trend: turningTrend || patternTrend,
-        patternTrend,
+        // 拐点状态优先用拐点情景曲线，否则用主判形态参考日曲线（盘中拼接今日实时分时）
+        trend: blendedTurningTrend || blendedPatternTrend,
+        patternTrend: blendedPatternTrend,
         turningPoint,
         // 盘中/竞价阶段当日走势已有实时信息，相似情绪段只作参考展示，不参与数值融合
         analog: buildEmotionAnalog(data, tables),
