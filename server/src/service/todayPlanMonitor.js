@@ -1,7 +1,8 @@
 // ============================================================
 // 每日看盘计划 · 定时判定与 WS 全局弹窗提醒服务
 //   读取 ../todayplan.js（支持文件修改后热加载），在计划日期（date）的交易日，
-//   到 checkpoints 指定时间点自动采集实时行情并判定「符合预期 / 不符合预期 / 需观察」，
+//   09:27 先推送一条「当日预案总览」弹窗（情绪周期 + 检查点时间线 + 计划原文），
+//   再在 checkpoints 指定时间点自动采集实时行情并判定「符合预期 / 不符合预期 / 需观察」，
 //   无论结果如何都经 WS（type:'today_plan_alert', open:true）广播前端弹出全局弹窗。
 //   判定数据：
 //     - 双创指数：同花顺实时快照（正确市场代码，避免 sh000688 被误映射）+ 当日分时（高点/10点值）
@@ -27,6 +28,10 @@ const PLAN_PATH = path.resolve(__dirname, '../todayplan.js');
 const STATE_PATH = path.resolve(__dirname, '../data/today_plan_state.json');
 const TICK_MS = 10 * 1000;
 const CHECK_WINDOW_MIN = 12; // 检查点过点后仍允许判定的时间窗口（分钟），避免服务晚启动错过
+
+// 09:27 当日预案总览：交易日开盘前把当日预案整体推一个弹窗，让用户先建立整体印象
+const OVERVIEW_ID = 'plan_overview';
+const OVERVIEW_TIME = '09:27';
 
 let timer = null;
 let running = false;
@@ -629,6 +634,52 @@ const evaluateCheckpoint = (plan, checkpoint, market) => {
   };
 };
 
+// ==================== 09:27 当日预案总览推送 ====================
+// 不做行情判定，只把当日预案整体（情绪周期 + 各检查点时间线 + 计划原文）放一个弹窗里推送
+const runPlanOverview = async (plan) => {
+  const dateNum = String(plan.date || '').replace(/-/g, '');
+  const state = loadState(dateNum);
+  if (state.fired[OVERVIEW_ID]) return null;
+  let market = { indexes: [], blocks: [] };
+  try {
+    market = await collectMarket(plan);
+  } catch (e) { /* 总览不依赖行情，取不到就展示空指标 */ }
+  const checkpoints = Array.isArray(plan.checkpoints) ? plan.checkpoints : [];
+  const data = {
+    date: plan.date,
+    planTitle: plan.title || `${plan.date} 看盘计划`,
+    cycle: plan.cycle || null,
+    checkpointId: OVERVIEW_ID,
+    checkpointTitle: '当日预案总览',
+    checkpointTime: OVERVIEW_TIME,
+    checkpointDescription: '开盘前先浏览一遍当日整体预案，建立整体印象',
+    triggeredAt: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+    verdict: 'watch',
+    verdictLabel: '预案总览',
+    headline: plan.title || `${plan.date} 看盘计划`,
+    advice: plan.cycle?.summary || '',
+    reasons: checkpoints.map((cp) => `${cp.time} ${cp.title || cp.id}：${cp.description || ''}`),
+    metrics: {
+      indexes: market.indexes || [],
+      blocks: market.blocks || [],
+    },
+    rawText: plan.rawText || '',
+    mock: false,
+  };
+  state.fired[OVERVIEW_ID] = data.triggeredAt;
+  state.results[OVERVIEW_ID] = {
+    firedAt: data.triggeredAt,
+    verdict: data.verdict,
+    headline: data.headline,
+    metrics: data.metrics,
+  };
+  saveState(state);
+  lastResult = data;
+  wsServer.broadcast({ type: 'today_plan_alert', ts: Date.now(), open: true, data });
+  console.log(`[看盘计划] ${data.date} ${OVERVIEW_TIME} 当日预案总览：已推送`);
+  return data;
+};
+
 // ==================== 执行检查点并推送 ====================
 const runCheckpoint = async (plan, checkpoint, { mock = false, force = false } = {}) => {
   const dateNum = String(plan.date || '').replace(/-/g, '');
@@ -706,6 +757,13 @@ const tick = async () => {
 
     const nowMin = now.getHours() * 60 + now.getMinutes();
     const state = loadState(planNum);
+    // 09:27 当日预案总览（每日一次，过点太久不补推）
+    const [ovH, ovM] = OVERVIEW_TIME.split(':').map(Number);
+    const ovMin = ovH * 60 + ovM;
+    if (!state.fired[OVERVIEW_ID] && nowMin >= ovMin && nowMin <= ovMin + CHECK_WINDOW_MIN) {
+      // eslint-disable-next-line no-await-in-loop
+      await runPlanOverview(plan);
+    }
     const checkpoints = Array.isArray(plan.checkpoints) ? plan.checkpoints : [];
     for (const cp of checkpoints) {
       if (state.fired[cp.id]) continue;
@@ -728,6 +786,7 @@ const tick = async () => {
 const triggerNow = async (checkpointId, { mock = true } = {}) => {
   const plan = loadPlan();
   if (!plan) throw new Error('未加载到看盘计划');
+  if (checkpointId === OVERVIEW_ID) return runPlanOverview(plan);
   const checkpoints = Array.isArray(plan.checkpoints) ? plan.checkpoints : [];
   const cp = checkpointId ? checkpoints.find((c) => c.id === checkpointId) : checkpoints[0];
   if (!cp) throw new Error(`未找到检查点：${checkpointId}`);
