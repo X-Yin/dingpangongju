@@ -7,7 +7,7 @@
     "buyTime": "09:00",
     "weight": 25,
     "costPrice": 114.59,
-    "sellStrategy": "highest_3d_gain"
+    "sellStrategy": "ice_rebound"
   },
   {
     "id": "sh688361_1798607851999_mqjq",
@@ -17,6 +17,6 @@
     "buyTime": "13:17",
     "weight": 25,
     "costPrice": 274.84,
-    "sellStrategy": "highest_3d_gain"
+    "sellStrategy": "ice_rebound"
   }
 ]
