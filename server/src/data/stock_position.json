@@ -10,13 +10,23 @@
     "sellStrategy": "ice_rebound"
   },
   {
-    "id": "sh688361_1798607851999_mqjq",
-    "code": "sh688361",
-    "name": "中科飞测",
-    "buyDate": "2026-12-30",
-    "buyTime": "13:17",
+    "id": "sz300017_1798684421948_3ou8",
+    "code": "sz300017",
+    "name": "网宿科技",
+    "buyDate": "2026-12-31",
+    "buyTime": "10:33",
+    "weight": 50,
+    "costPrice": 21.1,
+    "sellStrategy": "block_climax"
+  },
+  {
+    "id": "sh688702_1798697030081_ftls",
+    "code": "sh688702",
+    "name": "盛科通信",
+    "buyDate": "2026-12-31",
+    "buyTime": "14:03",
     "weight": 25,
-    "costPrice": 274.84,
-    "sellStrategy": "ice_rebound"
+    "costPrice": 238.36,
+    "sellStrategy": "tech_attack"
   }
 ]

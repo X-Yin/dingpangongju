@@ -5,8 +5,8 @@
   "endDate": "20260831",
   "targetEndDate": "20260831",
   "isFinal": true,
-  "generatedAt": "2026/12/27 16:03:11",
-  "strategyCount": 79,
+  "generatedAt": "2026/12/31 15:12:46",
+  "strategyCount": 81,
   "analysis": {
     "key": "202608",
     "label": "2026-08",
@@ -110,7 +110,7 @@
         "id": "highest_3d_gain_volume_share",
         "name": "3日涨幅最大-成交量占比",
         "score": 34.8,
-        "rank": 75,
+        "rank": 77,
         "delta": 29.2,
         "metrics": {
           "overallReturn": 11.54,
@@ -125,7 +125,7 @@
         "id": "hot_money_extreme_win_ignore_market",
         "name": "情绪游资-极致胜率-无视大盘",
         "score": 48.2,
-        "rank": 52,
+        "rank": 53,
         "delta": 20.1,
         "metrics": {
           "overallReturn": 24.14,
@@ -140,7 +140,7 @@
         "id": "highest_4d_gain_volume_share",
         "name": "4日涨幅最大-成交量占比",
         "score": 39.3,
-        "rank": 69,
+        "rank": 71,
         "delta": 13.2,
         "metrics": {
           "overallReturn": -0.49,
@@ -155,7 +155,7 @@
         "id": "mood_timing_1d_gain",
         "name": "情绪周期-择时为主-1日涨幅最大",
         "score": 47.5,
-        "rank": 54,
+        "rank": 55,
         "delta": 8.3,
         "metrics": {
           "overallReturn": 4.06,
@@ -172,7 +172,7 @@
         "id": "mood_timing_3d_gain",
         "name": "情绪周期-择时为主-3日涨幅最大",
         "score": 41.9,
-        "rank": 63,
+        "rank": 65,
         "delta": -42.7,
         "metrics": {
           "overallReturn": 9.7,
@@ -187,7 +187,7 @@
         "id": "mood_timing_2d_gain",
         "name": "情绪周期-择时为主-2日涨幅最大",
         "score": 43.8,
-        "rank": 60,
+        "rank": 62,
         "delta": -40.8,
         "metrics": {
           "overallReturn": 10.28,
@@ -202,7 +202,7 @@
         "id": "highest_2d_gain_emoquick",
         "name": "2日涨幅最大&三日情绪-30快进快出",
         "score": 41.8,
-        "rank": 65,
+        "rank": 67,
         "delta": -33.4,
         "metrics": {
           "overallReturn": 44.42,
@@ -214,25 +214,25 @@
         }
       },
       {
-        "id": "highest_2d_gain_emoquick_pulse",
-        "name": "脉冲最强-2日涨幅最大-快进快出",
-        "score": 50.3,
-        "rank": 43,
-        "delta": -27.5,
+        "id": "main_attack_direction",
+        "name": "主攻方向",
+        "score": 45.1,
+        "rank": 58,
+        "delta": -31.3,
         "metrics": {
-          "overallReturn": 13.2,
+          "overallReturn": 8.03,
           "maxDrawdown": null,
           "avgDrawdown": null,
           "winRate": 100,
-          "avgHoldingDays": 2.5,
+          "avgHoldingDays": 4,
           "profitLossRatio": 10
         }
       },
       {
-        "id": "highest_3d_gain_emoquick_pulse",
-        "name": "脉冲最强-3日涨幅最大-快进快出",
+        "id": "highest_2d_gain_emoquick_pulse",
+        "name": "脉冲最强-2日涨幅最大-快进快出",
         "score": 50.3,
-        "rank": 44,
+        "rank": 43,
         "delta": -27.5,
         "metrics": {
           "overallReturn": 13.2,
@@ -711,26 +711,10 @@
       }
     },
     {
-      "id": "block_climax_5",
-      "name": "板块集体高潮5%",
-      "score": 54.9,
-      "rank": 30,
-      "ret": 17.25,
-      "tradeCount": 4,
-      "metrics": {
-        "overallReturn": 17.25,
-        "maxDrawdown": 2.11,
-        "avgDrawdown": 2.11,
-        "winRate": 75,
-        "avgHoldingDays": 2.8,
-        "profitLossRatio": 2.76
-      }
-    },
-    {
       "id": "volume_washout_second_board",
       "name": "放量洗盘-二板起爆",
       "score": 54.4,
-      "rank": 31,
+      "rank": 30,
       "ret": 8.02,
       "tradeCount": 4,
       "metrics": {
@@ -746,7 +730,7 @@
       "id": "highest_4d_gain_two_buy_diff_stock",
       "name": "4日涨幅最大&两次买入（不同股）",
       "score": 54.3,
-      "rank": 32,
+      "rank": 31,
       "ret": 35.67,
       "tradeCount": 2,
       "metrics": {
@@ -762,7 +746,7 @@
       "id": "highest_3d5_gain",
       "name": "3.5日涨幅最大",
       "score": 54.2,
-      "rank": 33,
+      "rank": 32,
       "ret": 17.01,
       "tradeCount": 2,
       "metrics": {
@@ -778,7 +762,7 @@
       "id": "highest_3d5_gain_emoquick",
       "name": "3.5日涨幅最大&三日情绪-30快进快出",
       "score": 54.2,
-      "rank": 34,
+      "rank": 33,
       "ret": 17.01,
       "tradeCount": 2,
       "metrics": {
@@ -794,7 +778,7 @@
       "id": "highest_4d_gain_two_buy_diff_block",
       "name": "4日涨幅最大&两次买入不同板块",
       "score": 54,
-      "rank": 35,
+      "rank": 34,
       "ret": 28.6,
       "tradeCount": 4,
       "metrics": {
@@ -810,7 +794,7 @@
       "id": "highest_3d_gain_emoquick_g10",
       "name": "3日涨幅最大-快进快出-科技情绪10",
       "score": 53.6,
-      "rank": 36,
+      "rank": 35,
       "ret": 42.57,
       "tradeCount": 1,
       "metrics": {
@@ -820,6 +804,22 @@
         "winRate": 100,
         "avgHoldingDays": 11,
         "profitLossRatio": 10
+      }
+    },
+    {
+      "id": "block_climax_5",
+      "name": "板块集体高潮5%",
+      "score": 53.5,
+      "rank": 36,
+      "ret": 10.35,
+      "tradeCount": 5,
+      "metrics": {
+        "overallReturn": 10.35,
+        "maxDrawdown": 2.11,
+        "avgDrawdown": 2.11,
+        "winRate": 80,
+        "avgHoldingDays": 2.4,
+        "profitLossRatio": 1.31
       }
     },
     {
@@ -1015,10 +1015,26 @@
       }
     },
     {
+      "id": "block_climax_fund",
+      "name": "板块集体高潮-搭配资金",
+      "score": 49.4,
+      "rank": 49,
+      "ret": 13.34,
+      "tradeCount": 7,
+      "metrics": {
+        "overallReturn": 13.34,
+        "maxDrawdown": 2.33,
+        "avgDrawdown": 2.03,
+        "winRate": 42.86,
+        "avgHoldingDays": 1.7,
+        "profitLossRatio": 2.63
+      }
+    },
+    {
       "id": "hot_money_ice_2d_gain",
       "name": "顺周期情绪游资-前2日涨幅最大",
       "score": 49.2,
-      "rank": 49,
+      "rank": 50,
       "ret": 9.39,
       "tradeCount": 2,
       "metrics": {
@@ -1034,7 +1050,7 @@
       "id": "highest_3d_gain_two_buy_diff_block",
       "name": "3日涨幅最大&两次买入不同板块",
       "score": 49.1,
-      "rank": 50,
+      "rank": 51,
       "ret": 21.07,
       "tradeCount": 4,
       "metrics": {
@@ -1050,7 +1066,7 @@
       "id": "hot_money_volume_share_5d",
       "name": "情绪游资-成交量占比-5日涨幅最大",
       "score": 48.8,
-      "rank": 51,
+      "rank": 52,
       "ret": 3,
       "tradeCount": 7,
       "metrics": {
@@ -1066,7 +1082,7 @@
       "id": "hot_money_extreme_win_ignore_market",
       "name": "情绪游资-极致胜率-无视大盘",
       "score": 48.2,
-      "rank": 52,
+      "rank": 53,
       "ret": 24.14,
       "tradeCount": 10,
       "metrics": {
@@ -1082,7 +1098,7 @@
       "id": "highest_2d_gain_two_buy_diff_block",
       "name": "2日涨幅最大&两次买入不同板块",
       "score": 47.8,
-      "rank": 53,
+      "rank": 54,
       "ret": 19.41,
       "tradeCount": 4,
       "metrics": {
@@ -1098,7 +1114,7 @@
       "id": "mood_timing_1d_gain",
       "name": "情绪周期-择时为主-1日涨幅最大",
       "score": 47.5,
-      "rank": 54,
+      "rank": 55,
       "ret": 4.06,
       "tradeCount": 2,
       "metrics": {
@@ -1114,7 +1130,7 @@
       "id": "highest_3d_gain_two_buy_same_day",
       "name": "3日涨幅最大&两次买入（同一天）",
       "score": 47,
-      "rank": 55,
+      "rank": 56,
       "ret": 8.37,
       "tradeCount": 3,
       "metrics": {
@@ -1130,7 +1146,7 @@
       "id": "highest_5d_gain_two_buy_diff_block",
       "name": "5日涨幅最大&两次买入不同板块",
       "score": 46.7,
-      "rank": 56,
+      "rank": 57,
       "ret": 10.89,
       "tradeCount": 4,
       "metrics": {
@@ -1143,10 +1159,26 @@
       }
     },
     {
+      "id": "main_attack_direction",
+      "name": "主攻方向",
+      "score": 45.1,
+      "rank": 58,
+      "ret": 8.03,
+      "tradeCount": 2,
+      "metrics": {
+        "overallReturn": 8.03,
+        "maxDrawdown": null,
+        "avgDrawdown": null,
+        "winRate": 100,
+        "avgHoldingDays": 4,
+        "profitLossRatio": 10
+      }
+    },
+    {
       "id": "mood_weekly_once",
       "name": "情绪周期-一周一次",
       "score": 45,
-      "rank": 57,
+      "rank": 59,
       "ret": 9.87,
       "tradeCount": 5,
       "metrics": {
@@ -1162,7 +1194,7 @@
       "id": "emotion_burst_drift_leader",
       "name": "连板题材-情绪瞬爆-惯性漂移-龙头",
       "score": 44.7,
-      "rank": 58,
+      "rank": 60,
       "ret": -1.05,
       "tradeCount": 3,
       "metrics": {
@@ -1178,7 +1210,7 @@
       "id": "highest_3d_gain_key_block_attack_delay25",
       "name": "重点板块-进攻延迟25分钟",
       "score": 44.5,
-      "rank": 59,
+      "rank": 61,
       "ret": 11.11,
       "tradeCount": 3,
       "metrics": {
@@ -1194,7 +1226,7 @@
       "id": "mood_timing_2d_gain",
       "name": "情绪周期-择时为主-2日涨幅最大",
       "score": 43.8,
-      "rank": 60,
+      "rank": 62,
       "ret": 10.28,
       "tradeCount": 1,
       "metrics": {
@@ -1210,7 +1242,7 @@
       "id": "hot_money_ice_5d_gain",
       "name": "顺周期情绪游资-前5日涨幅最大",
       "score": 43.5,
-      "rank": 61,
+      "rank": 63,
       "ret": -4.34,
       "tradeCount": 3,
       "metrics": {
@@ -1226,7 +1258,7 @@
       "id": "highest_3d_gain_key_block_attack_delay30",
       "name": "重点板块-进攻延迟30分钟",
       "score": 42.6,
-      "rank": 62,
+      "rank": 64,
       "ret": 4.41,
       "tradeCount": 2,
       "metrics": {
@@ -1242,7 +1274,7 @@
       "id": "mood_timing_3d_gain",
       "name": "情绪周期-择时为主-3日涨幅最大",
       "score": 41.9,
-      "rank": 63,
+      "rank": 65,
       "ret": 9.7,
       "tradeCount": 1,
       "metrics": {
@@ -1258,7 +1290,7 @@
       "id": "highest_2d_gain",
       "name": "2日涨幅最大",
       "score": 41.8,
-      "rank": 64,
+      "rank": 66,
       "ret": 44.42,
       "tradeCount": 2,
       "metrics": {
@@ -1274,7 +1306,7 @@
       "id": "highest_2d_gain_emoquick",
       "name": "2日涨幅最大&三日情绪-30快进快出",
       "score": 41.8,
-      "rank": 65,
+      "rank": 67,
       "ret": 44.42,
       "tradeCount": 2,
       "metrics": {
@@ -1290,7 +1322,7 @@
       "id": "highest_3d_gain_key_block_attack_delay20",
       "name": "重点板块-进攻延迟20分钟",
       "score": 40.6,
-      "rank": 66,
+      "rank": 68,
       "ret": -1.35,
       "tradeCount": 3,
       "metrics": {
@@ -1306,7 +1338,7 @@
       "id": "hot_money_ice_3d_gain",
       "name": "顺周期情绪游资-前3日涨幅最大",
       "score": 39.8,
-      "rank": 67,
+      "rank": 69,
       "ret": 6.55,
       "tradeCount": 2,
       "metrics": {
@@ -1322,7 +1354,7 @@
       "id": "highest_10d_gain",
       "name": "10日涨幅最大",
       "score": 39.7,
-      "rank": 68,
+      "rank": 70,
       "ret": 7.55,
       "tradeCount": 4,
       "metrics": {
@@ -1338,7 +1370,7 @@
       "id": "highest_4d_gain_volume_share",
       "name": "4日涨幅最大-成交量占比",
       "score": 39.3,
-      "rank": 69,
+      "rank": 71,
       "ret": -0.49,
       "tradeCount": 6,
       "metrics": {
@@ -1354,7 +1386,7 @@
       "id": "hot_money_ice_rev_1d_gain",
       "name": "逆周期情绪游资-当日分时涨幅最大",
       "score": 38.9,
-      "rank": 70,
+      "rank": 72,
       "ret": -2.59,
       "tradeCount": 2,
       "metrics": {
@@ -1370,7 +1402,7 @@
       "id": "highest_3d_gain_emoquick_emo30",
       "name": "10×3 科技情绪-快进快出",
       "score": 38.6,
-      "rank": 71,
+      "rank": 73,
       "ret": -3.63,
       "tradeCount": 3,
       "metrics": {
@@ -1386,7 +1418,7 @@
       "id": "highest_3d_gain_emoquick_emo10",
       "name": "10×1 科技情绪-快进快出",
       "score": 37.9,
-      "rank": 72,
+      "rank": 74,
       "ret": 19.15,
       "tradeCount": 5,
       "metrics": {
@@ -1402,7 +1434,7 @@
       "id": "hot_money_volume_share_2d",
       "name": "情绪游资-成交量占比-2日涨幅最大",
       "score": 37.1,
-      "rank": 73,
+      "rank": 75,
       "ret": -1.39,
       "tradeCount": 6,
       "metrics": {
@@ -1418,7 +1450,7 @@
       "id": "hot_money_ice_10d_gain",
       "name": "顺周期情绪游资-前10日涨幅最大",
       "score": 35.9,
-      "rank": 74,
+      "rank": 76,
       "ret": -5.37,
       "tradeCount": 3,
       "metrics": {
@@ -1434,7 +1466,7 @@
       "id": "highest_3d_gain_volume_share",
       "name": "3日涨幅最大-成交量占比",
       "score": 34.8,
-      "rank": 75,
+      "rank": 77,
       "ret": 11.54,
       "tradeCount": 4,
       "metrics": {
@@ -1450,7 +1482,7 @@
       "id": "hot_money_ice_4d_gain",
       "name": "顺周期情绪游资-前4日涨幅最大",
       "score": 34.7,
-      "rank": 76,
+      "rank": 78,
       "ret": -7.55,
       "tradeCount": 3,
       "metrics": {
@@ -1466,7 +1498,7 @@
       "id": "hot_money_2board_attack",
       "name": "情绪游资-2板打板",
       "score": 29.5,
-      "rank": 77,
+      "rank": 79,
       "ret": -12.07,
       "tradeCount": 6,
       "metrics": {
@@ -1482,7 +1514,7 @@
       "id": "emotion_burst_follow_leader",
       "name": "连板题材-情绪瞬爆-惯性漂移-补涨",
       "score": 28.2,
-      "rank": 78,
+      "rank": 80,
       "ret": -6.54,
       "tradeCount": 2,
       "metrics": {
@@ -1498,7 +1530,7 @@
       "id": "highest_2d_gain_volume_share",
       "name": "2日涨幅最大-成交量占比",
       "score": 18.3,
-      "rank": 79,
+      "rank": 81,
       "ret": -9.32,
       "tradeCount": 6,
       "metrics": {

@@ -1,5 +1,40 @@
 [
   {
+    "date": "2026-12-31",
+    "operations": [
+      {
+        "id": "1798684421963_z47z",
+        "action": "buy",
+        "stockName": "网宿科技",
+        "stockCode": "sz300017",
+        "position": "",
+        "time": "10:33"
+      },
+      {
+        "id": "1798684433300_8erb",
+        "action": "sell",
+        "stockName": "中科飞测",
+        "stockCode": "sh688361",
+        "position": "",
+        "time": "10:33"
+      },
+      {
+        "id": "1798697030096_de2t",
+        "action": "buy",
+        "stockName": "盛科通信",
+        "stockCode": "sh688702",
+        "position": "",
+        "time": "14:03"
+      }
+    ],
+    "totalReturn": null,
+    "principleViolated": false,
+    "score": null,
+    "review": "",
+    "createdAt": "2026-12-31T02:33:48.719Z",
+    "updatedAt": "2026-12-31T06:04:01.274Z"
+  },
+  {
     "date": "2026-12-30",
     "operations": [
       {

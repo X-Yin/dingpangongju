@@ -1,5 +1,38 @@
 [
   {
+    "id": "1798697030084_cglqr5",
+    "type": "buy",
+    "code": "sh688702",
+    "name": "盛科通信",
+    "date": "2026-12-31",
+    "time": "14:03:50",
+    "detail": "新增持仓：盛科通信（sh688702）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-31T06:03:50.084Z"
+  },
+  {
+    "id": "1798684433297_0kv77w",
+    "type": "delete",
+    "code": "sh688361",
+    "name": "中科飞测",
+    "date": "2026-12-31",
+    "time": "10:33:53",
+    "detail": "删除持仓：中科飞测（sh688361）",
+    "pipelineStage": null,
+    "createdAt": "2026-12-31T02:33:53.297Z"
+  },
+  {
+    "id": "1798684421951_j8sx6g",
+    "type": "buy",
+    "code": "sz300017",
+    "name": "网宿科技",
+    "date": "2026-12-31",
+    "time": "10:33:41",
+    "detail": "新增持仓：网宿科技（sz300017）",
+    "pipelineStage": 0,
+    "createdAt": "2026-12-31T02:33:41.951Z"
+  },
+  {
     "id": "1798607852003_epdywl",
     "type": "buy",
     "code": "sh688361",

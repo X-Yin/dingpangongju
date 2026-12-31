@@ -29845,6 +29845,232 @@
         "createdAt": "2026-12-30T03:57:54.732Z",
         "updatedAt": "2026-12-30T03:57:54.732Z",
         "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mya4peacg4fqc3r4ve",
+        "name": "网安",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-30T12:46:14.676Z",
+        "updatedAt": "2026-12-30T12:46:16.021Z"
+      },
+      {
+        "id": "mya4r7uixce1h5r8yz",
+        "name": "【华创化工&新材料】国内外固态电池产业化持续提速，重视2027年半固态放量及全固态产业化机遇",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-30T12:47:39.642Z",
+        "updatedAt": "2026-12-30T12:47:39.642Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mya4reaacwfnfi28iia",
+        "name": "【开源计算机】字节发布SeedWorld，世界模型走向可编程推演-20261230",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-30T12:47:47.986Z",
+        "updatedAt": "2026-12-30T12:47:47.986Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mya4rut9jl8lbd8obc",
+        "name": "CPO/NPO：CPO 二代 2027 年 7 月放量，NPO 6 月量产，供应链格局拆解",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-30T12:48:09.405Z",
+        "updatedAt": "2026-12-30T12:48:09.405Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mya4xrf506wwgxa0houd",
+        "name": "华为",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-30T12:52:44.945Z",
+        "updatedAt": "2026-12-30T12:52:46.161Z"
+      },
+      {
+        "id": "mya4xy9hb02d3df76sd",
+        "name": "科达利调研观点更新-20261230",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-30T12:52:53.813Z",
+        "updatedAt": "2026-12-30T12:52:53.813Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mya4y1nmgb3vft6f5d7",
+        "name": "【合锻智能】调研速递-20261230",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-30T12:52:58.210Z",
+        "updatedAt": "2026-12-30T12:52:58.210Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "mya7jnqnu1vhse8jgn",
+        "name": "传媒",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-30T14:05:45.839Z",
+        "updatedAt": "2026-12-30T14:05:46.989Z"
+      }
+    ]
+  },
+  {
+    "id": "myav2hax4zabl8urref",
+    "name": "20261231",
+    "type": "folder",
+    "isImportant": false,
+    "isHidden": false,
+    "createdAt": "2026-12-31T01:04:15.129Z",
+    "updatedAt": "2026-12-31T01:04:15.129Z",
+    "children": [
+      {
+        "id": "myav2haxjuey2n7g0g",
+        "name": "锐捷网络：大幅上调股权激励业绩考核目标，彰显公司对未来发展坚定信心，继续强烈推荐【开源通信】",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-31T01:04:15.129Z",
+        "updatedAt": "2026-12-31T01:04:15.129Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "myav2ordspwwktgv71",
+        "name": "【天风汽车】机器人灵巧手：路线加速收敛，混驱有望成为终局 - 1230",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-31T01:04:24.793Z",
+        "updatedAt": "2026-12-31T01:04:24.793Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "myav2vciwvrih221mu",
+        "name": "【长盈精密】调研更新：苹果Mac/AI眼镜贡献端侧AI增量，#T客户机器人业务有望实现10倍以上增长，重点关注！",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-31T01:04:33.329Z",
+        "updatedAt": "2026-12-31T01:04:33.329Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "myav32q5z4m1ahnuz6m",
+        "name": "AI安全再思考：AI攻防兼备，安全助力AI时代行稳致远—AI安全再更新1230晚",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-31T01:04:42.893Z",
+        "updatedAt": "2026-12-31T01:04:42.893Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "myav36agf4ec9bqs92",
+        "name": "【达梦数据】AI安全、自主可控、Agent应用三重共振，重视国产数据库龙头价值重估",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-31T01:04:47.512Z",
+        "updatedAt": "2026-12-31T01:04:47.512Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "myav87uoevroqu2zasr",
+        "name": "中信：国产算力",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-31T01:08:42.816Z",
+        "updatedAt": "2026-12-31T01:08:46.085Z"
+      },
+      {
+        "id": "myav9h1s5azztk5574",
+        "name": "ccl",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-31T01:09:41.392Z",
+        "updatedAt": "2026-12-31T01:09:41.698Z"
+      },
+      {
+        "id": "myb1nvz3b2f52x27z24",
+        "name": "为什么是 ClickHouse？",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-31T04:08:51.615Z",
+        "updatedAt": "2026-12-31T04:08:51.615Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "myb1o9ffka6lwbhdv57",
+        "name": "【申万传媒】继续看好AI剧及互动内容：监管预期修复，互动内容有望迎来爆发",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-31T04:09:09.051Z",
+        "updatedAt": "2026-12-31T04:09:09.051Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "myb1owgonb3dmg4zuum",
+        "name": "【中金具身智能】机器人板块配置思路更新20261231",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-31T04:09:38.904Z",
+        "updatedAt": "2026-12-31T04:09:38.904Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "myb1p1a10hpdx8dlgyc",
+        "name": "网安更新（2）：京北方/奇安信/盛邦安全1231",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-31T04:09:45.145Z",
+        "updatedAt": "2026-12-31T04:09:45.145Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "myb1p73fpyvydiqita",
+        "name": "征和工业——T&O灵巧手核心供应商更新",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-31T04:09:52.683Z",
+        "updatedAt": "2026-12-31T04:09:52.683Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "myb1pbhs8ag2qycbtf",
+        "name": "【国金电子】特朗普明确反对MATCH法案，后续执行仍有博弈空间，市场不宜过度悲观",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-31T04:09:58.384Z",
+        "updatedAt": "2026-12-31T04:09:58.384Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
+      },
+      {
+        "id": "myb1pfnvqmxmr0zaf2h",
+        "name": "浙商机械 邱世梁|王华君【物理AI】乐聚更新招股书，物理AI本体规模有望爆发，持续推荐！",
+        "type": "report",
+        "isImportant": false,
+        "isHidden": false,
+        "createdAt": "2026-12-31T04:10:03.787Z",
+        "updatedAt": "2026-12-31T04:10:03.787Z",
+        "sourceUrl": "https://wx.zsxq.com/group/88882285412582"
       }
     ]
   }

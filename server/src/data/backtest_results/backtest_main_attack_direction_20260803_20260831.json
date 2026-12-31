@@ -1,0 +1,175 @@
+{
+  "success": true,
+  "type": "single",
+  "strategy": {
+    "id": "main_attack_direction",
+    "name": "主攻方向",
+    "desc": "主攻方向（2026-12-28 用户新增，仅回测）：核心逻辑复用 test_data/zhugong.js 的 detectMainAttackEntries（5 分钟粒度「一点两面」主攻方向判读）——逐日以训练营回放时间桶构建双创指数（创业板指 + 科创 50 均值）、全部板块平均涨幅矩阵、大盘主力资金累计净流入与量能累计增量，判定日型（总攻日 / 攻坚日）与两笔建仓触发器：firstEntry 只认「开盘总攻型」（开盘 30 分钟内 ≥3 个板块均值 ≥3%、双创均值 ≥1%、资金累计 > 0 且未出现单根 5min 净流出 ≤ -15 亿）或「接管型」（原第一名坐稳后 30min 回落 ≥1.2 点、新主角排名进前二且相对强度抬升）；secondEntry 须满足共振三确认（资金累计转正且 5min 加速、板块均值 ≥5% 且排名/相对强度达标、双创同向走强）与量能放大确认，且与 firstEntry 至少间隔 15 分钟；选股：每次触发（firstEntry / secondEntry）都在所选板块的全部成分股中，按触发分钟 1 分钟分时涨幅降序取排名第 3 的个股，按该分钟分时价成交；仓位：firstEntry 买半仓、secondEntry 买半仓，无 secondEntry 时当日只买半仓（两笔各自独立持仓、独立卖出，同一时间最多两份半仓）；卖点与「冰点反弹-率先冲击5%」一致——通用 7 条件卖点 + 盘中大跌 -7% 强卖，成本线止损 costLinePct=0（低于成本价即卖）、禁用竞价低开自救窗口，不含快进快出机制；盘中大跌强卖（2026-10-16 新增）：持仓当日跌幅（较昨收涨跌幅）≤ -7% 时无条件卖出（先于其他卖点判定；2026-10-19 起叠加竞价低开自救窗口——竞价首分钟即跌破 -7% 时改为等自救拉升结束的首个回落分钟再卖）"
+  },
+  "range": {
+    "startDate": "20260803",
+    "endDate": "20260831"
+  },
+  "skippedDates": [],
+  "seenStocks": [
+    {
+      "code": "sz300720",
+      "name": "海川智能"
+    },
+    {
+      "code": "sz002203",
+      "name": "海亮股份"
+    },
+    {
+      "code": "sz002428",
+      "name": "云南锗业"
+    }
+  ],
+  "trades": [
+    {
+      "seq": 1,
+      "metric": 3.3,
+      "code": "sz300720",
+      "stockName": "海川智能",
+      "buyDate": "20260812",
+      "buyDateDisplay": "2026-08-12",
+      "buyTime": "09:45",
+      "buyPrice": 82.66,
+      "buyChange": 3.3,
+      "buyReason": "开盘总攻：开盘30分钟内 3 个板块均值≥3%，双创均值1.3%，资金累计0.02亿未流出；磷化铟均值4.25%（仍在早期区≤5%）、排名第1、相对强度3.41且抬升、5min斜率1.43 → 首个侦察仓 1.5成；主攻方向选股：板块「磷化铟」成分股按 09:45 分时涨幅降序排名第 3 为 海川智能（+3.30%，第1名 云南锗业(+6.03%)、第2名 光智科技(+3.43%)、第3名 海川智能(+3.30%)），按该分钟分时价 82.66 买入半仓（firstEntry 第一笔，日型 总攻日）",
+      "buyChecks": [
+        {
+          "id": "ma_first_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· firstEntry（开盘总攻型）",
+          "passed": true,
+          "value": "日型 总攻日；触发分钟 09:45；选中板块「磷化铟」（板块均值 +4.25%，排名第 1，相对强度 3.41）",
+          "reason": "开盘总攻：开盘30分钟内 3 个板块均值≥3%，双创均值1.3%，资金累计0.02亿未流出；磷化铟均值4.25%（仍在早期区≤5%）、排名第1、相对强度3.41且抬升、5min斜率1.43 → 首个侦察仓 1.5成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "海川智能（sz300720）触发分钟涨幅 +3.30%，排名第 3 / 共 3 只有效成分股；第1名 云南锗业(+6.03%)、第2名 光智科技(+3.43%)、第3名 海川智能(+3.30%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 firstEntry（第一笔） 买入半仓 50%，成交价 82.66",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 1,
+      "weight": 0.5,
+      "rawReturnRate": 8.44,
+      "avgPrice": 82.66,
+      "buyPrices": [
+        82.66
+      ],
+      "buyTimes": [
+        "09:45"
+      ],
+      "buyDates": [
+        "20260812"
+      ],
+      "sellDate": "20260818",
+      "sellDateDisplay": "2026-08-18",
+      "sellTime": "10:24",
+      "sellPrice": 89.64,
+      "sellChange": -7.11,
+      "sellReason": "策略通用盘中大跌强卖：10:24 当日跌幅（较昨收）-7.11% ≤ -7%，无条件卖出",
+      "returnRate": 4.22,
+      "buyDayClose": 84.95,
+      "buyDayReturn": 2.77
+    },
+    {
+      "seq": 2,
+      "metric": 4.1,
+      "code": "sz300720",
+      "stockName": "海川智能",
+      "buyDate": "20260812",
+      "buyDateDisplay": "2026-08-12",
+      "buyTime": "11:10",
+      "buyPrice": 83.3,
+      "buyChange": 4.1,
+      "buyReason": "共振三确认：资金累计157.06亿转正且5min16.77亿加速；磷化铟均值5.48%过5%（扩散完成）、排名第4、相对强度3.83；双创均值2.04%同向走强；量能累计-1372.4亿尚未转正，仅5min80.67亿边际放大（量能只做确认不做触发） → 加仓至6成；主攻方向选股：板块「磷化铟」成分股按 11:10 分时涨幅降序排名第 3 为 海川智能（+4.10%，第1名 光智科技(+7.47%)、第2名 云南锗业(+4.86%)、第3名 海川智能(+4.10%)），按该分钟分时价 83.30 买入半仓（secondEntry 第二笔，日型 总攻日）",
+      "buyChecks": [
+        {
+          "id": "ma_second_entry",
+          "title": "核心逻辑：主攻方向判读（detectMainAttackEntries）· secondEntry（共振三确认加仓）",
+          "passed": true,
+          "value": "日型 总攻日；触发分钟 11:10；选中板块「磷化铟」（板块均值 +5.48%，排名第 4，相对强度 3.83）",
+          "reason": "共振三确认：资金累计157.06亿转正且5min16.77亿加速；磷化铟均值5.48%过5%（扩散完成）、排名第4、相对强度3.83；双创均值2.04%同向走强；量能累计-1372.4亿尚未转正，仅5min80.67亿边际放大（量能只做确认不做触发） → 加仓至6成"
+        },
+        {
+          "id": "ma_pick_third",
+          "title": "选股：所选板块中触发分钟涨幅排名第 3 的个股",
+          "passed": true,
+          "value": "海川智能（sz300720）触发分钟涨幅 +4.10%，排名第 3 / 共 3 只有效成分股；第1名 光智科技(+7.47%)、第2名 云南锗业(+4.86%)、第3名 海川智能(+4.10%)",
+          "reason": "板块全部成分股（constant/block_code.js，与训练营板块平均涨幅同源）按触发分钟 1 分钟分时涨幅（较昨收）降序排名，严格买入第 3 名；排名不足 3 只则本次不买"
+        },
+        {
+          "id": "ma_position",
+          "title": "仓位：firstEntry 半仓 + secondEntry 半仓（无 secondEntry 当日只买半仓）",
+          "passed": true,
+          "value": "本次 secondEntry（第二笔） 买入半仓 50%，成交价 83.30",
+          "reason": "firstEntry 买半仓（权重 0.5）、secondEntry 买半仓（权重 0.5）；无 secondEntry 时当日只买半仓；两笔各自独立持仓、独立卖出（同一时间最多两份半仓）"
+        },
+        {
+          "id": "ma_sell_rule",
+          "title": "卖点：冰点反弹卖点",
+          "passed": true,
+          "value": "通用 7 条件卖点 + 盘中大跌 -7% 强卖；跌破成本价即卖（costLinePct=0）；禁用竞价低开自救窗口",
+          "reason": "卖点与「冰点反弹-率先冲击5%」一致：T+1 起逐桶走通用卖点诊断（均线破位 / 高位放量大阴线 / 科技板块情绪退潮 / 抗分歧弱势 / 连续三日抗分歧弱势 / 跌破最迟买入日低点 / 跌破成本线 0%），叠加盘中大跌 -7% 强卖"
+        }
+      ],
+      "raisedBlockDelay": null,
+      "twoBuy": true,
+      "leg": 2,
+      "weight": 0.5,
+      "rawReturnRate": 7.61,
+      "avgPrice": 83.3,
+      "buyPrices": [
+        83.3
+      ],
+      "buyTimes": [
+        "11:10"
+      ],
+      "buyDates": [
+        "20260812"
+      ],
+      "sellDate": "20260818",
+      "sellDateDisplay": "2026-08-18",
+      "sellTime": "10:24",
+      "sellPrice": 89.64,
+      "sellChange": -7.11,
+      "sellReason": "策略通用盘中大跌强卖：10:24 当日跌幅（较昨收）-7.11% ≤ -7%，无条件卖出",
+      "returnRate": 3.81,
+      "buyDayClose": 84.95,
+      "buyDayReturn": 1.98
+    }
+  ],
+  "currentHolding": null,
+  "currentHoldings": [],
+  "summary": {
+    "tradeCount": 2,
+    "winCount": 2,
+    "winRate": 100,
+    "avgDrawdown": null,
+    "maxDrawdown": null,
+    "overallReturn": 8.03,
+    "holding": false
+  },
+  "cacheVersion": 1,
+  "generatedAt": 1798700743539
+}

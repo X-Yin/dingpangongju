@@ -17,6 +17,9 @@ const TodayPlan = ({ onModifiedChange }) => {
   const isSavingRef = useRef(false);
   // 标记正在程序化设置内容，避免触发 input 误判为用户修改
   const settingValueRef = useRef(false);
+  // 最近一次保存/加载的内容快照，用于区分"真实修改"与 Vditor 内部处理派生的伪 input
+  const lastSavedContentRef = useRef('');
+  const dirtyCheckTimerRef = useRef(null);
 
   // 目录相关状态
   const [tocTree, setTocTree] = useState([]);
@@ -24,10 +27,23 @@ const TodayPlan = ({ onModifiedChange }) => {
   const headingElementsRef = useRef([]);
   const tocUpdateTimerRef = useRef(null);
 
-  const updateModified = (modified) => {
+  const updateModified = useCallback((modified) => {
     setIsModified(modified);
     onModifiedChange?.(modified);
-  };
+  }, [onModifiedChange]);
+
+  // Vditor 内部异步处理（语法转换、IME 合成结束等）会延迟派生 input 事件，
+  // 导致保存完成后 isModified 被误置回 true（表现为需要 Cmd+S 保存两次）。
+  // 因此 input 触发后延迟对比内容快照：内容没真正变化就自动恢复未修改状态。
+  const scheduleDirtyCheck = useCallback(() => {
+    if (dirtyCheckTimerRef.current) clearTimeout(dirtyCheckTimerRef.current);
+    dirtyCheckTimerRef.current = setTimeout(() => {
+      dirtyCheckTimerRef.current = null;
+      if (!vditorInstanceRef.current) return;
+      const dirty = vditorInstanceRef.current.getValue() !== lastSavedContentRef.current;
+      updateModified(dirty);
+    }, 300);
+  }, [updateModified]);
 
   // 获取 Vditor WYSIWYG 滚动容器（pre.vditor-reset 才是实际可滚动元素）
   const getWysiwygEl = useCallback(() => {
@@ -121,6 +137,10 @@ const TodayPlan = ({ onModifiedChange }) => {
           vditorInstanceRef.current.setValue(migrated);
           settingValueRef.current = false;
         }
+        // 记录加载后的内容基线（用 getValue 保证与后续对比口径一致）
+        if (vditorInstanceRef.current) {
+          lastSavedContentRef.current = vditorInstanceRef.current.getValue();
+        }
         updateModified(false);
         updateToc();
       } catch (error) {
@@ -177,6 +197,7 @@ const TodayPlan = ({ onModifiedChange }) => {
           // 程序化 setValue 期间不标记为已修改
           if (!settingValueRef.current) {
             updateModified(true);
+            scheduleDirtyCheck();
           }
           debouncedUpdateToc();
         },
@@ -222,6 +243,9 @@ const TodayPlan = ({ onModifiedChange }) => {
       if (tocUpdateTimerRef.current) {
         clearTimeout(tocUpdateTimerRef.current);
       }
+      if (dirtyCheckTimerRef.current) {
+        clearTimeout(dirtyCheckTimerRef.current);
+      }
       if (vditorInstanceRef.current) {
         vditorInstanceRef.current.destroy();
         vditorInstanceRef.current = null;
@@ -239,6 +263,7 @@ const TodayPlan = ({ onModifiedChange }) => {
       const content = vditorInstanceRef.current.getValue();
       await axios.post(`/fupan/today_plan`, { content });
       toast.success('保存成功！');
+      lastSavedContentRef.current = content;
       updateModified(false);
     } catch (error) {
       toast.error('保存失败：' + (error.message || '未知错误'));
